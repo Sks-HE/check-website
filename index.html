@@ -605,7 +605,7 @@ top: 0;
 left: 0;
 width: 100%;
 min-height: 90px;
-background: linear-gradient(180deg, rgba(15,15,15,0.97), rgba(5,5,5,0.95));
+background: linear-gradient(180deg, rgba(15,15,22,0.58), rgba(8,8,14,0.52));
 border-bottom: 1px solid rgba(255,255,255,0.08);
 box-shadow:
 0 15px 50px rgba(0,0,0,0.6),
@@ -659,13 +659,13 @@ opacity: 0.15;
 pointer-events: none;
 }
 body.light-mode .dropdown-menu {
-background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(245,245,245,0.95));
-border-bottom: 1px solid rgba(0,0,0,0.08);
-box-shadow: 0 15px 50px rgba(0,0,0,0.15), inset 0 -1px 0 rgba(0,0,0,0.05);
+background: linear-gradient(180deg, rgba(255,255,255,0.62), rgba(245,245,250,0.56));
+border-bottom: 1px solid rgba(0,0,0,0.12);
+box-shadow: 0 15px 50px rgba(0,0,0,0.15), inset 0 -1px 0 rgba(255,255,255,0.6);
 }
 body.honey-mode .dropdown-menu {
-background: linear-gradient(180deg, rgba(255,251,235,0.97), rgba(254,243,199,0.95));
-border-bottom: 1px solid rgba(217,119,6,0.15);
+background: linear-gradient(180deg, rgba(255,251,235,0.64), rgba(254,243,199,0.58));
+border-bottom: 1px solid rgba(217,119,6,0.22);
 }
 .dropdown-menu.active {
 display: flex;
@@ -3495,9 +3495,9 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
     position: fixed;
     inset: 0;
     z-index: 99990;
-    background: rgba(5, 5, 10, 0.42);
-    backdrop-filter: blur(8px) saturate(140%);
-    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    background: rgba(5, 5, 12, 0.48);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
     display: none;
     align-items: center;
     justify-content: center;
@@ -3740,51 +3740,57 @@ body.honey-mode .he-sec-backdrop {
     0%, 100% { box-shadow: 0 0 18px var(--glow-color); transform: scale(1); }
     50% { box-shadow: 0 0 32px var(--glow-color); transform: scale(1.05); }
 }
-
-/* ===== PIN MODAL ===== */
-.he-pin-card {
-    width: 100%;
+/* ===== PIN, CONFIRM & EDIT GLASS MODALS ===== */
+.he-pin-card,
+.he-del-confirm-card,
+.he-edit-card {
+    width: 92%;
     max-width: 390px;
-    background: rgba(16, 16, 24, 0.68);
-    backdrop-filter: blur(22px) saturate(170%);
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
-    border: 1.5px solid var(--accent);
-    border-radius: 28px;
-    padding: 32px 24px 26px;
-    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45), 0 0 30px var(--glow-color);
+    background: rgba(16, 16, 26, 0.54);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 26px;
+    padding: 28px 22px 24px;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.48), 0 0 28px var(--glow-color), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     color: var(--text-color);
     position: relative;
     text-align: center;
-    animation: heCardPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: heCardPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', sans-serif;
     will-change: transform, opacity;
 }
-body.light-mode .he-pin-card {
-    background: rgba(255, 255, 255, 0.72);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16), 0 0 24px var(--glow-color);
+.he-edit-card {
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    text-align: left;
 }
-body.honey-mode .he-pin-card {
-    background: rgba(255, 251, 235, 0.72);
-    box-shadow: 0 20px 50px rgba(120, 53, 15, 0.18), 0 0 24px var(--glow-color);
+body.light-mode .he-pin-card,
+body.light-mode .he-del-confirm-card,
+body.light-mode .he-edit-card {
+    background: rgba(255, 255, 255, 0.60);
+    border-color: rgba(0, 0, 0, 0.12);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16), 0 0 24px var(--glow-color), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+body.honey-mode .he-pin-card,
+body.honey-mode .he-del-confirm-card,
+body.honey-mode .he-edit-card {
+    background: rgba(255, 251, 235, 0.64);
+    border-color: rgba(217, 119, 6, 0.26);
+    box-shadow: 0 20px 50px rgba(120, 53, 15, 0.18), 0 0 24px var(--glow-color), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 .he-pin-card.shake {
     animation: hePinShake 0.4s ease;
 }
 .he-modal-brand-header {
     justify-content: center;
-    margin: 22px auto 16px;
+    margin: 14px auto 14px;
     text-align: left;
 }
-.he-del-confirm-card {
-    width: 92%;
-    max-width: 390px;
-    background: var(--card-bg, #141824);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 22px;
-    padding: 26px 22px 22px;
-    text-align: center;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    position: relative;
+.he-del-btn-yes.confirm-save {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
 }
 .he-del-confirm-actions {
     display: flex;
@@ -4466,7 +4472,7 @@ body, body * {
     right: 22px !important;
     left: auto !important;
     z-index: 999999 !important;
-    background: linear-gradient(135deg, rgba(16, 16, 26, 0.92), rgba(28, 22, 38, 0.92)) !important;
+    background: linear-gradient(135deg, rgba(16, 16, 26, 0.56), rgba(28, 22, 38, 0.52)) !important;
     backdrop-filter: blur(22px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
     border: 1.5px solid var(--accent) !important;
@@ -4486,8 +4492,9 @@ body, body * {
 }
 body.light-mode #customToast,
 body.honey-mode #customToast {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(255, 248, 235, 0.94)) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 248, 235, 0.58)) !important;
     color: #1f2937 !important;
+  
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16), 0 0 20px var(--glow-color), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
 }
 #customToast::before,
@@ -4760,6 +4767,29 @@ body.honey-mode .he-preview-item {
 .he-preview-del-btn:hover {
     transform: scale(1.12);
     background: #ef4444;
+}
+.he-preview-edit-btn {
+    position: absolute;
+    top: 5px;
+    right: 35px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(37, 99, 235, 0.92);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s ease, background 0.2s ease;
+    z-index: 3;
+}
+.he-preview-edit-btn:hover {
+    transform: scale(1.12);
+    background: #3b82f6;
 }
 .he-btn-danger {
     width: 100%;
@@ -9371,8 +9401,52 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </div>
 <div id="hePreviewModeBanner" class="he-preview-mode-banner">👁️ <span id="hePreviewModeBannerText">Preview Video</span></div>
+<!-- ===== EDIT ITEM MODAL ===== -->
+<div class="he-sec-backdrop" id="heEditItemModal" style="z-index:99994;" onclick="closeHeEditModal()">
+    <div class="he-edit-card" onclick="event.stopPropagation()">
+        <header class="header-wrapper he-modal-brand-header">
+            <div class="custom-logo-placeholder">
+                <img id="heEditBrandLogo" src="https://i.pinimg.com/736x/bc/38/0b/bc380b8ba3de65f7b3804331c148ce2a.jpg" alt="Logo">
+            </div>
+            <h1 class="text-4xl font-black shimmer-text tracking-tighter leading-tight" id="heEditBrandName">HONEY<br>ENTERTAINMENT</h1>
+        </header>
+        <h3 class="he-pin-title" id="heEditModalTitle" style="text-align:center;">আইটেম এডিট করুন</h3>
+        <p class="he-pin-sub" id="heEditModalSub" style="text-align:center;margin-bottom:14px;">তথ্য পরিবর্তন করে সেভ চাপুন</p>
+        <div id="heEditThumbWrap">
+            <label class="he-field-label" id="heEditThumbLabel">থাম্বনেল / ছবির লিংক</label>
+            <input type="text" id="heEditThumbInput" class="he-adm-input" placeholder="https://...">
+        </div>
+        <div id="heEditTitleWrap">
+            <label class="he-field-label" id="heEditTitleLabel">ক্যাপশন / টাইটেল</label>
+            <input type="text" id="heEditTitleInput" class="he-adm-input" placeholder="Title or Caption">
+        </div>
+        <div id="heEditCodeWrap">
+            <label class="he-field-label" id="heEditCodeLabel">Facebook Embed কোড / গানের YouTube ID</label>
+            <textarea id="heEditCodeInput" class="he-adm-textarea" rows="3" placeholder="Embed code or YouTube link/ID"></textarea>
+        </div>
+        <div id="heEditSongRangeWrap" style="display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+            <div>
+                <label class="he-field-label" id="heEditStartLabel">শুরু (সেকেন্ড)</label>
+                <input type="number" id="heEditSongStart" class="he-adm-input" min="0" placeholder="0">
+            </div>
+            <div>
+                <label class="he-field-label" id="heEditEndLabel">শেষ (সেকেন্ড)</label>
+                <input type="number" id="heEditSongEnd" class="he-adm-input" min="0" placeholder="0">
+            </div>
+        </div>
+        <label class="he-check-row" id="heEditNewWrap" style="display:none;margin-top:8px;">
+            <input type="checkbox" id="heEditNewInput">
+            <span>NEW ব্যাজ দেখান</span>
+        </label>
+        <div class="he-del-confirm-actions">
+            <button type="button" class="he-del-btn-no" id="heEditCancelBtn" onclick="closeHeEditModal()">বাতিল</button>
+            <button type="button" class="he-del-btn-yes confirm-save" id="heEditSaveBtn" onclick="submitHeEditModal()">সেভ করুন</button>
+        </div>
+    </div>
+</div>
+
 <!-- ===== DELETE CONFIRMATION MODAL ===== -->
-<div class="he-sec-backdrop" id="heDeleteConfirmModal" style="z-index:12040;" onclick="closeHeDeleteConfirmModal()">
+<div class="he-sec-backdrop" id="heDeleteConfirmModal" style="z-index:99995;" onclick="closeHeDeleteConfirmModal()">
     <div class="he-del-confirm-card" onclick="event.stopPropagation()">
         <header class="header-wrapper he-modal-brand-header">
             <div class="custom-logo-placeholder">
@@ -9388,9 +9462,8 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
     </div>
 </div>
-
 <!-- ===== PIN ENTRY MODAL ===== -->
-<div class="he-sec-backdrop" id="hePinModal" style="z-index:12050;">
+<div class="he-sec-backdrop" id="hePinModal" style="z-index:99996;">
     <div class="he-pin-card" id="hePinCard" onclick="event.stopPropagation()">
         <button class="he-back-arrow-btn" id="hePinCloseBtn" style="position:absolute;top:14px;left:14px;width:36px;height:36px;" onclick="closeHePinModal()" aria-label="Back">
             <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
@@ -9712,14 +9785,18 @@ let heLiveConfig = {
     coverUrl: "",
     addedShorts: [],
     deletedShorts: [],
+    editedShorts: {},
     addedFullEpisodes: [],
     deletedFullEpisodes: [],
+    editedFullEpisodes: {},
     fullEpNewOverrides: {},
     addedBaahubaliShorts: [],
     deletedBaahubaliShorts: [],
+    editedBaahubaliShorts: {},
     baahubaliFullEmbed: null,
     addedPhotos: [],
     deletedPhotos: [],
+    editedPhotos: {},
     fonts: { EN: {}, BN: {} }
 };
 
@@ -10593,35 +10670,49 @@ function toggleHeEye(inputId) {
 
 let hePinPurpose = "login";
 let hePendingDeleteAction = null;
+let heConfirmMode = "delete";
+let heCurrentEditTarget = null;
 
 function syncHeModalBranding() {
     const logo = heLiveConfig.logoUrl || "https://i.pinimg.com/736x/bc/38/0b/bc380b8ba3de65f7b3804331c148ce2a.jpg";
     const l1 = heLiveConfig.siteNameLine1 || "HONEY";
     const l2 = heLiveConfig.siteNameLine2 || "ENTERTAINMENT";
-    ["hePinBrandLogo", "heDelBrandLogo"].forEach(id => {
+    ["hePinBrandLogo", "heDelBrandLogo", "heEditBrandLogo"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.src = logo;
     });
-    ["hePinBrandName", "heDelBrandName"].forEach(id => {
+    ["hePinBrandName", "heDelBrandName", "heEditBrandName"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = `${l1}<br>${l2}`;
     });
 }
 
-function requestHeDeleteWithConfirm(deleteCallback) {
-    hePendingDeleteAction = deleteCallback;
+function requestHeActionWithConfirm(callback, mode) {
+    hePendingDeleteAction = callback;
+    heConfirmMode = (mode === "edit") ? "edit" : "delete";
     syncHeModalBranding();
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const tEl = document.getElementById("heDelConfirmTitle");
     const mEl = document.getElementById("heDelConfirmMsg");
     const yEl = document.getElementById("heDelYesBtn");
     const nEl = document.getElementById("heDelNoBtn");
-    if (tEl) tEl.textContent = isBN ? "ডিলিট নিশ্চিত করুন" : "Confirm Delete";
-    if (mEl) mEl.textContent = isBN ? "আপনি কি এটি ডিলিট করতে চাচ্ছেন?" : "Are you sure you want to delete this item?";
+    if (heConfirmMode === "edit") {
+        if (tEl) tEl.textContent = isBN ? "পরিবর্তন নিশ্চিত করুন" : "Confirm Edit";
+        if (mEl) mEl.textContent = isBN ? "আপনি কি এই পরিবর্তনটি সেভ করতে চাচ্ছেন?" : "Are you sure you want to save these changes?";
+        if (yEl) yEl.classList.add("confirm-save");
+    } else {
+        if (tEl) tEl.textContent = isBN ? "ডিলিট নিশ্চিত করুন" : "Confirm Delete";
+        if (mEl) mEl.textContent = isBN ? "আপনি কি এটি ডিলিট করতে চাচ্ছেন?" : "Are you sure you want to delete this item?";
+        if (yEl) yEl.classList.remove("confirm-save");
+    }
     if (yEl) yEl.textContent = isBN ? "হ্যাঁ" : "Yes";
     if (nEl) nEl.textContent = isBN ? "না" : "No";
     const modal = document.getElementById("heDeleteConfirmModal");
     if (modal) modal.classList.add("active");
+}
+
+function requestHeDeleteWithConfirm(deleteCallback) {
+    requestHeActionWithConfirm(deleteCallback, "delete");
 }
 
 function closeHeDeleteConfirmModal() {
@@ -10631,29 +10722,38 @@ function closeHeDeleteConfirmModal() {
 
 function proceedHeDeleteToPin() {
     closeHeDeleteConfirmModal();
-    openHePinModal("delete");
+    openHePinModal(heConfirmMode === "edit" ? "edit" : "delete");
 }
 
 function openHePinModal(purpose) {
-    hePinPurpose = (purpose === "delete") ? "delete" : "login";
+    hePinPurpose = (purpose === "delete" || purpose === "edit") ? purpose : "login";
     if (hePinPurpose === "login" && typeof toggleMenu === "function") {
         const dd = document.getElementById("dropdown");
         if (dd && dd.classList.contains("active")) toggleMenu();
     }
-    applyHeAdminLanguageUI();
     syncHeModalBranding();
+    const t = getHeAdminLang();
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const titleEl = document.getElementById("hePinTitle");
     const subEl = document.getElementById("hePinSub");
     const btnEl = document.getElementById("heUnlockBtn");
+    const inp = document.getElementById("heLoginPinInput");
+    if (inp) inp.placeholder = t.pinPlaceholder;
     if (hePinPurpose === "delete") {
         if (titleEl) titleEl.textContent = isBN ? "ডিলিট ভেরিফিকেশন" : "Delete Verification";
         if (subEl) subEl.textContent = isBN ? "ডিলিট সম্পন্ন করতে আপনার অ্যাডমিন পিন দিন" : "Enter your Admin PIN to confirm deletion";
         if (btnEl) btnEl.textContent = isBN ? "নিশ্চিত ও ডিলিট করুন" : "Verify & Delete";
+    } else if (hePinPurpose === "edit") {
+        if (titleEl) titleEl.textContent = isBN ? "এডিট ভেরিফিকেশন" : "Edit Verification";
+        if (subEl) subEl.textContent = isBN ? "পরিবর্তন সেভ করতে আপনার অ্যাডমিন পিন দিন" : "Enter your Admin PIN to save changes";
+        if (btnEl) btnEl.textContent = isBN ? "নিশ্চিত ও সেভ করুন" : "Verify & Save";
+    } else {
+        if (titleEl) titleEl.textContent = t.pinTitle;
+        if (subEl) subEl.textContent = t.pinSub;
+        if (btnEl) btnEl.textContent = t.unlockBtn;
     }
     const modal = document.getElementById("hePinModal");
     const wasActive = modal && modal.classList.contains("active");
-    const inp = document.getElementById("heLoginPinInput");
     const err = document.getElementById("hePinErrorMsg");
     if (inp) { inp.value = ""; inp.type = "password"; }
     if (err) err.textContent = "";
@@ -10664,7 +10764,7 @@ function openHePinModal(purpose) {
     const isLocked = refreshHeLockoutUI();
     clearInterval(heLockoutTimerInterval);
     heLockoutTimerInterval = setInterval(refreshHeLockoutUI, 1000);
-    if (!isLocked) setTimeout(() => { if (inp) inp.focus(); }, 150);
+    if (!isLocked) setTimeout(() => { if (inp) inp.focus(); }, 60);
 }
 
 function closeHePinModal() {
@@ -10674,7 +10774,7 @@ function closeHePinModal() {
     if (inp) inp.value = "";
     if (modal) modal.classList.remove("active");
     clearInterval(heLockoutTimerInterval);
-    if (hePinPurpose === "delete") hePendingDeleteAction = null;
+    if (hePinPurpose === "delete" || hePinPurpose === "edit") hePendingDeleteAction = null;
     hePinPurpose = "login";
     if (wasActive && typeof popHeHistoryIfManual === "function") {
         popHeHistoryIfManual();
@@ -10692,7 +10792,7 @@ async function verifyHeAdminPin() {
 
     if (entered === activePin) {
         saveHeLockoutState({ wrongAttempts: 0, lockLevel: 0, lockUntil: 0 });
-        if (hePinPurpose === "delete" && typeof hePendingDeleteAction === "function") {
+        if ((hePinPurpose === "delete" || hePinPurpose === "edit") && typeof hePendingDeleteAction === "function") {
             const action = hePendingDeleteAction;
             hePendingDeleteAction = null;
             hePinPurpose = "login";
@@ -10832,32 +10932,215 @@ function toggleHePreview(type) {
     if (btn) btn.classList.toggle("active", willOpen);
     if (willOpen) renderHePreviewGrid(type);
 }
+function openHeEditModal(type, idx) {
+    heCurrentEditTarget = { type, idx };
+    syncHeModalBranding();
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const titleEl = document.getElementById("heEditModalTitle");
+    const subEl = document.getElementById("heEditModalSub");
+    const thumbLbl = document.getElementById("heEditThumbLabel");
+    const titleLbl = document.getElementById("heEditTitleLabel");
+    const codeLbl = document.getElementById("heEditCodeLabel");
+    const thumbInp = document.getElementById("heEditThumbInput");
+    const titleInp = document.getElementById("heEditTitleInput");
+    const codeInp = document.getElementById("heEditCodeInput");
+    const songWrap = document.getElementById("heEditSongRangeWrap");
+    const startInp = document.getElementById("heEditSongStart");
+    const endInp = document.getElementById("heEditSongEnd");
+    const newWrap = document.getElementById("heEditNewWrap");
+    const newInp = document.getElementById("heEditNewInput");
+    const cancelBtn = document.getElementById("heEditCancelBtn");
+    const saveBtn = document.getElementById("heEditSaveBtn");
+
+    if (cancelBtn) cancelBtn.textContent = isBN ? "বাতিল" : "Cancel";
+    if (saveBtn) saveBtn.textContent = isBN ? "সেভ করুন" : "Save";
+    if (songWrap) songWrap.style.display = "none";
+    if (newWrap) newWrap.style.display = "none";
+
+    if (type === "shorts") {
+        const it = originalFeedData[idx];
+        if (!it) return;
+        if (titleEl) titleEl.textContent = isBN ? "শর্টস ভিডিও এডিট" : "Edit Short Video";
+        if (subEl) subEl.textContent = isBN ? "থাম্বনেল, ক্যাপশন বা Facebook Embed পরিবর্তন করুন" : "Update thumbnail, caption or Facebook embed";
+        if (thumbLbl) thumbLbl.textContent = isBN ? "থাম্বনেল ছবি লিংক" : "Thumbnail URL";
+        if (titleLbl) titleLbl.textContent = isBN ? "টাইটেল / ক্যাপশন" : "Title / Caption";
+        if (codeLbl) codeLbl.textContent = isBN ? "Facebook Embed কোড" : "Facebook Embed Code";
+        if (thumbInp) thumbInp.value = it.thumb || "";
+        if (titleInp) titleInp.value = it.title || "";
+        if (codeInp) codeInp.value = it.fbEmbed || "";
+        if (newWrap && newInp) { newWrap.style.display = "flex"; newInp.checked = !!it.isNew; }
+    } else if (type === "fullEp") {
+        const it = welcomeVideoData[idx];
+        if (!it) return;
+        if (titleEl) titleEl.textContent = isBN ? "ফুল এপিসোড এডিট" : "Edit Full Episode";
+        if (subEl) subEl.textContent = isBN ? "থাম্বনেল, ক্যাপশন বা Facebook Embed পরিবর্তন করুন" : "Update thumbnail, caption or Facebook embed";
+        if (thumbLbl) thumbLbl.textContent = isBN ? "থাম্বনেল ছবি লিংক" : "Thumbnail URL";
+        if (titleLbl) titleLbl.textContent = isBN ? "টাইটেল / ক্যাপশন" : "Title / Caption";
+        if (codeLbl) codeLbl.textContent = isBN ? "Facebook Embed কোড" : "Facebook Embed Code";
+        if (thumbInp) thumbInp.value = it.thumb || "";
+        if (titleInp) titleInp.value = it.title || "";
+        if (codeInp) codeInp.value = it.fbEmbed || "";
+        if (newWrap && newInp) { newWrap.style.display = "flex"; newInp.checked = !!it.isNew; }
+    } else if (type === "baahubali") {
+        const it = baahubaliFbShortsList[idx];
+        if (!it) return;
+        if (titleEl) titleEl.textContent = isBN ? "বাহুবলী শর্টস এডিট" : "Edit Baahubali Short";
+        if (subEl) subEl.textContent = isBN ? "থাম্বনেল, ক্যাপশন বা Facebook Embed পরিবর্তন করুন" : "Update thumbnail, caption or Facebook embed";
+        if (thumbLbl) thumbLbl.textContent = isBN ? "থাম্বনেল ছবি লিংক" : "Thumbnail URL";
+        if (titleLbl) titleLbl.textContent = isBN ? "ক্যাপশন" : "Caption";
+        if (codeLbl) codeLbl.textContent = isBN ? "Facebook Embed কোড" : "Facebook Embed Code";
+        if (thumbInp) thumbInp.value = it.thumb || "";
+        if (titleInp) titleInp.value = it.caption || "";
+        if (codeInp) codeInp.value = it.embedCode || "";
+    } else if (type === "gallery") {
+        const it = window.galleryItems[idx];
+        if (!it) return;
+        if (titleEl) titleEl.textContent = isBN ? "গ্যালারির ছবি ও গান এডিট" : "Edit Gallery Photo & Song";
+        if (subEl) subEl.textContent = isBN ? "ছবি, ক্যাপশন, গানের লিংক ও সময় পরিবর্তন করুন" : "Update photo, caption, song link & time range";
+        if (thumbLbl) thumbLbl.textContent = isBN ? "ছবির লিংক" : "Photo URL";
+        if (titleLbl) titleLbl.textContent = isBN ? "ক্যাপশন" : "Caption";
+        if (codeLbl) codeLbl.textContent = isBN ? "গানের YouTube লিংক / ID" : "Song YouTube Link / ID";
+        if (thumbInp) thumbInp.value = it.img || "";
+        if (titleInp) titleInp.value = it.cap || "";
+        if (codeInp) codeInp.value = it.ytId || "";
+        if (songWrap && startInp && endInp) {
+            songWrap.style.display = "grid";
+            startInp.value = Number(it.start) || 0;
+            endInp.value = Number(it.end) || 0;
+        }
+    }
+
+    const modal = document.getElementById("heEditItemModal");
+    if (modal) modal.classList.add("active");
+}
+
+function closeHeEditModal() {
+    const modal = document.getElementById("heEditItemModal");
+    if (modal) modal.classList.remove("active");
+}
+
+function submitHeEditModal() {
+    if (!heCurrentEditTarget) return;
+    const { type, idx } = heCurrentEditTarget;
+    const thumbVal = (document.getElementById("heEditThumbInput")?.value || "").trim();
+    const titleVal = (document.getElementById("heEditTitleInput")?.value || "").trim();
+    const codeVal = (document.getElementById("heEditCodeInput")?.value || "").trim();
+    const startVal = Number(document.getElementById("heEditSongStart")?.value) || 0;
+    const endVal = Number(document.getElementById("heEditSongEnd")?.value) || 0;
+    const isNewVal = !!document.getElementById("heEditNewInput")?.checked;
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+
+    closeHeEditModal();
+    requestHeActionWithConfirm(async () => {
+        if (type === "shorts") {
+            const item = originalFeedData[idx];
+            if (!item) return;
+            const patch = {
+                thumb: thumbVal || item.thumb,
+                title: titleVal || item.title,
+                fbEmbed: codeVal || item.fbEmbed || "",
+                isNew: isNewVal
+            };
+            if (typeof item._addedIdx === "number" && heLiveConfig.addedShorts[item._addedIdx]) {
+                Object.assign(heLiveConfig.addedShorts[item._addedIdx], patch);
+            } else {
+                const key = item._baseKey || getHeShortKey(item);
+                if (!heLiveConfig.editedShorts) heLiveConfig.editedShorts = {};
+                heLiveConfig.editedShorts[key] = patch;
+            }
+        } else if (type === "fullEp") {
+            const item = welcomeVideoData[idx];
+            if (!item) return;
+            const patch = {
+                thumb: thumbVal || item.thumb || "",
+                title: titleVal,
+                fbEmbed: codeVal || item.fbEmbed || "",
+                type: (codeVal || item.fbEmbed) ? "facebook" : item.type,
+                isNew: isNewVal
+            };
+            if (typeof item._addedIdx === "number" && heLiveConfig.addedFullEpisodes[item._addedIdx]) {
+                Object.assign(heLiveConfig.addedFullEpisodes[item._addedIdx], patch);
+            } else {
+                if (!heLiveConfig.editedFullEpisodes) heLiveConfig.editedFullEpisodes = {};
+                heLiveConfig.editedFullEpisodes[item.id] = patch;
+                if (!heLiveConfig.fullEpNewOverrides) heLiveConfig.fullEpNewOverrides = {};
+                heLiveConfig.fullEpNewOverrides[item.id] = isNewVal;
+            }
+        } else if (type === "baahubali") {
+            const item = baahubaliFbShortsList[idx];
+            if (!item) return;
+            const patch = {
+                thumb: thumbVal || item.thumb,
+                caption: titleVal || item.caption,
+                embedCode: codeVal || item.embedCode || ""
+            };
+            if (typeof item._addedIdx === "number" && heLiveConfig.addedBaahubaliShorts[item._addedIdx]) {
+                Object.assign(heLiveConfig.addedBaahubaliShorts[item._addedIdx], patch);
+            } else {
+                const key = item._baseKey || getHeBhKey(item);
+                if (!heLiveConfig.editedBaahubaliShorts) heLiveConfig.editedBaahubaliShorts = {};
+                heLiveConfig.editedBaahubaliShorts[key] = patch;
+            }
+        } else if (type === "gallery") {
+            const item = window.galleryItems[idx];
+            if (!item) return;
+            const parsedYt = (typeof extractYtIdSmart === "function" && codeVal) ? (extractYtIdSmart(codeVal) || codeVal) : codeVal;
+            const patch = {
+                img: thumbVal || item.img,
+                cap: titleVal,
+                ytId: parsedYt,
+                start: startVal,
+                end: endVal
+            };
+            if (typeof item._addedIdx === "number" && heLiveConfig.addedPhotos[item._addedIdx]) {
+                Object.assign(heLiveConfig.addedPhotos[item._addedIdx], patch);
+            } else {
+                const key = item._baseKey || getHePhotoKey(item);
+                if (!heLiveConfig.editedPhotos) heLiveConfig.editedPhotos = {};
+                heLiveConfig.editedPhotos[key] = patch;
+            }
+        }
+        applyHeLiveConfigToSite(heLiveConfig);
+        populateAdminControls();
+        refreshOpenHePreviews();
+        const ok = await saveHeLiveConfig();
+        showHeAdminFeedback(ok ? (isBN ? "✅ পরিবর্তন সফলভাবে সেভ হয়েছে!" : "✅ Changes saved successfully!") : getHeAdminLang().syncFail, ok);
+    }, "edit");
+}
+
+function admEditShortVideo(idx) { openHeEditModal("shorts", idx); }
+function admEditFullEpisode(idx) { openHeEditModal("fullEp", idx); }
+function admEditBaahubaliShort(idx) { openHeEditModal("baahubali", idx); }
+function admEditGalleryPhoto(idx) { openHeEditModal("gallery", idx); }
 
 function renderHePreviewGrid(type) {
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const boxMap = { shorts: "hePreviewShorts", fullEp: "hePreviewFullEp", baahubali: "hePreviewBaahubali", gallery: "hePreviewGallery" };
     const box = document.getElementById(boxMap[type]);
     if (!box) return;
-let items = [];
+    let items = [];
     if (type === "shorts" && typeof originalFeedData !== "undefined") {
-        items = originalFeedData.map((s, idx) => ({ thumb: s.thumb, label: s.title || (s.fbEmbed ? "Facebook Short" : s.ytId), fn: `admDeleteShortVideo(${idx})` }));
+        items = originalFeedData.map((s, idx) => ({ thumb: s.thumb, label: s.title || (s.fbEmbed ? "Facebook Short" : s.ytId), editFn: `admEditShortVideo(${idx})`, delFn: `admDeleteShortVideo(${idx})` }));
     } else if (type === "fullEp" && typeof welcomeVideoData !== "undefined") {
         items = welcomeVideoData.map((v, idx) => ({
             thumb: (typeof getWelcomeThumb === "function") ? getWelcomeThumb(v) : (v.thumb || ""),
             label: `#${idx + 1} — ${v.title ? v.title.substring(0, 20) : ((v.type === "facebook" || v.fbEmbed) ? "Facebook Video" : v.id)}`,
-            fn: `admDeleteFullEpisode(${idx})`
+            editFn: `admEditFullEpisode(${idx})`,
+            delFn: `admDeleteFullEpisode(${idx})`
         }));
     } else if (type === "baahubali" && typeof baahubaliFbShortsList !== "undefined") {
-        items = baahubaliFbShortsList.map((b, idx) => ({ thumb: b.thumb, label: b.caption || `Part ${idx + 1}`, fn: `admDeleteBaahubaliShort(${idx})` }));
+        items = baahubaliFbShortsList.map((b, idx) => ({ thumb: b.thumb, label: b.caption || `Part ${idx + 1}`, editFn: `admEditBaahubaliShort(${idx})`, delFn: `admDeleteBaahubaliShort(${idx})` }));
     } else if (type === "gallery" && window.galleryItems) {
-        items = window.galleryItems.map((p, idx) => ({ thumb: p.img, label: p.cap || `Photo #${idx + 1}`, fn: `admDeleteGalleryPhoto(${idx})` }));
+        items = window.galleryItems.map((p, idx) => ({ thumb: p.img, label: p.cap || `Photo #${idx + 1}`, editFn: `admEditGalleryPhoto(${idx})`, delFn: `admDeleteGalleryPhoto(${idx})` }));
     }
 
     const countTxt = isBN ? `মোট ${items.length}টি আইটেম` : `Total ${items.length} items`;
+    const editTitle = isBN ? "এডিট করুন" : "Edit";
     const delTitle = isBN ? "ডিলিট করুন" : "Delete";
     const cardsHtml = items.map(it => `
         <div class="he-preview-item">
-            <button type="button" class="he-preview-del-btn" onclick="${it.fn}; event.stopPropagation();" title="${delTitle}">🗑️</button>
+            <button type="button" class="he-preview-edit-btn" onclick="${it.editFn}; event.stopPropagation();" title="${editTitle}">✏️</button>
+            <button type="button" class="he-preview-del-btn" onclick="${it.delFn}; event.stopPropagation();" title="${delTitle}">🗑️</button>
             <img src="${it.thumb}" alt="Preview" loading="lazy">
             <div class="he-preview-cap" title="${(it.label || "").replace(/"/g, '&quot;')}">${it.label || ""}</div>
         </div>
@@ -10865,7 +11148,6 @@ let items = [];
 
     box.innerHTML = `<div class="he-preview-count">${countTxt}</div><div class="he-preview-grid">${cardsHtml}</div>`;
 }
-
 function refreshOpenHePreviews() {
     if (document.getElementById("hePreviewShorts")?.classList.contains("open")) renderHePreviewGrid("shorts");
     if (document.getElementById("hePreviewFullEp")?.classList.contains("open")) renderHePreviewGrid("fullEp");
@@ -10877,11 +11159,12 @@ function admDeleteShortVideo(idx) {
     if (!item) return;
     requestHeDeleteWithConfirm(async () => {
         const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
-        const key = getHeShortKey(item);
-        heLiveConfig.addedShorts = (heLiveConfig.addedShorts || []).filter(s => getHeShortKey(s) !== key);
-        if (!heLiveConfig.deletedShorts) heLiveConfig.deletedShorts = [];
-        if (HE_BASE_SHORTS.some(s => getHeShortKey(s) === key) && !heLiveConfig.deletedShorts.includes(key)) {
-            heLiveConfig.deletedShorts.push(key);
+        if (typeof item._addedIdx === "number") {
+            heLiveConfig.addedShorts.splice(item._addedIdx, 1);
+        } else {
+            const key = item._baseKey || getHeShortKey(item);
+            if (!heLiveConfig.deletedShorts) heLiveConfig.deletedShorts = [];
+            if (!heLiveConfig.deletedShorts.includes(key)) heLiveConfig.deletedShorts.push(key);
         }
         applyHeLiveConfigToSite(heLiveConfig);
         populateAdminControls();
@@ -10890,7 +11173,6 @@ function admDeleteShortVideo(idx) {
         showHeAdminFeedback(ok ? (isBN ? "✅ শর্টস ভিডিও ডিলিট হয়েছে!" : "✅ Short video deleted!") : getHeAdminLang().syncFail, ok);
     });
 }
-
 function admDeleteFullEpisode(idx) {
     const item = welcomeVideoData[idx];
     if (!item) return;
@@ -10914,11 +11196,12 @@ function admDeleteBaahubaliShort(idx) {
     if (!item) return;
     requestHeDeleteWithConfirm(async () => {
         const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
-        const key = getHeBhKey(item);
-        heLiveConfig.addedBaahubaliShorts = (heLiveConfig.addedBaahubaliShorts || []).filter(b => getHeBhKey(b) !== key);
-        if (!heLiveConfig.deletedBaahubaliShorts) heLiveConfig.deletedBaahubaliShorts = [];
-        if (HE_BASE_BH_SHORTS.some(b => getHeBhKey(b) === key) && !heLiveConfig.deletedBaahubaliShorts.includes(key)) {
-            heLiveConfig.deletedBaahubaliShorts.push(key);
+        if (typeof item._addedIdx === "number") {
+            heLiveConfig.addedBaahubaliShorts.splice(item._addedIdx, 1);
+        } else {
+            const key = item._baseKey || getHeBhKey(item);
+            if (!heLiveConfig.deletedBaahubaliShorts) heLiveConfig.deletedBaahubaliShorts = [];
+            if (!heLiveConfig.deletedBaahubaliShorts.includes(key)) heLiveConfig.deletedBaahubaliShorts.push(key);
         }
         applyHeLiveConfigToSite(heLiveConfig);
         refreshOpenHePreviews();
@@ -10938,17 +11221,17 @@ function admDeleteBaahubaliFullEp() {
         showHeAdminFeedback(ok ? (isBN ? "✅ বাহুবলী ফুল এপিসোড ডিলিট হয়েছে!" : "✅ Baahubali Full Episode deleted!") : getHeAdminLang().syncFail, ok);
     });
 }
-
 function admDeleteGalleryPhoto(idx) {
     const item = window.galleryItems[idx];
     if (!item) return;
     requestHeDeleteWithConfirm(async () => {
         const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
-        const key = getHePhotoKey(item);
-        heLiveConfig.addedPhotos = (heLiveConfig.addedPhotos || []).filter(p => getHePhotoKey(p) !== key);
-        if (!heLiveConfig.deletedPhotos) heLiveConfig.deletedPhotos = [];
-        if (HE_BASE_GALLERY.some(p => getHePhotoKey(p) === key) && !heLiveConfig.deletedPhotos.includes(key)) {
-            heLiveConfig.deletedPhotos.push(key);
+        if (typeof item._addedIdx === "number") {
+            heLiveConfig.addedPhotos.splice(item._addedIdx, 1);
+        } else {
+            const key = item._baseKey || getHePhotoKey(item);
+            if (!heLiveConfig.deletedPhotos) heLiveConfig.deletedPhotos = [];
+            if (!heLiveConfig.deletedPhotos.includes(key)) heLiveConfig.deletedPhotos.push(key);
         }
         applyHeLiveConfigToSite(heLiveConfig);
         refreshOpenHePreviews();
@@ -10972,15 +11255,20 @@ function applyHeLiveConfigToSite(cfg) {
         const cov = document.querySelector(".bottom-cover-photo-wrap img");
         if (cov) cov.src = cfg.coverUrl;
     }
-
-    if (typeof originalFeedData !== "undefined") {
+if (typeof originalFeedData !== "undefined") {
         const delShorts = new Set(cfg.deletedShorts || []);
-        const rebuiltShorts = HE_BASE_SHORTS.filter(s => !delShorts.has(getHeShortKey(s))).map(s => Object.assign({}, s));
+        const edShorts = (cfg.editedShorts && typeof cfg.editedShorts === "object") ? cfg.editedShorts : {};
+        const rebuiltShorts = HE_BASE_SHORTS.filter(s => !delShorts.has(getHeShortKey(s))).map(s => {
+            const k = getHeShortKey(s);
+            const obj = Object.assign({}, s, { _baseKey: k });
+            if (edShorts[k]) Object.assign(obj, edShorts[k]);
+            return obj;
+        });
         if (Array.isArray(cfg.addedShorts)) {
-            cfg.addedShorts.forEach(s => {
+            cfg.addedShorts.forEach((s, aIdx) => {
                 if (!delShorts.has(getHeShortKey(s)) && !rebuiltShorts.some(x => getHeShortKey(x) === getHeShortKey(s))) {
                     const pos = Math.max(0, Math.min(rebuiltShorts.length, Number(s.pos) || 0));
-                    rebuiltShorts.splice(pos, 0, { thumb: s.thumb, title: s.title, fbEmbed: s.fbEmbed || "", ytId: s.ytId || "", isNew: !!s.isNew });
+                    rebuiltShorts.splice(pos, 0, { thumb: s.thumb, title: s.title, fbEmbed: s.fbEmbed || "", ytId: s.ytId || "", isNew: !!s.isNew, _addedIdx: aIdx });
                 }
             });
         }
@@ -10995,7 +11283,12 @@ function applyHeLiveConfigToSite(cfg) {
 
     if (typeof welcomeVideoData !== "undefined") {
         const delFull = new Set(cfg.deletedFullEpisodes || []);
-        const rebuiltFull = HE_BASE_FULL_EPS.filter(v => !delFull.has(v.id)).map(v => Object.assign({}, v));
+        const edFull = (cfg.editedFullEpisodes && typeof cfg.editedFullEpisodes === "object") ? cfg.editedFullEpisodes : {};
+        const rebuiltFull = HE_BASE_FULL_EPS.filter(v => !delFull.has(v.id)).map(v => {
+            const obj = Object.assign({}, v);
+            if (edFull[v.id]) Object.assign(obj, edFull[v.id]);
+            return obj;
+        });
         if (Array.isArray(cfg.addedFullEpisodes)) {
             for (let i = cfg.addedFullEpisodes.length - 1; i >= 0; i--) {
                 const ep = cfg.addedFullEpisodes[i];
@@ -11006,7 +11299,8 @@ function applyHeLiveConfigToSite(cfg) {
                         fbEmbed: ep.fbEmbed || "",
                         thumb: ep.thumb || "",
                         title: ep.title || "",
-                        isNew: !!ep.isNew
+                        isNew: !!ep.isNew,
+                        _addedIdx: i
                     });
                 }
             }
@@ -11025,11 +11319,17 @@ function applyHeLiveConfigToSite(cfg) {
 
     if (typeof baahubaliFbShortsList !== "undefined") {
         const delBh = new Set(cfg.deletedBaahubaliShorts || []);
-        const rebuiltBh = HE_BASE_BH_SHORTS.filter(b => !delBh.has(getHeBhKey(b))).map(b => Object.assign({}, b));
+        const edBh = (cfg.editedBaahubaliShorts && typeof cfg.editedBaahubaliShorts === "object") ? cfg.editedBaahubaliShorts : {};
+        const rebuiltBh = HE_BASE_BH_SHORTS.filter(b => !delBh.has(getHeBhKey(b))).map(b => {
+            const k = getHeBhKey(b);
+            const obj = Object.assign({}, b, { _baseKey: k });
+            if (edBh[k]) Object.assign(obj, edBh[k]);
+            return obj;
+        });
         if (Array.isArray(cfg.addedBaahubaliShorts)) {
-            cfg.addedBaahubaliShorts.forEach(b => {
+            cfg.addedBaahubaliShorts.forEach((b, aIdx) => {
                 if (!delBh.has(getHeBhKey(b)) && !rebuiltBh.some(x => getHeBhKey(x) === getHeBhKey(b))) {
-                    rebuiltBh.push({ embedCode: b.embedCode, thumb: b.thumb, caption: b.caption });
+                    rebuiltBh.push({ embedCode: b.embedCode, thumb: b.thumb, caption: b.caption, _addedIdx: aIdx });
                 }
             });
         }
@@ -11045,12 +11345,18 @@ function applyHeLiveConfigToSite(cfg) {
 
     if (window.galleryItems) {
         const delPhotos = new Set(cfg.deletedPhotos || []);
-        const rebuiltPhotos = HE_BASE_GALLERY.filter(p => !delPhotos.has(getHePhotoKey(p))).map(p => Object.assign({}, p));
+        const edPhotos = (cfg.editedPhotos && typeof cfg.editedPhotos === "object") ? cfg.editedPhotos : {};
+        const rebuiltPhotos = HE_BASE_GALLERY.filter(p => !delPhotos.has(getHePhotoKey(p))).map(p => {
+            const k = getHePhotoKey(p);
+            const obj = Object.assign({}, p, { _baseKey: k });
+            if (edPhotos[k]) Object.assign(obj, edPhotos[k]);
+            return obj;
+        });
         if (Array.isArray(cfg.addedPhotos)) {
             for (let i = cfg.addedPhotos.length - 1; i >= 0; i--) {
                 const p = cfg.addedPhotos[i];
                 if (!delPhotos.has(getHePhotoKey(p)) && !rebuiltPhotos.some(x => getHePhotoKey(x) === getHePhotoKey(p))) {
-                    rebuiltPhotos.unshift(p);
+                    rebuiltPhotos.unshift(Object.assign({}, p, { _addedIdx: i }));
                 }
             }
         }
@@ -11058,7 +11364,6 @@ function applyHeLiveConfigToSite(cfg) {
         window.galleryItems.push(...rebuiltPhotos);
         rerenderMainGalleryDom();
     }
-
     applyHeFontsToSite();
     refreshOpenHePreviews();
 }
@@ -11072,14 +11377,18 @@ function normalizeHeConfig(raw) {
         coverUrl: r.coverUrl || "",
         addedShorts: Array.isArray(r.addedShorts) ? r.addedShorts : [],
         deletedShorts: Array.isArray(r.deletedShorts) ? r.deletedShorts : [],
+        editedShorts: (r.editedShorts && typeof r.editedShorts === "object") ? r.editedShorts : {},
         addedFullEpisodes: Array.isArray(r.addedFullEpisodes) ? r.addedFullEpisodes : [],
         deletedFullEpisodes: Array.isArray(r.deletedFullEpisodes) ? r.deletedFullEpisodes : [],
+        editedFullEpisodes: (r.editedFullEpisodes && typeof r.editedFullEpisodes === "object") ? r.editedFullEpisodes : {},
         fullEpNewOverrides: (r.fullEpNewOverrides && typeof r.fullEpNewOverrides === "object") ? r.fullEpNewOverrides : {},
         addedBaahubaliShorts: Array.isArray(r.addedBaahubaliShorts) ? r.addedBaahubaliShorts : [],
         deletedBaahubaliShorts: Array.isArray(r.deletedBaahubaliShorts) ? r.deletedBaahubaliShorts : [],
+        editedBaahubaliShorts: (r.editedBaahubaliShorts && typeof r.editedBaahubaliShorts === "object") ? r.editedBaahubaliShorts : {},
         baahubaliFullEmbed: typeof r.baahubaliFullEmbed === "string" ? r.baahubaliFullEmbed : "",
         addedPhotos: Array.isArray(r.addedPhotos) ? r.addedPhotos : [],
         deletedPhotos: Array.isArray(r.deletedPhotos) ? r.deletedPhotos : [],
+        editedPhotos: (r.editedPhotos && typeof r.editedPhotos === "object") ? r.editedPhotos : {},
         fonts: {
             EN: (r.fonts && r.fonts.EN && typeof r.fonts.EN === "object") ? r.fonts.EN : {},
             BN: (r.fonts && r.fonts.BN && typeof r.fonts.BN === "object") ? r.fonts.BN : {}
