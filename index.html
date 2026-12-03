@@ -2417,6 +2417,19 @@ bottom: -9px;
     border: none;
     display: block;
 }
+.welcome-iframe-holder .fb-video,
+.welcome-iframe-holder .fb-video span {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+.welcome-iframe-holder .fb-video iframe {
+    width: 100% !important;
+    height: 100% !important;
+    position: relative !important;
+}
 .popup-resize-handle {
     display: none;
     position: absolute;
@@ -6821,25 +6834,27 @@ function openWelcomeVideoModal(index) {
     content.classList.remove('fullscreen-mode');
     resetWelcomePopupInlineStyles(content);
     updateWelcomeModalTooltips();
+modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
 
     const isFb = !!(video.fbEmbed || video.type === 'facebook');
     const fbHref = isFb && (typeof extractFbVideoHref === 'function') ? extractFbVideoHref(video.fbEmbed || video.id || '') : '';
     if (isFb && fbHref && window.FB && window.FB.XFBML) {
         ensureWelcomeFbBinding();
-        holder.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><div class="fb-video" id="welcomeActiveFbVideoPlayer" data-href="${fbHref}" data-width="auto" data-autoplay="true" data-allowfullscreen="true" data-show-text="false" data-lazy="false"></div></div>`;
-        try {
-            window.FB.XFBML.parse(holder);
-        } catch(e) {
-            holder.innerHTML = `<iframe src="${embedUrl}" title="Full Episode Video" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; webkit-fullscreen; mozfullscreen" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
-        }
+        const modalWidth = holder.clientWidth > 200 ? holder.clientWidth : (content.clientWidth > 200 ? content.clientWidth : 640);
+        holder.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><div class="fb-video" id="welcomeActiveFbVideoPlayer" data-href="${fbHref}" data-width="${modalWidth}" data-autoplay="true" data-allowfullscreen="true" data-show-text="false" data-lazy="false"></div></div>`;
+        requestAnimationFrame(() => {
+            try {
+                window.FB.XFBML.parse(holder);
+            } catch(e) {
+                holder.innerHTML = `<iframe src="${embedUrl}" title="Full Episode Video" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; webkit-fullscreen; mozfullscreen" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
+            }
+        });
     } else {
         holder.innerHTML = `<iframe src="${embedUrl}" title="Full Episode Video" frameborder="0"
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; webkit-fullscreen; mozfullscreen"
             allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
     }
-
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
     if (typeof SOUNDS !== 'undefined' && SOUNDS.imageOpen) SOUNDS.imageOpen();
 }
 
@@ -8677,25 +8692,30 @@ function updateAllButtonTooltips() {
 
 // ===== ফোনের ব্যাক বাটন (HISTORY POPSTATE) ও ল্যাপটপের ESC নেভিগেশন =====
 let heHistoryDepth = 0;
+let heLayerStack = [];
 let isClosingFromPopstate = false;
 let ignoreNextPopstate = false;
+let heIgnorePopTimer = null;
 
 function pushHeHistoryLayer(layerName) {
     if (isClosingFromPopstate) return;
-    heHistoryDepth++;
+    heLayerStack.push(layerName);
+    heHistoryDepth = heLayerStack.length;
     try {
         history.pushState({ heLayer: layerName, depth: heHistoryDepth }, '');
     } catch (e) {}
 }
 
 function popHeHistoryIfManual() {
-    if (!isClosingFromPopstate && heHistoryDepth > 0) {
-        heHistoryDepth--;
+    if (!isClosingFromPopstate && heLayerStack.length > 0) {
+        heLayerStack.pop();
+        heHistoryDepth = heLayerStack.length;
         ignoreNextPopstate = true;
+        clearTimeout(heIgnorePopTimer);
+        heIgnorePopTimer = setTimeout(() => { ignoreNextPopstate = false; }, 150);
         try { history.back(); } catch (e) { ignoreNextPopstate = false; }
     }
 }
-
 (function hookExistingFunctions() {
     const _origOpenWelcomeModal = window.openWelcomeVideoModal;
     if (typeof _origOpenWelcomeModal === 'function') {
@@ -8843,19 +8863,24 @@ function handleUniversalBackAction() {
         return true;
     }
     return false;
-}
-
-window.addEventListener('popstate', function(e) {
+}window.addEventListener('popstate', function(e) {
+    clearTimeout(heIgnorePopTimer);
     if (ignoreNextPopstate) {
         ignoreNextPopstate = false;
         return;
     }
-    if (heHistoryDepth > 0) {
+    if (heLayerStack.length > 0) {
+        heLayerStack.pop();
+        heHistoryDepth = heLayerStack.length;
+    } else if (heHistoryDepth > 0) {
         heHistoryDepth--;
     }
     isClosingFromPopstate = true;
-    handleUniversalBackAction();
-    isClosingFromPopstate = false;
+    try {
+        handleUniversalBackAction();
+    } finally {
+        isClosingFromPopstate = false;
+    }
 });
 
 window.addEventListener('keydown', function(e) {
