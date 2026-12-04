@@ -5070,6 +5070,204 @@ body.honey-mode .he-font-tick-btn {
     border-color: #22c55e;
     box-shadow: 0 4px 14px rgba(34, 197, 94, 0.45);
 }
+/* ===== IMGBB DIRECT UPLOAD, PROGRESS & LIVE PREVIEW ===== */
+.he-imgbb-field-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+.he-imgbb-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+.he-imgbb-input-row .he-input {
+    flex: 1;
+    min-width: 0;
+}
+.he-imgbb-upload-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 14px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 193, 7, 0.55);
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    user-select: none;
+}
+.he-imgbb-upload-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.42), transparent);
+    transform: skewX(-22deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+}
+.he-imgbb-upload-btn:hover::before {
+    left: 145%;
+}
+.he-imgbb-upload-btn:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.42);
+    filter: brightness(1.06);
+}
+.he-imgbb-upload-btn:active {
+    transform: scale(0.97);
+}
+.he-imgbb-upload-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+}
+body.dark-mode .he-imgbb-upload-btn {
+    background: linear-gradient(135deg, #06b6d4, #2563eb);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+}
+body.dark-mode .he-imgbb-upload-btn:hover {
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.45);
+}
+.he-imgbb-progress-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+}
+body.dark-mode .he-imgbb-progress-wrap {
+    background: rgba(56, 189, 248, 0.08);
+    border-color: rgba(56, 189, 248, 0.28);
+}
+.he-imgbb-progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.25);
+    overflow: hidden;
+}
+.he-imgbb-progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #fbbf24, #22c55e);
+    transition: width 0.18s ease;
+}
+body.dark-mode .he-imgbb-progress-fill {
+    background: linear-gradient(90deg, #06b6d4, #38bdf8, #22c55e);
+}
+.he-imgbb-progress-text {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #b45309;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+body.dark-mode .he-imgbb-progress-text {
+    color: #7dd3fc;
+}
+.he-imgbb-progress-text.is-done {
+    color: #16a34a !important;
+}
+.he-imgbb-progress-text.is-err {
+    color: #ef4444 !important;
+}
+.he-imgbb-preview-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    height: 115px;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1.5px solid rgba(245, 158, 11, 0.4);
+    background: rgba(15, 23, 42, 0.06);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+body.dark-mode .he-imgbb-preview-wrap {
+    border-color: rgba(56, 189, 248, 0.4);
+    background: rgba(15, 23, 42, 0.55);
+}
+.he-imgbb-preview-wrap:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+.he-imgbb-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+    pointer-events: none;
+    user-select: none;
+}
+.he-imgbb-preview-wrap:hover .he-imgbb-preview-img {
+    transform: scale(1.05);
+}
+.he-imgbb-preview-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent 55%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 7px 9px;
+    opacity: 0.9;
+    transition: opacity 0.25s ease;
+}
+.he-imgbb-preview-wrap:hover .he-imgbb-preview-overlay {
+    opacity: 1;
+}
+.he-imgbb-preview-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(6px);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.he-imgbb-preview-clear {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(239, 68, 68, 0.85);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+.he-imgbb-preview-clear:hover {
+    transform: scale(1.12);
+    background: #dc2626;
+}
 </style>
 </head>
 <body class="honey-mode" onclick="resetAllCaptions(event)">
@@ -12627,8 +12825,305 @@ window.addEventListener("pagehide", forceCloseHeSecurityOnLeave);
     document.addEventListener("DOMContentLoaded", () => {
         loadHeLiveConfigOnBoot();
         
-        document.querySelectorAll("#hePinModal button, #heAdminDashboardModal button, #heAdminLockBtn").forEach(btn => {
+document.querySelectorAll("#hePinModal button, #heAdminDashboardModal button, #heAdminLockBtn").forEach(btn => {
             btn.addEventListener("mouseenter", () => { if (typeof SOUNDS !== "undefined" && SOUNDS.hover) SOUNDS.hover(); });
+        });
+    });
+})();
+</script>
+<script>
+(function() {
+    const HE_IMGBB_API_KEY = "7126663db738294a601df2275d84e6a6";
+    const HE_IMGBB_TARGET_IDS = [
+        "admLogoUrl",
+        "admCoverUrl",
+        "admWpSlide1",
+        "admWpSlide2",
+        "admWpSlide3",
+        "admShortThumb",
+        "admFullEpThumb",
+        "admBhThumb",
+        "admPhotoImg",
+        "heEditThumbInput"
+    ];
+
+    function isHeBn() {
+        return (typeof currentLang !== "undefined" && currentLang === "BN");
+    }
+
+    function getHeImgbbTexts() {
+        if (isHeBn()) {
+            return {
+                btnText: "আপলোড",
+                btnTip: "ডিভাইস বা গ্যালারি থেকে ছবি আপলোড করুন",
+                uploading: "আপলোড হচ্ছে",
+                done: "আপলোড সম্পন্ন ✓ (সেভ/আপডেট চাপুন)",
+                errFail: "আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
+                errType: "অনুগ্রহ করে একটি সঠিক ছবি (JPG/PNG/WEBP) সিলেক্ট করুন।",
+                errSize: "ছবির সাইজ ৩২ এমবির কম হতে হবে।",
+                previewBadge: "লাইভ প্রিভিউ",
+                clearTip: "ছবির লিংক মুছুন"
+            };
+        }
+        return {
+            btnText: "Upload",
+            btnTip: "Upload image from your device or gallery",
+            uploading: "Uploading",
+            done: "Uploaded ✓ (Click Update/Save)",
+            errFail: "Upload failed. Please try again.",
+            errType: "Please select a valid image file.",
+            errSize: "Image size must be under 32 MB.",
+            previewBadge: "Live Preview",
+            clearTip: "Clear image URL"
+        };
+    }
+
+    function updateHeImgbbPreview(id) {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        const box = inp.closest(".he-imgbb-field-box");
+        if (!box) return;
+        const prevWrap = box.querySelector(".he-imgbb-preview-wrap");
+        const prevImg = box.querySelector(".he-imgbb-preview-img");
+        if (!prevWrap || !prevImg) return;
+        const val = (inp.value || "").trim();
+        if (val && (/^https?:\/\//i.test(val) || /^data:image\//i.test(val))) {
+            if (prevImg.getAttribute("src") !== val) {
+                prevImg.src = val;
+            }
+            prevWrap.style.display = "block";
+        } else {
+            prevImg.removeAttribute("src");
+            prevWrap.style.display = "none";
+        }
+    }
+
+    function updateHeImgbbLangUI() {
+        const t = getHeImgbbTexts();
+        document.querySelectorAll(".he-imgbb-upload-btn").forEach(btn => {
+            if (!btn.disabled) {
+                const lbl = btn.querySelector(".he-imgbb-btn-lbl");
+                if (lbl) lbl.textContent = t.btnText;
+            }
+            btn.setAttribute("title", t.btnTip);
+        });
+        document.querySelectorAll(".he-imgbb-preview-badge").forEach(el => {
+            el.textContent = t.previewBadge;
+        });
+        document.querySelectorAll(".he-imgbb-preview-clear").forEach(el => {
+            el.setAttribute("title", t.clearTip);
+        });
+    }
+
+    function uploadFileToHeImgbb(file, id) {
+        const t = getHeImgbbTexts();
+        const inp = document.getElementById(id);
+        if (!inp || !file) return;
+
+        if (!file.type || !file.type.startsWith("image/")) {
+            if (typeof showToast === "function") showToast(t.errType, 2800);
+            else alert(t.errType);
+            return;
+        }
+        if (file.size > 32 * 1024 * 1024) {
+            if (typeof showToast === "function") showToast(t.errSize, 3000);
+            else alert(t.errSize);
+            return;
+        }
+
+        const box = inp.closest(".he-imgbb-field-box");
+        const btn = box.querySelector(".he-imgbb-upload-btn");
+        const btnLbl = btn.querySelector(".he-imgbb-btn-lbl");
+        const progWrap = box.querySelector(".he-imgbb-progress-wrap");
+        const progFill = box.querySelector(".he-imgbb-progress-fill");
+        const progText = box.querySelector(".he-imgbb-progress-text");
+
+        btn.disabled = true;
+        if (btnLbl) btnLbl.textContent = "0%";
+        progWrap.style.display = "flex";
+        progFill.style.width = "0%";
+        progText.className = "he-imgbb-progress-text";
+        progText.textContent = t.uploading + "... 0%";
+
+        const formData = new FormData();
+        formData.append("image", file);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "https://api.imgbb.com/1/upload?key=" + encodeURIComponent(HE_IMGBB_API_KEY), true);
+
+        xhr.upload.onprogress = function(ev) {
+            if (ev.lengthComputable) {
+                const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+                progFill.style.width = pct + "%";
+                progText.textContent = t.uploading + "... " + pct + "%";
+                if (btnLbl) btnLbl.textContent = pct + "%";
+            }
+        };
+
+        xhr.onload = function() {
+            btn.disabled = false;
+            if (btnLbl) btnLbl.textContent = getHeImgbbTexts().btnText;
+            try {
+                const res = JSON.parse(xhr.responseText || "{}");
+                if (xhr.status >= 200 && xhr.status < 300 && res.success && res.data && (res.data.url || res.data.display_url)) {
+                    const imgUrl = res.data.url || res.data.display_url;
+                    progFill.style.width = "100%";
+                    progText.className = "he-imgbb-progress-text is-done";
+                    progText.textContent = "100% — " + getHeImgbbTexts().done;
+                    inp.value = imgUrl;
+                    inp.dispatchEvent(new Event("input", { bubbles: true }));
+                    inp.dispatchEvent(new Event("change", { bubbles: true }));
+                    updateHeImgbbPreview(id);
+                    if (typeof SOUNDS !== "undefined" && SOUNDS.click) SOUNDS.click();
+                    setTimeout(() => {
+                        if (progText.classList.contains("is-done")) {
+                            progWrap.style.display = "none";
+                        }
+                    }, 3500);
+                } else {
+                    progText.className = "he-imgbb-progress-text is-err";
+                    progText.textContent = getHeImgbbTexts().errFail;
+                }
+            } catch (err) {
+                progText.className = "he-imgbb-progress-text is-err";
+                progText.textContent = getHeImgbbTexts().errFail;
+            }
+        };
+
+        xhr.onerror = function() {
+            btn.disabled = false;
+            if (btnLbl) btnLbl.textContent = getHeImgbbTexts().btnText;
+            progText.className = "he-imgbb-progress-text is-err";
+            progText.textContent = getHeImgbbTexts().errFail;
+        };
+
+        xhr.send(formData);
+    }
+
+    function initHeImgbbUploadFields() {
+        const t = getHeImgbbTexts();
+        HE_IMGBB_TARGET_IDS.forEach(id => {
+            const inp = document.getElementById(id);
+            if (!inp || inp.dataset.heImgbbInit === "1") return;
+            inp.dataset.heImgbbInit = "1";
+
+            const box = document.createElement("div");
+            box.className = "he-imgbb-field-box";
+
+            const row = document.createElement("div");
+            row.className = "he-imgbb-input-row";
+
+            const fileInp = document.createElement("input");
+            fileInp.type = "file";
+            fileInp.accept = "image/*";
+            fileInp.style.display = "none";
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "he-imgbb-upload-btn";
+            btn.setAttribute("title", t.btnTip);
+            btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i><span class="he-imgbb-btn-lbl">' + t.btnText + '</span>';
+
+            btn.addEventListener("mouseenter", () => {
+                if (typeof SOUNDS !== "undefined" && SOUNDS.hover) SOUNDS.hover();
+            });
+            btn.addEventListener("click", () => {
+                if (typeof SOUNDS !== "undefined" && SOUNDS.click) SOUNDS.click();
+                fileInp.value = "";
+                fileInp.click();
+            });
+            fileInp.addEventListener("change", () => {
+                if (fileInp.files && fileInp.files[0]) {
+                    uploadFileToHeImgbb(fileInp.files[0], id);
+                }
+            });
+
+            const progWrap = document.createElement("div");
+            progWrap.className = "he-imgbb-progress-wrap";
+            progWrap.style.display = "none";
+            progWrap.innerHTML = '<div class="he-imgbb-progress-track"><div class="he-imgbb-progress-fill"></div></div><div class="he-imgbb-progress-text">0%</div>';
+
+            const prevWrap = document.createElement("div");
+            prevWrap.className = "he-imgbb-preview-wrap";
+            prevWrap.style.display = "none";
+
+            const prevImg = document.createElement("img");
+            prevImg.className = "he-imgbb-preview-img";
+            prevImg.alt = "Preview";
+            prevImg.addEventListener("error", () => {
+                prevWrap.style.display = "none";
+            });
+
+            const overlay = document.createElement("div");
+            overlay.className = "he-imgbb-preview-overlay";
+
+            const badge = document.createElement("span");
+            badge.className = "he-imgbb-preview-badge";
+            badge.textContent = t.previewBadge;
+
+            const clearBtn = document.createElement("button");
+            clearBtn.type = "button";
+            clearBtn.className = "he-imgbb-preview-clear";
+            clearBtn.textContent = "×";
+            clearBtn.setAttribute("title", t.clearTip);
+            clearBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (typeof SOUNDS !== "undefined" && SOUNDS.click) SOUNDS.click();
+                inp.value = "";
+                inp.dispatchEvent(new Event("input", { bubbles: true }));
+                inp.dispatchEvent(new Event("change", { bubbles: true }));
+                updateHeImgbbPreview(id);
+            });
+
+            overlay.appendChild(badge);
+            overlay.appendChild(clearBtn);
+            prevWrap.appendChild(prevImg);
+            prevWrap.appendChild(overlay);
+
+            inp.parentNode.insertBefore(box, inp);
+            row.appendChild(inp);
+            row.appendChild(btn);
+            row.appendChild(fileInp);
+            box.appendChild(row);
+            box.appendChild(progWrap);
+            box.appendChild(prevWrap);
+
+            inp.addEventListener("input", () => updateHeImgbbPreview(id));
+            inp.addEventListener("change", () => updateHeImgbbPreview(id));
+            updateHeImgbbPreview(id);
+        });
+    }
+
+    function syncHeImgbbAll() {
+        initHeImgbbUploadFields();
+        HE_IMGBB_TARGET_IDS.forEach(updateHeImgbbPreview);
+        updateHeImgbbLangUI();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        syncHeImgbbAll();
+
+        if (typeof window.applyHeAdminLanguageUI === "function") {
+            const _origApplyLang = window.applyHeAdminLanguageUI;
+            window.applyHeAdminLanguageUI = function() {
+                const res = _origApplyLang.apply(this, arguments);
+                updateHeImgbbLangUI();
+                return res;
+            };
+        }
+
+        ["heAdminDashboardModal", "heEditItemModal"].forEach(modalId => {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            const obs = new MutationObserver(() => {
+                if (el.classList.contains("active")) {
+                    setTimeout(syncHeImgbbAll, 50);
+                }
+            });
+            obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+            el.addEventListener("click", () => {
+                setTimeout(syncHeImgbbAll, 60);
+            });
         });
     });
 })();
