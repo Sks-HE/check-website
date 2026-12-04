@@ -299,6 +299,8 @@ transform: translateY(-7.5px) rotate(-45deg) !important;
     mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.95) 55%, rgba(0,0,0,0.55) 85%, transparent 100%);
 }
 .bottom-cover-photo-wrap img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -306,15 +308,68 @@ transform: translateY(-7.5px) rotate(-45deg) !important;
     display: block;
     opacity: 0.78;
     filter: saturate(1.08) contrast(1.04);
-    transition: opacity 0.4s ease;
+    transform: scale(1);
+    transition: opacity 1.15s ease-in-out, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
     -webkit-user-drag: none;
     user-select: none;
+}
+.bottom-cover-photo-wrap img.he-slide-hidden {
+    opacity: 0 !important;
+    transform: scale(1.05);
 }
 body.light-mode .bottom-cover-photo-wrap img {
     opacity: 0.68;
 }
 body.honey-mode .bottom-cover-photo-wrap img {
     opacity: 0.72;
+}
+.he-wp-mode-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.he-wp-mode-tab {
+    flex: 1;
+    min-width: 90px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    color: var(--text-color);
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+}
+.he-wp-mode-tab:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+.he-wp-mode-tab.active {
+    background: linear-gradient(135deg, var(--accent), #fb923c);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px var(--glow-color);
+}
+.he-wp-custom-box {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.14);
+    border: 1px dashed rgba(255,255,255,0.18);
+    animation: heSecFadeIn 0.25s ease;
+}
+body.light-mode .he-wp-custom-box,
+body.honey-mode .he-wp-custom-box {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.16);
+}
+.he-wp-custom-box.open {
+    display: block;
 }
 .welcome-page {
     position: relative;
@@ -5060,7 +5115,8 @@ body.honey-mode .he-font-tick-btn {
 </svg>
 </button>
 <div class="bottom-cover-photo-wrap" aria-hidden="true">
-    <img src="https://scontent.fjsr8-2.fna.fbcdn.net/v/t39.30808-6/858407943_122187448292959514_1999231556524008583_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x1024&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=7Qd2WxRM8XYQ7kNvwHIooqK&_nc_oc=AdoyyQkcRq_jWRp_qHjiKjAnLm6yv87lz-OrLHdmCaZHOXprq56TCVNhGLQC_sYT3VY&_nc_zt=23&_nc_ht=scontent.fjsr8-2.fna&_nc_gid=tKMzj5co8DWcf_Y4phRw0A&_nc_ss=7b2a8&oh=00_AQTKD3PIJA6R7b6rh0ogkh0f4Slvp4l2LQwCeb_Gcbe2EA&oe=6B0326D4" alt="Cover Photo" draggable="false">
+    <img id="heCoverImgA" class="he-slide-active" src="https://scontent.fjsr8-2.fna.fbcdn.net/v/t39.30808-6/858407943_122187448292959514_1999231556524008583_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x1024&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=7Qd2WxRM8XYQ7kNvwHIooqK&_nc_oc=AdoyyQkcRq_jWRp_qHjiKjAnLm6yv87lz-OrLHdmCaZHOXprq56TCVNhGLQC_sYT3VY&_nc_zt=23&_nc_ht=scontent.fjsr8-2.fna&_nc_gid=tKMzj5co8DWcf_Y4phRw0A&_nc_ss=7b2a8&oh=00_AQTKD3PIJA6R7b6rh0ogkh0f4Slvp4l2LQwCeb_Gcbe2EA&oe=6B0326D4" alt="Cover Photo" draggable="false">
+    <img id="heCoverImgB" class="he-slide-hidden" src="" alt="Cover Photo" draggable="false">
 </div>
 <!-- ===== BAAHUBALI 2D PAGE (FACEBOOK SHORTS DECK & FULL EPISODE VIEW) ===== -->
 <div class="welcome-page" id="baahubaliPage">
@@ -6659,6 +6715,7 @@ document.addEventListener('click', function(event) {
 
 function setMode(mode) {
 document.body.className = mode + '-mode';
+if (typeof applyHeActiveWallpaper === "function") applyHeActiveWallpaper();
 SOUNDS.modeChange();
 toggleMenu();
 }
@@ -9673,11 +9730,11 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div id="heEditSongRangeWrap" style="display:none;grid-template-columns:1fr 1fr;gap:10px;">
             <div>
-                <label class="he-label" id="heEditStartLabel">শুরু (সেকেন্ড)</label>
+                <label class="he-label" id="heEditStartLabel">Start (Sec)</label>
                 <input type="number" id="heEditSongStart" class="he-input" min="0" placeholder="0">
             </div>
             <div>
-                <label class="he-label" id="heEditEndLabel">শেষ (সেকেন্ড)</label>
+                <label class="he-label" id="heEditEndLabel">End (Sec)</label>
                 <input type="number" id="heEditSongEnd" class="he-input" min="0" placeholder="0">
             </div>
         </div>
@@ -9803,12 +9860,43 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                     <button type="button" class="he-btn-primary" id="admBtnSaveName" onclick="admSaveSiteName()">Update Website Name</button>
                 </div>
-
-                <div class="he-admin-card">
-                    <h3 class="he-admin-card-title" id="admTitleCover">3. Change Bottom Cover Photo</h3>
-                    <label class="he-label" id="admLblCoverUrl">Cover Photo Image URL</label>
-                    <input type="url" id="admCoverUrl" class="he-input" placeholder="https://example.com/cover.jpg">
-                    <button type="button" class="he-btn-primary" id="admBtnSaveCover" onclick="admSaveCoverPhoto()">Update Cover Photo</button>
+<div class="he-admin-card">
+                    <h3 class="he-admin-card-title" id="admTitleCover">3. Mode-Wise Wallpaper &amp; Custom Slideshow</h3>
+                    <div class="he-wp-mode-tabs">
+                        <button type="button" class="he-wp-mode-tab active" id="admWpModeBtnHoney" onclick="selectHeWpAdminMode('honey')" title="Configure Default / Honey Mode Wallpaper">🍯 Honey (Default)</button>
+                        <button type="button" class="he-wp-mode-tab" id="admWpModeBtnDark" onclick="selectHeWpAdminMode('dark')" title="Configure Dark Mode Wallpaper">🌙 Dark Mode</button>
+                        <button type="button" class="he-wp-mode-tab" id="admWpModeBtnLight" onclick="selectHeWpAdminMode('light')" title="Configure Light Mode Wallpaper">☀️ Light Mode</button>
+                    </div>
+                    <label class="he-label" id="admLblCoverUrl">Wallpaper Image URL (Single)</label>
+                    <input type="url" id="admCoverUrl" class="he-input" placeholder="https://example.com/wallpaper.jpg" title="Paste single wallpaper image URL for the selected mode">
+                    <label class="he-check-row" style="margin-top:8px;" title="Enable animated 3-wallpaper slideshow for the selected mode">
+                        <input type="checkbox" id="admWpCustomEnable" onchange="toggleHeWpCustomBox()">
+                        <span id="admLblWpCustom">Custom 3-Wallpaper Animated Slideshow (Optional)</span>
+                    </label>
+                    <div class="he-wp-custom-box" id="admWpCustomBox">
+                        <div class="he-field-grid">
+                            <div>
+                                <label class="he-label" id="admLblWpSlide1">Wallpaper 1 URL</label>
+                                <input type="url" id="admWpSlide1" class="he-input" placeholder="https://..." title="First slideshow wallpaper URL">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblWpSlide2">Wallpaper 2 URL</label>
+                                <input type="url" id="admWpSlide2" class="he-input" placeholder="https://..." title="Second slideshow wallpaper URL">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblWpSlide3">Wallpaper 3 URL</label>
+                                <input type="url" id="admWpSlide3" class="he-input" placeholder="https://..." title="Third slideshow wallpaper URL">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblWpInterval">Slide Duration (Seconds)</label>
+                                <input type="number" id="admWpInterval" class="he-input" min="1" max="120" value="5" placeholder="5" title="How many seconds each wallpaper stays before transitioning">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="he-action-btn-row" style="margin-top:12px;">
+                        <button type="button" class="he-btn-primary" id="admBtnSaveCover" onclick="admSaveCoverPhoto()" title="Save &amp; sync wallpaper settings for this mode">Save Mode Wallpaper</button>
+                        <button type="button" class="he-del-btn-no" id="admBtnResetWp" onclick="admResetModeWallpaper()" title="Reset this mode back to the default wallpaper">Reset Default</button>
+                    </div>
                 </div>
             </div>
 <!-- TAB 2: VIDEOS -->
@@ -10030,6 +10118,11 @@ let heLiveConfig = {
     siteNameLine1: "",
     siteNameLine2: "",
     coverUrl: "",
+    wallpapers: {
+        honey: { single: "", customEnabled: false, slides: ["", "", ""], intervalSec: 5 },
+        dark:  { single: "", customEnabled: false, slides: ["", "", ""], intervalSec: 5 },
+        light: { single: "", customEnabled: false, slides: ["", "", ""], intervalSec: 5 }
+    },
     addedShorts: [],
     deletedShorts: [],
     editedShorts: {},
@@ -10396,9 +10489,29 @@ const HE_ADMIN_I18N = {
         lLine1: "First Line",
         lLine2: "Second Line",
         bSaveName: "Update Website Name",
-        tCover: "3. Change Bottom Cover Photo",
-        lCoverUrl: "Cover Photo Image URL",
-        bSaveCover: "Update Cover Photo",
+        tCover: "3. Mode-Wise Wallpaper & Custom Slideshow",
+        lCoverUrl: "Wallpaper Image URL (Single)",
+        bSaveCover: "Save Mode Wallpaper",
+        bResetWp: "Reset Default",
+        wpModeHoney: "🍯 Honey (Default)",
+        wpModeDark: "🌙 Dark Mode",
+        wpModeLight: "☀️ Light Mode",
+        wpModeHoneyTip: "Configure Default / Honey Mode Wallpaper",
+        wpModeDarkTip: "Configure Dark Mode Wallpaper",
+        wpModeLightTip: "Configure Light Mode Wallpaper",
+        lWpCustom: "Custom 3-Wallpaper Animated Slideshow (Optional)",
+        lWpCustomTip: "Enable animated 3-wallpaper slideshow for the selected mode",
+        lWpSlide1: "Wallpaper 1 URL",
+        lWpSlide2: "Wallpaper 2 URL",
+        lWpSlide3: "Wallpaper 3 URL",
+        lWpInterval: "Slide Duration (Seconds)",
+        pWpSlide: "https://example.com/wallpaper.jpg",
+        bSaveWpTip: "Save & sync wallpaper settings for this mode",
+        bResetWpTip: "Reset this mode back to the default wallpaper",
+        okWpReset: "✅ Mode wallpaper reset to default!",
+        errWpEmpty: "⚠️ Enter a single Wallpaper URL or at least 1 slideshow URL.",
+        okWpSaved: "✅ Mode wallpaper & slideshow saved & synced!",
+        errWpInterval: "⚠️ Slide duration must be at least 1 second.",
         tAddShort: "4. Add New Short Video",
         lShortYt: "Facebook Embed Code (<iframe ...>)",
         lShortThumb: "Thumbnail Image URL",
@@ -10517,9 +10630,29 @@ const HE_ADMIN_I18N = {
         lLine1: "প্রথম লাইন",
         lLine2: "দ্বিতীয় লাইন",
         bSaveName: "ওয়েবসাইটের নাম আপডেট করুন",
-        tCover: "৩. নিচের কভার ফটো পরিবর্তন",
-        lCoverUrl: "কভার ফটোর লিংক (URL)",
-        bSaveCover: "কভার ফটো আপডেট করুন",
+        tCover: "৩. মোড-ভিত্তিক ওয়ালপেপার ও কাস্টম স্লাইডশো",
+        lCoverUrl: "সিঙ্গেল ওয়ালপেপার লিংক (URL)",
+        bSaveCover: "মোড ওয়ালপেপার সেভ করুন",
+        bResetWp: "ডিফল্টে রিসেট",
+        wpModeHoney: "🍯 হানি (ডিফল্ট)",
+        wpModeDark: "🌙 ডার্ক মোড",
+        wpModeLight: "☀️ লাইট মোড",
+        wpModeHoneyTip: "ডিফল্ট / হানি মোডের ওয়ালপেপার সেট করুন",
+        wpModeDarkTip: "ডার্ক মোডের ওয়ালপেপার সেট করুন",
+        wpModeLightTip: "লাইট মোডের ওয়ালপেপার সেট করুন",
+        lWpCustom: "কাস্টম ৩টি ওয়ালপেপার অ্যানিমেটেড স্লাইডশো (ঐচ্ছিক)",
+        lWpCustomTip: "নির্বাচিত মোডের জন্য ৩টি ওয়ালপেপারের অ্যানিমেটেড স্লাইডশো চালু করুন",
+        lWpSlide1: "ওয়ালপেপার ১ লিংক",
+        lWpSlide2: "ওয়ালপেপার ২ লিংক",
+        lWpSlide3: "ওয়ালপেপার ৩ লিংক",
+        lWpInterval: "প্রতি ছবির সময় (সেকেন্ড)",
+        pWpSlide: "https://example.com/wallpaper.jpg",
+        bSaveWpTip: "এই মোডের ওয়ালপেপার সেটিংস সেভ ও সিঙ্ক করুন",
+        bResetWpTip: "এই মোডকে আগের ডিফল্ট ওয়ালপেপারে ফিরিয়ে নিন",
+        okWpReset: "✅ এই মোডের ওয়ালপেপার ডিফল্টে রিসেট হয়েছে!",
+        errWpEmpty: "⚠️ অনুগ্রহ করে সিঙ্গেল ওয়ালপেপার লিংক অথবা স্লাইডশোর অন্তত ১টি ছবির লিংক দিন।",
+        okWpSaved: "✅ মোডের ওয়ালপেপার ও স্লাইডশো সেভ ও সিঙ্ক হয়েছে!",
+        errWpInterval: "⚠️ প্রতিটি ছবির সময় কমপক্ষে ১ সেকেন্ড হতে হবে।",
         tAddShort: "৪. নতুন শর্টস ভিডিও যোগ করুন",
       lShortYt: "ফেসবুক এম্বেড কোড (<iframe ...>)",
         lShortThumb: "থাম্বনেইল ছবির লিংক",
@@ -10640,15 +10773,14 @@ function toggleHeAdmSettingsDrawer() {
         if (typeof SOUNDS !== "undefined" && SOUNDS.menuOpen) SOUNDS.menuOpen();
     }
 }
-
 function heAdmSetMode(mode) {
     document.body.className = mode + "-mode";
     if (document.getElementById("heAdminDashboardModal")?.classList.contains("active")) {
         document.body.classList.add("admin-panel-open");
     }
+    if (typeof applyHeActiveWallpaper === "function") applyHeActiveWallpaper();
     if (typeof SOUNDS !== "undefined" && SOUNDS.modeChange) SOUNDS.modeChange();
 }
-
 function heAdmToggleLang() {
     if (typeof toggleLang === "function") {
         const dd = document.getElementById("dropdown");
@@ -10836,7 +10968,25 @@ function applyHeAdminLanguageUI() {
     setTxt("admTitleCover", t.tCover);
     setTxt("admLblCoverUrl", t.lCoverUrl);
     setTxt("admBtnSaveCover", t.bSaveCover);
-
+    setTxt("admBtnResetWp", t.bResetWp);
+    setTxt("admWpModeBtnHoney", t.wpModeHoney);
+    setTxt("admWpModeBtnDark", t.wpModeDark);
+    setTxt("admWpModeBtnLight", t.wpModeLight);
+    setTip("admWpModeBtnHoney", t.wpModeHoneyTip);
+    setTip("admWpModeBtnDark", t.wpModeDarkTip);
+    setTip("admWpModeBtnLight", t.wpModeLightTip);
+    setTxt("admLblWpCustom", t.lWpCustom);
+    const customRow = document.getElementById("admWpCustomEnable")?.closest("label");
+    if (customRow) customRow.title = t.lWpCustomTip;
+    setTxt("admLblWpSlide1", t.lWpSlide1);
+    setTxt("admLblWpSlide2", t.lWpSlide2);
+    setTxt("admLblWpSlide3", t.lWpSlide3);
+    setTxt("admLblWpInterval", t.lWpInterval);
+    setTip("admBtnSaveCover", t.bSaveWpTip);
+    setTip("admBtnResetWp", t.bResetWpTip);
+    setPh("admWpSlide1", t.pWpSlide);
+    setPh("admWpSlide2", t.pWpSlide);
+    setPh("admWpSlide3", t.pWpSlide);
     setTxt("admTitleAddShort", t.tAddShort);
     setTxt("admLblShortYt", t.lShortYt);
     setTxt("admLblShortThumb", t.lShortThumb);
@@ -11101,9 +11251,11 @@ function closeHeAdminDashboard() {
     }
     if (typeof SOUNDS !== "undefined" && SOUNDS.imageClose) SOUNDS.imageClose();
 }
-
 function populateAdminControls() {
     const t = getHeAdminLang();
+    if (typeof selectHeWpAdminMode === "function") {
+        selectHeWpAdminMode(window._heWpAdminMode || getHeActiveSiteMode());
+    }
     const posSelect = document.getElementById("admShortPos");
     if (posSelect && typeof originalFeedData !== "undefined") {
         let opts = `<option value="0">${t.posFirst}</option>`;
@@ -11197,9 +11349,13 @@ function openHeEditModal(type, idx) {
     const thumbInp = document.getElementById("heEditThumbInput");
     const titleInp = document.getElementById("heEditTitleInput");
     const codeInp = document.getElementById("heEditCodeInput");
-    const songWrap = document.getElementById("heEditSongRangeWrap");
+   const songWrap = document.getElementById("heEditSongRangeWrap");
+    const startLbl = document.getElementById("heEditStartLabel");
+    const endLbl = document.getElementById("heEditEndLabel");
     const startInp = document.getElementById("heEditSongStart");
     const endInp = document.getElementById("heEditSongEnd");
+    if (startLbl) startLbl.textContent = isBN ? "শুরু (সেকেন্ড)" : "Start (Sec)";
+    if (endLbl) endLbl.textContent = isBN ? "শেষ (সেকেন্ড)" : "End (Sec)";
     const newWrap = document.getElementById("heEditNewWrap");
     const newInp = document.getElementById("heEditNewInput");
     const newLbl = document.getElementById("heEditNewLabel");
@@ -11614,10 +11770,7 @@ function applyHeLiveConfigToSite(cfg) {
         const l2 = cfg.siteNameLine2 || "ENTERTAINMENT";
         document.querySelectorAll(".header-wrapper h1").forEach(h => { h.innerHTML = `${l1}<br>${l2}`; });
     }
-    if (cfg.coverUrl) {
-        const cov = document.querySelector(".bottom-cover-photo-wrap img");
-        if (cov) cov.src = cfg.coverUrl;
-    }
+   applyHeActiveWallpaper();
 if (typeof originalFeedData !== "undefined") {
         const delShorts = new Set(cfg.deletedShorts || []);
         const edShorts = (cfg.editedShorts && typeof cfg.editedShorts === "object") ? cfg.editedShorts : {};
@@ -11739,6 +11892,7 @@ function normalizeHeConfig(raw) {
         siteNameLine1: r.siteNameLine1 || "",
         siteNameLine2: r.siteNameLine2 || "",
         coverUrl: r.coverUrl || "",
+        wallpapers: normalizeHeWallpapers(r.wallpapers, r.coverUrl || ""),
         addedShorts: toArr(r.addedShorts),
         deletedShorts: toArr(r.deletedShorts),
         editedShorts: (r.editedShorts && typeof r.editedShorts === "object") ? r.editedShorts : {},
@@ -11840,15 +11994,161 @@ async function admSaveSiteName() {
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okName : t.syncFail, ok);
 }
+const HE_DEFAULT_COVER_URL = "https://scontent.fjsr8-2.fna.fbcdn.net/v/t39.30808-6/858407943_122187448292959514_1999231556524008583_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x1024&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=7Qd2WxRM8XYQ7kNvwHIooqK&_nc_oc=AdoyyQkcRq_jWRp_qHjiKjAnLm6yv87lz-OrLHdmCaZHOXprq56TCVNhGLQC_sYT3VY&_nc_zt=23&_nc_ht=scontent.fjsr8-2.fna&_nc_gid=tKMzj5co8DWcf_Y4phRw0A&_nc_ss=7b2a8&oh=00_AQTKD3PIJA6R7b6rh0ogkh0f4Slvp4l2LQwCeb_Gcbe2EA&oe=6B0326D4";
+window._heWpAdminMode = "honey";
+window._heWallpaperTimer = null;
+window._heWallpaperSlideIdx = 0;
+
+function normalizeHeWallpapers(rawWp, legacyCoverUrl) {
+    const modes = ["honey", "dark", "light"];
+    const src = (rawWp && typeof rawWp === "object") ? rawWp : {};
+    const out = {};
+    modes.forEach(m => {
+        const item = (src[m] && typeof src[m] === "object") ? src[m] : {};
+        const arr = Array.isArray(item.slides) ? item.slides : (item.slides && typeof item.slides === "object" ? Object.values(item.slides) : []);
+        let single = String(item.single || "").trim();
+        if (m === "honey" && !single && legacyCoverUrl) single = String(legacyCoverUrl).trim();
+        out[m] = {
+            single,
+            customEnabled: Boolean(item.customEnabled),
+            slides: [0, 1, 2].map(i => String(arr[i] || "").trim()),
+            intervalSec: Math.max(1, Math.min(120, Number(item.intervalSec) || 5))
+        };
+    });
+    return out;
+}
+
+function getHeActiveSiteMode() {
+    if (document.body.classList.contains("dark-mode")) return "dark";
+    if (document.body.classList.contains("light-mode")) return "light";
+    return "honey";
+}
+
+function setHeCoverImageSrc(url) {
+    const imgA = document.getElementById("heCoverImgA");
+    const imgB = document.getElementById("heCoverImgB");
+    const targetUrl = url || HE_DEFAULT_COVER_URL;
+    if (!imgA || !imgB) {
+        const cov = document.querySelector(".bottom-cover-photo-wrap img");
+        if (cov && cov.src !== targetUrl) cov.src = targetUrl;
+        syncHeAdminWallpaperBg();
+        return;
+    }
+    const active = imgA.classList.contains("he-slide-active") ? imgA : imgB;
+    const inactive = (active === imgA) ? imgB : imgA;
+    if (active.getAttribute("src") === targetUrl && active.src) {
+        syncHeAdminWallpaperBg();
+        return;
+    }
+    const swap = () => {
+        inactive.classList.remove("he-slide-hidden");
+        inactive.classList.add("he-slide-active");
+        active.classList.remove("he-slide-active");
+        active.classList.add("he-slide-hidden");
+        syncHeAdminWallpaperBg();
+    };
+    inactive.onload = swap;
+    inactive.onerror = () => {
+        if (targetUrl !== HE_DEFAULT_COVER_URL) inactive.src = HE_DEFAULT_COVER_URL;
+        swap();
+    };
+    inactive.src = targetUrl;
+    if (inactive.complete && inactive.naturalWidth > 0) swap();
+}
+
+function applyHeActiveWallpaper() {
+    if (window._heWallpaperTimer) {
+        clearInterval(window._heWallpaperTimer);
+        window._heWallpaperTimer = null;
+    }
+    const mode = getHeActiveSiteMode();
+    const wps = normalizeHeWallpapers(heLiveConfig.wallpapers, heLiveConfig.coverUrl);
+    const cfg = wps[mode] || wps.honey;
+    const activeSlides = cfg.customEnabled ? cfg.slides.filter(u => u && u.trim()) : [];
+    if (activeSlides.length > 1) {
+        window._heWallpaperSlideIdx = 0;
+        setHeCoverImageSrc(activeSlides[0]);
+        const ms = Math.max(1, Number(cfg.intervalSec) || 5) * 1000;
+        window._heWallpaperTimer = setInterval(() => {
+            window._heWallpaperSlideIdx = (window._heWallpaperSlideIdx + 1) % activeSlides.length;
+            setHeCoverImageSrc(activeSlides[window._heWallpaperSlideIdx]);
+        }, ms);
+    } else if (activeSlides.length === 1) {
+        setHeCoverImageSrc(activeSlides[0]);
+    } else {
+        const fallback = cfg.single || (mode === "honey" ? heLiveConfig.coverUrl : "") || HE_DEFAULT_COVER_URL;
+        setHeCoverImageSrc(fallback);
+    }
+}
+
+function toggleHeWpCustomBox() {
+    const chk = document.getElementById("admWpCustomEnable");
+    const box = document.getElementById("admWpCustomBox");
+    if (box) box.classList.toggle("open", !!(chk && chk.checked));
+}
+
+function selectHeWpAdminMode(mode) {
+    const valid = (mode === "dark" || mode === "light") ? mode : "honey";
+    window._heWpAdminMode = valid;
+    ["honey", "dark", "light"].forEach(m => {
+        const btn = document.getElementById("admWpModeBtn" + m.charAt(0).toUpperCase() + m.slice(1));
+        if (btn) btn.classList.toggle("active", m === valid);
+    });
+    const wps = normalizeHeWallpapers(heLiveConfig.wallpapers, heLiveConfig.coverUrl);
+    const cfg = wps[valid];
+    const singleInp = document.getElementById("admCoverUrl");
+    const customChk = document.getElementById("admWpCustomEnable");
+    const s1 = document.getElementById("admWpSlide1");
+    const s2 = document.getElementById("admWpSlide2");
+    const s3 = document.getElementById("admWpSlide3");
+    const iv = document.getElementById("admWpInterval");
+    if (singleInp) singleInp.value = cfg.single || "";
+    if (customChk) customChk.checked = !!cfg.customEnabled;
+    if (s1) s1.value = cfg.slides[0] || "";
+    if (s2) s2.value = cfg.slides[1] || "";
+    if (s3) s3.value = cfg.slides[2] || "";
+    if (iv) iv.value = cfg.intervalSec || 5;
+    toggleHeWpCustomBox();
+}
 
 async function admSaveCoverPhoto() {
     const t = getHeAdminLang();
-    const url = document.getElementById("admCoverUrl").value.trim();
-    if (!url) return showHeAdminFeedback(t.errCover, false);
-    heLiveConfig.coverUrl = url;
+    const mode = window._heWpAdminMode || "honey";
+    const single = document.getElementById("admCoverUrl").value.trim();
+    const customEnabled = !!(document.getElementById("admWpCustomEnable")?.checked);
+    const slides = [
+        (document.getElementById("admWpSlide1")?.value || "").trim(),
+        (document.getElementById("admWpSlide2")?.value || "").trim(),
+        (document.getElementById("admWpSlide3")?.value || "").trim()
+    ];
+    const intervalSec = Number(document.getElementById("admWpInterval")?.value) || 5;
+    if (customEnabled && intervalSec < 1) return showHeAdminFeedback(t.errWpInterval, false);
+    const hasSlide = slides.some(Boolean);
+    if (!single && (!customEnabled || !hasSlide)) return showHeAdminFeedback(t.errWpEmpty, false);
+
+    heLiveConfig.wallpapers = normalizeHeWallpapers(heLiveConfig.wallpapers, heLiveConfig.coverUrl);
+    heLiveConfig.wallpapers[mode] = {
+        single,
+        customEnabled,
+        slides,
+        intervalSec: Math.max(1, Math.min(120, intervalSec))
+    };
+    if (mode === "honey") heLiveConfig.coverUrl = single;
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? t.okCover : t.syncFail, ok);
+    showHeAdminFeedback(ok ? t.okWpSaved : t.syncFail, ok);
+}
+
+async function admResetModeWallpaper() {
+    const t = getHeAdminLang();
+    const mode = window._heWpAdminMode || "honey";
+    heLiveConfig.wallpapers = normalizeHeWallpapers(heLiveConfig.wallpapers, heLiveConfig.coverUrl);
+    heLiveConfig.wallpapers[mode] = { single: "", customEnabled: false, slides: ["", "", ""], intervalSec: 5 };
+    if (mode === "honey") heLiveConfig.coverUrl = "";
+    selectHeWpAdminMode(mode);
+    applyHeLiveConfigToSite(heLiveConfig);
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? t.okWpReset : t.syncFail, ok);
 }
 async function admAddShortVideo() {
     const t = getHeAdminLang();
@@ -11969,7 +12269,7 @@ async function admChangePin() {
 /* ===== ADMIN FULL-PAGE WALLPAPER + DRAFT PREVIEW SYSTEM ===== */
 function syncHeAdminWallpaperBg() {
     const bgImg = document.getElementById("heAdminBgWallpaper");
-    const mainCover = document.querySelector(".bottom-cover-photo-wrap img");
+    const mainCover = document.querySelector(".bottom-cover-photo-wrap img.he-slide-active") || document.querySelector(".bottom-cover-photo-wrap img");
     if (bgImg && mainCover && mainCover.src) {
         bgImg.src = mainCover.src;
     }
