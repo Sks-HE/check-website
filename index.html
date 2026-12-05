@@ -4493,12 +4493,14 @@ html[data-he-f-button="1"] .short-subscribe-btn,
 html[data-he-f-button="1"] .baahubali-2d-btn,
 html[data-he-f-button="1"] .offline-retry-btn { font-family: var(--he-f-button) !important; }
 html[data-he-f-search="1"] .search-input,
+html[data-he-f-search="1"] .he-search-typing-overlay,
 html[data-he-f-search="1"] .search-result-info,
 html[data-he-f-search="1"] .search-no-result,
 html[data-he-f-search="1"] .no-result-title,
 html[data-he-f-search="1"] .no-result-subtitle { font-family: var(--he-f-search) !important; }
 html[data-he-f-subtext="1"] .ai-status-text,
-html[data-he-f-subtext="1"] .visit-status-text { font-family: var(--he-f-subtext) !important; }
+html[data-he-f-subtext="1"] .visit-status-text,
+html[data-he-f-subtext="1"] .post-datetime { font-family: var(--he-f-subtext) !important; }
 html[data-he-f-footer="1"] #followTxt,
 html[data-he-f-footer="1"] .thank-you-text,
 html[data-he-f-footer="1"] .he-empty-coming-soon,
@@ -4533,7 +4535,11 @@ html[data-he-f-admin="1"] #heAdminDashboardModal label,
 html[data-he-f-admin="1"] #heAdminDashboardModal input,
 html[data-he-f-admin="1"] #heAdminDashboardModal textarea,
 html[data-he-f-admin="1"] #heAdminDashboardModal select,
-html[data-he-f-admin="1"] #heAdminDashboardModal button:not(.he-font-option):not(.he-font-trigger) { font-family: var(--he-f-admin) !important; }
+html[data-he-f-admin="1"] #heAdminDashboardModal button:not(.he-font-option):not(.he-font-trigger),
+html[data-he-f-admin="1"] #heFilterWizardModal,
+html[data-he-f-admin="1"] #heFilterWizardModal *,
+html[data-he-f-admin="1"] #heGalleryStep2Modal,
+html[data-he-f-admin="1"] #heGalleryStep2Modal * { font-family: var(--he-f-admin) !important; }
 /* ===== TEXT SELECTION PROTECTION (ONLY POST CAPTIONS & NORMAL INPUTS ALLOWED) ===== */
 body, body * {
     -webkit-user-select: none;
@@ -4921,9 +4927,10 @@ body.honey-mode .he-select-toggle-btn.active {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
     gap: 10px;
-    max-height: 300px;
+    max-height: 55vh;
     overflow-y: auto;
     padding-right: 4px;
+    scroll-behavior: smooth;
 }
 .he-preview-item {
     position: relative;
@@ -5448,20 +5455,21 @@ body.light-mode .he-act-item.is-warn-login {
     margin-top: 6px;
 }
 .he-act-preview-img {
-    width: 100%;
-    height: 118px;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 220px;
     object-fit: contain;
-    padding: 4px;
-    border-radius: 9px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(0, 0, 0, 0.34);
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: transparent;
     display: block;
 }
 body.light-mode .he-act-preview-img {
     border-color: rgba(15, 23, 42, 0.2);
-    background: rgba(15, 23, 42, 0.08);
+    background: transparent;
 }
-
 /* Light Mode Overrides */
 body.light-mode .he-act-item,
 body.light-mode .he-bin-item,
@@ -5677,13 +5685,14 @@ body.dark-mode .he-imgbb-progress-text {
 }
 .he-imgbb-preview-wrap {
     position: relative;
-    width: 100%;
-    max-width: 240px;
-    height: 115px;
+    display: inline-block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
     border-radius: 12px;
     overflow: hidden;
-    border: 1.5px solid rgba(245, 158, 11, 0.4);
-    background: rgba(15, 23, 42, 0.06);
+    border: 1.5px solid rgba(245, 158, 11, 0.45);
+    background: transparent;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
@@ -5694,18 +5703,20 @@ body.dark-mode .he-imgbb-progress-text {
     border-color: #22c55e;
 }
 body.dark-mode .he-imgbb-preview-wrap {
-    border-color: rgba(56, 189, 248, 0.4);
-    background: rgba(15, 23, 42, 0.55);
+    border-color: rgba(56, 189, 248, 0.45);
+    background: transparent;
 }
 .he-imgbb-preview-wrap:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 .he-imgbb-preview-img {
-    width: 100%;
-    height: 100%;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 220px;
     object-fit: contain;
-    background: rgba(0, 0, 0, 0.32);
+    background: transparent;
     display: block;
     transition: transform 0.35s ease;
     pointer-events: none;
@@ -5891,35 +5902,57 @@ body.light-mode .he-live-preview-stage {
 }
 .he-tpl-chip {
     padding: 10px 8px;
-    border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(255,255,255,0.10);
-    color: inherit;
-    font-size: 12px;
+    border: 1.5px solid rgba(255,255,255,0.32);
+    background: rgba(15,23,42,0.38);
+    color: #ffffff;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     text-align: center;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 62px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    min-height: 76px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+body.honey-mode .he-tpl-chip {
+    background: rgba(120, 53, 15, 0.28);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: var(--text-color);
 }
 body.light-mode .he-tpl-chip {
-    border-color: rgba(15,23,42,0.22);
-    background: rgba(15,23,42,0.05);
+    border-color: rgba(15,23,42,0.24);
+    background: rgba(255,255,255,0.72);
+    color: #0f172a;
 }
-.he-tpl-chip:hover { transform: translateY(-2px); }
+.he-tpl-chip:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.22);
+    border-color: var(--accent, #f59e0b);
+}
 .he-tpl-chip.selected {
-    outline: 2px solid currentColor;
+    outline: 2.5px solid var(--accent, #f59e0b);
     outline-offset: 2px;
-    box-shadow: 0 0 18px rgba(255,255,255,0.25);
+    box-shadow: 0 0 18px var(--glow-color, rgba(245,158,11,0.38));
 }
 .he-tpl-chip.applied {
     border-width: 2px;
+    border-color: #22c55e;
+}
+.he-tpl-shape-mini {
+    display: inline-block;
+    width: 44px;
+    height: 18px;
+    background: rgba(255,255,255,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+    pointer-events: none;
+}
+body.light-mode .he-tpl-shape-mini {
+    background: rgba(15,23,42,0.10);
 }
 .he-tpl-mini-icon {
     width: 22px;
@@ -6046,18 +6079,81 @@ body.light-mode .he-ok-apply-bar {
     max-height: 88vh;
     overflow-y: auto;
     border-radius: 22px;
-    border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(24,24,27,0.86);
-    backdrop-filter: blur(26px);
-    -webkit-backdrop-filter: blur(26px);
-    padding: 18px;
-    color: #ffffff;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.34);
+    background: linear-gradient(135deg, rgba(255, 248, 225, 0.24), rgba(245, 158, 11, 0.16));
+    backdrop-filter: blur(28px) saturate(175%);
+    -webkit-backdrop-filter: blur(28px) saturate(175%);
+    padding: 20px;
+    color: var(--text-color);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+}
+body.dark-mode .he-wizard-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.56), rgba(30, 41, 59, 0.44));
+    border-color: rgba(255,255,255,0.22);
+    color: #f8fafc;
 }
 body.light-mode .he-wizard-card {
-    background: rgba(255,255,255,0.92);
-    border-color: rgba(15,23,42,0.22);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(241, 245, 249, 0.62));
+    border-color: rgba(15,23,42,0.18);
     color: #0f172a;
+}
+.he-optional-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    opacity: 0.72;
+    margin-left: 5px;
+}
+.he-photo-live-cap-preview {
+    display: none;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(16px);
+    text-align: center;
+}
+body.light-mode .he-photo-live-cap-preview {
+    border-color: rgba(15,23,42,0.16);
+    background: rgba(15,23,42,0.04);
+}
+.he-photo-live-cap-preview img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 220px;
+    border-radius: 12px;
+    margin: 0 auto 8px auto;
+    display: block;
+    object-fit: contain;
+}
+.he-mini-btn,
+.he-icon-action-btn,
+.he-ok-apply-btn,
+.he-select-toggle-btn,
+.he-bulk-del-btn,
+.he-font-reset-btn,
+.he-wp-mode-tab,
+.he-del-btn-no,
+.he-btn-primary {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease !important;
+}
+.he-mini-btn:hover:not(:disabled),
+.he-icon-action-btn:hover:not(:disabled),
+.he-ok-apply-btn:hover:not(:disabled),
+.he-select-toggle-btn:hover:not(:disabled),
+.he-bulk-del-btn:hover:not(:disabled),
+.he-font-reset-btn:hover:not(:disabled),
+.he-wp-mode-tab:hover:not(:disabled),
+.he-del-btn-no:hover:not(:disabled),
+.he-btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    filter: brightness(1.08);
+}
+.he-wizard-photo-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent, #f59e0b);
 }
 .he-wizard-photo-grid {
     display: grid;
@@ -11107,110 +11203,126 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                     <button type="button" class="he-btn-primary" id="admBtnSaveName" onclick="admSaveSiteName()">Update Website Name</button>
                 </div>
-<div class="he-admin-card">
-                    <h3 class="he-admin-card-title" id="admTitleCover">3. Mode-Wise Wallpaper &amp; Custom Slideshow</h3>
-                    <div class="he-wp-mode-tabs">
-                        <button type="button" class="he-wp-mode-tab active" id="admWpModeBtnHoney" onclick="selectHeWpAdminMode('honey')" title="Configure Default / Honey Mode Wallpaper">🍯 Honey (Default)</button>
-                        <button type="button" class="he-wp-mode-tab" id="admWpModeBtnDark" onclick="selectHeWpAdminMode('dark')" title="Configure Dark Mode Wallpaper">🌙 Dark Mode</button>
-                        <button type="button" class="he-wp-mode-tab" id="admWpModeBtnLight" onclick="selectHeWpAdminMode('light')" title="Configure Light Mode Wallpaper">☀️ Light Mode</button>
+                <div class="he-admin-card">
+                    <div class="he-admin-card-title">
+                        <span id="admTitleCover">3. Mode-Wise Wallpaper &amp; Custom Slideshow</span>
+                        <button type="button" class="he-logo-toggle-btn" id="admWpDrawerBtn" onclick="document.getElementById('heWpDrawer').classList.toggle('open')" title="Open Wallpaper Settings">
+                            🖼️ <span id="admWpBtnText">Wallpaper</span>
+                        </button>
                     </div>
-                    <label class="he-label" id="admLblCoverUrl">Wallpaper Image URL (Single)</label>
-                    <input type="url" id="admCoverUrl" class="he-input" placeholder="https://example.com/wallpaper.jpg" title="Paste single wallpaper image URL for the selected mode">
-                    <label class="he-check-row" style="margin-top:8px;" title="Enable animated 3-wallpaper slideshow for the selected mode">
-                        <input type="checkbox" id="admWpCustomEnable" onchange="toggleHeWpCustomBox()">
-                        <span id="admLblWpCustom">Custom 3-Wallpaper Animated Slideshow (Optional)</span>
-                    </label>
-                    <div class="he-wp-custom-box" id="admWpCustomBox">
-                        <div class="he-field-grid">
-                            <div>
-                                <label class="he-label" id="admLblWpSlide1">Wallpaper 1 URL</label>
-                                <input type="url" id="admWpSlide1" class="he-input" placeholder="https://..." title="First slideshow wallpaper URL">
-                            </div>
-                            <div>
-                                <label class="he-label" id="admLblWpSlide2">Wallpaper 2 URL</label>
-                                <input type="url" id="admWpSlide2" class="he-input" placeholder="https://..." title="Second slideshow wallpaper URL">
-                            </div>
-                            <div>
-                                <label class="he-label" id="admLblWpSlide3">Wallpaper 3 URL</label>
-                                <input type="url" id="admWpSlide3" class="he-input" placeholder="https://..." title="Third slideshow wallpaper URL">
-                            </div>
-                            <div>
-                                <label class="he-label" id="admLblWpInterval">Slide Duration (Seconds)</label>
-                                <input type="number" id="admWpInterval" class="he-input" min="1" max="120" value="5" placeholder="5" title="How many seconds each wallpaper stays before transitioning">
+                    <div class="he-logo-drawer" id="heWpDrawer">
+                        <div class="he-wp-mode-tabs">
+                            <button type="button" class="he-wp-mode-tab active" id="admWpModeBtnHoney" onclick="selectHeWpAdminMode('honey')" title="Configure Default / Honey Mode Wallpaper">🍯 Honey (Default)</button>
+                            <button type="button" class="he-wp-mode-tab" id="admWpModeBtnDark" onclick="selectHeWpAdminMode('dark')" title="Configure Dark Mode Wallpaper">🌙 Dark Mode</button>
+                            <button type="button" class="he-wp-mode-tab" id="admWpModeBtnLight" onclick="selectHeWpAdminMode('light')" title="Configure Light Mode Wallpaper">☀️ Light Mode</button>
+                        </div>
+                        <label class="he-label" id="admLblCoverUrl">Wallpaper Image URL (Single)</label>
+                        <input type="url" id="admCoverUrl" class="he-input" placeholder="https://example.com/wallpaper.jpg" title="Paste single wallpaper image URL for the selected mode">
+                        <label class="he-check-row" style="margin-top:8px;" title="Enable animated 3-wallpaper slideshow for the selected mode">
+                            <input type="checkbox" id="admWpCustomEnable" onchange="toggleHeWpCustomBox()">
+                            <span id="admLblWpCustom">Custom 3-Wallpaper Animated Slideshow (Optional)</span>
+                        </label>
+                        <div class="he-wp-custom-box" id="admWpCustomBox">
+                            <div class="he-field-grid">
+                                <div>
+                                    <label class="he-label" id="admLblWpSlide1">Wallpaper 1 URL</label>
+                                    <input type="url" id="admWpSlide1" class="he-input" placeholder="https://..." title="First slideshow wallpaper URL">
+                                </div>
+                                <div>
+                                    <label class="he-label" id="admLblWpSlide2">Wallpaper 2 URL</label>
+                                    <input type="url" id="admWpSlide2" class="he-input" placeholder="https://..." title="Second slideshow wallpaper URL">
+                                </div>
+                                <div>
+                                    <label class="he-label" id="admLblWpSlide3">Wallpaper 3 URL</label>
+                                    <input type="url" id="admWpSlide3" class="he-input" placeholder="https://..." title="Third slideshow wallpaper URL">
+                                </div>
+                                <div>
+                                    <label class="he-label" id="admLblWpInterval">Slide Duration (Seconds)</label>
+                                    <input type="number" id="admWpInterval" class="he-input" min="1" max="120" value="5" placeholder="5" title="How many seconds each wallpaper stays before transitioning">
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="he-action-btn-row" style="margin-top:12px;">
-                        <button type="button" class="he-btn-primary" id="admBtnSaveCover" onclick="admSaveCoverPhoto()" title="Save &amp; sync wallpaper settings for this mode">Save Mode Wallpaper</button>
-                        <button type="button" class="he-del-btn-no" id="admBtnResetWp" onclick="admResetModeWallpaper()" title="Reset this mode back to the default wallpaper">Reset Default</button>
+                        <div class="he-action-btn-row" style="margin-top:12px;">
+                            <button type="button" class="he-btn-primary" id="admBtnSaveCover" onclick="admSaveCoverPhoto()" title="Save &amp; sync wallpaper settings for this mode">Save Mode Wallpaper</button>
+                            <button type="button" class="he-del-btn-no" id="admBtnResetWp" onclick="admResetModeWallpaper()" title="Reset this mode back to the default wallpaper">Reset Default</button>
+                        </div>
                     </div>
                 </div>
             </div>
-<!-- TAB 2: VIDEOS -->
+            <!-- TAB 2: VIDEOS -->
             <div class="he-tab-pane" id="hePaneVideos">
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
                         <span id="admTitleAddShort">4. Add New Short Video</span>
-                        <button type="button" class="he-preview-toggle-btn" id="admBtnPrevShorts" onclick="toggleHePreview('shorts')">👁️ <span id="admPrevShortsTxt">Preview</span></button>
-                    </div>
-                    <div class="he-field-grid two-col">
-                        <div>
-                       <label class="he-label" id="admLblShortYt">Facebook Embed Code (&lt;iframe ...&gt;)</label>
-                            <textarea id="admShortYt" class="he-textarea" rows="2" placeholder="Paste Facebook <iframe ...></iframe> code"></textarea>
-                        </div>
-                        <div>
-                            <label class="he-label" id="admLblShortThumb">Thumbnail Image URL</label>
-                            <input type="url" id="admShortThumb" class="he-input" placeholder="https://...">
-                        </div>
-                        <div>
-                            <label class="he-label" id="admLblShortTitle">Video Caption / Title</label>
-                            <input type="text" id="admShortTitle" class="he-input" placeholder="Enter caption...">
-                        </div>
-                        <div>
-                            <label class="he-label" id="admLblShortPos">Insert Position (1 = First)</label>
-                            <select id="admShortPos" class="he-select"></select>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <button type="button" class="he-logo-toggle-btn" id="admShortDrawerBtn" onclick="document.getElementById('heShortDrawer').classList.toggle('open')" title="Open Add Reels Form">🎬 <span id="admShortBtnText">Add Reels</span></button>
+                            <button type="button" class="he-preview-toggle-btn" id="admBtnPrevShorts" onclick="toggleHePreview('shorts')" title="Preview all short videos">👁️ <span id="admPrevShortsTxt">Preview</span></button>
                         </div>
                     </div>
-                    <label class="he-check-row"><input type="checkbox" id="admShortIsNew" checked> <span id="admLblShortNew">Show "NEW" Badge</span></label>
-                    <div class="he-action-btn-row" id="heRowShortBtn">
-                        <button type="button" class="he-btn-primary" id="admBtnAddShort" onclick="admAddShortVideo()">Add Short Video</button>
-                        <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevShort" onclick="toggleHeDraftPreview('short')">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
+                    <div class="he-logo-drawer" id="heShortDrawer">
+                        <div class="he-field-grid two-col">
+                            <div>
+                                <label class="he-label" id="admLblShortYt">Facebook Embed Code (&lt;iframe ...&gt;)</label>
+                                <textarea id="admShortYt" class="he-textarea" rows="2" placeholder="Paste Facebook <iframe ...></iframe> code"></textarea>
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblShortThumb">Thumbnail Image URL</label>
+                                <input type="url" id="admShortThumb" class="he-input" placeholder="https://...">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblShortTitle">Video Caption / Title</label>
+                                <input type="text" id="admShortTitle" class="he-input" placeholder="Enter caption...">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblShortPos">Insert Position (1 = First)</label>
+                                <select id="admShortPos" class="he-select"></select>
+                            </div>
+                        </div>
+                        <label class="he-check-row"><input type="checkbox" id="admShortIsNew" checked> <span id="admLblShortNew">Show "NEW" Badge</span></label>
+                        <div class="he-action-btn-row" id="heRowShortBtn">
+                            <button type="button" class="he-btn-primary" id="admBtnAddShort" onclick="admAddShortVideo()" title="Publish new short video">Add Short Video</button>
+                            <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevShort" onclick="toggleHeDraftPreview('short')" title="Preview before publishing">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
+                        </div>
+                        <div class="he-draft-preview-box" id="heDraftPreviewShort"></div>
                     </div>
-                    <div class="he-draft-preview-box" id="heDraftPreviewShort"></div>
                     <div class="he-preview-drawer" id="hePreviewShorts"></div>
                 </div>
 
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
                         <span id="admTitleFullEp">5. Full Episode Videos (Always Added at Top-Left)</span>
-                        <button type="button" class="he-preview-toggle-btn" id="admBtnPrevFullEp" onclick="toggleHePreview('fullEp')">👁️ <span id="admPrevFullEpTxt">Preview</span></button>
-                    </div>
-                    <div class="he-field-grid two-col">
-                        <div>
-                        <label class="he-label" id="admLblFullEpYt">Facebook Embed Code (&lt;iframe ...&gt;)</label>
-                            <textarea id="admFullEpYt" class="he-textarea" rows="2" placeholder="Paste Facebook <iframe ...></iframe> code"></textarea>
-                        </div>
-                        <div>
-                            <label class="he-label" id="admLblFullEpThumb">Thumbnail Image URL</label>
-                            <input type="url" id="admFullEpThumb" class="he-input" placeholder="https://...">
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <button type="button" class="he-logo-toggle-btn" id="admFullEpDrawerBtn" onclick="document.getElementById('heFullEpDrawer').classList.toggle('open')" title="Open Add Full Episode Form">🎥 <span id="admFullEpBtnText">Add Episode</span></button>
+                            <button type="button" class="he-preview-toggle-btn" id="admBtnPrevFullEp" onclick="toggleHePreview('fullEp')" title="Preview all full episodes">👁️ <span id="admPrevFullEpTxt">Preview</span></button>
                         </div>
                     </div>
-                    <div style="margin-top:10px;">
-                        <label class="he-label" id="admLblFullEpTitle">Facebook Caption / Title (First 10 words show on hover)</label>
-                        <input type="text" id="admFullEpTitle" class="he-input" placeholder="Paste Facebook video caption or title (optional)">
+                    <div class="he-logo-drawer" id="heFullEpDrawer">
+                        <div class="he-field-grid two-col">
+                            <div>
+                                <label class="he-label" id="admLblFullEpYt">Facebook Embed Code (&lt;iframe ...&gt;)</label>
+                                <textarea id="admFullEpYt" class="he-textarea" rows="2" placeholder="Paste Facebook <iframe ...></iframe> code"></textarea>
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblFullEpThumb">Thumbnail Image URL</label>
+                                <input type="url" id="admFullEpThumb" class="he-input" placeholder="https://...">
+                            </div>
+                        </div>
+                        <div style="margin-top:10px;">
+                            <label class="he-label" id="admLblFullEpTitle">Facebook Caption / Title (First 10 words show on hover)</label>
+                            <input type="text" id="admFullEpTitle" class="he-input" placeholder="Paste Facebook video caption or title (optional)">
+                        </div>
+                        <label class="he-check-row"><input type="checkbox" id="admFullEpIsNew" checked> <span id="admLblFullEpNew">Show "NEW" Badge</span></label>
+                        <div class="he-action-btn-row" id="heRowFullEpBtn">
+                            <button type="button" class="he-btn-primary" id="admBtnAddFullEp" onclick="admAddFullEpisode()" title="Publish new full episode">Add Full Episode</button>
+                            <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevFullEp" onclick="toggleHeDraftPreview('fullEp')" title="Preview before publishing">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
+                        </div>
+                        <div class="he-draft-preview-box" id="heDraftPreviewFullEp"></div>
+                        <div style="margin-top:14px;">
+                            <label class="he-label" id="admLblManageNew">Manage "NEW" Badge on Existing Full Episodes</label>
+                            <div class="he-ep-new-list" id="admFullEpManageList"></div>
+                        </div>
                     </div>
-                    <label class="he-check-row"><input type="checkbox" id="admFullEpIsNew" checked> <span id="admLblFullEpNew">Show "NEW" Badge</span></label>
-                    <div class="he-action-btn-row" id="heRowFullEpBtn">
-                        <button type="button" class="he-btn-primary" id="admBtnAddFullEp" onclick="admAddFullEpisode()">Add Full Episode</button>
-                        <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevFullEp" onclick="toggleHeDraftPreview('fullEp')">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
-                    </div>
-                    <div class="he-draft-preview-box" id="heDraftPreviewFullEp"></div>
                     <div class="he-preview-drawer" id="hePreviewFullEp"></div>
-
-                    <div style="margin-top:14px;">
-                        <label class="he-label" id="admLblManageNew">Manage "NEW" Badge on Existing Full Episodes</label>
-                        <div class="he-ep-new-list" id="admFullEpManageList"></div>
-                    </div>
                 </div>
             </div>
 
@@ -11219,39 +11331,45 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
                         <span id="admTitleBh">6. Baahubali 2D Manager</span>
-                        <button type="button" class="he-preview-toggle-btn" id="admBtnPrevBh" onclick="toggleHePreview('baahubali')">👁️ <span id="admPrevBhTxt">Preview</span></button>
-                    </div>
-                    <div class="he-field-grid two-col">
-                        <div>
-                            <label class="he-label" id="admLblBhThumb">Short Video Thumbnail URL</label>
-                            <input type="url" id="admBhThumb" class="he-input" placeholder="https://...">
-                        </div>
-                        <div>
-                            <label class="he-label" id="admLblBhTitle">Short Video Title</label>
-                            <input type="text" id="admBhTitle" class="he-input" placeholder="Baahubali Part 4">
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <button type="button" class="he-logo-toggle-btn" id="admBhShortDrawerBtn" onclick="document.getElementById('heBhShortDrawer').classList.toggle('open')" title="Open Baahubali Short Form">⚔️ <span id="admBhShortBtnText">Short Video</span></button>
+                            <button type="button" class="he-logo-toggle-btn" id="admBhFullDrawerBtn" onclick="document.getElementById('heBhFullDrawer').classList.toggle('open')" title="Open Baahubali Full Episode Form">🎬 <span id="admBhFullBtnText">Full Episode</span></button>
+                            <button type="button" class="he-preview-toggle-btn" id="admBtnPrevBh" onclick="toggleHePreview('baahubali')" title="Preview all Baahubali shorts">👁️ <span id="admPrevBhTxt">Preview</span></button>
                         </div>
                     </div>
-                    <div style="margin-top:10px;">
-                        <label class="he-label" id="admLblBhEmbed">Facebook Embed Code (&lt;iframe ...&gt;)</label>
-                        <textarea id="admBhEmbed" class="he-textarea" rows="2" placeholder="Paste Facebook <iframe ...></iframe> code"></textarea>
+                    <div class="he-logo-drawer" id="heBhShortDrawer">
+                        <div class="he-field-grid two-col">
+                            <div>
+                                <label class="he-label" id="admLblBhThumb">Short Video Thumbnail URL</label>
+                                <input type="url" id="admBhThumb" class="he-input" placeholder="https://...">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblBhTitle">Short Video Title</label>
+                                <input type="text" id="admBhTitle" class="he-input" placeholder="Baahubali Part 4">
+                            </div>
+                        </div>
+                        <div style="margin-top:10px;">
+                            <label class="he-label" id="admLblBhEmbed">Facebook Embed Code (&lt;iframe ...&gt;)</label>
+                            <textarea id="admBhEmbed" class="he-textarea" rows="2" placeholder="Paste Facebook <iframe ...></iframe> code"></textarea>
+                        </div>
+                        <div class="he-action-btn-row" id="heRowBhShortBtn">
+                            <button type="button" class="he-btn-primary" id="admBtnAddBhShort" onclick="admAddBaahubaliShort()" title="Publish Baahubali 2D short">Add Baahubali 2D Short</button>
+                            <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevBhShort" onclick="toggleHeDraftPreview('bhShort')" title="Preview before publishing">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
+                        </div>
+                        <div class="he-draft-preview-box" id="heDraftPreviewBhShort"></div>
                     </div>
-                    <div class="he-action-btn-row" id="heRowBhShortBtn">
-                        <button type="button" class="he-btn-primary" id="admBtnAddBhShort" onclick="admAddBaahubaliShort()">Add Baahubali 2D Short</button>
-                        <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevBhShort" onclick="toggleHeDraftPreview('bhShort')">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
-                    </div>
-                    <div class="he-draft-preview-box" id="heDraftPreviewBhShort"></div>
-                    <div class="he-preview-drawer" id="hePreviewBaahubali"></div>
 
-                    <div style="margin-top:16px;padding-top:14px;border-top:1px dashed rgba(128,128,128,0.28);">
+                    <div class="he-logo-drawer" id="heBhFullDrawer">
                         <label class="he-label" id="admLblBhFull">Baahubali 2D Full Episode Facebook Embed Code</label>
                         <textarea id="admBhFullEmbed" class="he-textarea" rows="2" placeholder="Paste 16:9 Facebook <iframe ...></iframe> code"></textarea>
                         <div class="he-action-btn-row" id="heRowBhFullBtn">
-                            <button type="button" class="he-btn-primary" id="admBtnSaveBhFull" onclick="admSaveBaahubaliFullEp()">Save Baahubali Full Episode</button>
-                            <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevBhFull" onclick="toggleHeDraftPreview('bhFull')">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
+                            <button type="button" class="he-btn-primary" id="admBtnSaveBhFull" onclick="admSaveBaahubaliFullEp()" title="Save Baahubali full episode">Save Baahubali Full Episode</button>
+                            <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevBhFull" onclick="toggleHeDraftPreview('bhFull')" title="Preview before saving">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
                         </div>
                         <div class="he-draft-preview-box" id="heDraftPreviewBhFull"></div>
-                        <button type="button" class="he-btn-danger" id="admBtnDelBhFull" onclick="admDeleteBaahubaliFullEp()">🗑️ Delete Baahubali Full Episode</button>
+                        <button type="button" class="he-btn-danger" id="admBtnDelBhFull" onclick="admDeleteBaahubaliFullEp()" title="Delete Baahubali full episode">🗑️ Delete Baahubali Full Episode</button>
                     </div>
+                    <div class="he-preview-drawer" id="hePreviewBaahubali"></div>
                 </div>
             </div>
 
@@ -11260,24 +11378,24 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
                         <span id="admTitlePhoto">7. Add New Gallery Photo</span>
-                        <button type="button" class="he-preview-toggle-btn" id="admBtnPrevGallery" onclick="toggleHePreview('gallery')">👁️ <span id="admPrevGalleryTxt">Preview</span></button>
+                        <button type="button" class="he-preview-toggle-btn" id="admBtnPrevGallery" onclick="toggleHePreview('gallery')" title="Preview all gallery photos">👁️ <span id="admPrevGalleryTxt">Preview</span></button>
                     </div>
                     <div class="he-field-grid two-col">
                         <div>
                             <label class="he-label" id="admLblPhotoImg">Photo Image URL</label>
-                            <input type="url" id="admPhotoImg" class="he-input" placeholder="https://...">
+                            <input type="url" id="admPhotoImg" class="he-input" placeholder="https://..." oninput="updateHeGalleryLiveCardPreview()">
                         </div>
                         <div>
                             <label class="he-label" id="admLblPhotoCap">Photo Caption</label>
-                            <input type="text" id="admPhotoCap" class="he-input" placeholder="Caption with emoji...">
+                            <input type="text" id="admPhotoCap" class="he-input" placeholder="Caption with emoji..." oninput="updateHeGalleryLiveCardPreview()">
                         </div>
                         <div>
-                            <label class="he-label" id="admLblPhotoDate">Date</label>
-                            <input type="date" id="admPhotoDate" class="he-input">
+                            <label class="he-label"><span id="admLblPhotoDate">Date</span> <span class="he-optional-tag" id="admTagOptDate">(Optional)</span></label>
+                            <input type="date" id="admPhotoDate" class="he-input" oninput="updateHeGalleryLiveCardPreview()">
                         </div>
                         <div>
-                            <label class="he-label" id="admLblPhotoTime">Time (e.g. 6:30 PM)</label>
-                            <input type="text" id="admPhotoTime" class="he-input" placeholder="6:30 PM">
+                            <label class="he-label"><span id="admLblPhotoTime">Time (e.g. 6:30 PM)</span> <span class="he-optional-tag" id="admTagOptTime">(Optional)</span></label>
+                            <input type="text" id="admPhotoTime" class="he-input" placeholder="6:30 PM" oninput="updateHeGalleryLiveCardPreview()">
                         </div>
                         <div>
                             <label class="he-label" id="admLblPhotoYt">Song YouTube ID or Link</label>
@@ -11294,59 +11412,77 @@ document.addEventListener('DOMContentLoaded', function() {
                             </div>
                         </div>
                     </div>
-                   <div style="margin-top:8px;">
-                        <label class="he-label" id="admLblPhotoKeywords">Hidden Search Keywords (Optional — সাইটে দেখাবে না)</label>
-                        <input type="text" id="admPhotoKeywords" class="he-input" placeholder="e.g. honey, romantic, cute, 2026 (Date & Time খালি রাখলে অটো বর্তমান সময় বসবে)">
-                    </div>
+                    <div id="heGalleryLiveCardPreview" class="he-photo-live-cap-preview"></div>
                     <div class="he-action-btn-row" id="heRowPhotoBtn">
-                        <button type="button" class="he-btn-primary" id="admBtnAddPhoto" onclick="admAddNewPhoto()">Add New Photo</button>
-                        <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevPhoto" onclick="toggleHeDraftPreview('photo')">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
+                        <button type="button" class="he-btn-primary" id="admBtnAddPhoto" onclick="openHeGalleryStep2()" title="Continue to select filters &amp; keywords">Next →</button>
+                        <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevPhoto" onclick="toggleHeDraftPreview('photo')" title="Preview full photo post">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
                     </div>
                     <div class="he-draft-preview-box" id="heDraftPreviewPhoto"></div>
                     <div class="he-preview-drawer" id="hePreviewGallery"></div>
                 </div>
+
+                <!-- Step 2 Translucent Frosted Glass Overlay for Gallery Photo -->
+                <div class="he-wizard-backdrop" id="heGalleryStep2Modal" onclick="if(event.target===this) closeHeGalleryStep2()">
+                    <div class="he-wizard-card">
+                        <div class="he-admin-card-title" style="margin-bottom:10px;">
+                            <span id="heGStep2Title">🖼️ Step 2: Select Filters &amp; Keywords</span>
+                            <button type="button" class="he-mini-btn danger" onclick="closeHeGalleryStep2()" title="Close">✕</button>
+                        </div>
+                        <label class="he-label" id="heGStep2LblFilters">Which Filter(s) should this photo appear in?</label>
+                        <div class="he-assign-checks-wrap" id="heGalleryStep2Filters"></div>
+                        <div style="margin-top:12px;">
+                            <label class="he-label" id="admLblPhotoKeywords">Hidden Search Keywords (Optional — hidden from site)</label>
+                            <input type="text" id="admPhotoKeywords" class="he-input" placeholder="e.g. honey, romantic, cute, 2026">
+                        </div>
+                        <div class="he-action-btn-row" style="margin-top:16px;justify-content:space-between;">
+                            <button type="button" class="he-del-btn-no" id="heGStep2BackBtn" onclick="closeHeGalleryStep2()" title="Go back to Step 1">← Back</button>
+                            <button type="button" class="he-ok-apply-btn" id="heGStep2PublishBtn" onclick="admAddNewPhoto()" title="Publish photo to website">Add New Photo ✓</button>
+                        </div>
+                    </div>
+                </div>
             </div>
-<!-- TAB: FILTER BAR, CAPTION & DATE SHAPE + WIZARD -->
+
+            <!-- TAB: FILTER BAR, CAPTION & DATE SHAPE + WIZARD -->
             <div class="he-tab-pane" id="hePaneFilters">
                 <div class="he-admin-card">
                     <div class="he-live-preview-box">
                         <div class="he-live-preview-head">
-                            <span class="he-live-preview-title">👁️ এখন সাইটে ফিল্টার বার যেমন দেখাচ্ছে (Live Preview)</span>
-                            <button type="button" class="he-icon-action-btn" onclick="openHeFilterWizard()" title="নতুন ফিল্টার তৈরি করুন (+)">＋</button>
+                            <span class="he-live-preview-title" id="heFilterLivePreviewTitle">👁️ Live Preview on Website</span>
+                            <button type="button" class="he-icon-action-btn" id="heBtnOpenFilterWiz" onclick="openHeFilterWizard()" title="Create New Filter (+)">＋</button>
                         </div>
                         <div class="he-live-preview-stage" id="heFilterLivePreviewStage"></div>
                     </div>
 
                     <div class="he-admin-card-title">
-                        <span id="admTitleFilterBar">🎛️ ফিল্টার বার, ক্যাপশন ও ডেট-টাইম গ্লাস শেপ (৪০টি টেমপ্লেট)</span>
-                        <button type="button" class="he-font-reset-btn" onclick="heResetFilterCaptionStyle()">Reset Default</button>
+                        <span id="admTitleFilterBar">🎛️ Filter Bar, Caption &amp; Date-Time Glass Shapes (40 Templates)</span>
+                        <button type="button" class="he-font-reset-btn" id="heBtnResetFilterStyle" onclick="heResetFilterCaptionStyle()" title="Reset to default shape">Reset Default</button>
                     </div>
                     <div class="he-wp-mode-tabs" style="margin-bottom:8px;">
-                        <button type="button" class="he-wp-mode-tab active" onclick="selectHeFilterStyleSub('filterBtn', this)">🔘 ফিল্টার বাটন শেপ</button>
-                        <button type="button" class="he-wp-mode-tab" onclick="selectHeFilterStyleSub('captionDate', this)">📝 ক্যাপশন ও ডেট-টাইম শেপ</button>
+                        <button type="button" class="he-wp-mode-tab active" id="heSubTabFilterBtn" onclick="selectHeFilterStyleSub('filterBtn', this)" title="Customize Filter Bar Buttons">🔘 Filter Button Shape</button>
+                        <button type="button" class="he-wp-mode-tab" id="heSubTabCaptionDate" onclick="selectHeFilterStyleSub('captionDate', this)" title="Customize Photo Caption &amp; Date-Time">📝 Caption &amp; Date-Time Shape</button>
                     </div>
                     <div class="he-tpl-grid" id="heFilterStyleTemplatesGrid"></div>
                     <div class="he-ok-apply-bar">
-                        <span id="heFilterStylePendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন</span>
-                        <button type="button" class="he-ok-apply-btn" id="heBtnApplyFilterStyleOk" onclick="confirmHeFilterStyleOk()" disabled>OK</button>
+                        <span id="heFilterStylePendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">Select any template, then press OK</span>
+                        <button type="button" class="he-ok-apply-btn" id="heBtnApplyFilterStyleOk" onclick="confirmHeFilterStyleOk()" disabled title="Apply selected shape globally">OK</button>
                     </div>
                 </div>
 
                 <div class="he-admin-card">
-                    <h3 class="he-admin-card-title">↕️ ফিল্টার অর্ডার, নাম ও লুকানো/দেখানো</h3>
+                    <h3 class="he-admin-card-title" id="admTitleFilterOrder">↕️ Filter Order &amp; Labels</h3>
                     <div id="heFiltersListWrap"></div>
                 </div>
 
                 <div class="he-admin-card">
-                    <h3 class="he-admin-card-title">🖼️ ছবিতে ফিল্টার ও হিডেন সার্চ কিওয়ার্ড সেট করুন</h3>
-                    <label class="he-label">ছবি সিলেক্ট করুন</label>
+                    <h3 class="he-admin-card-title" id="admTitleAssignFilterMeta">🖼️ Assign Filters &amp; Hidden Keywords to Existing Photo</h3>
+                    <label class="he-label" id="heLblAssignSelectPhoto">Select Photo</label>
                     <select id="heAssignPhotoSelect" class="he-select" onchange="renderHePhotoFilterAssignList()"></select>
-                    <label class="he-label" style="margin-top:10px;">এই ছবিটি কোন কোন ফিল্টারে দেখাবে?</label>
+                    <label class="he-label" id="heLblAssignWhichFilters" style="margin-top:10px;">Which Filter(s) should this photo appear in?</label>
                     <div class="he-assign-checks-wrap" id="heAssignFilterCheckboxes"></div>
-                    <label class="he-label" style="margin-top:10px;">হিডেন সার্চ কিওয়ার্ড (ছবির নিচে দেখাবে না, শুধু সার্চ/ফিল্টারে কাজ করবে)</label>
+                    <label class="he-label" id="heLblAssignHiddenKw" style="margin-top:10px;">Hidden Search Keywords (Used only for search &amp; filter)</label>
                     <div class="he-action-btn-row">
                         <input type="text" id="heAssignPhotoKeywords" class="he-input" placeholder="e.g. cute, smile, honey">
-                        <button type="button" class="he-btn-primary" style="width:auto;padding:10px 18px;" onclick="heSavePhotoFilterMeta()">Save Photo Meta</button>
+                        <button type="button" class="he-btn-primary" id="heBtnSavePhotoMeta" style="width:auto;padding:10px 18px;" onclick="heSavePhotoFilterMeta()" title="Save photo filters &amp; keywords">Save Photo Meta</button>
                     </div>
                 </div>
 
@@ -11354,48 +11490,48 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="he-wizard-backdrop" id="heFilterWizardModal" onclick="if(event.target===this) closeHeFilterWizard()">
                     <div class="he-wizard-card">
                         <div class="he-admin-card-title" style="margin-bottom:10px;">
-                            <span id="heWizTitle">➕ নতুন ফিল্টার তৈরি করুন (ধাপ ১/৪)</span>
-                            <button type="button" class="he-mini-btn danger" onclick="closeHeFilterWizard()">✕</button>
+                            <span id="heWizTitle">➕ Create New Filter (Step 1/4)</span>
+                            <button type="button" class="he-mini-btn danger" onclick="closeHeFilterWizard()" title="Close Wizard">✕</button>
                         </div>
                         <div id="heWizStep1">
-                            <label class="he-label">১. ফিল্টারের নাম দিন (ইংরেজি ও বাংলা):</label>
+                            <label class="he-label" id="heWizLbl1">1. Enter Filter Name (English &amp; Bangla):</label>
                             <div class="he-field-grid two-col" style="margin-top:6px;">
                                 <input type="text" id="heWizNameEn" class="he-input" placeholder="English Name (e.g. Romantic)">
-                                <input type="text" id="heWizNameBn" class="he-input" placeholder="বাংলা নাম (যেমন: রোমান্টিক)">
+                                <input type="text" id="heWizNameBn" class="he-input" placeholder="Bangla Name (e.g. রোমান্টিক)">
                             </div>
                             <div class="he-action-btn-row" style="margin-top:14px;justify-content:flex-end;">
-                                <button type="button" class="he-btn-primary" style="width:auto;padding:10px 22px;" onclick="goHeWizStep(2)">Next: ছবি বাছুন →</button>
+                                <button type="button" class="he-btn-primary" id="heWizBtnNext1" style="width:auto;padding:10px 22px;" onclick="goHeWizStep(2)" title="Proceed to photo selection">Next: Select Photos →</button>
                             </div>
                         </div>
                         <div id="heWizStep2" style="display:none;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <label class="he-label" style="margin:0;">২. এই ফিল্টারে কোন কোন ছবি থাকবে? (<span id="heWizPickedCount">0</span>টি সিলেক্টেড)</label>
-                                <button type="button" class="he-mini-btn" onclick="goHeWizStep(1)">← Back</button>
+                                <label class="he-label" style="margin:0;"><span id="heWizLbl2">2. Select photos for this filter:</span> (<span id="heWizPickedCount">0</span> <span id="heWizSelectedTxt">selected</span>)</label>
+                                <button type="button" class="he-mini-btn" onclick="goHeWizStep(1)" title="Back to Step 1">← Back</button>
                             </div>
                             <div class="he-wizard-photo-grid" id="heWizPhotoGrid"></div>
                             <div class="he-action-btn-row" style="margin-top:14px;justify-content:flex-end;">
-                                <button type="button" class="he-btn-primary" style="width:auto;padding:10px 22px;" onclick="goHeWizStep(3)">Next: কিওয়ার্ড →</button>
+                                <button type="button" class="he-btn-primary" id="heWizBtnNext2" style="width:auto;padding:10px 22px;" onclick="goHeWizStep(3)" title="Proceed to keywords">Next: Keywords →</button>
                             </div>
                         </div>
                         <div id="heWizStep3" style="display:none;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                                <label class="he-label" style="margin:0;">৩. সার্চ কিওয়ার্ড দিন (ঐচ্ছিক)</label>
-                                <button type="button" class="he-mini-btn" onclick="goHeWizStep(2)">← Back</button>
+                                <label class="he-label" id="heWizLbl3" style="margin:0;">3. Search Keywords (Optional)</label>
+                                <button type="button" class="he-mini-btn" onclick="goHeWizStep(2)" title="Back to Step 2">← Back</button>
                             </div>
-                            <input type="text" id="heWizKeywords" class="he-input" style="margin-top:8px;" placeholder="e.g. love, heart, romantic (খালি রেখে Skip করতে পারেন)">
+                            <input type="text" id="heWizKeywords" class="he-input" style="margin-top:8px;" placeholder="e.g. love, heart, romantic (optional)">
                             <div class="he-action-btn-row" style="margin-top:14px;justify-content:flex-end;gap:8px;">
-                                <button type="button" class="he-del-btn-no" onclick="goHeWizStep(4, true)">Skip</button>
-                                <button type="button" class="he-btn-primary" style="width:auto;padding:10px 22px;" onclick="goHeWizStep(4, false)">Done →</button>
+                                <button type="button" class="he-del-btn-no" onclick="goHeWizStep(4, true)" title="Skip keywords">Skip</button>
+                                <button type="button" class="he-btn-primary" onclick="goHeWizStep(4, false)" style="width:auto;padding:10px 22px;" title="Save keywords &amp; continue">Done →</button>
                             </div>
                         </div>
                         <div id="heWizStep4" style="display:none;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                                <label class="he-label" style="margin:0;">৪. নতুন ফিল্টারটি কোন পজিশনে থাকবে?</label>
-                                <button type="button" class="he-mini-btn" onclick="goHeWizStep(3)">← Back</button>
+                                <label class="he-label" id="heWizLbl4" style="margin:0;">4. Choose Filter Position:</label>
+                                <button type="button" class="he-mini-btn" onclick="goHeWizStep(3)" title="Back to Step 3">← Back</button>
                             </div>
                             <select id="heWizPositionSelect" class="he-select" style="margin-top:8px;"></select>
                             <div class="he-action-btn-row" style="margin-top:16px;justify-content:flex-end;">
-                                <button type="button" class="he-ok-apply-btn" onclick="publishHeWizardFilter()">Publish &amp; Done ✓</button>
+                                <button type="button" class="he-ok-apply-btn" id="heWizPublishBtn" onclick="publishHeWizardFilter()" title="Publish new filter globally">Publish &amp; Done ✓</button>
                             </div>
                         </div>
                     </div>
@@ -11407,29 +11543,29 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="he-admin-card">
                     <div class="he-live-preview-box">
                         <div class="he-live-preview-head">
-                            <span class="he-live-preview-title">👁️ Watch Full Episode &amp; Baahubali 2D বাটন এখন যেমন দেখাচ্ছে</span>
+                            <span class="he-live-preview-title" id="heDualLiveTitle">👁️ Live Preview: Watch Full Episode &amp; Baahubali 2D</span>
                         </div>
                         <div class="he-live-preview-stage" id="heDualLivePreviewStage"></div>
                     </div>
                     <div class="he-admin-card-title">
-                        <span id="admTitleDualBtn">🔘 ২৪টি ডুয়াল বাটন গ্লাস ও শেপ টেমপ্লেট</span>
-                        <button type="button" class="he-font-reset-btn" onclick="heResetDualBtnStyle()">Reset Default</button>
+                        <span id="admTitleDualBtn">🔘 24 Dual Button Glass &amp; Shape Templates</span>
+                        <button type="button" class="he-font-reset-btn" id="heBtnResetDual" onclick="heResetDualBtnStyle()" title="Reset Dual Button to default">Reset Default</button>
                     </div>
                     <div class="he-tpl-grid" id="heDualBtnTemplatesGrid"></div>
                     <div class="he-ok-apply-bar">
-                        <span id="heDualPendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন</span>
-                        <button type="button" class="he-ok-apply-btn" id="heBtnApplyDualOk" onclick="confirmHeDualStyleOk()" disabled>OK</button>
+                        <span id="heDualPendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">Select any template, then press OK</span>
+                        <button type="button" class="he-ok-apply-btn" id="heBtnApplyDualOk" onclick="confirmHeDualStyleOk()" disabled title="Apply selected Dual Button shape">OK</button>
                     </div>
                 </div>
                 <div class="he-admin-card">
-                    <h3 class="he-admin-card-title">✏️ বাটনের লেখা পরিবর্তন (ঐচ্ছিক)</h3>
+                    <h3 class="he-admin-card-title" id="admTitleDualText">✏️ Edit Button Labels (Optional)</h3>
                     <div class="he-field-grid two-col">
                         <div><label class="he-label">Left Button (EN)</label><input type="text" id="heDualLeftEn" class="he-input" placeholder="Watch Full Episode"></div>
                         <div><label class="he-label">Left Button (BN)</label><input type="text" id="heDualLeftBn" class="he-input" placeholder="সম্পূর্ণ পর্ব দেখুন"></div>
                         <div><label class="he-label">Right Button (EN)</label><input type="text" id="heDualRightEn" class="he-input" placeholder="BAAHUBALI 2D"></div>
                         <div><label class="he-label">Right Button (BN)</label><input type="text" id="heDualRightBn" class="he-input" placeholder="বাহুবলী 2D"></div>
                     </div>
-                    <button type="button" class="he-btn-primary" style="margin-top:12px;" onclick="heSaveDualBtnTexts()">Save Button Text (OK)</button>
+                    <button type="button" class="he-btn-primary" id="heBtnSaveDualText" style="margin-top:12px;" onclick="heSaveDualBtnTexts()" title="Save button labels globally">Save Button Text (OK)</button>
                 </div>
             </div>
 
@@ -11437,20 +11573,20 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="he-tab-pane" id="hePaneUiStyles">
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
-                        <span id="admTitleUiStyles">✨ সার্চ বার, ব্যাক-টু-টপ (৫০টি), টপ মেনু ও থ্যাংক ইউ গ্লাস স্টাইল</span>
-                        <button type="button" class="he-font-reset-btn" onclick="heResetUiTarget(true)">Reset All</button>
+                        <span id="admTitleUiStyles">✨ Search Bar, Back-to-Top (50), Top Menu &amp; Thank You Bar</span>
+                        <button type="button" class="he-font-reset-btn" id="heBtnResetAllUi" onclick="heResetUiTarget(true)" title="Reset all UI styles">Reset All</button>
                     </div>
                     <div class="he-wp-mode-tabs" id="heUiTargetTabs" style="flex-wrap:wrap;">
-                        <button type="button" class="he-wp-mode-tab active" onclick="selectHeUiTarget('searchBar', this)">🔍 Search Bar (30)</button>
-                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('backToTop', this)">⬆️ Back-to-Top (50)</button>
-                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('topMenu', this)">☰ Top Menu Bar (24)</button>
-                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('thankYouBar', this)">💖 Thank You Bar (24)</button>
+                        <button type="button" class="he-wp-mode-tab active" id="heUiTabSearch" onclick="selectHeUiTarget('searchBar', this)" title="Customize Search Bar">🔍 Search Bar (30)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabBtt" onclick="selectHeUiTarget('backToTop', this)" title="Customize Back-to-Top Button">⬆️ Back-to-Top (50)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabMenu" onclick="selectHeUiTarget('topMenu', this)" title="Customize Top Menu Icon &amp; Bar">☰ Top Menu Bar (24)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabThank" onclick="selectHeUiTarget('thankYouBar', this)" title="Customize Thank You Bar">💖 Thank You Bar (24)</button>
                     </div>
 
                     <div class="he-live-preview-box" style="margin-top:10px;">
                         <div class="he-live-preview-head">
-                            <span class="he-live-preview-title" id="heUiLivePreviewTitle">👁️ এখন সাইটে যেমন দেখাচ্ছে (Live Preview)</span>
-                            <button type="button" class="he-icon-action-btn" id="heBtnEditSearchPlaceholder" onclick="toggleHeSearchPlaceholderEditor()" title="সার্চ বারের লেখা এডিট করুন">✏️</button>
+                            <span class="he-live-preview-title" id="heUiLivePreviewTitle">👁️ Live Preview on Website</span>
+                            <button type="button" class="he-icon-action-btn" id="heBtnEditSearchPlaceholder" onclick="toggleHeSearchPlaceholderEditor()" title="Edit Search Placeholder Text">✏️</button>
                         </div>
                         <div class="he-live-preview-stage" id="heUiLivePreviewStage"></div>
                         <div id="heSearchPlaceholderEditorBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(128,128,128,0.35);">
@@ -11459,18 +11595,18 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <div><label class="he-label">Search Placeholder (BN)</label><input type="text" id="heSearchPhBn" class="he-input" placeholder="ইমোজি বা লেখা দিয়ে সার্চ করুন..."></div>
                             </div>
                             <div class="he-action-btn-row" style="margin-top:8px;justify-content:flex-end;">
-                                <button type="button" class="he-ok-apply-btn" onclick="saveHeSearchPlaceholderDone()">Done ✓</button>
+                                <button type="button" class="he-ok-apply-btn" onclick="saveHeSearchPlaceholderDone()" title="Save placeholder text">Done ✓</button>
                             </div>
                         </div>
                     </div>
 
-                    <label class="he-label" id="heUiTplCountLabel">টেমপ্লেট লিস্ট (সিলেক্ট করে OK চাপুন):</label>
+                    <label class="he-label" id="heUiTplCountLabel">Templates (Select one, then press OK):</label>
                     <div class="he-tpl-grid" id="heUiTemplatesGrid"></div>
                     <div class="he-ok-apply-bar">
-                        <span id="heUiPendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন</span>
+                        <span id="heUiPendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">Select any template, then press OK</span>
                         <div style="display:flex;gap:8px;align-items:center;">
-                            <button type="button" class="he-del-btn-no" onclick="heResetUiTarget(false)">Reset This</button>
-                            <button type="button" class="he-ok-apply-btn" id="heBtnApplyUiOk" onclick="confirmHeUiStyleOk()" disabled>OK</button>
+                            <button type="button" class="he-del-btn-no" id="heBtnResetThisUi" onclick="heResetUiTarget(false)" title="Reset only this section">Reset This</button>
+                            <button type="button" class="he-ok-apply-btn" id="heBtnApplyUiOk" onclick="confirmHeUiStyleOk()" disabled title="Apply selected template globally">OK</button>
                         </div>
                     </div>
                 </div>
@@ -13244,9 +13380,14 @@ function toggleHeItemSelect(type, idx) {
     if (!heSelectModeState[type]) return;
     if (heSelectedIndices[type].has(idx)) heSelectedIndices[type].delete(idx);
     else heSelectedIndices[type].add(idx);
+    const boxMap = { shorts: "hePreviewShorts", fullEp: "hePreviewFullEp", baahubali: "hePreviewBaahubali", gallery: "hePreviewGallery" };
+    const box = document.getElementById(boxMap[type]);
+    const grid = box ? box.querySelector(".he-preview-grid") : null;
+    const prevScroll = grid ? grid.scrollTop : 0;
     renderHePreviewGrid(type);
+    const newGrid = box ? box.querySelector(".he-preview-grid") : null;
+    if (newGrid) newGrid.scrollTop = prevScroll;
 }
-
 function toggleHeSelectAll(type) {
     let total = 0;
     if (type === "shorts" && typeof originalFeedData !== "undefined") total = originalFeedData.length;
@@ -13373,8 +13514,11 @@ const selectBtnTxt = isSelMode ? (isBN ? "বাতিল" : "Cancel") : (isBN ?
     const bulkBtnHtml = (isSelMode && selSet.size > 0)
         ? `<div class="he-bulk-del-bar"><button type="button" class="he-bulk-del-btn" onclick="heDeleteSelectedItems('${type}')">${isBN ? `সিলেক্ট করা ${selSet.size}টি ডিলিট করুন` : `Delete Selected (${selSet.size})`}</button></div>`
         : "";
-
-  box.innerHTML = `<div class="he-preview-topbar"><div class="he-preview-count">${countTxt}</div>${items.length ? `<div class="he-preview-actions-right"><button type="button" class="he-select-toggle-btn ${allSelected ? 'active' : ''}" onclick="toggleHeSelectAll('${type}')">${selectAllTxt}</button><button type="button" class="he-select-toggle-btn ${isSelMode ? 'active' : ''}" onclick="toggleHeSelectMode('${type}')">${selectBtnTxt}</button></div>` : ''}</div><div class="he-preview-grid">${cardsHtml}</div>${bulkBtnHtml}`;
+const prevGrid = box.querySelector(".he-preview-grid");
+  const prevScroll = prevGrid ? prevGrid.scrollTop : 0;
+  box.innerHTML = `<div class="he-preview-topbar"><div class="he-preview-count">${countTxt}</div>${items.length ? `<div class="he-preview-actions-right"><button type="button" class="he-select-toggle-btn ${allSelected ? 'active' : ''}" onclick="toggleHeSelectAll('${type}')" title="${selectAllTxt}">${selectAllTxt}</button><button type="button" class="he-select-toggle-btn ${isSelMode ? 'active' : ''}" onclick="toggleHeSelectMode('${type}')" title="${selectBtnTxt}">${selectBtnTxt}</button></div>` : ''}</div><div class="he-preview-grid">${cardsHtml}</div>${bulkBtnHtml}`;
+  const newGrid = box.querySelector(".he-preview-grid");
+  if (newGrid && prevScroll) newGrid.scrollTop = prevScroll;
 }
 function refreshOpenHePreviews() {
     if (document.getElementById("hePreviewShorts")?.classList.contains("open")) renderHePreviewGrid("shorts");
@@ -13997,6 +14141,50 @@ async function admSaveBaahubaliFullEp() {
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okBhFull : t.syncFail, ok);
 }
+function updateHeGalleryLiveCardPreview() {
+    const box = document.getElementById("heGalleryLiveCardPreview");
+    if (!box) return;
+    const img = (document.getElementById("admPhotoImg")?.value || "").trim();
+    const cap = (document.getElementById("admPhotoCap")?.value || "").trim();
+    const date = (document.getElementById("admPhotoDate")?.value || "").trim();
+    const time = (document.getElementById("admPhotoTime")?.value || "").trim();
+    if (!img && !cap && !date && !time) {
+        box.style.display = "none";
+        return;
+    }
+    box.style.display = "block";
+    const safeImg = img ? `<img src="${img.replace(/"/g, "&quot;")}" alt="Preview" onerror="this.style.display='none'">` : "";
+    const safeCap = cap ? `<div class="post-caption" style="display:inline-block;margin-bottom:4px;">${cap.replace(/</g, "&lt;")}</div>` : "";
+    const dtStr = [date, time].filter(Boolean).join(" • ");
+    const safeDt = dtStr ? `<div><span class="post-datetime" style="display:inline-block;">${dtStr.replace(/</g, "&lt;")}</span></div>` : "";
+    box.innerHTML = `${safeImg}${safeCap}${safeDt}`;
+}
+
+function openHeGalleryStep2() {
+    const t = getHeAdminLang();
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const img = (document.getElementById("admPhotoImg")?.value || "").trim();
+    const cap = (document.getElementById("admPhotoCap")?.value || "").trim();
+    if (!img || !cap) return showHeAdminFeedback(t.errPhoto, false);
+    const box = document.getElementById("heGalleryStep2Filters");
+    if (box && typeof getHeFilterBarConfig === "function") {
+        const filters = getHeFilterBarConfig().filter(f => f.id !== "all");
+        box.innerHTML = filters.map(f => `
+            <label class="he-check-row" style="margin:0;padding:6px 12px;border-radius:999px;background:rgba(128,128,128,0.14);border:1px solid rgba(255,255,255,0.22);cursor:pointer;">
+                <input type="checkbox" class="he-gstep2-filt-cb" value="${String(f.id).replace(/"/g, "&quot;")}">
+                <span>${isBN ? (f.labelBn || f.labelEn || f.id) : (f.labelEn || f.labelBn || f.id)}</span>
+            </label>
+        `).join("");
+    }
+    const modal = document.getElementById("heGalleryStep2Modal");
+    if (modal) modal.classList.add("active");
+}
+
+function closeHeGalleryStep2() {
+    const modal = document.getElementById("heGalleryStep2Modal");
+    if (modal) modal.classList.remove("active");
+}
+
 async function admAddNewPhoto() {
     const t = getHeAdminLang();
     const img = document.getElementById("admPhotoImg").value.trim();
@@ -14004,6 +14192,7 @@ async function admAddNewPhoto() {
     let date = document.getElementById("admPhotoDate").value.trim();
     let time = document.getElementById("admPhotoTime").value.trim();
     const keywords = (document.getElementById("admPhotoKeywords")?.value || "").trim();
+    const assignedFilters = Array.from(document.querySelectorAll(".he-gstep2-filt-cb:checked")).map(cb => cb.value);
     const ytId = extractYtIdSmart(document.getElementById("admPhotoYt").value);
     const start = Number(document.getElementById("admPhotoStart").value) || 0;
     const end = Number(document.getElementById("admPhotoEnd").value) || 30;
@@ -14024,8 +14213,9 @@ async function admAddNewPhoto() {
         time = `${h}:${min} ${ampm}`;
     }
 
-    heLiveConfig.addedPhotos.unshift({ img, cap, date, time, ytId, start, end, keywords });
-logHeActivity("Add", "Gallery", cap, `Added Gallery photo (${date} ${time})`, { previewImg: img });
+    heLiveConfig.addedPhotos.unshift({ img, cap, date, time, ytId, start, end, keywords, assignedFilters });
+    closeHeGalleryStep2();
+    logHeActivity("Add", "Gallery", cap, `Added photo (${date} ${time}) | Filters: [${assignedFilters.join(", ") || "All"}] | Keywords: "${keywords}"`, { previewImg: img });
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okPhoto : t.syncFail, ok);
@@ -15913,15 +16103,26 @@ function selectHeFilterStyleSub(sub, btn) {
     if (btn) btn.classList.add("active");
     renderHeFilterStylePanel();
 }
-
 function renderHeFilterLivePreview() {
     const stage = document.getElementById("heFilterLivePreviewStage");
     if (!stage) return;
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
-    const list = getHeFilterBarConfig().filter(f => f.visible !== false).slice(0, 5);
     const ui = (heLiveConfig && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
+    if (heFilterStyleSubTarget === "captionDate") {
+        const cCfg = ui.captionDate || {};
+        const cTpl = HE_FILTER_SHAPE_TEMPLATES.find(x => x.id === (hePendingFilterTplId || cCfg.templateId));
+        const capCss = cTpl ? `border-radius:${cTpl.radius};backdrop-filter:blur(${cTpl.blur}px);border:${cTpl.borderStyle} currentColor;box-shadow:${cTpl.shadow};${cTpl.extra}` : "border-radius:12px;border:1px solid currentColor;";
+        stage.innerHTML = `
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;">
+                <div style="padding:7px 14px;font-size:13px;font-weight:700;background:rgba(255,255,255,0.12);${capCss}">${isBN ? "হানি এন্টারটেইনমেন্ট স্পেশাল মোমেন্ট ✨" : "Honey Entertainment Special Moment ✨"}</div>
+                <div style="padding:4px 11px;font-size:11px;font-weight:600;opacity:0.85;background:rgba(255,255,255,0.08);${capCss}">2026-12-05 • 6:30 PM</div>
+            </div>
+        `;
+        return;
+    }
+    const list = getHeFilterBarConfig().filter(f => f.visible !== false).slice(0, 5);
     const fCfg = ui.filterBtn || {};
-    const fTpl = HE_FILTER_SHAPE_TEMPLATES.find(x => x.id === (hePendingFilterTplId && heFilterStyleSubTarget === "filterBtn" ? hePendingFilterTplId : fCfg.templateId));
+    const fTpl = HE_FILTER_SHAPE_TEMPLATES.find(x => x.id === (hePendingFilterTplId || fCfg.templateId));
     const btnCss = fTpl ? `border-radius:${fTpl.radius};backdrop-filter:blur(${fTpl.blur}px);border:${fTpl.borderStyle} currentColor;box-shadow:${fTpl.shadow};${fTpl.extra}` : "border-radius:999px;border:1px solid currentColor;";
     stage.innerHTML = list.map((f, i) => `
         <span style="padding:6px 13px;font-size:12px;font-weight:700;display:inline-block;background:rgba(255,255,255,0.12);${btnCss}${i === 0 ? "box-shadow:0 0 0 1px currentColor;" : ""}">${isBN ? (f.labelBn || f.labelEn) : (f.labelEn || f.labelBn)}</span>
@@ -15940,9 +16141,10 @@ function renderHeFilterStylePanel() {
         const isSel = hePendingFilterTplId === p.id;
         const isApp = curId === p.id;
         return `
-            <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeFilterTemplate('${p.id}')" style="border-radius:${p.radius};border-style:${p.borderStyle.replace(/^[0-9.]+px\s*/, "")};">
+            <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeFilterTemplate('${p.id}')" style="border-radius:${p.radius};border-style:${p.borderStyle.replace(/^[0-9.]+px\s*/, "")};" title="${isBN ? p.nameBn : p.nameEn}">
+                <span class="he-tpl-shape-mini" style="border-radius:${p.radius};border:${p.borderStyle} currentColor;${p.extra || ""}"></span>
                 <span>${isBN ? p.nameBn : p.nameEn}</span>
-                ${isApp ? '<small style="font-size:10px;opacity:0.75;">✓ Active</small>' : ""}
+                ${isApp ? '<small style="font-size:10px;opacity:0.85;">✓ Active</small>' : ""}
             </button>
         `;
     }).join("");
@@ -15953,7 +16155,6 @@ function renderHeFilterStylePanel() {
     }
     renderHeFilterLivePreview();
 }
-
 function selectHeFilterTemplate(tplId) {
     hePendingFilterTplId = tplId;
     renderHeFilterStylePanel();
@@ -16101,15 +16302,15 @@ function renderHeFiltersManager() {
         heLiveConfig.filterBar = HE_DEFAULT_FILTERS.map(f => Object.assign({}, f));
     }
     const list = heLiveConfig.filterBar;
-    box.innerHTML = list.map((f, idx) => `
+    box.innerHTML = list.map((f, idx) => {
+        const posOpts = list.map((_, pIdx) => `<option value="${pIdx}" ${pIdx === idx ? "selected" : ""}>${isBN ? `পজিশন #${pIdx + 1}` : `Position #${pIdx + 1}`}</option>`).join("");
+        return `
         <div class="he-filter-row" data-idx="${idx}">
             <div class="he-filter-row-top">
                 <span class="he-filter-pos-badge">#${idx + 1} (${f.id})</span>
                 <div class="he-filter-row-btns">
-                    <button type="button" class="he-mini-btn" onclick="heMoveFilter(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
-                    <button type="button" class="he-mini-btn" onclick="heMoveFilter(${idx}, 1)" ${idx === list.length - 1 ? "disabled" : ""}>↓</button>
-                    <label class="he-check-row" style="margin:0;"><input type="checkbox" ${f.visible !== false ? "checked" : ""} onchange="heToggleFilterVis(${idx}, this.checked)"><span>${isBN ? "দেখান" : "Show"}</span></label>
-                    ${f.builtin ? "" : `<button type="button" class="he-mini-btn danger" onclick="heDeleteCustomFilter(${idx})">🗑️</button>`}
+                    <select class="he-select" style="width:auto;padding:4px 10px;font-size:12px;" onchange="heMoveFilterTo(${idx}, Number(this.value))" title="${isBN ? "পজিশন পরিবর্তন করুন" : "Change Filter Position"}">${posOpts}</select>
+                    ${f.builtin ? "" : `<button type="button" class="he-mini-btn danger" onclick="heDeleteCustomFilter(${idx})" title="${isBN ? "ফিল্টার ডিলিট করুন" : "Delete Custom Filter"}">🗑️</button>`}
                 </div>
             </div>
             <div class="he-field-grid two-col">
@@ -16120,15 +16321,27 @@ function renderHeFiltersManager() {
                 <label class="he-label">${isBN ? "সার্চ কিওয়ার্ড (কমা দিয়ে)" : "Search Keywords (comma-separated)"}</label>
                 <div class="he-action-btn-row" style="margin-top:2px;">
                     <input type="text" class="he-input" id="heFiltKw_${idx}" value="${String(f.keywords || "").replace(/"/g, "&quot;")}" placeholder="e.g. romantic, love, honey">
-                    <button type="button" class="he-btn-primary" style="width:auto;padding:8px 14px;" onclick="heSaveFilterRow(${idx})">${isBN ? "সেভ" : "Save"}</button>
+                    <button type="button" class="he-btn-primary" style="width:auto;padding:8px 14px;" onclick="heSaveFilterRow(${idx})" title="${isBN ? "ফিল্টার সেভ করুন" : "Save Filter"}">${isBN ? "সেভ" : "Save"}</button>
                 </div>
             </div>
         </div>
-    `).join("");
+        `;
+    }).join("");
     renderHeFilterStylePanel();
     renderHePhotoFilterAssignList();
 }
 
+async function heMoveFilterTo(fromIdx, toIdx) {
+    const list = heLiveConfig.filterBar || [];
+    if (fromIdx === toIdx || toIdx < 0 || toIdx >= list.length) return;
+    const [moved] = list.splice(fromIdx, 1);
+    list.splice(toIdx, 0, moved);
+    if (typeof logHeActivity === "function") logHeActivity("Reorder", "Filter Bar", moved.labelEn || moved.id, `Position #${fromIdx + 1} -> #${toIdx + 1}`);
+    applyHeDynamicFilterBar();
+    renderHeFiltersManager();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? "✅ Filter position updated!" : getHeAdminLang().syncFail, ok);
+}
 function renderHePhotoFilterAssignList() {
     const sel = document.getElementById("heAssignPhotoSelect");
     const checks = document.getElementById("heAssignFilterCheckboxes");
@@ -16261,9 +16474,10 @@ function renderHeDualBtnPanel() {
             const isSel = hePendingDualTplId === p.id;
             const isApp = cfg.templateId === p.id;
             return `
-                <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeDualTemplate('${p.id}')" style="border-radius:${p.radius};border-style:${p.borderStyle.replace(/^[0-9.]+px\s*/, "")};">
+                <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeDualTemplate('${p.id}')" style="border-radius:${p.radius};border-style:${p.borderStyle.replace(/^[0-9.]+px\s*/, "")};" title="${isBN ? p.nameBn : p.nameEn}">
+                    <span class="he-tpl-shape-mini" style="border-radius:${p.radius};border:${p.borderStyle} currentColor;${p.extra || ""}"></span>
                     <span>${isBN ? p.nameBn : p.nameEn}</span>
-                    ${isApp ? '<small style="font-size:10px;opacity:0.75;">✓ Active</small>' : ""}
+                    ${isApp ? '<small style="font-size:10px;opacity:0.85;">✓ Active</small>' : ""}
                 </button>
             `;
         }).join("");
@@ -16380,6 +16594,17 @@ function getHeUiTemplateListForTarget(target) {
     if (target === "backToTop") return HE_BTT_TEMPLATES;
     return HE_MENU_THANK_TEMPLATES;
 }
+const HE_MENU_ICON_SVGS = [
+    { id: "3bar", label: "3-Bar", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>' },
+    { id: "3dot_v", label: "3-Dot Vertical", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>' },
+    { id: "3dot_h", label: "3-Dot Horizontal", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>' },
+    { id: "grid_bento", label: "Bento Grid", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>' },
+    { id: "diamond_menu", label: "Diamond Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="4.5" r="2"/><circle cx="19.5" cy="12" r="2"/><circle cx="12" cy="19.5" r="2"/><circle cx="4.5" cy="12" r="2"/></svg>' }
+];
+
+function getHeMenuIconForTplIdx(idx) {
+    return HE_MENU_ICON_SVGS[idx % HE_MENU_ICON_SVGS.length];
+}
 
 function renderHeUiLivePreview() {
     const stage = document.getElementById("heUiLivePreviewStage");
@@ -16409,12 +16634,21 @@ function renderHeUiLivePreview() {
                 <span class="he-tpl-mini-icon">${svg}</span>
             </div>
         `;
+    } else if (heActiveUiTarget === "topMenu") {
+        const idx = Math.max(0, HE_MENU_THANK_TEMPLATES.findIndex(x => x.id === activeId));
+        const tpl = HE_MENU_THANK_TEMPLATES[idx] || HE_MENU_THANK_TEMPLATES[0];
+        const mIcon = getHeMenuIconForTplIdx(idx);
+        stage.innerHTML = `
+            <div style="display:inline-flex;align-items:center;gap:10px;padding:9px 16px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);${tpl.extra || ""}">
+                <span class="he-tpl-mini-icon">${mIcon.svg}</span>
+                <span>${isBN ? `টপ মেনু (${mIcon.label})` : `Top Menu (${mIcon.label})`}</span>
+            </div>
+        `;
     } else {
         const tpl = HE_MENU_THANK_TEMPLATES.find(x => x.id === activeId) || HE_MENU_THANK_TEMPLATES[0];
-        const label = heActiveUiTarget === "topMenu" ? (isBN ? "☰ টপ মেনু বার প্রিভিউ" : "☰ Top Menu Bar Preview") : (isBN ? "💖 ধন্যবাদ বার প্রিভিউ" : "💖 Thank You Bar Preview");
         stage.innerHTML = `
             <div style="padding:10px 18px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);${tpl.extra || ""}">
-                ${label}
+                ${isBN ? "💖 ধন্যবাদ বার প্রিভিউ" : "💖 Thank You Bar Preview"}
             </div>
         `;
     }
@@ -16429,17 +16663,21 @@ function renderHeUiStylesPanel() {
     const list = getHeUiTemplateListForTarget(heActiveUiTarget);
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     if (grid) {
-        grid.innerHTML = list.map(p => {
+        grid.innerHTML = list.map((p, idx) => {
             const isSel = hePendingUiTplId === p.id;
             const isApp = cur.templateId === p.id;
-            let iconHtml = "";
+            let iconHtml = `<span class="he-tpl-shape-mini" style="border-radius:${p.radius || "16px"};border:${p.borderStyle || "1px solid"} currentColor;${p.clip ? "clip-path:" + p.clip + ";" : ""}"></span>`;
             if (heActiveUiTarget === "searchBar" && p.icon) iconHtml = `<span class="he-tpl-mini-icon">${HE_SEARCH_ICON_SVGS[p.icon] || ""}</span>`;
             if (heActiveUiTarget === "backToTop" && p.icon) iconHtml = `<span class="he-tpl-mini-icon" style="animation:${p.anim || "none"};">${HE_BTT_ICON_SVGS[p.icon] || ""}</span>`;
+            if (heActiveUiTarget === "topMenu") {
+                const mIcon = getHeMenuIconForTplIdx(idx);
+                iconHtml = `<span class="he-tpl-mini-icon">${mIcon.svg}</span>`;
+            }
             return `
-                <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeUiTemplate('${p.id}')" style="border-radius:${p.radius || "16px"};${p.clip ? "clip-path:" + p.clip + ";" : ""}">
+                <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeUiTemplate('${p.id}')" style="border-radius:${p.radius || "16px"};${p.clip ? "clip-path:" + p.clip + ";" : ""}" title="${isBN ? p.nameBn : p.nameEn}">
                     ${iconHtml}
                     <span>${isBN ? p.nameBn : p.nameEn}</span>
-                    ${isApp ? '<small style="font-size:10px;opacity:0.75;">✓ Active</small>' : ""}
+                    ${isApp ? '<small style="font-size:10px;opacity:0.85;">✓ Active</small>' : ""}
                 </button>
             `;
         }).join("");
@@ -16451,7 +16689,6 @@ function renderHeUiStylesPanel() {
     }
     renderHeUiLivePreview();
 }
-
 function selectHeUiTemplate(tplId) {
     hePendingUiTplId = tplId;
     renderHeUiStylesPanel();
@@ -16674,14 +16911,81 @@ function renderHeAllDynamicCss() {
     }
     tag.textContent = css;
 }
+function applyHeTopMenuIconEnhancement() {
+    const btn = document.getElementById("menuBtn");
+    if (!btn) return;
+    const ui = (typeof heLiveConfig !== "undefined" && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
+    const mCfg = ui.topMenu || {};
+    if (mCfg.enabled && mCfg.templateId) {
+        const idx = Math.max(0, HE_MENU_THANK_TEMPLATES.findIndex(x => x.id === mCfg.templateId));
+        const mIcon = getHeMenuIconForTplIdx(idx);
+        if (mIcon.id === "3bar") {
+            btn.innerHTML = '<div class="bar"></div><div class="bar"></div><div class="bar"></div>';
+        } else {
+            btn.innerHTML = mIcon.svg;
+        }
+    } else {
+        btn.innerHTML = '<div class="bar"></div><div class="bar"></div><div class="bar"></div>';
+    }
+}
 
 function applyHeUiStylesToSite() {
     renderHeAllDynamicCss();
     applyHeSearchBarEnhancements();
     applyHeBackToTopEnhancements();
+    applyHeTopMenuIconEnhancement();
+}
+
+function applyHeNewTabsLangUI() {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const setTxt = (id, en, bn) => { const el = document.getElementById(id); if (el) el.textContent = isBN ? bn : en; };
+    setTxt("admWpBtnText", "Wallpaper", "ওয়ালপেপার");
+    setTxt("admShortBtnText", "Add Reels", "রিলস যোগ");
+    setTxt("admFullEpBtnText", "Add Episode", "পর্ব যোগ");
+    setTxt("admBhShortBtnText", "Short Video", "শর্ট ভিডিও");
+    setTxt("admBhFullBtnText", "Full Episode", "সম্পূর্ণ পর্ব");
+    setTxt("admTagOptDate", "(Optional)", "(ঐচ্ছিক)");
+    setTxt("admTagOptTime", "(Optional)", "(ঐচ্ছিক)");
+    setTxt("admLblPhotoKeywords", "Hidden Search Keywords (Optional — hidden from site)", "হিডেন সার্চ কিওয়ার্ড (ঐচ্ছিক — সাইটে দেখাবে না)");
+    setTxt("heGStep2Title", "🖼️ Step 2: Select Filters & Keywords", "🖼️ ধাপ ২: ফিল্টার ও কিওয়ার্ড বাছুন");
+    setTxt("heGStep2LblFilters", "Which Filter(s) should this photo appear in?", "এই ছবিটি কোন কোন ফিল্টারে দেখাবে?");
+    setTxt("heGStep2BackBtn", "← Back", "← পিছনে");
+    setTxt("heGStep2PublishBtn", "Add New Photo ✓", "নতুন ছবি যোগ করুন ✓");
+    setTxt("heFilterLivePreviewTitle", "👁️ Live Preview on Website", "👁️ এখন সাইটে যেমন দেখাচ্ছে (Live Preview)");
+    setTxt("admTitleFilterBar", "🎛️ Filter Bar, Caption & Date-Time Glass Shapes (40 Templates)", "🎛️ ফিল্টার বার, ক্যাপশন ও ডেট-টাইম গ্লাস শেপ (৪০টি)");
+    setTxt("heSubTabFilterBtn", "🔘 Filter Button Shape", "🔘 ফিল্টার বাটন শেপ");
+    setTxt("heSubTabCaptionDate", "📝 Caption & Date-Time Shape", "📝 ক্যাপশন ও ডেট-টাইম শেপ");
+    setTxt("admTitleFilterOrder", "↕️ Filter Order & Labels", "↕️ ফিল্টার পজিশন ও নাম");
+    setTxt("admTitleAssignFilterMeta", "🖼️ Assign Filters & Hidden Keywords to Existing Photo", "🖼️ ছবিতে ফিল্টার ও হিডেন কিওয়ার্ড সেট করুন");
+    setTxt("heLblAssignSelectPhoto", "Select Photo", "ছবি সিলেক্ট করুন");
+    setTxt("heLblAssignWhichFilters", "Which Filter(s) should this photo appear in?", "এই ছবিটি কোন কোন ফিল্টারে দেখাবে?");
+    setTxt("heLblAssignHiddenKw", "Hidden Search Keywords (Used only for search & filter)", "হিডেন সার্চ কিওয়ার্ড (শুধু সার্চ ও ফিল্টারে কাজ করবে)");
+    setTxt("heBtnSavePhotoMeta", "Save Photo Meta", "সেভ করুন");
+    setTxt("heDualLiveTitle", "👁️ Live Preview: Watch Full Episode & Baahubali 2D", "👁️ Watch Full Episode & Baahubali 2D প্রিভিউ");
+    setTxt("admTitleDualBtn", "🔘 24 Dual Button Glass & Shape Templates", "🔘 ২৪টি ডুয়াল বাটন গ্লাস ও শেপ টেমপ্লেট");
+    setTxt("admTitleDualText", "✏️ Edit Button Labels (Optional)", "✏️ বাটনের লেখা পরিবর্তন (ঐচ্ছিক)");
+    setTxt("admTitleUiStyles", "✨ Search Bar, Back-to-Top (50), Top Menu & Thank You Bar", "✨ সার্চ বার, ব্যাক-টু-টপ (৫০), টপ মেনু ও থ্যাংক ইউ বার");
+    setTxt("heUiTabSearch", "🔍 Search Bar (30)", "🔍 সার্চ বার (৩০)");
+    setTxt("heUiTabBtt", "⬆️ Back-to-Top (50)", "⬆️ ব্যাক-টু-টপ (৫০)");
+    setTxt("heUiTabMenu", "☰ Top Menu Bar (24)", "☰ টপ মেনু বার (২৪)");
+    setTxt("heUiTabThank", "💖 Thank You Bar (24)", "💖 থ্যাংক ইউ বার (২৪)");
+    setTxt("heUiLivePreviewTitle", "👁️ Live Preview on Website", "👁️ এখন সাইটে যেমন দেখাচ্ছে (Live Preview)");
+    setTxt("heUiTplCountLabel", "Templates (Select one, then press OK):", "টেমপ্লেট লিস্ট (সিলেক্ট করে OK চাপুন):");
+    if (typeof renderHeFilterStylePanel === "function") renderHeFilterStylePanel();
+    if (typeof renderHeFiltersManager === "function") renderHeFiltersManager();
+    if (typeof renderHeDualBtnPanel === "function") renderHeDualBtnPanel();
+    if (typeof renderHeUiStylesPanel === "function") renderHeUiStylesPanel();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    if (typeof window.applyHeAdminLanguageUI === "function") {
+        const _origAdmLang = window.applyHeAdminLanguageUI;
+        window.applyHeAdminLanguageUI = function() {
+            const res = _origAdmLang.apply(this, arguments);
+            applyHeNewTabsLangUI();
+            return res;
+        };
+    }
     if (typeof window.toggleLanguage === "function") {
         const _origToggleLang = window.toggleLanguage;
         window.toggleLanguage = function() {
@@ -16689,12 +16993,14 @@ document.addEventListener("DOMContentLoaded", () => {
             applyHeDynamicFilterBar();
             applyHeDualButtonStyle();
             applyHeSearchBarEnhancements();
+            applyHeNewTabsLangUI();
             return res;
         };
     }
     applyHeDynamicFilterBar();
     applyHeDualButtonStyle();
     applyHeUiStylesToSite();
+    applyHeNewTabsLangUI();
 });
 </script>
 </body>
