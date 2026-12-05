@@ -5449,11 +5449,12 @@ body.light-mode .he-act-item.is-warn-login {
 }
 .he-act-preview-img {
     width: 100%;
-    height: 82px;
-    object-fit: cover;
+    height: 118px;
+    object-fit: contain;
+    padding: 4px;
     border-radius: 9px;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(0, 0, 0, 0.28);
+    background: rgba(0, 0, 0, 0.34);
     display: block;
 }
 body.light-mode .he-act-preview-img {
@@ -5703,7 +5704,8 @@ body.dark-mode .he-imgbb-preview-wrap {
 .he-imgbb-preview-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    background: rgba(0, 0, 0, 0.32);
     display: block;
     transition: transform 0.35s ease;
     pointer-events: none;
@@ -5761,13 +5763,17 @@ body.dark-mode .he-imgbb-preview-wrap {
     transform: scale(1.12);
     background: #dc2626;
 }
-/* ===== NEW ADMIN TABS: FILTER BAR, DUAL BUTTON & GLASS UI STYLES ===== */
+/* ===== NEW ADMIN TABS: SHAPE, GLASS, ICON, PREVIEW & WIZARD STYLES ===== */
 .he-filter-row {
     background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.16);
     border-radius: 14px;
     padding: 12px;
     margin-bottom: 10px;
+}
+body.light-mode .he-filter-row {
+    background: rgba(15,23,42,0.04);
+    border-color: rgba(15,23,42,0.15);
 }
 .he-filter-row-top {
     display: flex;
@@ -5782,8 +5788,12 @@ body.dark-mode .he-imgbb-preview-wrap {
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 999px;
-    background: rgba(245,158,11,0.18);
-    border: 1px solid rgba(245,158,11,0.4);
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.28);
+}
+body.light-mode .he-filter-pos-badge {
+    background: rgba(15,23,42,0.08);
+    border-color: rgba(15,23,42,0.22);
 }
 .he-filter-row-btns {
     display: flex;
@@ -5791,8 +5801,8 @@ body.dark-mode .he-imgbb-preview-wrap {
     gap: 6px;
 }
 .he-mini-btn {
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(255,255,255,0.10);
     color: inherit;
     border-radius: 8px;
     padding: 4px 10px;
@@ -5800,33 +5810,300 @@ body.dark-mode .he-imgbb-preview-wrap {
     font-weight: 700;
     cursor: pointer;
 }
+body.light-mode .he-mini-btn {
+    border-color: rgba(15,23,42,0.22);
+    background: rgba(15,23,42,0.06);
+}
 .he-mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .he-mini-btn.danger { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+body.light-mode .he-mini-btn.danger { color: #b91c1c; }
+
+.he-live-preview-box {
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+}
+body.light-mode .he-live-preview-box {
+    border-color: rgba(15,23,42,0.18);
+    background: rgba(15,23,42,0.04);
+}
+.he-live-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.he-live-preview-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    opacity: 0.9;
+}
+.he-icon-action-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.34);
+    background: rgba(255,255,255,0.14);
+    backdrop-filter: blur(14px);
+    color: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+body.light-mode .he-icon-action-btn {
+    border-color: rgba(15,23,42,0.26);
+    background: rgba(15,23,42,0.08);
+}
+.he-icon-action-btn:hover { transform: scale(1.08); }
+.he-live-preview-stage {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.14);
+}
+body.light-mode .he-live-preview-stage {
+    background: rgba(255,255,255,0.62);
+}
+
 .he-tpl-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 9px;
     margin-top: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 4px 2px;
 }
 .he-tpl-chip {
     padding: 10px 8px;
-    border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.3);
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.10);
+    color: inherit;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     text-align: center;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 62px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+body.light-mode .he-tpl-chip {
+    border-color: rgba(15,23,42,0.22);
+    background: rgba(15,23,42,0.05);
+}
 .he-tpl-chip:hover { transform: translateY(-2px); }
-.he-tpl-chip.active { outline: 2px solid #ffffff; outline-offset: 2px; }
+.he-tpl-chip.selected {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    box-shadow: 0 0 18px rgba(255,255,255,0.25);
+}
+.he-tpl-chip.applied {
+    border-width: 2px;
+}
+.he-tpl-mini-icon {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.he-tpl-mini-icon svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.he-ok-apply-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(16px);
+    flex-wrap: wrap;
+}
+body.light-mode .he-ok-apply-bar {
+    border-color: rgba(15,23,42,0.2);
+    background: rgba(15,23,42,0.05);
+}
+.he-ok-apply-btn {
+    padding: 9px 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(34,197,94,0.86);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.he-ok-apply-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
 .he-assign-checks-wrap {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 8px;
+}
+
+/* Search Typing Cursor Overlay */
+.search-wrapper { position: relative; }
+.he-search-typing-overlay {
+    position: absolute;
+    left: 20px;
+    right: 68px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 14px;
+    opacity: 0.72;
+    white-space: nowrap;
+    overflow: hidden;
+    display: none;
+    align-items: center;
+}
+.he-search-typing-overlay.is-active { display: flex; }
+.he-typing-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.15em;
+    margin-left: 2px;
+    background: currentColor;
+    animation: heCaretBlink 0.8s steps(1) infinite;
+}
+@keyframes heCaretBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+@keyframes heSoftFloatPulse {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-3px) scale(1.03); }
+}
+@keyframes heBttFly {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.06); }
+}
+@keyframes heBttRocket {
+    0%, 100% { transform: translateY(1px); }
+    50% { transform: translateY(-5px); }
+}
+@keyframes heBttBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+@keyframes heSearchSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Filter Add Step-by-Step Wizard Modal */
+.he-wizard-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+}
+.he-wizard-backdrop.active { display: flex; }
+.he-wizard-card {
+    width: 100%;
+    max-width: 680px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(24,24,27,0.86);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    padding: 18px;
+    color: #ffffff;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+}
+body.light-mode .he-wizard-card {
+    background: rgba(255,255,255,0.92);
+    border-color: rgba(15,23,42,0.22);
+    color: #0f172a;
+}
+.he-wizard-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+    max-height: 330px;
+    overflow-y: auto;
+    margin-top: 10px;
+    padding: 4px;
+}
+.he-wizard-photo-card {
+    border-radius: 14px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+    padding: 7px;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+    text-align: left;
+}
+body.light-mode .he-wizard-photo-card {
+    border-color: rgba(15,23,42,0.16);
+    background: rgba(15,23,42,0.04);
+}
+.he-wizard-photo-card.is-picked {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 2px rgba(34,197,94,0.35);
+}
+.he-wizard-photo-card img {
+    width: 100%;
+    height: 112px;
+    object-fit: contain;
+    background: rgba(0,0,0,0.32);
+    border-radius: 9px;
+    display: block;
+}
+.he-wizard-photo-cap {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 6px;
+    line-height: 1.3;
+    word-break: break-word;
+}
+.he-wizard-photo-date {
+    font-size: 10px;
+    opacity: 0.72;
+    margin-top: 3px;
 }
 </style>
 </head>
@@ -11029,24 +11306,37 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="he-preview-drawer" id="hePreviewGallery"></div>
                 </div>
             </div>
-
-            <!-- TAB: FILTER BAR EDIT -->
+<!-- TAB: FILTER BAR, CAPTION & DATE SHAPE + WIZARD -->
             <div class="he-tab-pane" id="hePaneFilters">
                 <div class="he-admin-card">
-                    <h3 class="he-admin-card-title" id="admTitleFilterBar">🎛️ ফিল্টার বার এডিট, পজিশন ও নতুন ফিল্টার</h3>
-                    <div id="heFiltersListWrap"></div>
-                    <div style="margin-top:14px;padding-top:12px;border-top:1px dashed rgba(128,128,128,0.3);">
-                        <label class="he-label" id="admLblNewFilter">➕ নতুন কাস্টম ফিল্টার যোগ করুন (হাজারটা যোগ করা যাবে)</label>
-                        <div class="he-field-grid two-col">
-                            <input type="text" id="heNewFilterEn" class="he-input" placeholder="English Name (e.g. Romantic)">
-                            <input type="text" id="heNewFilterBn" class="he-input" placeholder="বাংলা নাম (যেমন: রোমান্টিক)">
+                    <div class="he-live-preview-box">
+                        <div class="he-live-preview-head">
+                            <span class="he-live-preview-title">👁️ এখন সাইটে ফিল্টার বার যেমন দেখাচ্ছে (Live Preview)</span>
+                            <button type="button" class="he-icon-action-btn" onclick="openHeFilterWizard()" title="নতুন ফিল্টার তৈরি করুন (+)">＋</button>
                         </div>
-                        <div class="he-action-btn-row" style="margin-top:8px;">
-                            <input type="text" id="heNewFilterKw" class="he-input" placeholder="Search Keywords (e.g. love, heart)">
-                            <button type="button" class="he-btn-primary" style="width:auto;padding:10px 18px;" onclick="heAddCustomFilter()">Add Filter</button>
-                        </div>
+                        <div class="he-live-preview-stage" id="heFilterLivePreviewStage"></div>
+                    </div>
+
+                    <div class="he-admin-card-title">
+                        <span id="admTitleFilterBar">🎛️ ফিল্টার বার, ক্যাপশন ও ডেট-টাইম গ্লাস শেপ (৪০টি টেমপ্লেট)</span>
+                        <button type="button" class="he-font-reset-btn" onclick="heResetFilterCaptionStyle()">Reset Default</button>
+                    </div>
+                    <div class="he-wp-mode-tabs" style="margin-bottom:8px;">
+                        <button type="button" class="he-wp-mode-tab active" onclick="selectHeFilterStyleSub('filterBtn', this)">🔘 ফিল্টার বাটন শেপ</button>
+                        <button type="button" class="he-wp-mode-tab" onclick="selectHeFilterStyleSub('captionDate', this)">📝 ক্যাপশন ও ডেট-টাইম শেপ</button>
+                    </div>
+                    <div class="he-tpl-grid" id="heFilterStyleTemplatesGrid"></div>
+                    <div class="he-ok-apply-bar">
+                        <span id="heFilterStylePendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন</span>
+                        <button type="button" class="he-ok-apply-btn" id="heBtnApplyFilterStyleOk" onclick="confirmHeFilterStyleOk()" disabled>OK</button>
                     </div>
                 </div>
+
+                <div class="he-admin-card">
+                    <h3 class="he-admin-card-title">↕️ ফিল্টার অর্ডার, নাম ও লুকানো/দেখানো</h3>
+                    <div id="heFiltersListWrap"></div>
+                </div>
+
                 <div class="he-admin-card">
                     <h3 class="he-admin-card-title">🖼️ ছবিতে ফিল্টার ও হিডেন সার্চ কিওয়ার্ড সেট করুন</h3>
                     <label class="he-label">ছবি সিলেক্ট করুন</label>
@@ -11059,70 +11349,132 @@ document.addEventListener('DOMContentLoaded', function() {
                         <button type="button" class="he-btn-primary" style="width:auto;padding:10px 18px;" onclick="heSavePhotoFilterMeta()">Save Photo Meta</button>
                     </div>
                 </div>
+
+                <!-- Step-by-Step Add New Filter Wizard Modal -->
+                <div class="he-wizard-backdrop" id="heFilterWizardModal" onclick="if(event.target===this) closeHeFilterWizard()">
+                    <div class="he-wizard-card">
+                        <div class="he-admin-card-title" style="margin-bottom:10px;">
+                            <span id="heWizTitle">➕ নতুন ফিল্টার তৈরি করুন (ধাপ ১/৪)</span>
+                            <button type="button" class="he-mini-btn danger" onclick="closeHeFilterWizard()">✕</button>
+                        </div>
+                        <div id="heWizStep1">
+                            <label class="he-label">১. ফিল্টারের নাম দিন (ইংরেজি ও বাংলা):</label>
+                            <div class="he-field-grid two-col" style="margin-top:6px;">
+                                <input type="text" id="heWizNameEn" class="he-input" placeholder="English Name (e.g. Romantic)">
+                                <input type="text" id="heWizNameBn" class="he-input" placeholder="বাংলা নাম (যেমন: রোমান্টিক)">
+                            </div>
+                            <div class="he-action-btn-row" style="margin-top:14px;justify-content:flex-end;">
+                                <button type="button" class="he-btn-primary" style="width:auto;padding:10px 22px;" onclick="goHeWizStep(2)">Next: ছবি বাছুন →</button>
+                            </div>
+                        </div>
+                        <div id="heWizStep2" style="display:none;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <label class="he-label" style="margin:0;">২. এই ফিল্টারে কোন কোন ছবি থাকবে? (<span id="heWizPickedCount">0</span>টি সিলেক্টেড)</label>
+                                <button type="button" class="he-mini-btn" onclick="goHeWizStep(1)">← Back</button>
+                            </div>
+                            <div class="he-wizard-photo-grid" id="heWizPhotoGrid"></div>
+                            <div class="he-action-btn-row" style="margin-top:14px;justify-content:flex-end;">
+                                <button type="button" class="he-btn-primary" style="width:auto;padding:10px 22px;" onclick="goHeWizStep(3)">Next: কিওয়ার্ড →</button>
+                            </div>
+                        </div>
+                        <div id="heWizStep3" style="display:none;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                                <label class="he-label" style="margin:0;">৩. সার্চ কিওয়ার্ড দিন (ঐচ্ছিক)</label>
+                                <button type="button" class="he-mini-btn" onclick="goHeWizStep(2)">← Back</button>
+                            </div>
+                            <input type="text" id="heWizKeywords" class="he-input" style="margin-top:8px;" placeholder="e.g. love, heart, romantic (খালি রেখে Skip করতে পারেন)">
+                            <div class="he-action-btn-row" style="margin-top:14px;justify-content:flex-end;gap:8px;">
+                                <button type="button" class="he-del-btn-no" onclick="goHeWizStep(4, true)">Skip</button>
+                                <button type="button" class="he-btn-primary" style="width:auto;padding:10px 22px;" onclick="goHeWizStep(4, false)">Done →</button>
+                            </div>
+                        </div>
+                        <div id="heWizStep4" style="display:none;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                                <label class="he-label" style="margin:0;">৪. নতুন ফিল্টারটি কোন পজিশনে থাকবে?</label>
+                                <button type="button" class="he-mini-btn" onclick="goHeWizStep(3)">← Back</button>
+                            </div>
+                            <select id="heWizPositionSelect" class="he-select" style="margin-top:8px;"></select>
+                            <div class="he-action-btn-row" style="margin-top:16px;justify-content:flex-end;">
+                                <button type="button" class="he-ok-apply-btn" onclick="publishHeWizardFilter()">Publish &amp; Done ✓</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- TAB: DUAL BUTTON STYLE -->
+            <!-- TAB: DUAL BUTTON STYLE (SHAPE & GLASS ONLY) -->
             <div class="he-tab-pane" id="hePaneDualBtn">
                 <div class="he-admin-card">
+                    <div class="he-live-preview-box">
+                        <div class="he-live-preview-head">
+                            <span class="he-live-preview-title">👁️ Watch Full Episode &amp; Baahubali 2D বাটন এখন যেমন দেখাচ্ছে</span>
+                        </div>
+                        <div class="he-live-preview-stage" id="heDualLivePreviewStage"></div>
+                    </div>
                     <div class="he-admin-card-title">
-                        <span id="admTitleDualBtn">🔘 Watch Full Episode &amp; Baahubali 2D বাটন স্টাইল (২৪টি টেমপ্লেট)</span>
+                        <span id="admTitleDualBtn">🔘 ২৪টি ডুয়াল বাটন গ্লাস ও শেপ টেমপ্লেট</span>
                         <button type="button" class="he-font-reset-btn" onclick="heResetDualBtnStyle()">Reset Default</button>
                     </div>
                     <div class="he-tpl-grid" id="heDualBtnTemplatesGrid"></div>
+                    <div class="he-ok-apply-bar">
+                        <span id="heDualPendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন</span>
+                        <button type="button" class="he-ok-apply-btn" id="heBtnApplyDualOk" onclick="confirmHeDualStyleOk()" disabled>OK</button>
+                    </div>
                 </div>
                 <div class="he-admin-card">
-                    <h3 class="he-admin-card-title">🎨 কাস্টম বাটন ডিজাইন ও লেখা</h3>
+                    <h3 class="he-admin-card-title">✏️ বাটনের লেখা পরিবর্তন (ঐচ্ছিক)</h3>
                     <div class="he-field-grid two-col">
-                        <div><label class="he-label">Background Color</label><input type="color" id="heDualBgColor" class="he-input" value="#f59e0b" style="height:42px;padding:4px;"></div>
-                        <div><label class="he-label">Border Color</label><input type="color" id="heDualBorderColor" class="he-input" value="#fbbf24" style="height:42px;padding:4px;"></div>
-                        <div><label class="he-label">Glow Color</label><input type="color" id="heDualGlowColor" class="he-input" value="#f59e0b" style="height:42px;padding:4px;"></div>
-                        <div><label class="he-label">Text Color</label><input type="color" id="heDualTextColor" class="he-input" value="#ffffff" style="height:42px;padding:4px;"></div>
-                        <div><label class="he-label">Border Radius (px)</label><input type="number" id="heDualRadius" class="he-input" min="0" max="999" value="999"></div>
-                        <div><label class="he-label">Glass Blur (px)</label><input type="number" id="heDualBlur" class="he-input" min="0" max="40" value="18"></div>
                         <div><label class="he-label">Left Button (EN)</label><input type="text" id="heDualLeftEn" class="he-input" placeholder="Watch Full Episode"></div>
                         <div><label class="he-label">Left Button (BN)</label><input type="text" id="heDualLeftBn" class="he-input" placeholder="সম্পূর্ণ পর্ব দেখুন"></div>
                         <div><label class="he-label">Right Button (EN)</label><input type="text" id="heDualRightEn" class="he-input" placeholder="BAAHUBALI 2D"></div>
                         <div><label class="he-label">Right Button (BN)</label><input type="text" id="heDualRightBn" class="he-input" placeholder="বাহুবলী 2D"></div>
                     </div>
-                    <button type="button" class="he-btn-primary" style="margin-top:12px;" onclick="heSaveDualBtnCustom()">Save Custom Button Style</button>
+                    <button type="button" class="he-btn-primary" style="margin-top:12px;" onclick="heSaveDualBtnTexts()">Save Button Text (OK)</button>
                 </div>
             </div>
 
-            <!-- TAB: GLASSMORPHIC UI STYLES -->
+            <!-- TAB: SEARCH BAR, BACK-TO-TOP (50), TOP MENU & THANK YOU GLASS STYLES -->
             <div class="he-tab-pane" id="hePaneUiStyles">
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
-                        <span id="admTitleUiStyles">✨ সার্চ, টপ মেনু, ফিল্টার/ক্যাপশন ও ফুটার গ্লাস স্টাইল</span>
+                        <span id="admTitleUiStyles">✨ সার্চ বার, ব্যাক-টু-টপ (৫০টি), টপ মেনু ও থ্যাংক ইউ গ্লাস স্টাইল</span>
                         <button type="button" class="he-font-reset-btn" onclick="heResetUiTarget(true)">Reset All</button>
                     </div>
                     <div class="he-wp-mode-tabs" id="heUiTargetTabs" style="flex-wrap:wrap;">
-                        <button type="button" class="he-wp-mode-tab active" onclick="selectHeUiTarget('searchBar', this)">🔍 Search Bar</button>
-                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('topMenu', this)">☰ Top Menu Bar</button>
-                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('filterCaptionDate', this)">🎛️ Filter, Caption &amp; Date</button>
-                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('backToTop', this)">⬆️ Back-to-Top</button>
-                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('thankYouBar', this)">💖 Thank You Bar</button>
+                        <button type="button" class="he-wp-mode-tab active" onclick="selectHeUiTarget('searchBar', this)">🔍 Search Bar (30)</button>
+                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('backToTop', this)">⬆️ Back-to-Top (50)</button>
+                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('topMenu', this)">☰ Top Menu Bar (24)</button>
+                        <button type="button" class="he-wp-mode-tab" onclick="selectHeUiTarget('thankYouBar', this)">💖 Thank You Bar (24)</button>
                     </div>
-                    <label class="he-label" style="margin-top:8px;">২৪টি গ্লাসমরফিক টেমপ্লেট (সিলেক্ট করা অংশে ক্লিক করলেই সেট হবে):</label>
+
+                    <div class="he-live-preview-box" style="margin-top:10px;">
+                        <div class="he-live-preview-head">
+                            <span class="he-live-preview-title" id="heUiLivePreviewTitle">👁️ এখন সাইটে যেমন দেখাচ্ছে (Live Preview)</span>
+                            <button type="button" class="he-icon-action-btn" id="heBtnEditSearchPlaceholder" onclick="toggleHeSearchPlaceholderEditor()" title="সার্চ বারের লেখা এডিট করুন">✏️</button>
+                        </div>
+                        <div class="he-live-preview-stage" id="heUiLivePreviewStage"></div>
+                        <div id="heSearchPlaceholderEditorBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(128,128,128,0.35);">
+                            <div class="he-field-grid two-col">
+                                <div><label class="he-label">Search Placeholder (EN)</label><input type="text" id="heSearchPhEn" class="he-input" placeholder="Search by emoji or text..."></div>
+                                <div><label class="he-label">Search Placeholder (BN)</label><input type="text" id="heSearchPhBn" class="he-input" placeholder="ইমোজি বা লেখা দিয়ে সার্চ করুন..."></div>
+                            </div>
+                            <div class="he-action-btn-row" style="margin-top:8px;justify-content:flex-end;">
+                                <button type="button" class="he-ok-apply-btn" onclick="saveHeSearchPlaceholderDone()">Done ✓</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="he-label" id="heUiTplCountLabel">টেমপ্লেট লিস্ট (সিলেক্ট করে OK চাপুন):</label>
                     <div class="he-tpl-grid" id="heUiTemplatesGrid"></div>
-                </div>
-                <div class="he-admin-card">
-                    <h3 class="he-admin-card-title">🎨 কাস্টম গ্লাস বিল্ডার</h3>
-                    <div class="he-field-grid two-col">
-                        <div><label class="he-label">Glass Tint Color</label><input type="color" id="heUiBgColor" class="he-input" value="#ffffff" style="height:42px;padding:4px;"></div>
-                        <div><label class="he-label">Border Color</label><input type="color" id="heUiBorderColor" class="he-input" value="#fbbf24" style="height:42px;padding:4px;"></div>
-                        <div><label class="he-label">Glow Color</label><input type="color" id="heUiGlowColor" class="he-input" value="#f59e0b" style="height:42px;padding:4px;"></div>
-                        <div><label class="he-label">Text / Icon Color</label><input type="color" id="heUiTextColor" class="he-input" value="#ffffff" style="height:42px;padding:4px;"></div>
-                        <div><label class="he-label">Border Radius (px)</label><input type="number" id="heUiRadius" class="he-input" min="0" max="999" value="24"></div>
-                        <div><label class="he-label">Glass Blur (px)</label><input type="number" id="heUiBlur" class="he-input" min="0" max="40" value="18"></div>
-                    </div>
-                    <div class="he-action-btn-row" style="margin-top:12px;">
-                        <button type="button" class="he-btn-primary" onclick="heSaveUiCustom(false)">Apply to Selected</button>
-                        <button type="button" class="he-btn-primary" onclick="heSaveUiCustom(true)" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">Apply to All 5 Areas</button>
-                        <button type="button" class="he-del-btn-no" onclick="heResetUiTarget(false)">Reset Selected</button>
+                    <div class="he-ok-apply-bar">
+                        <span id="heUiPendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন</span>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <button type="button" class="he-del-btn-no" onclick="heResetUiTarget(false)">Reset This</button>
+                            <button type="button" class="he-ok-apply-btn" id="heBtnApplyUiOk" onclick="confirmHeUiStyleOk()" disabled>OK</button>
+                        </div>
                     </div>
                 </div>
             </div>
-
             <!-- TAB 5: FONTS -->
             <div class="he-tab-pane" id="hePaneFonts">
                 <div class="he-admin-card">
@@ -13588,7 +13940,7 @@ async function admAddShortVideo() {
     if (!fbHref || !thumb || !title) return showHeAdminFeedback(t.errShort, false);
 
    heLiveConfig.addedShorts.push({ fbEmbed, thumb, title, pos, isNew });
-logHeActivity("Add", "Reels Video", title, "Added new Reels video");
+logHeActivity("Add", "Reels Video", title, "Added new Reels video", { previewImg: thumb });
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     populateAdminControls();
@@ -13606,7 +13958,7 @@ async function admAddFullEpisode() {
 
     const id = "fb_" + btoa(unescape(encodeURIComponent(fbHref))).replace(/[^a-zA-Z0-9]/g, "").slice(-16);
   heLiveConfig.addedFullEpisodes.unshift({ id, type: "facebook", fbEmbed, thumb, title, isNew });
-logHeActivity("Add", "Full Episodes", title || id, "Added new Full Episode");
+logHeActivity("Add", "Full Episodes", title || id, "Added new Full Episode", { previewImg: thumb });
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     populateAdminControls();
@@ -13628,7 +13980,7 @@ async function admAddBaahubaliShort() {
     if (!thumb || !embedCode) return showHeAdminFeedback(t.errBhShort, false);
 
     heLiveConfig.addedBaahubaliShorts.push({ thumb, caption: caption || "Baahubali Short", embedCode });
-logHeActivity("Add", "Baahubali 2D", caption || "Baahubali Short", "Added Baahubali 2D video");
+logHeActivity("Add", "Baahubali 2D", caption || "Baahubali Short", "Added Baahubali 2D video", { previewImg: thumb });
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okBhShort : t.syncFail, ok);
@@ -13673,7 +14025,7 @@ async function admAddNewPhoto() {
     }
 
     heLiveConfig.addedPhotos.unshift({ img, cap, date, time, ytId, start, end, keywords });
-    logHeActivity("Add", "Gallery", cap, `Added Gallery photo (${date} ${time})`);
+logHeActivity("Add", "Gallery", cap, `Added Gallery photo (${date} ${time})`, { previewImg: img });
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okPhoto : t.syncFail, ok);
@@ -14236,7 +14588,7 @@ function formatHeActTime(ts) {
     try {
         return d.toLocaleString(isBN ? "bn-BD" : "en-US", {
             year: "numeric", month: "short", day: "numeric",
-            hour: "numeric", minute: "2-digit", hour12: true
+            hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true
         });
     } catch (e) {
         return d.toLocaleString();
@@ -15392,33 +15744,142 @@ const HE_DEFAULT_FILTERS = [
     { id: "emoji", labelEn: "😃", labelBn: "😃", keywords: "emoji,ইমোজি", builtin: true, visible: true },
     { id: "fifa", labelEn: "FIFA 2026", labelBn: "FIFA 2026", keywords: "fifa,fifa 2026", builtin: true, visible: true }
 ];
-
-const HE_STYLE_PRESETS = [
-    { id: "honey_glass", nameEn: "Honey Amber Glass", nameBn: "হানি অ্যাম্বার গ্লাস", bg: "rgba(251,191,36,0.18)", bgGrad: "linear-gradient(135deg, rgba(251,191,36,0.28), rgba(217,119,6,0.20))", border: "rgba(251,191,36,0.55)", glow: "rgba(245,158,11,0.42)", text: "#ffffff", radius: 24, blur: 18 },
-    { id: "rose_crystal", nameEn: "Rose Crystal", nameBn: "রোজ ক্রিস্টাল", bg: "rgba(244,114,182,0.18)", bgGrad: "linear-gradient(135deg, rgba(244,114,182,0.28), rgba(219,39,119,0.20))", border: "rgba(244,114,182,0.55)", glow: "rgba(236,72,153,0.42)", text: "#ffffff", radius: 24, blur: 18 },
-    { id: "midnight_gold", nameEn: "Midnight Gold", nameBn: "মিডনাইট গোল্ড", bg: "rgba(17,24,39,0.78)", bgGrad: "linear-gradient(135deg, rgba(17,24,39,0.84), rgba(31,41,55,0.76))", border: "rgba(250,204,21,0.62)", glow: "rgba(234,179,8,0.42)", text: "#fde047", radius: 22, blur: 16 },
-    { id: "neon_cyber", nameEn: "Neon Cyber", nameBn: "নিয়ন সাইবার", bg: "rgba(6,182,212,0.18)", bgGrad: "linear-gradient(135deg, rgba(6,182,212,0.24), rgba(168,85,247,0.24))", border: "rgba(34,211,238,0.62)", glow: "rgba(34,211,238,0.48)", text: "#ecfeff", radius: 24, blur: 20 },
-    { id: "emerald_mist", nameEn: "Emerald Mist", nameBn: "এমেরাল্ড মিস্ট", bg: "rgba(16,185,129,0.18)", bgGrad: "linear-gradient(135deg, rgba(16,185,129,0.26), rgba(5,150,105,0.20))", border: "rgba(52,211,153,0.55)", glow: "rgba(16,185,129,0.40)", text: "#ecfdf5", radius: 24, blur: 18 },
-    { id: "royal_amethyst", nameEn: "Royal Amethyst", nameBn: "রয়্যাল অ্যামেথিস্ট", bg: "rgba(139,92,246,0.20)", bgGrad: "linear-gradient(135deg, rgba(139,92,246,0.28), rgba(109,40,217,0.22))", border: "rgba(167,139,250,0.58)", glow: "rgba(139,92,246,0.44)", text: "#f5f3ff", radius: 24, blur: 18 },
-    { id: "ocean_sapphire", nameEn: "Ocean Sapphire", nameBn: "ওশান স্যাফায়ার", bg: "rgba(59,130,246,0.18)", bgGrad: "linear-gradient(135deg, rgba(59,130,246,0.26), rgba(29,78,216,0.22))", border: "rgba(96,165,250,0.58)", glow: "rgba(59,130,246,0.44)", text: "#eff6ff", radius: 24, blur: 18 },
-    { id: "sunset_coral", nameEn: "Sunset Coral", nameBn: "সানসেট কোরাল", bg: "rgba(251,146,60,0.20)", bgGrad: "linear-gradient(135deg, rgba(251,146,60,0.28), rgba(244,63,94,0.22))", border: "rgba(251,146,60,0.58)", glow: "rgba(249,115,22,0.44)", text: "#fff7ed", radius: 24, blur: 18 },
-    { id: "frosted_pearl", nameEn: "Frosted Pearl", nameBn: "ফ্রস্টেড পার্ল", bg: "rgba(255,255,255,0.22)", bgGrad: "linear-gradient(135deg, rgba(255,255,255,0.28), rgba(241,245,249,0.16))", border: "rgba(255,255,255,0.55)", glow: "rgba(255,255,255,0.34)", text: "#ffffff", radius: 24, blur: 22 },
-    { id: "crimson_velvet", nameEn: "Crimson Velvet", nameBn: "ক্রিমসন ভেলভেট", bg: "rgba(225,29,72,0.22)", bgGrad: "linear-gradient(135deg, rgba(225,29,72,0.30), rgba(159,18,57,0.24))", border: "rgba(251,113,133,0.58)", glow: "rgba(225,29,72,0.44)", text: "#fff1f2", radius: 22, blur: 18 },
-    { id: "aurora_borealis", nameEn: "Aurora Borealis", nameBn: "অরোরা বোরিয়ালিস", bg: "rgba(45,212,191,0.18)", bgGrad: "linear-gradient(135deg, rgba(45,212,191,0.24), rgba(99,102,241,0.24))", border: "rgba(94,234,212,0.55)", glow: "rgba(45,212,191,0.40)", text: "#f0fdfa", radius: 24, blur: 20 },
-    { id: "mint_frost", nameEn: "Mint Frost", nameBn: "মিন্ট ফ্রস্ট", bg: "rgba(110,231,183,0.18)", bgGrad: "linear-gradient(135deg, rgba(110,231,183,0.24), rgba(52,211,153,0.18))", border: "rgba(167,243,208,0.58)", glow: "rgba(52,211,153,0.35)", text: "#ffffff", radius: 20, blur: 20 },
-    { id: "champagne_glow", nameEn: "Champagne Glow", nameBn: "শ্যাম্পেন গ্লো", bg: "rgba(253,230,138,0.18)", bgGrad: "linear-gradient(135deg, rgba(253,230,138,0.26), rgba(217,119,6,0.18))", border: "rgba(253,224,71,0.55)", glow: "rgba(251,191,36,0.40)", text: "#fefce8", radius: 24, blur: 18 },
-    { id: "obsidian_edge", nameEn: "Obsidian Edge", nameBn: "অবসিডিয়ান এজ", bg: "rgba(15,23,42,0.78)", bgGrad: "linear-gradient(135deg, rgba(15,23,42,0.82), rgba(30,41,59,0.74))", border: "rgba(148,163,184,0.45)", glow: "rgba(148,163,184,0.30)", text: "#f8fafc", radius: 18, blur: 16 },
-    { id: "sakura_glass", nameEn: "Sakura Glass", nameBn: "সাকুরা গ্লাস", bg: "rgba(249,168,212,0.20)", bgGrad: "linear-gradient(135deg, rgba(249,168,212,0.28), rgba(244,114,182,0.20))", border: "rgba(251,207,232,0.62)", glow: "rgba(244,114,182,0.40)", text: "#ffffff", radius: 26, blur: 20 },
-    { id: "cobalt_pulse", nameEn: "Cobalt Pulse", nameBn: "কোবাল্ট পালস", bg: "rgba(37,99,235,0.22)", bgGrad: "linear-gradient(135deg, rgba(37,99,235,0.30), rgba(79,70,229,0.26))", border: "rgba(96,165,250,0.62)", glow: "rgba(59,130,246,0.48)", text: "#ffffff", radius: 20, blur: 18 },
-    { id: "amber_ember", nameEn: "Amber Ember", nameBn: "অ্যাম্বার এম্বার", bg: "rgba(245,158,11,0.22)", bgGrad: "linear-gradient(135deg, rgba(245,158,11,0.30), rgba(180,83,9,0.26))", border: "rgba(251,191,36,0.62)", glow: "rgba(245,158,11,0.48)", text: "#fffbeb", radius: 24, blur: 16 },
-    { id: "lavender_haze", nameEn: "Lavender Haze", nameBn: "ল্যাভেন্ডার হেজ", bg: "rgba(196,181,253,0.20)", bgGrad: "linear-gradient(135deg, rgba(196,181,253,0.28), rgba(167,139,250,0.20))", border: "rgba(221,214,254,0.58)", glow: "rgba(167,139,250,0.40)", text: "#ffffff", radius: 24, blur: 20 },
-    { id: "glacier_ice", nameEn: "Glacier Ice", nameBn: "গ্লেসিয়ার আইস", bg: "rgba(186,230,253,0.18)", bgGrad: "linear-gradient(135deg, rgba(186,230,253,0.26), rgba(56,189,248,0.20))", border: "rgba(125,211,252,0.62)", glow: "rgba(56,189,248,0.40)", text: "#f0f9ff", radius: 24, blur: 22 },
-    { id: "jade_glass", nameEn: "Jade Glass", nameBn: "জেড গ্লাস", bg: "rgba(20,184,166,0.20)", bgGrad: "linear-gradient(135deg, rgba(20,184,166,0.28), rgba(13,148,136,0.22))", border: "rgba(94,234,212,0.58)", glow: "rgba(20,184,166,0.44)", text: "#f0fdfa", radius: 24, blur: 18 },
-    { id: "ruby_spark", nameEn: "Ruby Spark", nameBn: "রুবি স্পার্ক", bg: "rgba(239,68,68,0.22)", bgGrad: "linear-gradient(135deg, rgba(239,68,68,0.28), rgba(185,28,28,0.24))", border: "rgba(248,113,113,0.58)", glow: "rgba(239,68,68,0.44)", text: "#fef2f2", radius: 22, blur: 18 },
-    { id: "peach_velvet", nameEn: "Peach Velvet", nameBn: "পিচ ভেলভেট", bg: "rgba(253,186,116,0.20)", bgGrad: "linear-gradient(135deg, rgba(253,186,116,0.28), rgba(251,146,60,0.22))", border: "rgba(254,215,170,0.58)", glow: "rgba(251,146,60,0.40)", text: "#ffffff", radius: 24, blur: 18 },
-    { id: "silver_chrome", nameEn: "Silver Chrome", nameBn: "সিলভার ক্রোম", bg: "rgba(226,232,240,0.18)", bgGrad: "linear-gradient(135deg, rgba(226,232,240,0.24), rgba(148,163,184,0.18))", border: "rgba(226,232,240,0.55)", glow: "rgba(203,213,225,0.40)", text: "#ffffff", radius: 16, blur: 20 },
-    { id: "peach_gold_royale", nameEn: "Peach Gold Royale", nameBn: "পিচ গোল্ড রয়্যাল", bg: "rgba(251,191,36,0.20)", bgGrad: "linear-gradient(135deg, rgba(251,191,36,0.28), rgba(244,114,182,0.24))", border: "rgba(253,224,71,0.58)", glow: "rgba(244,114,182,0.42)", text: "#ffffff", radius: 26, blur: 18 }
+const HE_FILTER_SHAPE_TEMPLATES = [
+    { id: "pill_frosted", nameEn: "Frosted Pill", nameBn: "ফ্রস্টেড পিল", radius: "999px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 20px rgba(0,0,0,0.16)", extra: "" },
+    { id: "soft_square", nameEn: "Soft Square Glass", nameBn: "সফট স্কয়ার গ্লাস", radius: "10px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "" },
+    { id: "sharp_crystal", nameEn: "Sharp Crystal", nameBn: "শার্প ক্রিস্টাল", radius: "2px", blur: 20, borderStyle: "1px solid", shadow: "0 4px 16px rgba(0,0,0,0.18)", extra: "" },
+    { id: "beveled_cut", nameEn: "Beveled Diamond Cut", nameBn: "বেভেলড ডায়মন্ড কাট", radius: "0px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.18)", extra: "clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);" },
+    { id: "rhombus_slant", nameEn: "Slanted Rhombus", nameBn: "হেলানো রম্বস", radius: "6px", blur: 16, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "transform: skewX(-12deg);" },
+    { id: "rhombus_reverse", nameEn: "Reverse Slant", nameBn: "রিভার্স রম্বস", radius: "6px", blur: 16, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "transform: skewX(12deg);" },
+    { id: "double_rim", nameEn: "Double Rim Glass", nameBn: "ডাবল রিম গ্লাস", radius: "999px", blur: 20, borderStyle: "2px double", shadow: "0 0 0 3px rgba(255,255,255,0.14), 0 8px 20px rgba(0,0,0,0.18)", extra: "" },
+    { id: "hex_cut", nameEn: "Hexagon Cut", nameBn: "হেক্সাগন কাট", radius: "0px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.18)", extra: "clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); padding-left: 18px !important; padding-right: 18px !important;" },
+    { id: "leaf_curve", nameEn: "Leaf Asymmetric", nameBn: "পাতা আকৃতি", radius: "22px 4px 22px 4px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 20px rgba(0,0,0,0.16)", extra: "" },
+    { id: "leaf_mirror", nameEn: "Mirror Leaf", nameBn: "মিরর পাতা", radius: "4px 22px 4px 22px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 20px rgba(0,0,0,0.16)", extra: "" },
+    { id: "ticket_notch", nameEn: "Ticket Notch", nameBn: "টিকিট নচ", radius: "8px", blur: 18, borderStyle: "1px dashed", shadow: "0 6px 16px rgba(0,0,0,0.16)", extra: "" },
+    { id: "ultra_blur", nameEn: "Deep Frosted Mist", nameBn: "গভীর ঘোলাটে কাঁচ", radius: "18px", blur: 28, borderStyle: "1px solid", shadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 24px rgba(0,0,0,0.18)", extra: "" },
+    { id: "thin_wire", nameEn: "Hairline Wire Glass", nameBn: "সরু ওয়্যার গ্লাস", radius: "999px", blur: 12, borderStyle: "1px solid", shadow: "none", extra: "" },
+    { id: "thick_frame", nameEn: "Bold Frame Glass", nameBn: "মোটা ফ্রেম গ্লাস", radius: "14px", blur: 18, borderStyle: "2px solid", shadow: "0 8px 20px rgba(0,0,0,0.18)", extra: "" },
+    { id: "floating_3d", nameEn: "3D Floating Pill", nameBn: "থ্রিডি ফ্লোটিং পিল", radius: "999px", blur: 20, borderStyle: "1px solid", shadow: "0 10px 24px rgba(0,0,0,0.24), inset 0 2px 3px rgba(255,255,255,0.35)", extra: "" },
+    { id: "inset_press", nameEn: "Inset Engraved", nameBn: "খোদাই করা গ্লাস", radius: "14px", blur: 16, borderStyle: "1px solid", shadow: "inset 0 2px 8px rgba(0,0,0,0.22)", extra: "" },
+    { id: "top_arch", nameEn: "Top Arch Dome", nameBn: "টপ আর্চ ডোম", radius: "20px 20px 6px 6px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "" },
+    { id: "bottom_arch", nameEn: "Bottom Bowl", nameBn: "বটম বোল", radius: "6px 6px 20px 20px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "" },
+    { id: "octagon_prism", nameEn: "Octagon Prism", nameBn: "অষ্টভুজ প্রিজম", radius: "0px", blur: 20, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.18)", extra: "clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);" },
+    { id: "shield_tag", nameEn: "Shield Badge", nameBn: "শিল্ড ব্যাজ", radius: "12px 12px 24px 24px", blur: 18, borderStyle: "1.5px solid", shadow: "0 8px 20px rgba(0,0,0,0.18)", extra: "" },
+    { id: "ribbon_tail", nameEn: "Chevron Arrow", nameBn: "শেভরন অ্যারো", radius: "0px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 8px 50%); padding-left: 16px !important; padding-right: 16px !important;" },
+    { id: "dotted_halo", nameEn: "Dotted Halo", nameBn: "ডটেড হ্যালো", radius: "999px", blur: 18, borderStyle: "1.5px dotted", shadow: "0 6px 18px rgba(0,0,0,0.14)", extra: "" },
+    { id: "crystal_mirror", nameEn: "Crystal Mirror", nameBn: "ক্রিস্টাল মিরর", radius: "16px", blur: 24, borderStyle: "1px solid", shadow: "inset 0 1px 1px rgba(255,255,255,0.45), 0 8px 22px rgba(0,0,0,0.18)", extra: "" },
+    { id: "capsule_orbit", nameEn: "Orbit Ring Pill", nameBn: "অরবিট রিং পিল", radius: "999px", blur: 18, borderStyle: "1px solid", shadow: "0 0 0 2px rgba(255,255,255,0.22), 0 8px 22px rgba(0,0,0,0.18)", extra: "" },
+    { id: "cyber_chamfer", nameEn: "Cyber Chamfer", nameBn: "সাইবার চ্যাম্ফার", radius: "0px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.2)", extra: "clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);" },
+    { id: "pill_minimal", nameEn: "Minimal Glass Pill", nameBn: "মিনিমাল গ্লাস পিল", radius: "999px", blur: 14, borderStyle: "1px solid", shadow: "0 4px 12px rgba(0,0,0,0.10)", extra: "" },
+    { id: "soft_brick", nameEn: "Soft Brick", nameBn: "সফট ব্রিক", radius: "6px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 16px rgba(0,0,0,0.16)", extra: "" },
+    { id: "trapezoid_up", nameEn: "Trapezoid Frame", nameBn: "ট্রাপিজয়েড ফ্রেম", radius: "4px", blur: 18, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%); padding-left: 16px !important; padding-right: 16px !important;" },
+    { id: "notch_corners", nameEn: "Corner Notched", nameBn: "কোণ কাটা গ্লাস", radius: "0px", blur: 20, borderStyle: "1px solid", shadow: "0 6px 18px rgba(0,0,0,0.18)", extra: "clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);" },
+    { id: "diamond_pill", nameEn: "Diamond Edge Pill", nameBn: "ডায়মন্ড এজ পিল", radius: "28px 6px 28px 6px", blur: 20, borderStyle: "1.5px solid", shadow: "0 8px 22px rgba(0,0,0,0.18)", extra: "" },
+    { id: "cloud_puff", nameEn: "Cloud Puff Glass", nameBn: "ক্লাউড পাফ গ্লাস", radius: "32px", blur: 26, borderStyle: "1px solid", shadow: "0 10px 28px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.4)", extra: "" },
+    { id: "ridge_border", nameEn: "Ridge Frame Glass", nameBn: "রিজ ফ্রেম গ্লাস", radius: "14px", blur: 18, borderStyle: "2px ridge", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "" },
+    { id: "groove_frame", nameEn: "Groove Frame Glass", nameBn: "গ্রুভ ফ্রেম গ্লাস", radius: "14px", blur: 18, borderStyle: "2px groove", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "" },
+    { id: "tab_folder", nameEn: "Folder Tab", nameBn: "ফোল্ডার ট্যাব", radius: "14px 14px 0 0", blur: 18, borderStyle: "1px solid", shadow: "0 4px 14px rgba(0,0,0,0.14)", extra: "" },
+    { id: "ticket_stub", nameEn: "Ticket Stub", nameBn: "টিকিট স্টাব", radius: "12px", blur: 18, borderStyle: "1.5px dashed", shadow: "0 6px 18px rgba(0,0,0,0.16)", extra: "" },
+    { id: "pulse_float", nameEn: "Soft Pulse Float", nameBn: "সফট পালস ফ্লোট", radius: "999px", blur: 20, borderStyle: "1px solid", shadow: "0 8px 24px rgba(0,0,0,0.20)", extra: "animation: heSoftFloatPulse 3.2s ease-in-out infinite;" },
+    { id: "tilt_badge", nameEn: "Gentle Tilt Badge", nameBn: "হালকা টিল্ট ব্যাজ", radius: "14px", blur: 18, borderStyle: "1px solid", shadow: "0 8px 20px rgba(0,0,0,0.18)", extra: "transform: rotate(-1.5deg);" },
+    { id: "glass_slab", nameEn: "Thick Glass Slab", nameBn: "মোটা কাঁচের স্ল্যাব", radius: "12px", blur: 24, borderStyle: "1px solid", shadow: "0 12px 26px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.35)", extra: "" },
+    { id: "aero_wing", nameEn: "Aero Wing", nameBn: "অ্যারো উইং", radius: "999px 12px 999px 12px", blur: 20, borderStyle: "1px solid", shadow: "0 8px 20px rgba(0,0,0,0.18)", extra: "" },
+    { id: "prism_edge", nameEn: "Prism Edge", nameBn: "প্রিজম এজ", radius: "8px 24px 8px 24px", blur: 22, borderStyle: "1.5px solid", shadow: "0 8px 24px rgba(0,0,0,0.18)", extra: "" }
 ];
+
+const HE_SEARCH_ICON_SVGS = {
+    magnifier: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
+    binoculars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10h4"/><path d="M19 7V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3"/><path d="M20 21a2 2 0 0 0 2-2v-3.851c0-1.39-2-2.962-2-4.829V8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2z"/><path d="M 22 16 L 2 16"/><path d="M4 21a2 2 0 0 1-2-2v-3.851c0-1.39 2-2.962 2-4.829V8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2z"/><path d="M9 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3"/></svg>',
+    radar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
+    telescope: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/></svg>'
+};
+
+const HE_SEARCH_TEMPLATES = [
+    { id: "pill_typing_cursor", nameEn: "Typing Cursor Pill", nameBn: "ব্লিঙ্কিং কার্সর টাইপিং পিল", radius: "999px", blur: 20, icon: "magnifier", anim: "typing", borderStyle: "1px solid" },
+    { id: "binoculars_typing", nameEn: "Binoculars + Typing", nameBn: "দূরবীন আইকন + টাইপিং", radius: "999px", blur: 22, icon: "binoculars", anim: "typing", borderStyle: "1.5px solid" },
+    { id: "binoculars_glass", nameEn: "Binoculars Frosted Pill", nameBn: "দূরবীন ফ্রস্টেড পিল", radius: "999px", blur: 20, icon: "binoculars", anim: "float", borderStyle: "1px solid" },
+    { id: "square_typing", nameEn: "Square Glass + Typing", nameBn: "স্কয়ার গ্লাস + টাইপিং", radius: "10px", blur: 20, icon: "magnifier", anim: "typing", borderStyle: "1px solid" },
+    { id: "beveled_binoculars", nameEn: "Beveled + Binoculars", nameBn: "বেভেলড কাট + দূরবীন", radius: "4px", blur: 20, icon: "binoculars", anim: "none", borderStyle: "1px solid", clip: "polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)" },
+    { id: "radar_scan", nameEn: "Radar Scan Pill", nameBn: "রাডার স্ক্যান পিল", radius: "999px", blur: 22, icon: "radar", anim: "spin", borderStyle: "1px solid" },
+    { id: "sparkle_typing", nameEn: "Sparkle + Typing", nameBn: "স্পার্কেল + টাইপিং", radius: "22px", blur: 22, icon: "sparkle", anim: "typing", borderStyle: "1px solid" },
+    { id: "telescope_glass", nameEn: "Telescope Discovery", nameBn: "টেলিস্কোপ গ্লাস", radius: "999px", blur: 20, icon: "telescope", anim: "float", borderStyle: "1px solid" },
+    { id: "double_ring_pill", nameEn: "Double Ring Glass", nameBn: "ডাবল রিং গ্লাস", radius: "999px", blur: 22, icon: "magnifier", anim: "none", borderStyle: "2px double" },
+    { id: "sharp_crystal_bar", nameEn: "Sharp Crystal Bar", nameBn: "শার্প ক্রিস্টাল বার", radius: "2px", blur: 20, icon: "magnifier", anim: "none", borderStyle: "1px solid" },
+    { id: "leaf_search", nameEn: "Leaf Asymmetric Bar", nameBn: "পাতা আকৃতির সার্চ", radius: "26px 6px 26px 6px", blur: 20, icon: "sparkle", anim: "none", borderStyle: "1px solid" },
+    { id: "mirror_leaf_search", nameEn: "Mirror Leaf Search", nameBn: "মিরর পাতা সার্চ", radius: "6px 26px 6px 26px", blur: 20, icon: "binoculars", anim: "none", borderStyle: "1px solid" },
+    { id: "dashed_ticket_search", nameEn: "Dashed Ticket Bar", nameBn: "ড্যাশড টিকিট বার", radius: "14px", blur: 18, icon: "magnifier", anim: "typing", borderStyle: "1.5px dashed" },
+    { id: "deep_mist_pill", nameEn: "Deep Frosted Mist", nameBn: "গভীর ঘোলাটে কাঁচ", radius: "999px", blur: 30, icon: "magnifier", anim: "pulse", borderStyle: "1px solid" },
+    { id: "orbit_glow_search", nameEn: "Orbit Border Search", nameBn: "অরবিট বর্ডার সার্চ", radius: "999px", blur: 20, icon: "radar", anim: "typing", borderStyle: "1px solid" },
+    { id: "rhombus_search", nameEn: "Slanted Rhombus Bar", nameBn: "হেলানো রম্বস বার", radius: "8px", blur: 18, icon: "magnifier", anim: "none", borderStyle: "1px solid", extraCss: "transform: skewX(-8deg);" },
+    { id: "hex_search", nameEn: "Hexagon Cut Bar", nameBn: "হেক্সাগন কাট বার", radius: "0px", blur: 20, icon: "radar", anim: "none", borderStyle: "1px solid", clip: "polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%)" },
+    { id: "floating_3d_bar", nameEn: "3D Floating Bar", nameBn: "থ্রিডি ফ্লোটিং বার", radius: "999px", blur: 22, icon: "binoculars", anim: "float", borderStyle: "1px solid" },
+    { id: "inset_glass_bar", nameEn: "Engraved Glass Bar", nameBn: "খোদাই করা কাঁচ বার", radius: "18px", blur: 18, icon: "magnifier", anim: "none", borderStyle: "1px solid" },
+    { id: "thin_wire_bar", nameEn: "Minimal Hairline Bar", nameBn: "মিনিমাল সরু বার", radius: "999px", blur: 12, icon: "magnifier", anim: "typing", borderStyle: "1px solid" },
+    { id: "bold_frame_bar", nameEn: "Bold Glass Frame", nameBn: "মোটা ফ্রেম গ্লাস", radius: "16px", blur: 20, icon: "binoculars", anim: "none", borderStyle: "2px solid" },
+    { id: "dotted_halo_bar", nameEn: "Dotted Halo Bar", nameBn: "ডটেড হ্যালো বার", radius: "999px", blur: 18, icon: "sparkle", anim: "none", borderStyle: "1.5px dotted" },
+    { id: "ridge_search", nameEn: "Ridge Frame Bar", nameBn: "রিজ ফ্রেম বার", radius: "16px", blur: 18, icon: "magnifier", anim: "none", borderStyle: "2px ridge" },
+    { id: "arch_top_search", nameEn: "Top Dome Search", nameBn: "টপ ডোম সার্চ", radius: "24px 24px 8px 8px", blur: 20, icon: "telescope", anim: "typing", borderStyle: "1px solid" },
+    { id: "cloud_puff_search", nameEn: "Cloud Puff Search", nameBn: "ক্লাউড পাফ সার্চ", radius: "34px", blur: 28, icon: "sparkle", anim: "pulse", borderStyle: "1px solid" },
+    { id: "octagon_search", nameEn: "Octagon Glass Bar", nameBn: "অষ্টভুজ গ্লাস বার", radius: "0px", blur: 20, icon: "radar", anim: "typing", borderStyle: "1px solid", clip: "polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px)" },
+    { id: "shield_search", nameEn: "Shield Curve Bar", nameBn: "শিল্ড কার্ভ বার", radius: "14px 14px 26px 26px", blur: 20, icon: "binoculars", anim: "none", borderStyle: "1.5px solid" },
+    { id: "aero_wing_search", nameEn: "Aero Wing Bar", nameBn: "অ্যারো উইং বার", radius: "999px 14px 999px 14px", blur: 22, icon: "telescope", anim: "float", borderStyle: "1px solid" },
+    { id: "pulse_radar_search", nameEn: "Pulse Radar + Typing", nameBn: "পালস রাডার + টাইপিং", radius: "999px", blur: 22, icon: "radar", anim: "typing", borderStyle: "1.5px solid" },
+    { id: "prism_crystal_search", nameEn: "Prism Crystal Bar", nameBn: "প্রিজম ক্রিস্টাল বার", radius: "10px 26px 10px 26px", blur: 24, icon: "sparkle", anim: "typing", borderStyle: "1.5px solid" }
+];
+
+const HE_BTT_ICON_SVGS = {
+    arrow_up: '<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    winged_arrow: '<svg viewBox="0 0 24 24"><path d="M12 19V5M8 9l4-4 4 4"/><path d="M3 13c2.5-2.5 5-2 7-1M21 13c-2.5-2.5-5-2-7-1"/></svg>',
+    double_chevron: '<svg viewBox="0 0 24 24"><path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/></svg>',
+    triple_chevron: '<svg viewBox="0 0 24 24"><path d="M16 9l-4-4-4 4M16 14l-4-4-4 4M16 19l-4-4-4 4"/></svg>',
+    rocket: '<svg viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>',
+    feather_wing: '<svg viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/><path d="M4 16q4-3 8 0q4-3 8 0"/></svg>',
+    paper_plane: '<svg viewBox="0 0 24 24"><path d="M12 3l8 17-8-4-8 4 8-17z"/></svg>',
+    crown_up: '<svg viewBox="0 0 24 24"><path d="M12 18V6M7 11l5-5 5 5M5 20h14"/></svg>',
+    spark_up: '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6M4 17l2-2M20 17l-2-2"/></svg>',
+    orbit_up: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8 12l4-4 4 4"/></svg>'
+};
+
+const HE_BTT_TEMPLATES = (function() {
+    const shapes = [
+        { s: "circle", nEn: "Circle", nBn: "গোল", r: "50%", clip: "" },
+        { s: "squircle", nEn: "Squircle", nBn: "স্কুইর্কল", r: "16px", clip: "" },
+        { s: "square", nEn: "Sharp Square", nBn: "স্কয়ার", r: "4px", clip: "" },
+        { s: "diamond", nEn: "Diamond Cut", nBn: "ডায়মন্ড", r: "0px", clip: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)" },
+        { s: "hexagon", nEn: "Hexagon", nBn: "হেক্সাগন", r: "0px", clip: "polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%)" }
+    ];
+    const styles = [
+        { k: "winged_float", icon: "winged_arrow", anim: "heBttFly 2s ease-in-out infinite", lEn: "Winged Flying", lBn: "ডানাওয়ালা উড়ন্ত" },
+        { k: "rocket_launch", icon: "rocket", anim: "heBttRocket 1.8s ease-in-out infinite", lEn: "Rocket Launch", lBn: "রকেট লঞ্চ" },
+        { k: "double_bounce", icon: "double_chevron", anim: "heBttBounce 1.6s ease-in-out infinite", lEn: "Double Chevron", lBn: "ডাবল শেভরন" },
+        { k: "triple_climb", icon: "triple_chevron", anim: "heBttBounce 1.4s ease-in-out infinite", lEn: "Triple Climb", lBn: "ট্রিপল ক্লাইম্ব" },
+        { k: "feather_glide", icon: "feather_wing", anim: "heBttFly 2.2s ease-in-out infinite", lEn: "Feather Glide", lBn: "পালক গ্লাইড" },
+        { k: "paper_jet", icon: "paper_plane", anim: "heBttRocket 2s ease-in-out infinite", lEn: "Paper Jet", lBn: "পেপার জেট" },
+        { k: "spark_lift", icon: "spark_up", anim: "heSoftFloatPulse 2.4s ease-in-out infinite", lEn: "Spark Lift", lBn: "স্পার্ক লিফট" },
+        { k: "orbit_ring", icon: "orbit_up", anim: "heBttBounce 2s ease-in-out infinite", lEn: "Orbit Ring", lBn: "অরবিট রিং" },
+        { k: "crown_top", icon: "crown_up", anim: "heSoftFloatPulse 2.6s ease-in-out infinite", lEn: "Crown Top", lBn: "ক্রাউন টপ" },
+        { k: "classic_glass", icon: "arrow_up", anim: "none", lEn: "Crystal Classic", lBn: "ক্রিস্টাল ক্লাসিক" }
+    ];
+    const out = [];
+    styles.forEach(st => {
+        shapes.forEach(sh => {
+            out.push({
+                id: `btt_${st.k}_${sh.s}`,
+                nameEn: `${st.lEn} (${sh.nEn})`,
+                nameBn: `${st.lBn} (${sh.nBn})`,
+                icon: st.icon,
+                anim: st.anim,
+                radius: sh.r,
+                clip: sh.clip
+            });
+        });
+    });
+    return out;
+})();
+
+const HE_DUAL_TEMPLATES = HE_FILTER_SHAPE_TEMPLATES.slice(0, 24);
+const HE_MENU_THANK_TEMPLATES = HE_FILTER_SHAPE_TEMPLATES.slice(0, 24);
 
 function getHeFilterBarConfig() {
     return (typeof heLiveConfig !== "undefined" && Array.isArray(heLiveConfig.filterBar) && heLiveConfig.filterBar.length)
@@ -15437,8 +15898,201 @@ function applyHeDynamicFilterBar() {
         const isAct = (f.id === activeF) ? " active" : "";
         return `<button class="filter-btn${isAct}" data-filter="${String(f.id).replace(/"/g, "&quot;")}" onclick="applyFilter('${String(f.id).replace(/'/g, "\\'")}', this)">${label}</button>`;
     }).join("");
+    renderHeFilterLivePreview();
 }
 
+/* ===== FILTER + CAPTION + DATE SHAPE TEMPLATES (SELECT -> OK) ===== */
+let heFilterStyleSubTarget = "filterBtn";
+let hePendingFilterTplId = "";
+
+function selectHeFilterStyleSub(sub, btn) {
+    heFilterStyleSubTarget = sub;
+    hePendingFilterTplId = "";
+    const btns = btn?.parentElement?.querySelectorAll(".he-wp-mode-tab");
+    if (btns) btns.forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderHeFilterStylePanel();
+}
+
+function renderHeFilterLivePreview() {
+    const stage = document.getElementById("heFilterLivePreviewStage");
+    if (!stage) return;
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const list = getHeFilterBarConfig().filter(f => f.visible !== false).slice(0, 5);
+    const ui = (heLiveConfig && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
+    const fCfg = ui.filterBtn || {};
+    const fTpl = HE_FILTER_SHAPE_TEMPLATES.find(x => x.id === (hePendingFilterTplId && heFilterStyleSubTarget === "filterBtn" ? hePendingFilterTplId : fCfg.templateId));
+    const btnCss = fTpl ? `border-radius:${fTpl.radius};backdrop-filter:blur(${fTpl.blur}px);border:${fTpl.borderStyle} currentColor;box-shadow:${fTpl.shadow};${fTpl.extra}` : "border-radius:999px;border:1px solid currentColor;";
+    stage.innerHTML = list.map((f, i) => `
+        <span style="padding:6px 13px;font-size:12px;font-weight:700;display:inline-block;background:rgba(255,255,255,0.12);${btnCss}${i === 0 ? "box-shadow:0 0 0 1px currentColor;" : ""}">${isBN ? (f.labelBn || f.labelEn) : (f.labelEn || f.labelBn)}</span>
+    `).join("");
+}
+
+function renderHeFilterStylePanel() {
+    const grid = document.getElementById("heFilterStyleTemplatesGrid");
+    const okBtn = document.getElementById("heBtnApplyFilterStyleOk");
+    const lbl = document.getElementById("heFilterStylePendingLabel");
+    if (!grid) return;
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const ui = (heLiveConfig && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
+    const curId = (ui[heFilterStyleSubTarget] && ui[heFilterStyleSubTarget].templateId) || "";
+    grid.innerHTML = HE_FILTER_SHAPE_TEMPLATES.map(p => {
+        const isSel = hePendingFilterTplId === p.id;
+        const isApp = curId === p.id;
+        return `
+            <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeFilterTemplate('${p.id}')" style="border-radius:${p.radius};border-style:${p.borderStyle.replace(/^[0-9.]+px\s*/, "")};">
+                <span>${isBN ? p.nameBn : p.nameEn}</span>
+                ${isApp ? '<small style="font-size:10px;opacity:0.75;">✓ Active</small>' : ""}
+            </button>
+        `;
+    }).join("");
+    if (okBtn) okBtn.disabled = !hePendingFilterTplId;
+    if (lbl) {
+        const selTpl = HE_FILTER_SHAPE_TEMPLATES.find(x => x.id === hePendingFilterTplId);
+        lbl.textContent = selTpl ? (isBN ? `সিলেক্টেড: ${selTpl.nameBn} — সেভ করতে OK চাপুন` : `Selected: ${selTpl.nameEn} — Press OK to apply`) : (isBN ? "যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন" : "Select any template, then press OK");
+    }
+    renderHeFilterLivePreview();
+}
+
+function selectHeFilterTemplate(tplId) {
+    hePendingFilterTplId = tplId;
+    renderHeFilterStylePanel();
+}
+
+async function confirmHeFilterStyleOk() {
+    if (!hePendingFilterTplId) return;
+    const tpl = HE_FILTER_SHAPE_TEMPLATES.find(x => x.id === hePendingFilterTplId);
+    if (!tpl) return;
+    if (!heLiveConfig.uiStyles || typeof heLiveConfig.uiStyles !== "object") heLiveConfig.uiStyles = {};
+    const prev = heLiveConfig.uiStyles[heFilterStyleSubTarget]?.templateId || "default";
+    heLiveConfig.uiStyles[heFilterStyleSubTarget] = { enabled: true, templateId: tpl.id };
+    if (typeof logHeActivity === "function") {
+        logHeActivity("Style", heFilterStyleSubTarget === "filterBtn" ? "Filter Bar Shape" : "Caption & Date Shape", tpl.nameEn, `${prev} -> ${tpl.id}`);
+    }
+    hePendingFilterTplId = "";
+    renderHeAllDynamicCss();
+    renderHeFilterStylePanel();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? "✅ Shape template saved globally!" : getHeAdminLang().syncFail, ok);
+}
+
+async function heResetFilterCaptionStyle() {
+    if (!heLiveConfig.uiStyles) heLiveConfig.uiStyles = {};
+    delete heLiveConfig.uiStyles.filterBtn;
+    delete heLiveConfig.uiStyles.captionDate;
+    hePendingFilterTplId = "";
+    if (typeof logHeActivity === "function") logHeActivity("Reset", "Filter & Caption Shape", "Default", "Reset to default shape");
+    renderHeAllDynamicCss();
+    renderHeFilterStylePanel();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? "✅ Reset to default!" : getHeAdminLang().syncFail, ok);
+}
+
+/* ===== STEP-BY-STEP ADD NEW FILTER WIZARD (+) ===== */
+let heWizPickedPhotos = new Set();
+function openHeFilterWizard() {
+    heWizPickedPhotos = new Set();
+    const m = document.getElementById("heFilterWizardModal");
+    if (!m) return;
+    document.getElementById("heWizNameEn").value = "";
+    document.getElementById("heWizNameBn").value = "";
+    document.getElementById("heWizKeywords").value = "";
+    goHeWizStep(1);
+    m.classList.add("active");
+}
+function closeHeFilterWizard() {
+    const m = document.getElementById("heFilterWizardModal");
+    if (m) m.classList.remove("active");
+}
+function goHeWizStep(step, isSkipKw) {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    if (step === 2) {
+        const en = (document.getElementById("heWizNameEn")?.value || "").trim();
+        const bn = (document.getElementById("heWizNameBn")?.value || "").trim();
+        if (!en && !bn) return showHeAdminFeedback(isBN ? "ফিল্টারের নাম দিন!" : "Enter filter name!", false);
+        renderHeWizPhotoGrid();
+    }
+    if (step === 4) {
+        if (isSkipKw) document.getElementById("heWizKeywords").value = "";
+        const sel = document.getElementById("heWizPositionSelect");
+        const list = getHeFilterBarConfig();
+        if (sel) {
+            sel.innerHTML = list.map((f, i) => `<option value="${i}">${isBN ? `${f.labelBn || f.labelEn}-এর আগে` : `Before "${f.labelEn || f.labelBn}"`}</option>`).join("")
+                + `<option value="${list.length}" selected>${isBN ? "সবার শেষে (End)" : "At the end"}</option>`;
+        }
+    }
+    [1, 2, 3, 4].forEach(n => {
+        const el = document.getElementById(`heWizStep${n}`);
+        if (el) el.style.display = (n === step) ? "block" : "none";
+    });
+    const tEl = document.getElementById("heWizTitle");
+    if (tEl) tEl.textContent = isBN ? `➕ নতুন ফিল্টার তৈরি করুন (ধাপ ${step}/৪)` : `➕ Create New Filter (Step ${step}/4)`;
+}
+function renderHeWizPhotoGrid() {
+    const grid = document.getElementById("heWizPhotoGrid");
+    const cnt = document.getElementById("heWizPickedCount");
+    if (!grid || !window.galleryItems) return;
+    grid.innerHTML = window.galleryItems.map((p, i) => {
+        const picked = heWizPickedPhotos.has(i);
+        return `
+            <button type="button" class="he-wizard-photo-card ${picked ? "is-picked" : ""}" onclick="toggleHeWizPhoto(${i})">
+                <img src="${String(p.img || "").replace(/"/g, "&quot;")}" alt="">
+                <div class="he-wizard-photo-cap">${String(p.cap || "Photo").replace(/</g, "&lt;")}</div>
+                <div class="he-wizard-photo-date">${String(p.date || "")} ${String(p.time || "")}</div>
+            </button>
+        `;
+    }).join("");
+    if (cnt) cnt.textContent = String(heWizPickedPhotos.size);
+}
+function toggleHeWizPhoto(idx) {
+    if (heWizPickedPhotos.has(idx)) heWizPickedPhotos.delete(idx);
+    else heWizPickedPhotos.add(idx);
+    renderHeWizPhotoGrid();
+}
+async function publishHeWizardFilter() {
+    const en = (document.getElementById("heWizNameEn")?.value || "").trim();
+    const bn = (document.getElementById("heWizNameBn")?.value || "").trim();
+    const kw = (document.getElementById("heWizKeywords")?.value || "").trim();
+    const pos = Number(document.getElementById("heWizPositionSelect")?.value);
+    if (!Array.isArray(heLiveConfig.filterBar) || !heLiveConfig.filterBar.length) {
+        heLiveConfig.filterBar = HE_DEFAULT_FILTERS.map(f => Object.assign({}, f));
+    }
+    const baseName = en || bn;
+    const slug = "custom-" + baseName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36).slice(-4);
+    const newFilter = { id: slug, labelEn: en || bn, labelBn: bn || en, keywords: kw, builtin: false, visible: true };
+    const insertAt = (!isNaN(pos) && pos >= 0 && pos <= heLiveConfig.filterBar.length) ? pos : heLiveConfig.filterBar.length;
+    heLiveConfig.filterBar.splice(insertAt, 0, newFilter);
+
+    if (window.galleryItems && heWizPickedPhotos.size > 0) {
+        if (!heLiveConfig.photoMeta || typeof heLiveConfig.photoMeta !== "object") heLiveConfig.photoMeta = {};
+        heWizPickedPhotos.forEach(idx => {
+            const item = window.galleryItems[idx];
+            if (!item) return;
+            if (typeof item._addedIdx === "number" && heLiveConfig.addedPhotos[item._addedIdx]) {
+                const arr = Array.isArray(heLiveConfig.addedPhotos[item._addedIdx].assignedFilters) ? heLiveConfig.addedPhotos[item._addedIdx].assignedFilters : [];
+                if (!arr.includes(slug)) arr.push(slug);
+                heLiveConfig.addedPhotos[item._addedIdx].assignedFilters = arr;
+            } else {
+                const safeKey = toHeSafeKey(item._baseKey || getHePhotoKey(item));
+                const cur = heLiveConfig.photoMeta[safeKey] || {};
+                const arr = Array.isArray(cur.assignedFilters) ? cur.assignedFilters : [];
+                if (!arr.includes(slug)) arr.push(slug);
+                heLiveConfig.photoMeta[safeKey] = { assignedFilters: arr, keywords: cur.keywords || "" };
+            }
+        });
+    }
+
+    if (typeof logHeActivity === "function") {
+        logHeActivity("Add", "Filter Bar (Wizard)", newFilter.labelEn, `Added at #${insertAt + 1} with ${heWizPickedPhotos.size} photo(s)`);
+    }
+    closeHeFilterWizard();
+    applyHeLiveConfigToSite(heLiveConfig);
+    renderHeFiltersManager();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? "✅ New filter published globally!" : getHeAdminLang().syncFail, ok);
+}
+
+/* ===== EXISTING FILTER ROW MANAGEMENT ===== */
 function renderHeFiltersManager() {
     const box = document.getElementById("heFiltersListWrap");
     if (!box) return;
@@ -15471,6 +16125,7 @@ function renderHeFiltersManager() {
             </div>
         </div>
     `).join("");
+    renderHeFilterStylePanel();
     renderHePhotoFilterAssignList();
 }
 
@@ -15528,10 +16183,7 @@ async function heSaveFilterRow(idx) {
     const enVal = (document.getElementById(`heFiltEn_${idx}`)?.value || "").trim();
     const bnVal = (document.getElementById(`heFiltBn_${idx}`)?.value || "").trim();
     const kwVal = (document.getElementById(`heFiltKw_${idx}`)?.value || "").trim();
-    if (!enVal && !bnVal) {
-        if (typeof logHeActivity === "function") logHeActivity("Failed Edit", "Filter Bar", f.id, "Empty filter label rejected");
-        return showHeAdminFeedback(isBN ? "ফিল্টারের নাম খালি রাখা যাবে না!" : "Filter label cannot be empty!", false);
-    }
+    if (!enVal && !bnVal) return showHeAdminFeedback(isBN ? "ফিল্টারের নাম খালি রাখা যাবে না!" : "Filter label cannot be empty!", false);
     const before = `${f.labelEn} / ${f.labelBn}`;
     f.labelEn = enVal || f.labelEn;
     f.labelBn = bnVal || f.labelEn;
@@ -15541,30 +16193,6 @@ async function heSaveFilterRow(idx) {
     renderHeFiltersManager();
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? "✅ Filter updated & synced!" : getHeAdminLang().syncFail, ok);
-}
-
-async function heAddCustomFilter() {
-    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
-    const en = (document.getElementById("heNewFilterEn")?.value || "").trim();
-    const bn = (document.getElementById("heNewFilterBn")?.value || "").trim();
-    const kw = (document.getElementById("heNewFilterKw")?.value || "").trim();
-    if (!en) {
-        if (typeof logHeActivity === "function") logHeActivity("Failed Add", "Filter Bar", "Custom Filter", "Empty English name rejected");
-        return showHeAdminFeedback(isBN ? "নতুন ফিল্টারের ইংরেজি নাম দিন!" : "Enter English name for the new filter!", false);
-    }
-    if (!Array.isArray(heLiveConfig.filterBar) || !heLiveConfig.filterBar.length) {
-        heLiveConfig.filterBar = HE_DEFAULT_FILTERS.map(f => Object.assign({}, f));
-    }
-    const slug = "custom-" + en.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36).slice(-4);
-    heLiveConfig.filterBar.push({ id: slug, labelEn: en, labelBn: bn || en, keywords: kw, builtin: false, visible: true });
-    document.getElementById("heNewFilterEn").value = "";
-    document.getElementById("heNewFilterBn").value = "";
-    document.getElementById("heNewFilterKw").value = "";
-    if (typeof logHeActivity === "function") logHeActivity("Add", "Filter Bar", en, `Added custom filter (${bn || en})`);
-    applyHeDynamicFilterBar();
-    renderHeFiltersManager();
-    const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Custom filter added!" : getHeAdminLang().syncFail, ok);
 }
 
 async function heDeleteCustomFilter(idx) {
@@ -15601,14 +16229,103 @@ async function heSavePhotoFilterMeta() {
     showHeAdminFeedback(ok ? "✅ Photo filters & hidden keywords saved!" : getHeAdminLang().syncFail, ok);
 }
 
-function ensureHeCustomStyleTag() {
-    let tag = document.getElementById("heLiveCustomUiStyles");
-    if (!tag) {
-        tag = document.createElement("style");
-        tag.id = "heLiveCustomUiStyles";
-        document.head.appendChild(tag);
+/* ===== DUAL BUTTON SHAPE TEMPLATES (SELECT -> OK) ===== */
+let hePendingDualTplId = "";
+
+function renderHeDualLivePreview() {
+    const stage = document.getElementById("heDualLivePreviewStage");
+    if (!stage) return;
+    const cfg = (heLiveConfig && heLiveConfig.dualBtnStyle) ? heLiveConfig.dualBtnStyle : {};
+    const tpl = HE_DUAL_TEMPLATES.find(x => x.id === (hePendingDualTplId || cfg.templateId));
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const lTxt = isBN ? (cfg.leftTextBn || "সম্পূর্ণ পর্ব দেখুন") : (cfg.leftTextEn || "Watch Full Episode");
+    const rTxt = isBN ? (cfg.rightTextBn || "বাহুবলী 2D") : (cfg.rightTextEn || "BAAHUBALI 2D");
+    const css = tpl ? `border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);border:${tpl.borderStyle} currentColor;box-shadow:${tpl.shadow};${tpl.extra}` : "border-radius:999px;border:1px solid currentColor;";
+    stage.innerHTML = `
+        <div style="display:inline-flex;align-items:center;padding:8px 16px;gap:12px;background:rgba(255,255,255,0.12);font-size:12px;font-weight:800;${css}">
+            <span>▶ ${String(lTxt).replace(/</g, "&lt;")}</span>
+            <span style="opacity:0.45;">|</span>
+            <span>⚔️ ${String(rTxt).replace(/</g, "&lt;")}</span>
+        </div>
+    `;
+}
+
+function renderHeDualBtnPanel() {
+    const grid = document.getElementById("heDualBtnTemplatesGrid");
+    const okBtn = document.getElementById("heBtnApplyDualOk");
+    const lbl = document.getElementById("heDualPendingLabel");
+    const cfg = (heLiveConfig && heLiveConfig.dualBtnStyle) ? heLiveConfig.dualBtnStyle : {};
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    if (grid) {
+        grid.innerHTML = HE_DUAL_TEMPLATES.map(p => {
+            const isSel = hePendingDualTplId === p.id;
+            const isApp = cfg.templateId === p.id;
+            return `
+                <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeDualTemplate('${p.id}')" style="border-radius:${p.radius};border-style:${p.borderStyle.replace(/^[0-9.]+px\s*/, "")};">
+                    <span>${isBN ? p.nameBn : p.nameEn}</span>
+                    ${isApp ? '<small style="font-size:10px;opacity:0.75;">✓ Active</small>' : ""}
+                </button>
+            `;
+        }).join("");
     }
-    return tag;
+    if (okBtn) okBtn.disabled = !hePendingDualTplId;
+    if (lbl) {
+        const selTpl = HE_DUAL_TEMPLATES.find(x => x.id === hePendingDualTplId);
+        lbl.textContent = selTpl ? (isBN ? `সিলেক্টেড: ${selTpl.nameBn} — সেভ করতে OK চাপুন` : `Selected: ${selTpl.nameEn} — Press OK to apply`) : (isBN ? "যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন" : "Select any template, then press OK");
+    }
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v !== undefined ? v : ""; };
+    setVal("heDualLeftEn", cfg.leftTextEn || "");
+    setVal("heDualLeftBn", cfg.leftTextBn || "");
+    setVal("heDualRightEn", cfg.rightTextEn || "");
+    setVal("heDualRightBn", cfg.rightTextBn || "");
+    renderHeDualLivePreview();
+}
+
+function selectHeDualTemplate(tplId) {
+    hePendingDualTplId = tplId;
+    renderHeDualBtnPanel();
+}
+
+async function confirmHeDualStyleOk() {
+    if (!hePendingDualTplId) return;
+    const p = HE_DUAL_TEMPLATES.find(x => x.id === hePendingDualTplId);
+    if (!p) return;
+    const prev = heLiveConfig.dualBtnStyle?.templateId || "default";
+    heLiveConfig.dualBtnStyle = Object.assign({}, heLiveConfig.dualBtnStyle || {}, { enabled: true, templateId: p.id });
+    if (typeof logHeActivity === "function") logHeActivity("Style", "Dual Button Shape", p.nameEn, `${prev} -> ${p.id}`);
+    hePendingDualTplId = "";
+    applyHeDualButtonStyle();
+    renderHeDualBtnPanel();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? "✅ Dual Button shape saved globally!" : getHeAdminLang().syncFail, ok);
+}
+
+async function heSaveDualBtnTexts() {
+    const leftTextEn = (document.getElementById("heDualLeftEn")?.value || "").trim();
+    const leftTextBn = (document.getElementById("heDualLeftBn")?.value || "").trim();
+    const rightTextEn = (document.getElementById("heDualRightEn")?.value || "").trim();
+    const rightTextBn = (document.getElementById("heDualRightBn")?.value || "").trim();
+    heLiveConfig.dualBtnStyle = Object.assign({}, heLiveConfig.dualBtnStyle || {}, { leftTextEn, leftTextBn, rightTextEn, rightTextBn });
+    if (typeof logHeActivity === "function") logHeActivity("Edit", "Dual Button Text", "Button Labels", `${leftTextEn || "Default"} | ${rightTextEn || "Default"}`);
+    applyHeDualButtonStyle();
+    renderHeDualBtnPanel();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? "✅ Dual Button labels saved!" : getHeAdminLang().syncFail, ok);
+}
+
+async function heResetDualBtnStyle() {
+    heLiveConfig.dualBtnStyle = { enabled: false };
+    hePendingDualTplId = "";
+    if (typeof logHeActivity === "function") logHeActivity("Reset", "Dual Button", "Dual Button Style", "Reset to default");
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const l = document.getElementById("fullEpisodeBtnText");
+    const r = document.getElementById("homeBaahubaliBtnText");
+    if (l) l.textContent = isBN ? "সম্পূর্ণ পর্ব দেখুন" : "Watch Full Episode";
+    if (r) r.textContent = isBN ? "বাহুবলী 2D" : "BAAHUBALI 2D";
+    applyHeDualButtonStyle();
+    renderHeDualBtnPanel();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? "✅ Dual Button reset to default!" : getHeAdminLang().syncFail, ok);
 }
 
 function applyHeDualButtonStyle() {
@@ -15621,229 +16338,348 @@ function applyHeDualButtonStyle() {
     renderHeAllDynamicCss();
 }
 
-function renderHeDualBtnPanel() {
-    const grid = document.getElementById("heDualBtnTemplatesGrid");
-    const cfg = (heLiveConfig && heLiveConfig.dualBtnStyle) ? heLiveConfig.dualBtnStyle : {};
-    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
-    if (grid) {
-        grid.innerHTML = HE_STYLE_PRESETS.map(p => `
-            <button type="button" class="he-tpl-chip ${cfg.presetId === p.id ? "active" : ""}" onclick="heApplyDualBtnPreset('${p.id}')" style="background:${p.bgGrad};border-color:${p.border};color:${p.text};box-shadow:0 4px 14px ${p.glow};">
-                ${isBN ? p.nameBn : p.nameEn}
-            </button>
-        `).join("");
-    }
-    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v !== undefined ? v : ""; };
-    setVal("heDualBgColor", cfg.bgHex || "#f59e0b");
-    setVal("heDualBorderColor", cfg.borderHex || "#fbbf24");
-    setVal("heDualGlowColor", cfg.glowHex || "#f59e0b");
-    setVal("heDualTextColor", cfg.textColor || "#ffffff");
-    setVal("heDualRadius", cfg.radius !== undefined ? cfg.radius : 999);
-    setVal("heDualBlur", cfg.blur !== undefined ? cfg.blur : 18);
-    setVal("heDualLeftEn", cfg.leftTextEn || "");
-    setVal("heDualLeftBn", cfg.leftTextBn || "");
-    setVal("heDualRightEn", cfg.rightTextEn || "");
-    setVal("heDualRightBn", cfg.rightTextBn || "");
-}
-
-async function heApplyDualBtnPreset(presetId) {
-    const p = HE_STYLE_PRESETS.find(x => x.id === presetId);
-    if (!p) return;
-    const prev = heLiveConfig.dualBtnStyle?.presetId || "default";
-    heLiveConfig.dualBtnStyle = Object.assign({}, heLiveConfig.dualBtnStyle || {}, {
-        enabled: true, presetId: p.id, bg: p.bgGrad, border: p.border, glow: p.glow, textColor: p.text, radius: p.radius, blur: p.blur
-    });
-    if (typeof logHeActivity === "function") logHeActivity("Style", "Dual Button", p.nameEn, `Preset: ${prev} -> ${p.id}`);
-    applyHeDualButtonStyle();
-    renderHeDualBtnPanel();
-    const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Dual Button style synced!" : getHeAdminLang().syncFail, ok);
-}
-
-async function heSaveDualBtnCustom() {
-    const bgHex = document.getElementById("heDualBgColor")?.value || "#f59e0b";
-    const borderHex = document.getElementById("heDualBorderColor")?.value || "#fbbf24";
-    const glowHex = document.getElementById("heDualGlowColor")?.value || "#f59e0b";
-    const textColor = document.getElementById("heDualTextColor")?.value || "#ffffff";
-    const radius = Math.max(0, Math.min(999, Number(document.getElementById("heDualRadius")?.value) || 999));
-    const blur = Math.max(0, Math.min(40, Number(document.getElementById("heDualBlur")?.value) || 18));
-    const leftTextEn = (document.getElementById("heDualLeftEn")?.value || "").trim();
-    const leftTextBn = (document.getElementById("heDualLeftBn")?.value || "").trim();
-    const rightTextEn = (document.getElementById("heDualRightEn")?.value || "").trim();
-    const rightTextBn = (document.getElementById("heDualRightBn")?.value || "").trim();
-    heLiveConfig.dualBtnStyle = { enabled: true, presetId: "custom", bgHex, borderHex, glowHex, bg: `${bgHex}44`, border: `${borderHex}aa`, glow: `${glowHex}88`, textColor, radius, blur, leftTextEn, leftTextBn, rightTextEn, rightTextBn };
-    if (typeof logHeActivity === "function") logHeActivity("Style", "Dual Button", "Custom Dual Button", `Radius: ${radius}px, Blur: ${blur}px`);
-    applyHeDualButtonStyle();
-    renderHeDualBtnPanel();
-    const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Custom Dual Button saved & synced!" : getHeAdminLang().syncFail, ok);
-}
-
-async function heResetDualBtnStyle() {
-    heLiveConfig.dualBtnStyle = { enabled: false };
-    if (typeof logHeActivity === "function") logHeActivity("Reset", "Dual Button", "Dual Button Style", "Reset to default style");
-    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
-    const l = document.getElementById("fullEpisodeBtnText");
-    const r = document.getElementById("homeBaahubaliBtnText");
-    if (l) l.textContent = isBN ? "সম্পূর্ণ পর্ব দেখুন" : "Watch Full Episode";
-    if (r) r.textContent = isBN ? "বাহুবলী 2D" : "BAAHUBALI 2D";
-    applyHeDualButtonStyle();
-    renderHeDualBtnPanel();
-    const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Dual Button reset to default!" : getHeAdminLang().syncFail, ok);
-}
-
+/* ===== UI STYLES: SEARCH BAR (30), BACK-TO-TOP (50), TOP MENU (24), THANK YOU BAR (24) ===== */
 let heActiveUiTarget = "searchBar";
+let hePendingUiTplId = "";
+
 function selectHeUiTarget(target, btn) {
     heActiveUiTarget = target;
+    hePendingUiTplId = "";
     document.querySelectorAll("#heUiTargetTabs .he-wp-mode-tab").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
     renderHeUiStylesPanel();
 }
 
-function renderHeUiStylesPanel() {
-    const grid = document.getElementById("heUiTemplatesGrid");
+function toggleHeSearchPlaceholderEditor() {
+    const box = document.getElementById("heSearchPlaceholderEditorBox");
+    if (!box) return;
+    const isOpen = box.style.display === "block";
+    box.style.display = isOpen ? "none" : "block";
+    if (!isOpen && heLiveConfig) {
+        document.getElementById("heSearchPhEn").value = heLiveConfig.searchPlaceholderEn || "Search by emoji or text...";
+        document.getElementById("heSearchPhBn").value = heLiveConfig.searchPlaceholderBn || "ইমোজি বা লেখা দিয়ে সার্চ করুন...";
+    }
+}
+
+async function saveHeSearchPlaceholderDone() {
+    const en = (document.getElementById("heSearchPhEn")?.value || "").trim();
+    const bn = (document.getElementById("heSearchPhBn")?.value || "").trim();
+    const before = heLiveConfig.searchPlaceholderEn || "Search by emoji or text...";
+    heLiveConfig.searchPlaceholderEn = en || "Search by emoji or text...";
+    heLiveConfig.searchPlaceholderBn = bn || "ইমোজি বা লেখা দিয়ে সার্চ করুন...";
+    if (typeof logHeActivity === "function") logHeActivity("Edit", "Search Placeholder", "Placeholder Text", `${before} -> ${heLiveConfig.searchPlaceholderEn}`);
+    document.getElementById("heSearchPlaceholderEditorBox").style.display = "none";
+    applyHeSearchBarEnhancements();
+    renderHeUiLivePreview();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? "✅ Search placeholder saved globally!" : getHeAdminLang().syncFail, ok);
+}
+
+function getHeUiTemplateListForTarget(target) {
+    if (target === "searchBar") return HE_SEARCH_TEMPLATES;
+    if (target === "backToTop") return HE_BTT_TEMPLATES;
+    return HE_MENU_THANK_TEMPLATES;
+}
+
+function renderHeUiLivePreview() {
+    const stage = document.getElementById("heUiLivePreviewStage");
+    const editBtn = document.getElementById("heBtnEditSearchPlaceholder");
+    if (!stage) return;
+    if (editBtn) editBtn.style.display = (heActiveUiTarget === "searchBar") ? "inline-flex" : "none";
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const ui = (heLiveConfig && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
     const cur = ui[heActiveUiTarget] || {};
+    const activeId = hePendingUiTplId || cur.templateId;
+
+    if (heActiveUiTarget === "searchBar") {
+        const tpl = HE_SEARCH_TEMPLATES.find(x => x.id === activeId) || HE_SEARCH_TEMPLATES[0];
+        const ph = isBN ? (heLiveConfig.searchPlaceholderBn || "ইমোজি বা লেখা দিয়ে সার্চ করুন...") : (heLiveConfig.searchPlaceholderEn || "Search by emoji or text...");
+        const svg = HE_SEARCH_ICON_SVGS[tpl.icon] || HE_SEARCH_ICON_SVGS.magnifier;
+        stage.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:340px;padding:8px 14px;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);${tpl.clip ? "clip-path:" + tpl.clip + ";" : ""}${tpl.extraCss || ""}">
+                <span style="font-size:12px;opacity:0.85;">${String(ph).replace(/</g, "&lt;")}${tpl.anim === "typing" ? '<span class="he-typing-caret"></span>' : ""}</span>
+                <span class="he-tpl-mini-icon">${svg}</span>
+            </div>
+        `;
+    } else if (heActiveUiTarget === "backToTop") {
+        const tpl = HE_BTT_TEMPLATES.find(x => x.id === activeId) || HE_BTT_TEMPLATES[0];
+        const svg = HE_BTT_ICON_SVGS[tpl.icon] || HE_BTT_ICON_SVGS.arrow_up;
+        stage.innerHTML = `
+            <div style="width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.14);border:1px solid currentColor;border-radius:${tpl.radius};backdrop-filter:blur(18px);${tpl.clip ? "clip-path:" + tpl.clip + ";" : ""}animation:${tpl.anim || "none"};">
+                <span class="he-tpl-mini-icon">${svg}</span>
+            </div>
+        `;
+    } else {
+        const tpl = HE_MENU_THANK_TEMPLATES.find(x => x.id === activeId) || HE_MENU_THANK_TEMPLATES[0];
+        const label = heActiveUiTarget === "topMenu" ? (isBN ? "☰ টপ মেনু বার প্রিভিউ" : "☰ Top Menu Bar Preview") : (isBN ? "💖 ধন্যবাদ বার প্রিভিউ" : "💖 Thank You Bar Preview");
+        stage.innerHTML = `
+            <div style="padding:10px 18px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);${tpl.extra || ""}">
+                ${label}
+            </div>
+        `;
+    }
+}
+
+function renderHeUiStylesPanel() {
+    const grid = document.getElementById("heUiTemplatesGrid");
+    const okBtn = document.getElementById("heBtnApplyUiOk");
+    const lbl = document.getElementById("heUiPendingLabel");
+    const ui = (heLiveConfig && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
+    const cur = ui[heActiveUiTarget] || {};
+    const list = getHeUiTemplateListForTarget(heActiveUiTarget);
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     if (grid) {
-        grid.innerHTML = HE_STYLE_PRESETS.map(p => `
-            <button type="button" class="he-tpl-chip ${cur.presetId === p.id ? "active" : ""}" onclick="heApplyUiPreset('${p.id}')" style="background:${p.bgGrad};border-color:${p.border};color:${p.text};box-shadow:0 4px 14px ${p.glow};">
-                ${isBN ? p.nameBn : p.nameEn}
-            </button>
-        `).join("");
+        grid.innerHTML = list.map(p => {
+            const isSel = hePendingUiTplId === p.id;
+            const isApp = cur.templateId === p.id;
+            let iconHtml = "";
+            if (heActiveUiTarget === "searchBar" && p.icon) iconHtml = `<span class="he-tpl-mini-icon">${HE_SEARCH_ICON_SVGS[p.icon] || ""}</span>`;
+            if (heActiveUiTarget === "backToTop" && p.icon) iconHtml = `<span class="he-tpl-mini-icon" style="animation:${p.anim || "none"};">${HE_BTT_ICON_SVGS[p.icon] || ""}</span>`;
+            return `
+                <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeUiTemplate('${p.id}')" style="border-radius:${p.radius || "16px"};${p.clip ? "clip-path:" + p.clip + ";" : ""}">
+                    ${iconHtml}
+                    <span>${isBN ? p.nameBn : p.nameEn}</span>
+                    ${isApp ? '<small style="font-size:10px;opacity:0.75;">✓ Active</small>' : ""}
+                </button>
+            `;
+        }).join("");
     }
-    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v !== undefined ? v : ""; };
-    setVal("heUiBgColor", cur.bgHex || "#ffffff");
-    setVal("heUiBorderColor", cur.borderHex || "#fbbf24");
-    setVal("heUiGlowColor", cur.glowHex || "#f59e0b");
-    setVal("heUiTextColor", cur.textColor || "#ffffff");
-    setVal("heUiRadius", cur.radius !== undefined ? cur.radius : 24);
-    setVal("heUiBlur", cur.blur !== undefined ? cur.blur : 18);
+    if (okBtn) okBtn.disabled = !hePendingUiTplId;
+    if (lbl) {
+        const selTpl = list.find(x => x.id === hePendingUiTplId);
+        lbl.textContent = selTpl ? (isBN ? `সিলেক্টেড: ${selTpl.nameBn} — সেভ করতে OK চাপুন` : `Selected: ${selTpl.nameEn} — Press OK to apply`) : (isBN ? "যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন" : "Select any template, then press OK");
+    }
+    renderHeUiLivePreview();
 }
 
-async function heApplyUiPreset(presetId, applyAll) {
-    const p = HE_STYLE_PRESETS.find(x => x.id === presetId);
+function selectHeUiTemplate(tplId) {
+    hePendingUiTplId = tplId;
+    renderHeUiStylesPanel();
+}
+
+async function confirmHeUiStyleOk() {
+    if (!hePendingUiTplId) return;
+    const list = getHeUiTemplateListForTarget(heActiveUiTarget);
+    const p = list.find(x => x.id === hePendingUiTplId);
     if (!p) return;
     if (!heLiveConfig.uiStyles || typeof heLiveConfig.uiStyles !== "object") heLiveConfig.uiStyles = {};
-    const targets = applyAll ? ["topMenu", "searchBar", "filterCaptionDate", "backToTop", "thankYouBar"] : [heActiveUiTarget];
-    const patch = { enabled: true, presetId: p.id, bg: p.bgGrad, bgSolid: p.bg, border: p.border, glow: p.glow, textColor: p.text, radius: p.radius, blur: p.blur };
-    targets.forEach(t => { heLiveConfig.uiStyles[t] = Object.assign({}, patch); });
-    if (typeof logHeActivity === "function") logHeActivity("Style", "UI Styles", applyAll ? "All 5 UI Areas" : heActiveUiTarget, `Applied glass preset: ${p.nameEn}`);
-    renderHeAllDynamicCss();
+    const prev = heLiveConfig.uiStyles[heActiveUiTarget]?.templateId || "default";
+    heLiveConfig.uiStyles[heActiveUiTarget] = { enabled: true, templateId: p.id };
+    if (typeof logHeActivity === "function") logHeActivity("Style", "UI Shape/Icon", `${heActiveUiTarget}: ${p.nameEn}`, `${prev} -> ${p.id}`);
+    hePendingUiTplId = "";
+    applyHeUiStylesToSite();
     renderHeUiStylesPanel();
     const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Glass UI style applied & synced!" : getHeAdminLang().syncFail, ok);
-}
-
-async function heSaveUiCustom(applyAll) {
-    if (!heLiveConfig.uiStyles || typeof heLiveConfig.uiStyles !== "object") heLiveConfig.uiStyles = {};
-    const bgHex = document.getElementById("heUiBgColor")?.value || "#ffffff";
-    const borderHex = document.getElementById("heUiBorderColor")?.value || "#fbbf24";
-    const glowHex = document.getElementById("heUiGlowColor")?.value || "#f59e0b";
-    const textColor = document.getElementById("heUiTextColor")?.value || "#ffffff";
-    const radius = Math.max(0, Math.min(999, Number(document.getElementById("heUiRadius")?.value) || 24));
-    const blur = Math.max(0, Math.min(40, Number(document.getElementById("heUiBlur")?.value) || 18));
-    const targets = applyAll ? ["topMenu", "searchBar", "filterCaptionDate", "backToTop", "thankYouBar"] : [heActiveUiTarget];
-    const patch = { enabled: true, presetId: "custom", bgHex, borderHex, glowHex, bg: `${bgHex}2e`, bgSolid: `${bgHex}26`, border: `${borderHex}99`, glow: `${glowHex}77`, textColor, radius, blur };
-    targets.forEach(t => { heLiveConfig.uiStyles[t] = Object.assign({}, patch); });
-    if (typeof logHeActivity === "function") logHeActivity("Style", "UI Styles", applyAll ? "All 5 UI Areas" : heActiveUiTarget, `Custom glass style (Radius: ${radius}px, Blur: ${blur}px)`);
-    renderHeAllDynamicCss();
-    renderHeUiStylesPanel();
-    const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Custom Glass UI style saved & synced!" : getHeAdminLang().syncFail, ok);
+    showHeAdminFeedback(ok ? "✅ Style saved & synced globally!" : getHeAdminLang().syncFail, ok);
 }
 
 async function heResetUiTarget(resetAll) {
     if (!heLiveConfig.uiStyles || typeof heLiveConfig.uiStyles !== "object") heLiveConfig.uiStyles = {};
+    hePendingUiTplId = "";
     if (resetAll) {
         heLiveConfig.uiStyles = {};
-        if (typeof logHeActivity === "function") logHeActivity("Reset", "UI Styles", "All 5 UI Areas", "Reset all UI styles to default");
+        if (typeof logHeActivity === "function") logHeActivity("Reset", "UI Styles", "All UI Areas", "Reset all to default");
     } else {
         delete heLiveConfig.uiStyles[heActiveUiTarget];
-        if (typeof logHeActivity === "function") logHeActivity("Reset", "UI Styles", heActiveUiTarget, "Reset target UI style to default");
+        if (typeof logHeActivity === "function") logHeActivity("Reset", "UI Styles", heActiveUiTarget, "Reset target to default");
     }
-    renderHeAllDynamicCss();
+    applyHeUiStylesToSite();
     renderHeUiStylesPanel();
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? "✅ Reset complete!" : getHeAdminLang().syncFail, ok);
+}
+
+let heSearchTypingTimer = null;
+function applyHeSearchBarEnhancements() {
+    const inp = document.getElementById("searchInput");
+    const btn = document.getElementById("searchBtn");
+    const wrap = inp ? inp.closest(".search-wrapper") : null;
+    if (!inp || !wrap) return;
+
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const phText = isBN
+        ? ((heLiveConfig && heLiveConfig.searchPlaceholderBn) || "ইমোজি বা লেখা দিয়ে সার্চ করুন...")
+        : ((heLiveConfig && heLiveConfig.searchPlaceholderEn) || "Search by emoji or text...");
+
+    const ui = (typeof heLiveConfig !== "undefined" && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
+    const sCfg = ui.searchBar || {};
+    const tpl = HE_SEARCH_TEMPLATES.find(x => x.id === sCfg.templateId);
+
+    if (btn) {
+        const iconKey = (tpl && tpl.icon) ? tpl.icon : "magnifier";
+        btn.innerHTML = HE_SEARCH_ICON_SVGS[iconKey] || HE_SEARCH_ICON_SVGS.magnifier;
+    }
+
+    let ov = document.getElementById("heSearchTypingOverlay");
+    if (!ov) {
+        ov = document.createElement("div");
+        ov.id = "heSearchTypingOverlay";
+        ov.className = "he-search-typing-overlay";
+        ov.innerHTML = '<span id="heSearchTypingText"></span><span class="he-typing-caret"></span>';
+        wrap.appendChild(ov);
+    }
+
+    if (heSearchTypingTimer) { clearInterval(heSearchTypingTimer); heSearchTypingTimer = null; }
+
+    if (tpl && tpl.anim === "typing") {
+        inp.placeholder = "";
+        let charIdx = 0;
+        let dir = 1;
+        let pauseTicks = 0;
+        const txtEl = document.getElementById("heSearchTypingText");
+        const syncOverlayVis = () => {
+            if (!ov) return;
+            const shouldShow = !inp.value && document.activeElement !== inp;
+            ov.classList.toggle("is-active", shouldShow);
+        };
+        inp.onfocus = syncOverlayVis;
+        inp.onblur = syncOverlayVis;
+        inp.addEventListener("input", syncOverlayVis);
+        syncOverlayVis();
+        heSearchTypingTimer = setInterval(() => {
+            syncOverlayVis();
+            if (!ov.classList.contains("is-active") || !txtEl) return;
+            if (pauseTicks > 0) { pauseTicks--; return; }
+            charIdx += dir;
+            if (charIdx >= phText.length) { charIdx = phText.length; dir = -1; pauseTicks = 14; }
+            else if (charIdx <= 0) { charIdx = 0; dir = 1; pauseTicks = 5; }
+            txtEl.textContent = phText.slice(0, charIdx);
+        }, 85);
+    } else {
+        ov.classList.remove("is-active");
+        inp.placeholder = phText;
+    }
+}
+
+function applyHeBackToTopEnhancements() {
+    const btn = document.getElementById("backToTopBtn");
+    if (!btn) return;
+    const ui = (typeof heLiveConfig !== "undefined" && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
+    const bCfg = ui.backToTop || {};
+    const tpl = HE_BTT_TEMPLATES.find(x => x.id === bCfg.templateId);
+    const iconKey = (tpl && tpl.icon) ? tpl.icon : "arrow_up";
+    btn.innerHTML = HE_BTT_ICON_SVGS[iconKey] || HE_BTT_ICON_SVGS.arrow_up;
+}
+
+function ensureHeCustomStyleTag() {
+    let tag = document.getElementById("heLiveCustomUiStyles");
+    if (!tag) {
+        tag = document.createElement("style");
+        tag.id = "heLiveCustomUiStyles";
+        document.head.appendChild(tag);
+    }
+    return tag;
 }
 
 function renderHeAllDynamicCss() {
     const tag = ensureHeCustomStyleTag();
     let css = "";
     const dual = (typeof heLiveConfig !== "undefined" && heLiveConfig.dualBtnStyle) ? heLiveConfig.dualBtnStyle : null;
-    if (dual && dual.enabled) {
-        css += `
-        body .he-dual-switch-shell {
-            background: ${dual.bg} !important;
-            border: 1px solid ${dual.border} !important;
-            border-radius: ${dual.radius}px !important;
-            backdrop-filter: blur(${dual.blur}px) saturate(160%) !important;
-            -webkit-backdrop-filter: blur(${dual.blur}px) saturate(160%) !important;
-            box-shadow: 0 10px 32px rgba(0,0,0,0.22), 0 0 20px ${dual.glow} !important;
+    if (dual && dual.enabled && dual.templateId) {
+        const t = HE_DUAL_TEMPLATES.find(x => x.id === dual.templateId);
+        if (t) {
+            css += `
+            body .he-dual-switch-shell {
+                border-radius: ${t.radius} !important;
+                backdrop-filter: blur(${t.blur}px) saturate(160%) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) saturate(160%) !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                box-shadow: ${t.shadow} !important;
+                ${t.extra}
+            }`;
         }
-        body .he-dual-switch-shell .he-dual-switch-half,
-        body .he-dual-switch-shell #fullEpisodeBtnText,
-        body .he-dual-switch-shell #homeBaahubaliBtnText { color: ${dual.textColor} !important; }`;
     }
     const ui = (typeof heLiveConfig !== "undefined" && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
-    if (ui.topMenu && ui.topMenu.enabled) {
-        const s = ui.topMenu;
-        css += `
-        body .dropdown-menu {
-            background: ${s.bg} !important; border: 1px solid ${s.border} !important; border-radius: ${s.radius}px !important;
-            backdrop-filter: blur(${s.blur}px) saturate(165%) !important; -webkit-backdrop-filter: blur(${s.blur}px) saturate(165%) !important;
-            box-shadow: 0 14px 40px rgba(0,0,0,0.25), 0 0 22px ${s.glow} !important; color: ${s.textColor} !important;
+    if (ui.filterBtn && ui.filterBtn.enabled && ui.filterBtn.templateId) {
+        const t = HE_FILTER_SHAPE_TEMPLATES.find(x => x.id === ui.filterBtn.templateId);
+        if (t) {
+            css += `
+            body .filter-btn {
+                border-radius: ${t.radius} !important;
+                backdrop-filter: blur(${t.blur}px) saturate(160%) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) saturate(160%) !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                box-shadow: ${t.shadow} !important;
+                ${t.extra}
+            }`;
         }
-        body .dropdown-menu .menu-h-btn, body .dropdown-menu .menu-section-label { color: ${s.textColor} !important; }`;
     }
-    if (ui.searchBar && ui.searchBar.enabled) {
-        const s = ui.searchBar;
-        css += `
-        body .search-wrapper {
-            background: ${s.bg} !important; border: 1px solid ${s.border} !important; border-radius: ${s.radius}px !important;
-            backdrop-filter: blur(${s.blur}px) saturate(165%) !important; -webkit-backdrop-filter: blur(${s.blur}px) saturate(165%) !important;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.20), 0 0 18px ${s.glow} !important;
+    if (ui.captionDate && ui.captionDate.enabled && ui.captionDate.templateId) {
+        const t = HE_FILTER_SHAPE_TEMPLATES.find(x => x.id === ui.captionDate.templateId);
+        if (t) {
+            css += `
+            body .post-caption, body .post-datetime {
+                border-radius: ${t.radius} !important;
+                backdrop-filter: blur(${t.blur}px) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) !important;
+                padding: 4px 10px !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+            }`;
         }
-        body .search-wrapper .search-input, body .search-wrapper .search-btn, body .search-wrapper .search-clear-btn { color: ${s.textColor} !important; }
-        body .search-wrapper .search-input::placeholder { color: ${s.textColor}bb !important; }`;
     }
-    if (ui.filterCaptionDate && ui.filterCaptionDate.enabled) {
-        const s = ui.filterCaptionDate;
-        css += `
-        body .filter-btn {
-            background: ${s.bg} !important; border: 1px solid ${s.border} !important; border-radius: ${s.radius}px !important;
-            backdrop-filter: blur(${s.blur}px) saturate(160%) !important; -webkit-backdrop-filter: blur(${s.blur}px) saturate(160%) !important;
-            color: ${s.textColor} !important; box-shadow: 0 6px 18px rgba(0,0,0,0.16), 0 0 12px ${s.glow} !important;
+    if (ui.searchBar && ui.searchBar.enabled && ui.searchBar.templateId) {
+        const t = HE_SEARCH_TEMPLATES.find(x => x.id === ui.searchBar.templateId);
+        if (t) {
+            css += `
+            body .search-wrapper {
+                border-radius: ${t.radius} !important;
+                backdrop-filter: blur(${t.blur}px) saturate(165%) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) saturate(165%) !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                ${t.clip ? "clip-path: " + t.clip + " !important;" : ""}
+                ${t.extraCss || ""}
+            }`;
+            if (t.anim === "spin") css += `body .search-btn svg { animation: heSearchSpin 5s linear infinite; }`;
+            if (t.anim === "float" || t.anim === "pulse") css += `body .search-wrapper { animation: heSoftFloatPulse 3.2s ease-in-out infinite; }`;
         }
-        body .filter-btn.active { box-shadow: 0 8px 24px ${s.glow}, inset 0 0 0 1px ${s.textColor}66 !important; }
-        body .post-caption { color: ${s.textColor} !important; text-shadow: 0 2px 10px ${s.glow} !important; }
-        body .post-datetime, body .post-date, body .post-time { color: ${s.textColor}dd !important; }`;
     }
-    if (ui.backToTop && ui.backToTop.enabled) {
-        const s = ui.backToTop;
-        css += `
-        body .back-to-top-btn {
-            background: ${s.bg} !important; border: 1px solid ${s.border} !important; border-radius: ${Math.min(999, s.radius)}px !important;
-            backdrop-filter: blur(${s.blur}px) saturate(165%) !important; -webkit-backdrop-filter: blur(${s.blur}px) saturate(165%) !important;
-            box-shadow: 0 10px 28px rgba(0,0,0,0.22), 0 0 18px ${s.glow} !important;
+    if (ui.backToTop && ui.backToTop.enabled && ui.backToTop.templateId) {
+        const t = HE_BTT_TEMPLATES.find(x => x.id === ui.backToTop.templateId);
+        if (t) {
+            css += `
+            body .back-to-top-btn {
+                border-radius: ${t.radius} !important;
+                ${t.clip ? "clip-path: " + t.clip + " !important;" : ""}
+            }
+            body .back-to-top-btn svg {
+                animation: ${t.anim || "none"} !important;
+            }`;
         }
-        body .back-to-top-btn svg { stroke: ${s.textColor} !important; }`;
     }
-    if (ui.thankYouBar && ui.thankYouBar.enabled) {
-        const s = ui.thankYouBar;
-        css += `
-        body .thank-you-bar {
-            background: ${s.bg} !important; border: 1px solid ${s.border} !important; border-radius: ${s.radius}px !important;
-            backdrop-filter: blur(${s.blur}px) saturate(165%) !important; -webkit-backdrop-filter: blur(${s.blur}px) saturate(165%) !important;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.20), 0 0 18px ${s.glow} !important;
+    if (ui.topMenu && ui.topMenu.enabled && ui.topMenu.templateId) {
+        const t = HE_MENU_THANK_TEMPLATES.find(x => x.id === ui.topMenu.templateId);
+        if (t) {
+            css += `
+            body .dropdown-menu {
+                border-radius: ${t.radius} !important;
+                backdrop-filter: blur(${t.blur}px) saturate(165%) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) saturate(165%) !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                box-shadow: ${t.shadow} !important;
+            }`;
         }
-        body .thank-you-bar .thank-you-text { color: ${s.textColor} !important; }`;
+    }
+    if (ui.thankYouBar && ui.thankYouBar.enabled && ui.thankYouBar.templateId) {
+        const t = HE_MENU_THANK_TEMPLATES.find(x => x.id === ui.thankYouBar.templateId);
+        if (t) {
+            css += `
+            body .thank-you-bar {
+                border-radius: ${t.radius} !important;
+                backdrop-filter: blur(${t.blur}px) saturate(165%) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) saturate(165%) !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                box-shadow: ${t.shadow} !important;
+            }`;
+        }
     }
     tag.textContent = css;
 }
 
-function applyHeUiStylesToSite() { renderHeAllDynamicCss(); }
+function applyHeUiStylesToSite() {
+    renderHeAllDynamicCss();
+    applyHeSearchBarEnhancements();
+    applyHeBackToTopEnhancements();
+}
 
 document.addEventListener("DOMContentLoaded", () => {
     if (typeof window.toggleLanguage === "function") {
@@ -15852,6 +16688,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const res = _origToggleLang.apply(this, arguments);
             applyHeDynamicFilterBar();
             applyHeDualButtonStyle();
+            applyHeSearchBarEnhancements();
             return res;
         };
     }
