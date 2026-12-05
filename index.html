@@ -3560,11 +3560,64 @@ body.honey-mode .he-dual-switch-shell {
 html.is-scrolling .collection-card::before,
 html.is-scrolling .social-box::before,
 html.is-scrolling .bubble,
-html.is-scrolling .parallax-waves > use { animation-play-state: paused; }
+html.is-scrolling .parallax-waves > use,
+html.is-scrolling .back-to-top-btn::after,
+html.is-scrolling .he-tpl-chip { animation-play-state: paused !important; }
 
 html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animation-play-state: paused !important; }
 
 .collection-card { contain: layout paint; }
+.gallery-item-wrapper {
+    content-visibility: auto;
+    contain-intrinsic-size: 240px 260px;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+    .collection-card,
+    .filter-btn,
+    .post-caption,
+    .post-datetime,
+    .thank-you-bar,
+    .he-admin-card,
+    .he-tpl-chip,
+    .he-act-item {
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
+    }
+    html.is-scrolling .collection-card,
+    html.is-scrolling .filter-btn,
+    html.is-scrolling .post-caption,
+    html.is-scrolling .post-datetime {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    .collection-card:not(.in-view)::before {
+        animation: none !important;
+    }
+}
+
+@keyframes hePhPulseBlink {
+    0%, 100% { opacity: 0.92; }
+    50% { opacity: 0.28; }
+}
+@keyframes hePhSlideUp {
+    0% { opacity: 0; transform: translateY(8px); }
+    18%, 82% { opacity: 0.9; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes hePhFadeWave {
+    0%, 100% { opacity: 0.35; letter-spacing: 0px; }
+    50% { opacity: 0.95; letter-spacing: 0.4px; }
+}
+@keyframes hePhShimmerGlow {
+    0%, 100% { opacity: 0.7; text-shadow: none; }
+    50% { opacity: 1; text-shadow: 0 0 10px currentColor; }
+}
+@keyframes hePhBounceHint {
+    0%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-3px); }
+    70% { transform: translateY(1px); }
+}
 </style>
 <style id="he-admin-styles">
 .he-sec-backdrop {
@@ -6630,6 +6683,11 @@ function feedWheelLoop(now) {
         feedWheelRafId = null;
         return;
     }
+    if (document.hidden || window._heFeedInView === false || document.documentElement.classList.contains('is-scrolling')) {
+        feedWheelLastTime = 0;
+        feedWheelRafId = requestAnimationFrame(feedWheelLoop);
+        return;
+    }
     if (!feedWheelLastTime) feedWheelLastTime = now;
     const dt = Math.min(0.05, Math.max(0, (now - feedWheelLastTime) / 1000));
     feedWheelLastTime = now;
@@ -6643,7 +6701,6 @@ function feedWheelLoop(now) {
     updateFeedScales();
     feedWheelRafId = requestAnimationFrame(feedWheelLoop);
 }
-
 function startFeedAutoScroll() {
     isFeedPaused = false;
     clearTimeout(feedAutoScrollTimeout);
@@ -9357,8 +9414,31 @@ if (e.key === '-' || e.key === '_') {
 }
 });
 document.getElementById('fullImg').addEventListener('dragstart', (e) => e.preventDefault());
-function createBubbles() { const bubbleCount = 10; for (let i = 0; i < bubbleCount; i++) { setTimeout(() => { const b = document.createElement('div'); b.className = 'bubble'; const size = Math.random() * 12 + 4 + 'px'; b.style.width = size; b.style.height = size; b.style.left = Math.random() * 100 + 'vw'; b.style.setProperty('--duration', Math.random() * 4 + 8 + 's'); const drift1 = (Math.random() - 0.5) * 60 + 'px'; const drift2 = (Math.random() - 0.5) * 60 + 'px'; b.style.setProperty('--drift-1', drift1); b.style.setProperty('--drift-2', drift2); document.body.appendChild(b); setTimeout(() => b.remove(), 13000); }, i * 800); } }
-setInterval(createBubbles, 6000); createBubbles();
+function createBubbles() {
+    if (document.hidden || document.documentElement.classList.contains('is-scrolling')) return;
+    const isMobile = window.innerWidth <= 768;
+    const bubbleCount = isMobile ? 4 : 10;
+    const stepDelay = isMobile ? 1200 : 800;
+    for (let i = 0; i < bubbleCount; i++) {
+        setTimeout(() => {
+            if (document.hidden || document.documentElement.classList.contains('is-scrolling')) return;
+            const b = document.createElement('div');
+            b.className = 'bubble';
+            const size = Math.random() * 12 + 4 + 'px';
+            b.style.width = size;
+            b.style.height = size;
+            b.style.left = Math.random() * 100 + 'vw';
+            b.style.setProperty('--duration', Math.random() * 4 + 8 + 's');
+            const drift1 = (Math.random() - 0.5) * 60 + 'px';
+            const drift2 = (Math.random() - 0.5) * 60 + 'px';
+            b.style.setProperty('--drift-1', drift1);
+            b.style.setProperty('--drift-2', drift2);
+            document.body.appendChild(b);
+            setTimeout(() => b.remove(), 13000);
+        }, i * stepDelay);
+    }
+}
+setInterval(createBubbles, window.innerWidth <= 768 ? 9000 : 6000); createBubbles();
 function triggerEffect(e) {
 SOUNDS.thankYou();
 const colors = ['#f472b6', '#fb923c', '#d97706', '#ffffff'];
@@ -10362,26 +10442,39 @@ document.addEventListener('keydown', function(e) {
         entries.forEach(function (e) { e.target.classList.toggle('in-view', e.isIntersecting); });
       }, { rootMargin: '150px 0px' })
     : null;
-  document.querySelectorAll('.collection-card, .social-box').forEach(function (el) {
-    if (io) io.observe(el); else el.classList.add('in-view');
-  });
+
+  window._heObservePerfCards = function () {
+    document.querySelectorAll('.collection-card, .social-box').forEach(function (el) {
+      if (el.dataset.perfObserved) return;
+      el.dataset.perfObserved = '1';
+      if (io) io.observe(el); else el.classList.add('in-view');
+    });
+  };
+  window._heObservePerfCards();
+
+  var feedEl = document.getElementById('videoFeedContainer');
+  if (feedEl && 'IntersectionObserver' in window) {
+    var feedIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { window._heFeedInView = e.isIntersecting; });
+    }, { rootMargin: '80px 0px' });
+    feedIo.observe(feedEl);
+  } else {
+    window._heFeedInView = true;
+  }
 
   var st;
   window.addEventListener('scroll', function () {
     if (!root.classList.contains('is-scrolling')) root.classList.add('is-scrolling');
     clearTimeout(st);
-    st = setTimeout(function () { root.classList.remove('is-scrolling'); }, 120);
+    st = setTimeout(function () { root.classList.remove('is-scrolling'); }, 140);
   }, { passive: true });
 
   document.addEventListener('visibilitychange', function () {
     root.classList.toggle('tab-hidden', document.hidden);
   });
-// updateFeedScales এখন উপরের 3D Wheel সিস্টেম থেকেই পরিচালিত হবে
   document.querySelectorAll('img').forEach(function (img) { img.decoding = 'async'; });
 })();
 </script>
-
-
 <script>
 // =========================================================================
 // ===== AUTOPLAY PERMISSION PATCH FOR FACEBOOK DYNAMIC IFRAMES =====
@@ -11599,14 +11692,25 @@ document.addEventListener('DOMContentLoaded', function() {
                             </div>
                         </div>
                     </div>
-
-                    <label class="he-label" id="heUiTplCountLabel">Templates (Select one, then press OK):</label>
+<label class="he-label" id="heUiTplCountLabel">Templates (Select one, then press OK):</label>
                     <div class="he-tpl-grid" id="heUiTemplatesGrid"></div>
                     <div class="he-ok-apply-bar">
                         <span id="heUiPendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">Select any template, then press OK</span>
                         <div style="display:flex;gap:8px;align-items:center;">
                             <button type="button" class="he-del-btn-no" id="heBtnResetThisUi" onclick="heResetUiTarget(false)" title="Reset only this section">Reset This</button>
                             <button type="button" class="he-ok-apply-btn" id="heBtnApplyUiOk" onclick="confirmHeUiStyleOk()" disabled title="Apply selected template globally">OK</button>
+                        </div>
+                    </div>
+
+                    <div id="heSearchTextAnimSection" style="margin-top:16px;padding-top:14px;border-top:1px dashed rgba(128,128,128,0.35);">
+                        <div class="he-admin-card-title" style="margin-bottom:8px;">
+                            <span id="heSearchTextAnimTitle">✨ Search Placeholder Text Animation (10 Templates)</span>
+                            <button type="button" class="he-font-reset-btn" id="heBtnResetSearchTextAnim" onclick="heResetSearchTextAnim()" title="Reset placeholder text animation">Reset Default</button>
+                        </div>
+                        <div class="he-tpl-grid" id="heSearchTextAnimGrid"></div>
+                        <div class="he-ok-apply-bar">
+                            <span id="heSearchTextAnimPendingLabel" style="font-size:12px;font-weight:700;opacity:0.85;">Select any text animation, then press OK</span>
+                            <button type="button" class="he-ok-apply-btn" id="heBtnApplySearchTextAnimOk" onclick="confirmHeSearchTextAnimOk()" disabled title="Apply selected text animation globally">OK</button>
                         </div>
                     </div>
                 </div>
@@ -12494,17 +12598,19 @@ function heAdmSetMode(mode) {
     if (typeof SOUNDS !== "undefined" && SOUNDS.modeChange) SOUNDS.modeChange();
 }
 function heAdmToggleLang() {
-    if (typeof toggleLang === "function") {
+    if (typeof window.toggleLang === "function") {
         const dd = document.getElementById("dropdown");
         const wasMenuOpen = dd && dd.classList.contains("active");
-        toggleLang();
-        if (!wasMenuOpen && dd && dd.classList.contains("active")) {
+        window.toggleLang();
+        if (!wasMenuOpen && dd && dd.classList.contains("active") && typeof toggleMenu === "function") {
             toggleMenu();
         }
     }
     syncHeAdmQuickControls();
+    if (typeof applyHeAdminLanguageUI === "function") applyHeAdminLanguageUI();
+    if (typeof renderHeActivityLog === "function") renderHeActivityLog();
+    if (typeof renderHeRecycleBin === "function") renderHeRecycleBin();
 }
-
 function syncHeAdmQuickControls() {
     const t = getHeAdminLang();
     const sBtn = document.getElementById("heAdmSoundBtn");
@@ -12581,12 +12687,11 @@ function refreshHeLockoutUI() {
     }
     return false;
 }
-
 function switchHeAdminTab(tabName, btnEl) {
     document.querySelectorAll("#heAdminTabs .he-tab-btn").forEach(b => b.classList.remove("active"));
     document.querySelectorAll(".he-tab-pane").forEach(p => p.classList.remove("active"));
     if (btnEl) btnEl.classList.add("active");
-  const paneMap = {
+    const paneMap = {
         brand: "hePaneBrand",
         videos: "hePaneVideos",
         baahubali: "hePaneBaahubali",
@@ -12599,6 +12704,10 @@ function switchHeAdminTab(tabName, btnEl) {
         recycleBin: "hePaneRecycleBin",
         security: "hePaneSecurity"
     };
+    if (typeof hePendingFilterTplId !== "undefined") hePendingFilterTplId = "";
+    if (typeof hePendingDualTplId !== "undefined") hePendingDualTplId = "";
+    if (typeof hePendingUiTplId !== "undefined") hePendingUiTplId = "";
+    if (typeof hePendingSearchTextAnimId !== "undefined") hePendingSearchTextAnimId = "";
     const target = document.getElementById(paneMap[tabName]);
     if (target) target.classList.add("active");
     if (tabName === "filters" && typeof renderHeFiltersManager === "function") renderHeFiltersManager();
@@ -12611,7 +12720,6 @@ function switchHeAdminTab(tabName, btnEl) {
     if (fb) fb.className = "he-admin-feedback";
     if (typeof SOUNDS !== "undefined" && SOUNDS.click) SOUNDS.click();
 }
-
 let heFeedbackTimer = null;
 function showHeAdminFeedback(message, isSuccess) {
     const fb = document.getElementById("heAdminFeedbackBanner");
@@ -13757,6 +13865,13 @@ if (typeof originalFeedData !== "undefined") {
     if (typeof renderHeActivityLog === "function") renderHeActivityLog();
     if (typeof renderHeRecycleBin === "function") renderHeRecycleBin();
     applyHeFontsToSite();
+    if (typeof applyHeDynamicFilterBar === "function") applyHeDynamicFilterBar();
+    if (typeof applyHeDualButtonStyle === "function") applyHeDualButtonStyle();
+    if (typeof applyHeUiStylesToSite === "function") applyHeUiStylesToSite();
+    if (typeof renderHeFilterStylePanel === "function") renderHeFilterStylePanel();
+    if (typeof renderHeDualBtnPanel === "function") renderHeDualBtnPanel();
+    if (typeof renderHeUiStylesPanel === "function") renderHeUiStylesPanel();
+    if (typeof window._heObservePerfCards === "function") window._heObservePerfCards();
     refreshOpenHePreviews();
 }
 function normalizeHeConfig(raw) {
@@ -14111,11 +14226,13 @@ logHeActivity("Add", "Full Episodes", title || id, "Added new Full Episode", { p
 async function admToggleExistingFullEpNew(videoId, checked) {
     const t = getHeAdminLang();
     heLiveConfig.fullEpNewOverrides[videoId] = !!checked;
+    if (typeof logHeActivity === "function") {
+        logHeActivity("Edit", "Full Episodes", videoId, checked ? "NEW badge turned ON" : "NEW badge turned OFF");
+    }
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okToggleNew : t.syncFail, ok);
 }
-
 async function admAddBaahubaliShort() {
     const t = getHeAdminLang();
     const thumb = document.getElementById("admBhThumb").value.trim();
@@ -14790,6 +14907,8 @@ function logHeActivity(action, category, itemTitle, details, extra) {
     const ex = (extra && typeof extra === "object") ? extra : {};
     const devInfo = getHeDeviceDetails();
     const previewImgs = Array.isArray(ex.previewImgs) ? ex.previewImgs.filter(Boolean) : [];
+    const screenRes = (window.screen && window.screen.width) ? `${window.screen.width}×${window.screen.height}` : "";
+    const uiLang = (typeof currentLang !== "undefined" && currentLang) ? currentLang : "EN";
     heLiveConfig.activityLog.unshift({
         id: "act_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         timestamp: Date.now(),
@@ -14802,6 +14921,8 @@ function logHeActivity(action, category, itemTitle, details, extra) {
         deviceIcon: devInfo.osIcon,
         deviceBrowser: devInfo.browser,
         browserIcon: devInfo.browserIcon,
+        screenRes: screenRes,
+        uiLang: uiLang,
         wrongPin: ex.wrongPin !== undefined ? String(ex.wrongPin) : "",
         attemptCount: ex.attemptCount ? Number(ex.attemptCount) : 0,
         lockLevel: ex.lockLevel ? Number(ex.lockLevel) : 0,
@@ -14869,6 +14990,8 @@ function renderHeActivityLog() {
                     <div class="he-act-device-row">
                         <span class="he-act-device-chip">${dev.osIcon} ${escHeHtml(dev.os)}</span>
                         ${dev.browser ? `<span class="he-act-device-chip">${dev.browserIcon} ${escHeHtml(dev.browser)}</span>` : ""}
+                        ${entry.screenRes ? `<span class="he-act-device-chip">📐 ${escHeHtml(entry.screenRes)}</span>` : ""}
+                        ${entry.uiLang ? `<span class="he-act-device-chip">🌐 ${escHeHtml(entry.uiLang)}</span>` : ""}
                     </div>
                     ${wrongPinRow}
                 </div>
@@ -14888,6 +15011,7 @@ function openHeActivityDetailModal(actId) {
 
     const dev = inferHeEntryDeviceParts(entry);
     const isWrongPin = entry.action === "Wrong PIN" || (entry.wrongPin !== undefined && entry.wrongPin !== "");
+    const isCorrectLogin = !isWrongPin && (entry.loginStatus === "first" || entry.loginStatus === "multi");
     const imgs = [];
     if (entry.previewImg) imgs.push(entry.previewImg);
     if (Array.isArray(entry.previewImgs)) {
@@ -14899,14 +15023,20 @@ function openHeActivityDetailModal(actId) {
         <div class="he-act-detail-row"><strong>${isBN ? "ক্যাটাগরি:" : "Category:"}</strong><span>${escHeHtml(entry.category)}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "আইটেম:" : "Item:"}</strong><span>${escHeHtml(entry.itemTitle || "-")}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "বিস্তারিত:" : "Details:"}</strong><span>${escHeHtml(entry.details || "-")}</span></div>
-        <div class="he-act-detail-row"><strong>${isBN ? "ডিভাইস ও ব্রাউজার:" : "Device & Browser:"}</strong>
+        <div class="he-act-detail-row"><strong>${isBN ? "ডিভাইস, ব্রাউজার ও স্ক্রিন:" : "Device, Browser & Screen:"}</strong>
             <div class="he-act-device-row" style="margin-top:4px;">
                 <span class="he-act-device-chip">${dev.osIcon} ${escHeHtml(dev.os)}</span>
                 ${dev.browser ? `<span class="he-act-device-chip">${dev.browserIcon} ${escHeHtml(dev.browser)}</span>` : ""}
+                ${entry.screenRes ? `<span class="he-act-device-chip">📐 ${escHeHtml(entry.screenRes)}</span>` : ""}
+                ${entry.uiLang ? `<span class="he-act-device-chip">🌐 ${escHeHtml(entry.uiLang)}</span>` : ""}
             </div>
         </div>
         <div class="he-act-detail-row"><strong>${isBN ? "সময়:" : "Time:"}</strong><span>${escHeHtml(formatHeActTime(entry.timestamp))}</span></div>
     `;
+
+    if (isCorrectLogin) {
+        rowsHtml += `<div class="he-act-detail-row"><strong>${isBN ? "পিন স্ট্যাটাস:" : "PIN Status:"}</strong><span>🔒 ${isBN ? "সঠিক পিন ভেরিফায়েড (নিরাপত্তার জন্য পিন গোপন রাখা হয়েছে)" : "Verified (Correct PIN is hidden for security)"}</span></div>`;
+    }
 
     if (entry.attemptCount && !isWrongPin) {
         rowsHtml += `<div class="he-act-detail-row"><strong>${isBN ? "লগইন এটেম্পট:" : "Login Attempt:"}</strong><span>${escHeHtml(entry.attemptCount)} (${entry.loginStatus === "first" ? (isBN ? "১ম বারেই সফল 🟢" : "1st Attempt Success 🟢") : (isBN ? "একাধিক এটেম্পটের পর সফল 🔴" : "Multiple Attempts 🔴")})</span></div>`;
@@ -16574,8 +16704,67 @@ function toggleHeSearchPlaceholderEditor() {
         document.getElementById("heSearchPhBn").value = heLiveConfig.searchPlaceholderBn || "ইমোজি বা লেখা দিয়ে সার্চ করুন...";
     }
 }
+const HE_SEARCH_TEXT_ANIM_TEMPLATES = [
+    { id: "typing_caret", nameEn: "Typing + Blinking Caret", nameBn: "টাইপিং + ব্লিঙ্কিং কার্সর", mode: "typing" },
+    { id: "smooth_type", nameEn: "Smooth Typewriter", nameBn: "স্মুথ টাইপরাইটার", mode: "smooth_typing" },
+    { id: "pulse_blink", nameEn: "Soft Pulse Blink", nameBn: "নরম পালস ব্লিঙ্ক", mode: "css", cssAnim: "hePhPulseBlink 2.2s ease-in-out infinite" },
+    { id: "slide_up", nameEn: "Slide Up Reveal", nameBn: "নিচ থেকে স্লাইড রিভিল", mode: "css", cssAnim: "hePhSlideUp 2.6s ease-in-out infinite" },
+    { id: "fade_wave", nameEn: "Gentle Fade Wave", nameBn: "ধীরে ফেড ওয়েভ", mode: "css", cssAnim: "hePhFadeWave 2.8s ease-in-out infinite" },
+    { id: "shimmer_glow", nameEn: "Shimmer Text Glow", nameBn: "ঝলমলে গ্লো টেক্সট", mode: "css", cssAnim: "hePhShimmerGlow 2.4s ease-in-out infinite" },
+    { id: "word_pop", nameEn: "Word-by-Word Pop", nameBn: "শব্দে শব্দে পপ", mode: "word_pop" },
+    { id: "caret_slide", nameEn: "Caret Reveal Slide", nameBn: "কার্সর স্লাইড রিভিল", mode: "caret_slide" },
+    { id: "bounce_hint", nameEn: "Subtle Bounce Hint", nameBn: "হালকা বাউন্স হিন্ট", mode: "css", cssAnim: "hePhBounceHint 2.2s ease-in-out infinite" },
+    { id: "static_clean", nameEn: "Static Clean (No Anim)", nameBn: "স্থির ও পরিষ্কার (অ্যানিমেশন ছাড়া)", mode: "static" }
+];
+let hePendingSearchTextAnimId = "";
+
+function getHeActiveSearchTextAnimTpl() {
+    const ui = (typeof heLiveConfig !== "undefined" && heLiveConfig && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
+    const cfg = ui.searchTextAnim || {};
+    const activeId = hePendingSearchTextAnimId || cfg.templateId || "";
+    if (activeId) {
+        return HE_SEARCH_TEXT_ANIM_TEMPLATES.find(x => x.id === activeId) || HE_SEARCH_TEXT_ANIM_TEMPLATES[0];
+    }
+    const sTpl = HE_SEARCH_TEMPLATES.find(x => x.id === (ui.searchBar && ui.searchBar.templateId));
+    if (sTpl && sTpl.anim === "typing") return HE_SEARCH_TEXT_ANIM_TEMPLATES[0];
+    return HE_SEARCH_TEXT_ANIM_TEMPLATES.find(x => x.id === "static_clean") || HE_SEARCH_TEXT_ANIM_TEMPLATES[0];
+}
+
+function selectHeSearchTextAnim(tplId) {
+    hePendingSearchTextAnimId = tplId;
+    renderHeUiStylesPanel();
+}
+
+async function confirmHeSearchTextAnimOk() {
+    if (!hePendingSearchTextAnimId) return;
+    const p = HE_SEARCH_TEXT_ANIM_TEMPLATES.find(x => x.id === hePendingSearchTextAnimId);
+    if (!p) return;
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    if (!heLiveConfig.uiStyles || typeof heLiveConfig.uiStyles !== "object") heLiveConfig.uiStyles = {};
+    const prev = heLiveConfig.uiStyles.searchTextAnim?.templateId || "default";
+    heLiveConfig.uiStyles.searchTextAnim = { enabled: true, templateId: p.id };
+    if (typeof logHeActivity === "function") logHeActivity("Style", "Search Placeholder Animation", p.nameEn, `${prev} -> ${p.id}`);
+    hePendingSearchTextAnimId = "";
+    applyHeUiStylesToSite();
+    renderHeUiStylesPanel();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? (isBN ? "✅ সার্চ টেক্সট অ্যানিমেশন গ্লোবালি সেভ হয়েছে!" : "✅ Search text animation saved globally!") : getHeAdminLang().syncFail, ok);
+}
+
+async function heResetSearchTextAnim() {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    if (!heLiveConfig.uiStyles || typeof heLiveConfig.uiStyles !== "object") heLiveConfig.uiStyles = {};
+    delete heLiveConfig.uiStyles.searchTextAnim;
+    hePendingSearchTextAnimId = "";
+    if (typeof logHeActivity === "function") logHeActivity("Reset", "Search Placeholder Animation", "Default", "Reset search text animation to default");
+    applyHeUiStylesToSite();
+    renderHeUiStylesPanel();
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? (isBN ? "✅ সার্চ টেক্সট অ্যানিমেশন ডিফল্টে ফিরে গেছে!" : "✅ Search text animation reset to default!") : getHeAdminLang().syncFail, ok);
+}
 
 async function saveHeSearchPlaceholderDone() {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const en = (document.getElementById("heSearchPhEn")?.value || "").trim();
     const bn = (document.getElementById("heSearchPhBn")?.value || "").trim();
     const before = heLiveConfig.searchPlaceholderEn || "Search by emoji or text...";
@@ -16586,7 +16775,7 @@ async function saveHeSearchPlaceholderDone() {
     applyHeSearchBarEnhancements();
     renderHeUiLivePreview();
     const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Search placeholder saved globally!" : getHeAdminLang().syncFail, ok);
+    showHeAdminFeedback(ok ? (isBN ? "✅ সার্চ প্লেসহোল্ডার লেখা গ্লোবালি সেভ হয়েছে!" : "✅ Search placeholder saved globally!") : getHeAdminLang().syncFail, ok);
 }
 
 function getHeUiTemplateListForTarget(target) {
@@ -16615,16 +16804,22 @@ function renderHeUiLivePreview() {
     const ui = (heLiveConfig && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
     const cur = ui[heActiveUiTarget] || {};
     const activeId = hePendingUiTplId || cur.templateId;
+    const isPreviewing = !!(hePendingUiTplId || (heActiveUiTarget === "searchBar" && hePendingSearchTextAnimId));
+    const statusBadge = `<div style="width:100%;text-align:center;margin-top:6px;font-size:10px;font-weight:700;opacity:0.75;">${isPreviewing ? (isBN ? "⏳ প্রিভিউ চলছে — সেভ করতে OK চাপুন" : "⏳ Previewing — Press OK to apply") : (isBN ? "✓ বর্তমানে ওয়েবসাইটে এটি চালু আছে" : "✓ Currently Active on Website")}</div>`;
 
     if (heActiveUiTarget === "searchBar") {
         const tpl = HE_SEARCH_TEMPLATES.find(x => x.id === activeId) || HE_SEARCH_TEMPLATES[0];
         const ph = isBN ? (heLiveConfig.searchPlaceholderBn || "ইমোজি বা লেখা দিয়ে সার্চ করুন...") : (heLiveConfig.searchPlaceholderEn || "Search by emoji or text...");
         const svg = HE_SEARCH_ICON_SVGS[tpl.icon] || HE_SEARCH_ICON_SVGS.magnifier;
+        const tAnim = getHeActiveSearchTextAnimTpl();
+        const showCaret = (tAnim.mode === "typing" || tAnim.mode === "smooth_typing" || tAnim.mode === "caret_slide");
+        const txtAnimStyle = tAnim.mode === "css" ? `animation:${tAnim.cssAnim};display:inline-block;` : "";
         stage.innerHTML = `
             <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:340px;padding:8px 14px;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);${tpl.clip ? "clip-path:" + tpl.clip + ";" : ""}${tpl.extraCss || ""}">
-                <span style="font-size:12px;opacity:0.85;">${String(ph).replace(/</g, "&lt;")}${tpl.anim === "typing" ? '<span class="he-typing-caret"></span>' : ""}</span>
+                <span style="font-size:12px;opacity:0.85;${txtAnimStyle}">${String(ph).replace(/</g, "&lt;")}${showCaret ? '<span class="he-typing-caret"></span>' : ""}</span>
                 <span class="he-tpl-mini-icon">${svg}</span>
             </div>
+            ${statusBadge}
         `;
     } else if (heActiveUiTarget === "backToTop") {
         const tpl = HE_BTT_TEMPLATES.find(x => x.id === activeId) || HE_BTT_TEMPLATES[0];
@@ -16633,6 +16828,7 @@ function renderHeUiLivePreview() {
             <div style="width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.14);border:1px solid currentColor;border-radius:${tpl.radius};backdrop-filter:blur(18px);${tpl.clip ? "clip-path:" + tpl.clip + ";" : ""}animation:${tpl.anim || "none"};">
                 <span class="he-tpl-mini-icon">${svg}</span>
             </div>
+            ${statusBadge}
         `;
     } else if (heActiveUiTarget === "topMenu") {
         const idx = Math.max(0, HE_MENU_THANK_TEMPLATES.findIndex(x => x.id === activeId));
@@ -16643,6 +16839,7 @@ function renderHeUiLivePreview() {
                 <span class="he-tpl-mini-icon">${mIcon.svg}</span>
                 <span>${isBN ? `টপ মেনু (${mIcon.label})` : `Top Menu (${mIcon.label})`}</span>
             </div>
+            ${statusBadge}
         `;
     } else {
         const tpl = HE_MENU_THANK_TEMPLATES.find(x => x.id === activeId) || HE_MENU_THANK_TEMPLATES[0];
@@ -16650,6 +16847,7 @@ function renderHeUiLivePreview() {
             <div style="padding:10px 18px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);${tpl.extra || ""}">
                 ${isBN ? "💖 ধন্যবাদ বার প্রিভিউ" : "💖 Thank You Bar Preview"}
             </div>
+            ${statusBadge}
         `;
     }
 }
@@ -16677,7 +16875,7 @@ function renderHeUiStylesPanel() {
                 <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeUiTemplate('${p.id}')" style="border-radius:${p.radius || "16px"};${p.clip ? "clip-path:" + p.clip + ";" : ""}" title="${isBN ? p.nameBn : p.nameEn}">
                     ${iconHtml}
                     <span>${isBN ? p.nameBn : p.nameEn}</span>
-                    ${isApp ? '<small style="font-size:10px;opacity:0.85;">✓ Active</small>' : ""}
+                    ${isApp ? `<small style="font-size:10px;opacity:0.85;">${isBN ? "✓ চালু" : "✓ Active"}</small>` : ""}
                 </button>
             `;
         }).join("");
@@ -16686,6 +16884,35 @@ function renderHeUiStylesPanel() {
     if (lbl) {
         const selTpl = list.find(x => x.id === hePendingUiTplId);
         lbl.textContent = selTpl ? (isBN ? `সিলেক্টেড: ${selTpl.nameBn} — সেভ করতে OK চাপুন` : `Selected: ${selTpl.nameEn} — Press OK to apply`) : (isBN ? "যেকোনো টেমপ্লেট সিলেক্ট করে OK চাপুন" : "Select any template, then press OK");
+    }
+
+    const txtSec = document.getElementById("heSearchTextAnimSection");
+    if (txtSec) {
+        txtSec.style.display = (heActiveUiTarget === "searchBar") ? "block" : "none";
+        if (heActiveUiTarget === "searchBar") {
+            const tGrid = document.getElementById("heSearchTextAnimGrid");
+            const tOk = document.getElementById("heBtnApplySearchTextAnimOk");
+            const tLbl = document.getElementById("heSearchTextAnimPendingLabel");
+            const activeTextId = (ui.searchTextAnim && ui.searchTextAnim.templateId) || "";
+            if (tGrid) {
+                tGrid.innerHTML = HE_SEARCH_TEXT_ANIM_TEMPLATES.map(p => {
+                    const isSel = hePendingSearchTextAnimId === p.id;
+                    const isApp = activeTextId === p.id;
+                    return `
+                        <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeSearchTextAnim('${p.id}')" title="${isBN ? p.nameBn : p.nameEn}">
+                            <span>Aa</span>
+                            <span>${isBN ? p.nameBn : p.nameEn}</span>
+                            ${isApp ? `<small style="font-size:10px;opacity:0.85;">${isBN ? "✓ চালু" : "✓ Active"}</small>` : ""}
+                        </button>
+                    `;
+                }).join("");
+            }
+            if (tOk) tOk.disabled = !hePendingSearchTextAnimId;
+            if (tLbl) {
+                const selT = HE_SEARCH_TEXT_ANIM_TEMPLATES.find(x => x.id === hePendingSearchTextAnimId);
+                tLbl.textContent = selT ? (isBN ? `সিলেক্টেড: ${selT.nameBn} — সেভ করতে OK চাপুন` : `Selected: ${selT.nameEn} — Press OK to apply`) : (isBN ? "যেকোনো টেক্সট অ্যানিমেশন সিলেক্ট করে OK চাপুন" : "Select any text animation, then press OK");
+            }
+        }
     }
     renderHeUiLivePreview();
 }
@@ -16696,6 +16923,7 @@ function selectHeUiTemplate(tplId) {
 
 async function confirmHeUiStyleOk() {
     if (!hePendingUiTplId) return;
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const list = getHeUiTemplateListForTarget(heActiveUiTarget);
     const p = list.find(x => x.id === hePendingUiTplId);
     if (!p) return;
@@ -16707,23 +16935,26 @@ async function confirmHeUiStyleOk() {
     applyHeUiStylesToSite();
     renderHeUiStylesPanel();
     const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Style saved & synced globally!" : getHeAdminLang().syncFail, ok);
+    showHeAdminFeedback(ok ? (isBN ? "✅ স্টাইল গ্লোবালি সেভ ও সিঙ্ক হয়েছে!" : "✅ Style saved & synced globally!") : getHeAdminLang().syncFail, ok);
 }
 
 async function heResetUiTarget(resetAll) {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     if (!heLiveConfig.uiStyles || typeof heLiveConfig.uiStyles !== "object") heLiveConfig.uiStyles = {};
     hePendingUiTplId = "";
+    hePendingSearchTextAnimId = "";
     if (resetAll) {
         heLiveConfig.uiStyles = {};
         if (typeof logHeActivity === "function") logHeActivity("Reset", "UI Styles", "All UI Areas", "Reset all to default");
     } else {
         delete heLiveConfig.uiStyles[heActiveUiTarget];
+        if (heActiveUiTarget === "searchBar") delete heLiveConfig.uiStyles.searchTextAnim;
         if (typeof logHeActivity === "function") logHeActivity("Reset", "UI Styles", heActiveUiTarget, "Reset target to default");
     }
     applyHeUiStylesToSite();
     renderHeUiStylesPanel();
     const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Reset complete!" : getHeAdminLang().syncFail, ok);
+    showHeAdminFeedback(ok ? (isBN ? "✅ রিসেট সম্পন্ন হয়েছে!" : "✅ Reset complete!") : getHeAdminLang().syncFail, ok);
 }
 
 let heSearchTypingTimer = null;
@@ -16758,36 +16989,68 @@ function applyHeSearchBarEnhancements() {
 
     if (heSearchTypingTimer) { clearInterval(heSearchTypingTimer); heSearchTypingTimer = null; }
 
-    if (tpl && tpl.anim === "typing") {
-        inp.placeholder = "";
-        let charIdx = 0;
-        let dir = 1;
-        let pauseTicks = 0;
-        const txtEl = document.getElementById("heSearchTypingText");
-        const syncOverlayVis = () => {
-            if (!ov) return;
-            const shouldShow = !inp.value && document.activeElement !== inp;
-            ov.classList.toggle("is-active", shouldShow);
-        };
-        inp.onfocus = syncOverlayVis;
-        inp.onblur = syncOverlayVis;
+    const tAnimCfg = ui.searchTextAnim || {};
+    const tAnimId = tAnimCfg.templateId || ((tpl && tpl.anim === "typing") ? "typing_caret" : "static_clean");
+    const tAnimTpl = HE_SEARCH_TEXT_ANIM_TEMPLATES.find(x => x.id === tAnimId) || HE_SEARCH_TEXT_ANIM_TEMPLATES[HE_SEARCH_TEXT_ANIM_TEMPLATES.length - 1];
+
+    const txtEl = document.getElementById("heSearchTypingText");
+    const caretEl = ov.querySelector(".he-typing-caret");
+    if (txtEl) {
+        txtEl.style.animation = "none";
+        txtEl.textContent = "";
+    }
+    if (caretEl) caretEl.style.display = "none";
+
+    const syncOverlayVis = () => {
+        if (!ov) return;
+        const shouldShow = !inp.value && document.activeElement !== inp;
+        ov.classList.toggle("is-active", shouldShow);
+    };
+    inp.onfocus = syncOverlayVis;
+    inp.onblur = syncOverlayVis;
+    if (!inp.dataset.hePhBound) {
+        inp.dataset.hePhBound = "1";
         inp.addEventListener("input", syncOverlayVis);
+    }
+
+    if (tAnimTpl.mode === "typing" || tAnimTpl.mode === "smooth_typing" || tAnimTpl.mode === "caret_slide") {
+        inp.placeholder = "";
+        if (caretEl) caretEl.style.display = "inline-block";
         syncOverlayVis();
+        let charIdx = 0, dir = 1, pauseTicks = 0;
+        const speedMs = tAnimTpl.mode === "smooth_typing" ? 55 : (tAnimTpl.mode === "caret_slide" ? 45 : 85);
         heSearchTypingTimer = setInterval(() => {
             syncOverlayVis();
             if (!ov.classList.contains("is-active") || !txtEl) return;
             if (pauseTicks > 0) { pauseTicks--; return; }
             charIdx += dir;
-            if (charIdx >= phText.length) { charIdx = phText.length; dir = -1; pauseTicks = 14; }
+            if (charIdx >= phText.length) { charIdx = phText.length; dir = -1; pauseTicks = 15; }
             else if (charIdx <= 0) { charIdx = 0; dir = 1; pauseTicks = 5; }
             txtEl.textContent = phText.slice(0, charIdx);
-        }, 85);
+        }, speedMs);
+    } else if (tAnimTpl.mode === "word_pop") {
+        inp.placeholder = "";
+        syncOverlayVis();
+        const words = phText.split(/\s+/).filter(Boolean);
+        let wIdx = 0;
+        heSearchTypingTimer = setInterval(() => {
+            syncOverlayVis();
+            if (!ov.classList.contains("is-active") || !txtEl) return;
+            wIdx = (wIdx % Math.max(1, words.length)) + 1;
+            txtEl.textContent = words.slice(0, wIdx).join(" ");
+        }, 420);
+    } else if (tAnimTpl.mode === "css") {
+        inp.placeholder = "";
+        if (txtEl) {
+            txtEl.textContent = phText;
+            txtEl.style.animation = tAnimTpl.cssAnim;
+        }
+        syncOverlayVis();
     } else {
         ov.classList.remove("is-active");
         inp.placeholder = phText;
     }
 }
-
 function applyHeBackToTopEnhancements() {
     const btn = document.getElementById("backToTopBtn");
     if (!btn) return;
@@ -16935,10 +17198,12 @@ function applyHeUiStylesToSite() {
     applyHeBackToTopEnhancements();
     applyHeTopMenuIconEnhancement();
 }
-
 function applyHeNewTabsLangUI() {
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const setTxt = (id, en, bn) => { const el = document.getElementById(id); if (el) el.textContent = isBN ? bn : en; };
+    setTxt("heTabFilters", "🎛️ Filter Bar", "🎛️ ফিল্টার বার");
+    setTxt("heTabDualBtn", "🔘 Button Style", "🔘 বাটন স্টাইল");
+    setTxt("heTabUiStyles", "✨ UI Styles", "✨ ইউআই স্টাইল");
     setTxt("admWpBtnText", "Wallpaper", "ওয়ালপেপার");
     setTxt("admShortBtnText", "Add Reels", "রিলস যোগ");
     setTxt("admFullEpBtnText", "Add Episode", "পর্ব যোগ");
@@ -16953,6 +17218,7 @@ function applyHeNewTabsLangUI() {
     setTxt("heGStep2PublishBtn", "Add New Photo ✓", "নতুন ছবি যোগ করুন ✓");
     setTxt("heFilterLivePreviewTitle", "👁️ Live Preview on Website", "👁️ এখন সাইটে যেমন দেখাচ্ছে (Live Preview)");
     setTxt("admTitleFilterBar", "🎛️ Filter Bar, Caption & Date-Time Glass Shapes (40 Templates)", "🎛️ ফিল্টার বার, ক্যাপশন ও ডেট-টাইম গ্লাস শেপ (৪০টি)");
+    setTxt("heBtnResetFilterStyle", "Reset Default", "ডিফল্ট রিসেট");
     setTxt("heSubTabFilterBtn", "🔘 Filter Button Shape", "🔘 ফিল্টার বাটন শেপ");
     setTxt("heSubTabCaptionDate", "📝 Caption & Date-Time Shape", "📝 ক্যাপশন ও ডেট-টাইম শেপ");
     setTxt("admTitleFilterOrder", "↕️ Filter Order & Labels", "↕️ ফিল্টার পজিশন ও নাম");
@@ -16961,16 +17227,30 @@ function applyHeNewTabsLangUI() {
     setTxt("heLblAssignWhichFilters", "Which Filter(s) should this photo appear in?", "এই ছবিটি কোন কোন ফিল্টারে দেখাবে?");
     setTxt("heLblAssignHiddenKw", "Hidden Search Keywords (Used only for search & filter)", "হিডেন সার্চ কিওয়ার্ড (শুধু সার্চ ও ফিল্টারে কাজ করবে)");
     setTxt("heBtnSavePhotoMeta", "Save Photo Meta", "সেভ করুন");
+    setTxt("heWizLbl1", "1. Enter Filter Name (English & Bangla):", "১. ফিল্টারের নাম লিখুন (ইংরেজি ও বাংলা):");
+    setTxt("heWizBtnNext1", "Next: Select Photos →", "পরবর্তী: ছবি বাছুন →");
+    setTxt("heWizLbl2", "2. Select photos for this filter:", "২. এই ফিল্টারের জন্য ছবি সিলেক্ট করুন:");
+    setTxt("heWizSelectedTxt", "selected", "টি সিলেক্টেড");
+    setTxt("heWizBtnNext2", "Next: Keywords →", "পরবর্তী: কিওয়ার্ড →");
+    setTxt("heWizLbl3", "3. Search Keywords (Optional)", "৩. সার্চ কিওয়ার্ড (ঐচ্ছিক)");
+    setTxt("heWizLbl4", "4. Choose Filter Position:", "৪. ফিল্টার কোথায় বসবে বাছুন:");
+    setTxt("heWizPublishBtn", "Publish & Done ✓", "পাবলিশ করুন ✓");
     setTxt("heDualLiveTitle", "👁️ Live Preview: Watch Full Episode & Baahubali 2D", "👁️ Watch Full Episode & Baahubali 2D প্রিভিউ");
     setTxt("admTitleDualBtn", "🔘 24 Dual Button Glass & Shape Templates", "🔘 ২৪টি ডুয়াল বাটন গ্লাস ও শেপ টেমপ্লেট");
+    setTxt("heBtnResetDual", "Reset Default", "ডিফল্ট রিসেট");
     setTxt("admTitleDualText", "✏️ Edit Button Labels (Optional)", "✏️ বাটনের লেখা পরিবর্তন (ঐচ্ছিক)");
+    setTxt("heBtnSaveDualText", "Save Button Text (OK)", "বাটনের লেখা সেভ করুন (OK)");
     setTxt("admTitleUiStyles", "✨ Search Bar, Back-to-Top (50), Top Menu & Thank You Bar", "✨ সার্চ বার, ব্যাক-টু-টপ (৫০), টপ মেনু ও থ্যাংক ইউ বার");
+    setTxt("heBtnResetAllUi", "Reset All", "সব রিসেট");
+    setTxt("heBtnResetThisUi", "Reset This", "এটি রিসেট");
     setTxt("heUiTabSearch", "🔍 Search Bar (30)", "🔍 সার্চ বার (৩০)");
     setTxt("heUiTabBtt", "⬆️ Back-to-Top (50)", "⬆️ ব্যাক-টু-টপ (৫০)");
     setTxt("heUiTabMenu", "☰ Top Menu Bar (24)", "☰ টপ মেনু বার (২৪)");
     setTxt("heUiTabThank", "💖 Thank You Bar (24)", "💖 থ্যাংক ইউ বার (২৪)");
     setTxt("heUiLivePreviewTitle", "👁️ Live Preview on Website", "👁️ এখন সাইটে যেমন দেখাচ্ছে (Live Preview)");
     setTxt("heUiTplCountLabel", "Templates (Select one, then press OK):", "টেমপ্লেট লিস্ট (সিলেক্ট করে OK চাপুন):");
+    setTxt("heSearchTextAnimTitle", "✨ Search Placeholder Text Animation (10 Templates)", "✨ সার্চ প্লেসহোল্ডার টেক্সট অ্যানিমেশন (১০টি)");
+    setTxt("heBtnResetSearchTextAnim", "Reset Default", "ডিফল্ট রিসেট");
     if (typeof renderHeFilterStylePanel === "function") renderHeFilterStylePanel();
     if (typeof renderHeFiltersManager === "function") renderHeFiltersManager();
     if (typeof renderHeDualBtnPanel === "function") renderHeDualBtnPanel();
@@ -16986,14 +17266,15 @@ document.addEventListener("DOMContentLoaded", () => {
             return res;
         };
     }
-    if (typeof window.toggleLanguage === "function") {
-        const _origToggleLang = window.toggleLanguage;
-        window.toggleLanguage = function() {
+    if (typeof window.toggleLang === "function") {
+        const _origToggleLang = window.toggleLang;
+        window.toggleLang = function() {
             const res = _origToggleLang.apply(this, arguments);
             applyHeDynamicFilterBar();
             applyHeDualButtonStyle();
             applyHeSearchBarEnhancements();
             applyHeNewTabsLangUI();
+            if (typeof applyHeAdminLanguageUI === "function") applyHeAdminLanguageUI();
             return res;
         };
     }
