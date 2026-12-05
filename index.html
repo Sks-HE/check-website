@@ -3595,28 +3595,126 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
         animation: none !important;
     }
 }
-
 @keyframes hePhPulseBlink {
-    0%, 100% { opacity: 0.92; }
-    50% { opacity: 0.28; }
+    0%, 100% { opacity: 0.95; }
+    50% { opacity: 0.22; }
 }
 @keyframes hePhSlideUp {
     0% { opacity: 0; transform: translateY(8px); }
-    18%, 82% { opacity: 0.9; transform: translateY(0); }
+    18%, 82% { opacity: 0.92; transform: translateY(0); }
     100% { opacity: 0; transform: translateY(-8px); }
 }
+@keyframes hePhSlideDown {
+    0% { opacity: 0; transform: translateY(-8px); }
+    18%, 82% { opacity: 0.92; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(8px); }
+}
+@keyframes hePhSlideLeft {
+    0% { opacity: 0; transform: translateX(16px); }
+    20%, 80% { opacity: 0.92; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(-16px); }
+}
+@keyframes hePhSlideRight {
+    0% { opacity: 0; transform: translateX(-16px); }
+    20%, 80% { opacity: 0.92; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(16px); }
+}
 @keyframes hePhFadeWave {
-    0%, 100% { opacity: 0.35; letter-spacing: 0px; }
-    50% { opacity: 0.95; letter-spacing: 0.4px; }
+    0%, 100% { opacity: 0.42; letter-spacing: 0px; }
+    50% { opacity: 0.98; letter-spacing: 0.8px; }
 }
 @keyframes hePhShimmerGlow {
-    0%, 100% { opacity: 0.7; text-shadow: none; }
-    50% { opacity: 1; text-shadow: 0 0 10px currentColor; }
+    0%, 100% { opacity: 0.72; text-shadow: none; }
+    50% { opacity: 1; text-shadow: 0 0 12px currentColor, 0 0 22px var(--accent); }
 }
-@keyframes hePhBounceHint {
+@keyframes hePhBlurFocus {
+    0%, 100% { filter: blur(3px); opacity: 0.35; }
+    35%, 70% { filter: blur(0px); opacity: 0.95; }
+}
+@keyframes hePhZoomBreathe {
+    0%, 100% { transform: scale(0.95); opacity: 0.75; }
+    50% { transform: scale(1.04); opacity: 1; }
+}
+@keyframes hePhElasticPop {
+    0%, 100% { transform: scale(0.88); opacity: 0.6; }
+    45% { transform: scale(1.06); opacity: 1; }
+    70% { transform: scale(0.98); opacity: 0.95; }
+}
+@keyframes hePhGlitch {
+    0%, 84%, 100% { transform: translate(0, 0) skewX(0deg); opacity: 0.9; }
+    86% { transform: translate(-2px, 1px) skewX(-6deg); opacity: 0.7; }
+    90% { transform: translate(2px, -1px) skewX(6deg); opacity: 1; }
+    94% { transform: translate(-1px, 0) skewX(0deg); opacity: 0.8; }
+}
+@keyframes hePhFlipX {
+    0%, 100% { transform: perspective(260px) rotateX(0deg); opacity: 0.95; }
+    50% { transform: perspective(260px) rotateX(22deg); opacity: 0.65; }
+}
+@keyframes hePhTiltSwing {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(1.6deg); }
+    75% { transform: rotate(-1.6deg); }
+}
+@keyframes hePhSkewDash {
+    0%, 100% { transform: skewX(0deg) translateX(0); }
+    50% { transform: skewX(-8deg) translateX(4px); }
+}
+@keyframes hePhHeartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.06); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.04); }
+    70% { transform: scale(1); }
+}
+@keyframes hePhFloatHover {
     0%, 100% { transform: translateY(0); }
-    40% { transform: translateY(-3px); }
-    70% { transform: translateY(1px); }
+    50% { transform: translateY(-4px); }
+}
+@keyframes hePhNeonFlicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 0.95; text-shadow: 0 0 8px currentColor; }
+    20%, 24%, 55% { opacity: 0.35; text-shadow: none; }
+}
+@keyframes hePhDropBounce {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+    55% { transform: translateY(2px); }
+    75% { transform: translateY(-2px); }
+}
+@keyframes hePhAccordion {
+    0%, 100% { transform: scaleX(1); opacity: 0.92; }
+    50% { transform: scaleX(0.92); opacity: 0.62; }
+}
+@keyframes hePhMarqueeNudge {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(10px); }
+}
+@keyframes hePhCharWave {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+@keyframes hePhGradShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+}
+.he-ph-rainbow {
+    background: linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #3b82f6, #a855f7, #f43f5e);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: hePhGradShift 3s linear infinite !important;
+}
+.he-ph-gold {
+    background: linear-gradient(90deg, #b45309, #fde047, #f59e0b, #fef08a, #b45309);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: hePhGradShift 2.6s linear infinite !important;
+}
+.he-ph-char-wave {
+    display: inline-block;
+    animation: hePhCharWave 1.4s ease-in-out infinite;
 }
 </style>
 <style id="he-admin-styles">
@@ -6132,23 +6230,112 @@ body.light-mode .he-ok-apply-bar {
     max-height: 88vh;
     overflow-y: auto;
     border-radius: 22px;
-    border: 1px solid rgba(255,255,255,0.34);
-    background: linear-gradient(135deg, rgba(255, 248, 225, 0.24), rgba(245, 158, 11, 0.16));
+    border: 1.5px solid rgba(217, 119, 6, 0.45);
+    background: linear-gradient(145deg, rgba(255, 248, 225, 0.95), rgba(254, 243, 199, 0.92));
     backdrop-filter: blur(28px) saturate(175%);
     -webkit-backdrop-filter: blur(28px) saturate(175%);
     padding: 20px;
-    color: var(--text-color);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    color: #451a03;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
 }
+.he-wizard-card .he-admin-card-title,
+.he-wizard-card .he-label {
+    color: #78350f;
+}
+.he-wizard-card .he-input,
+.he-wizard-card .he-select {
+    background: rgba(255, 255, 255, 0.9);
+    color: #451a03;
+    border: 1px solid rgba(217, 119, 6, 0.38);
+}
+.he-wizard-card .he-input::placeholder {
+    color: rgba(120, 53, 15, 0.58);
+}
+.he-wizard-card .he-mini-btn:not(.danger),
+.he-wizard-card .he-del-btn-no {
+    background: rgba(255, 255, 255, 0.82);
+    color: #78350f;
+    border: 1px solid rgba(217, 119, 6, 0.38);
+}
+.he-wizard-card .he-wizard-photo-card {
+    background: rgba(255, 255, 255, 0.78);
+    border-color: rgba(217, 119, 6, 0.3);
+    color: #451a03;
+}
+.he-wizard-card .he-check-row {
+    background: rgba(255, 255, 255, 0.72) !important;
+    color: #451a03 !important;
+    border-color: rgba(217, 119, 6, 0.35) !important;
+}
+
 body.dark-mode .he-wizard-card {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.56), rgba(30, 41, 59, 0.44));
-    border-color: rgba(255,255,255,0.22);
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.93));
+    border-color: rgba(148, 163, 184, 0.36);
     color: #f8fafc;
 }
+body.dark-mode .he-wizard-card .he-admin-card-title,
+body.dark-mode .he-wizard-card .he-label {
+    color: #fde68a;
+}
+body.dark-mode .he-wizard-card .he-input,
+body.dark-mode .he-wizard-card .he-select {
+    background: rgba(15, 23, 42, 0.88);
+    color: #f8fafc;
+    border-color: rgba(148, 163, 184, 0.42);
+}
+body.dark-mode .he-wizard-card .he-input::placeholder {
+    color: rgba(203, 213, 225, 0.58);
+}
+body.dark-mode .he-wizard-card .he-mini-btn:not(.danger),
+body.dark-mode .he-wizard-card .he-del-btn-no {
+    background: rgba(51, 65, 85, 0.85);
+    color: #f8fafc;
+    border-color: rgba(148, 163, 184, 0.4);
+}
+body.dark-mode .he-wizard-card .he-wizard-photo-card {
+    background: rgba(30, 41, 59, 0.82);
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #f8fafc;
+}
+body.dark-mode .he-wizard-card .he-check-row {
+    background: rgba(30, 41, 59, 0.85) !important;
+    color: #f8fafc !important;
+    border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
 body.light-mode .he-wizard-card {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(241, 245, 249, 0.62));
-    border-color: rgba(15,23,42,0.18);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(241, 245, 249, 0.94));
+    border-color: rgba(15,23,42,0.2);
     color: #0f172a;
+}
+body.light-mode .he-wizard-card .he-admin-card-title,
+body.light-mode .he-wizard-card .he-label {
+    color: #0f172a;
+}
+body.light-mode .he-wizard-card .he-input,
+body.light-mode .he-wizard-card .he-select {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.22);
+}
+body.light-mode .he-wizard-card .he-input::placeholder {
+    color: rgba(71, 85, 105, 0.65);
+}
+body.light-mode .he-wizard-card .he-mini-btn:not(.danger),
+body.light-mode .he-wizard-card .he-del-btn-no {
+    background: #e2e8f0;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.2);
+}
+body.light-mode .he-wizard-card .he-wizard-photo-card {
+    background: rgba(248, 250, 252, 0.95);
+    border-color: rgba(15, 23, 42, 0.16);
+    color: #0f172a;
+}
+body.light-mode .he-wizard-card .he-check-row {
+    background: rgba(241, 245, 249, 0.95) !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.18) !important;
 }
 .he-optional-tag {
     font-size: 10.5px;
@@ -8584,68 +8771,63 @@ function showMainPage() {
 }
 // ===== END WELCOME PAGE NAVIGATION =====
 function toggleLang() {
-currentLang = currentLang === 'EN' ? 'BN' : 'EN';
-const t = translations[currentLang];
-document.getElementById('feedTitleText').innerText = t.feedTitle;
-var welcomeVideoTitle=document.getElementById('welcomeVideoTitle');
-if(welcomeVideoTitle) welcomeVideoTitle.innerText =
-    currentLang === 'BN'
-    ? '🎬 সম্পূর্ণ পর্বের ভিডিও'
-    : '🎬 Full Episode Videos';
-var shareBtn=document.getElementById('shareBtnText');if(shareBtn)shareBtn.innerText=t.shareBtn;
-var welcomeThanksTxt=document.getElementById('welcomeThankYouTxt');if(welcomeThanksTxt)welcomeThanksTxt.innerText=t.thanks;
-var feTitle=document.getElementById('fullEpisodeTitle');if(feTitle)feTitle.innerText=t.fullEpisodeTitle;
-var feBtn=document.getElementById('fullEpisodeBtnText');if(feBtn)feBtn.innerText=t.fullEpisodeBtn;
-var subTxt=document.getElementById('shortSubText');if(subTxt)subTxt.innerText=t.subBtn;
-updateOfflineText();
-updateWelcomeModalTooltips();
-const wEmpty = document.getElementById('welcomeEmptyComingSoon');
-if (wEmpty) wEmpty.textContent = currentLang === 'BN' ? 'নতুন ফুল এপিসোড ভিডিও খুব শীঘ্রই আসছে....' : 'New Full Episode Video is Coming Soon....';
-const sEmpty = document.getElementById('shortsEmptyComingSoon');
-if (sEmpty) sEmpty.textContent = currentLang === 'BN' ? 'Reels ভিডিও খুব শীঘ্রই আসছে....' : 'Reels Video is Coming Soon....';
-const gEmpty = document.getElementById('galleryEmptyComingSoon');
-if (gEmpty) gEmpty.textContent = currentLang === 'BN' ? 'নতুন ছবি খুব শীঘ্রই আসছে....' : 'Image is Coming Soon....';
-document.getElementById('followTxt').innerText = t.follow;
-document.getElementById('fbGroupTxt').innerHTML = `<span>▶</span> ${t.fbGroup}`;
-document.getElementById('watchTxt').innerHTML = `<span>▶</span> ${t.watch}`;
-document.getElementById('collTxt').innerHTML = `<span>▶</span> ${t.coll}`;
-document.getElementById('joinBtnText').innerText = t.join;
-document.getElementById('watchBtnText').innerText = t.watchNow;
-document.getElementById('langBtn').innerText = t.lang;
-document.getElementById('thankYouTxt').innerText = t.thanks;
-document.getElementById('photoDetailsHeaderText').innerText = t.photoDetails;
-document.getElementById('detailDateLabel').innerText = t.dateLabel;
-document.getElementById('detailTimeLabel').innerText = t.timeLabel;
-document.getElementById('detailDayLabel').innerText = t.dayLabel;
-document.getElementById('detailSizeLabel').innerText = t.sizeLabel;
-document.getElementById('detailDownloadLabel').innerText = t.downloadLabel;
-document.getElementById('downloadTapText').innerText = t.downloadTap;
-document.getElementById('filterAll').innerText = t.filterAll;
-document.getElementById('filterHoneySticker').innerText = t.filterHoneySticker;
-document.getElementById('filter2026').innerText = t.filter2026;
-document.getElementById('filter2025').innerText = t.filter2025;
-document.getElementById('filterEmoji').innerText = t.filterEmoji;
-document.getElementById('filterFifa').innerText = t.filterFifa;
-
-// Search result text আপডেট করি
-const searchResultTextEl = document.getElementById('searchResultText');
-if (searchResultTextEl) {
-searchResultTextEl.textContent = currentLang === 'BN' ? 'টা ফলাফল পাওয়া গেছে' : 'results found';
-}
-// No result text আপডেট করি
-const noResultTitleEl = document.getElementById('noResultTitle');
-const noResultSubtitleEl = document.getElementById('noResultSubtitle');
-if (noResultTitleEl) {
-noResultTitleEl.textContent = currentLang === 'BN' ? 'পাওয়া যায়নি' : 'No Found';
-}
-if (noResultSubtitleEl) {
-noResultSubtitleEl.textContent = currentLang === 'BN' ? 'অন্য কিছু দিয়ে চেষ্টা করুন' : 'Try searching with something else';
-}
-const soundLabel = document.getElementById('soundToggleLabel');
-soundLabel.innerText = soundEnabled ? t.soundOn : t.soundOff;
-updateSearchPlaceholder();
-SOUNDS.langSwitch();
-toggleMenu();
+    currentLang = currentLang === 'EN' ? 'BN' : 'EN';
+    const t = translations[currentLang];
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+    const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+    setTxt('feedTitleText', t.feedTitle);
+    setTxt('welcomeVideoTitle', currentLang === 'BN' ? '🎬 সম্পূর্ণ পর্বের ভিডিও' : '🎬 Full Episode Videos');
+    setTxt('shareBtnText', t.shareBtn);
+    setTxt('welcomeThankYouTxt', t.thanks);
+    setTxt('fullEpisodeTitle', t.fullEpisodeTitle);
+    setTxt('fullEpisodeBtnText', t.fullEpisodeBtn);
+    setTxt('shortSubText', t.subBtn);
+    if (typeof updateOfflineText === 'function') updateOfflineText();
+    if (typeof updateWelcomeModalTooltips === 'function') updateWelcomeModalTooltips();
+    const wEmpty = document.getElementById('welcomeEmptyComingSoon');
+    if (wEmpty) wEmpty.textContent = currentLang === 'BN' ? 'নতুন ফুল এপিসোড ভিডিও খুব শীঘ্রই আসছে....' : 'New Full Episode Video is Coming Soon....';
+    const sEmpty = document.getElementById('shortsEmptyComingSoon');
+    if (sEmpty) sEmpty.textContent = currentLang === 'BN' ? 'Reels ভিডিও খুব শীঘ্রই আসছে....' : 'Reels Video is Coming Soon....';
+    const gEmpty = document.getElementById('galleryEmptyComingSoon');
+    if (gEmpty) gEmpty.textContent = currentLang === 'BN' ? 'নতুন ছবি খুব শীঘ্রই আসছে....' : 'Image is Coming Soon....';
+    setTxt('followTxt', t.follow);
+    setHtml('fbGroupTxt', `<span>▶</span> ${t.fbGroup}`);
+    setHtml('watchTxt', `<span>▶</span> ${t.watch}`);
+    setHtml('collTxt', `<span>▶</span> ${t.coll}`);
+    setTxt('joinBtnText', t.join);
+    setTxt('watchBtnText', t.watchNow);
+    setTxt('langBtn', t.lang);
+    setTxt('thankYouTxt', t.thanks);
+    setTxt('photoDetailsHeaderText', t.photoDetails);
+    setTxt('detailDateLabel', t.dateLabel);
+    setTxt('detailTimeLabel', t.timeLabel);
+    setTxt('detailDayLabel', t.dayLabel);
+    setTxt('detailSizeLabel', t.sizeLabel);
+    setTxt('detailDownloadLabel', t.downloadLabel);
+    setTxt('downloadTapText', t.downloadTap);
+    setTxt('filterAll', t.filterAll);
+    setTxt('filterHoneySticker', t.filterHoneySticker);
+    setTxt('filter2026', t.filter2026);
+    setTxt('filter2025', t.filter2025);
+    setTxt('filterEmoji', t.filterEmoji);
+    setTxt('filterFifa', t.filterFifa);
+    const searchResultTextEl = document.getElementById('searchResultText');
+    if (searchResultTextEl) {
+        searchResultTextEl.textContent = currentLang === 'BN' ? 'টা ফলাফল পাওয়া গেছে' : 'results found';
+    }
+    const noResultTitleEl = document.getElementById('noResultTitle');
+    const noResultSubtitleEl = document.getElementById('noResultSubtitle');
+    if (noResultTitleEl) noResultTitleEl.textContent = currentLang === 'BN' ? 'পাওয়া যায়নি' : 'No Found';
+    if (noResultSubtitleEl) noResultSubtitleEl.textContent = currentLang === 'BN' ? 'অন্য কিছু দিয়ে চেষ্টা করুন' : 'Try searching with something else';
+    const soundLabel = document.getElementById('soundToggleLabel');
+    if (soundLabel) soundLabel.innerText = soundEnabled ? t.soundOn : t.soundOff;
+    if (typeof updateSearchPlaceholder === 'function') updateSearchPlaceholder();
+    if (typeof SOUNDS !== 'undefined' && SOUNDS.langSwitch) SOUNDS.langSwitch();
+    if (window.heSkipNextMenuToggle) {
+        window.heSkipNextMenuToggle = false;
+    } else if (typeof toggleMenu === 'function') {
+        toggleMenu();
+    }
 }
 function animateCaption(text) {
 const captionOverlay = document.getElementById('fullscreenCaption');
@@ -11244,7 +11426,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <button type="button" class="he-quick-btn dark" id="heAdmQuickDark" onclick="heAdmSetMode('dark'); resetHeAdmSettingsTimer();">Dark</button>
             <button type="button" class="he-quick-btn light" id="heAdmQuickLight" onclick="heAdmSetMode('light'); resetHeAdmSettingsTimer();">Light</button>
             <button type="button" class="he-quick-btn" id="heAdmSoundBtn" onclick="toggleSound(); syncHeAdmQuickControls(); resetHeAdmSettingsTimer(); event.stopPropagation();">🔇</button>
-            <button type="button" class="he-quick-btn" id="heAdmLangBtn" onclick="heAdmToggleLang(); resetHeAdmSettingsTimer();">🌐🇬🇧</button>
+           <button type="button" class="he-quick-btn" id="heAdmLangBtn" onclick="heAdmToggleLang(); resetHeAdmSettingsTimer(); event.stopPropagation();">🌐🇬🇧</button>
             <button type="button" class="he-quick-btn share" id="heAdmShareBtn" onclick="shareWebsite(); resetHeAdmSettingsTimer(); event.stopPropagation();">🔗 <span id="heAdmShareText">Share</span></button>
         </div>
 <!-- ৮টি ক্যাটাগরি ট্যাব -->
@@ -11704,7 +11886,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     <div id="heSearchTextAnimSection" style="margin-top:16px;padding-top:14px;border-top:1px dashed rgba(128,128,128,0.35);">
                         <div class="he-admin-card-title" style="margin-bottom:8px;">
-                            <span id="heSearchTextAnimTitle">✨ Search Placeholder Text Animation (10 Templates)</span>
+                          <span id="heSearchTextAnimTitle">✨ Search Placeholder Text Animation (30 Templates)</span>
                             <button type="button" class="he-font-reset-btn" id="heBtnResetSearchTextAnim" onclick="heResetSearchTextAnim()" title="Reset placeholder text animation">Reset Default</button>
                         </div>
                         <div class="he-tpl-grid" id="heSearchTextAnimGrid"></div>
@@ -12599,15 +12781,12 @@ function heAdmSetMode(mode) {
 }
 function heAdmToggleLang() {
     if (typeof window.toggleLang === "function") {
-        const dd = document.getElementById("dropdown");
-        const wasMenuOpen = dd && dd.classList.contains("active");
+        window.heSkipNextMenuToggle = true;
         window.toggleLang();
-        if (!wasMenuOpen && dd && dd.classList.contains("active") && typeof toggleMenu === "function") {
-            toggleMenu();
-        }
     }
     syncHeAdmQuickControls();
     if (typeof applyHeAdminLanguageUI === "function") applyHeAdminLanguageUI();
+    if (typeof applyHeNewTabsLangUI === "function") applyHeNewTabsLangUI();
     if (typeof renderHeActivityLog === "function") renderHeActivityLog();
     if (typeof renderHeRecycleBin === "function") renderHeRecycleBin();
 }
@@ -14261,22 +14440,24 @@ async function admSaveBaahubaliFullEp() {
 function updateHeGalleryLiveCardPreview() {
     const box = document.getElementById("heGalleryLiveCardPreview");
     if (!box) return;
-    const img = (document.getElementById("admPhotoImg")?.value || "").trim();
+    const inp = document.getElementById("admPhotoImg");
+    const img = ((inp?.value || "").trim()) || ((inp?.dataset?.heStagedUrl || "").trim());
     const cap = (document.getElementById("admPhotoCap")?.value || "").trim();
     const date = (document.getElementById("admPhotoDate")?.value || "").trim();
     const time = (document.getElementById("admPhotoTime")?.value || "").trim();
     if (!img && !cap && !date && !time) {
         box.style.display = "none";
+        box.innerHTML = "";
         return;
     }
     box.style.display = "block";
-    const safeImg = img ? `<img src="${img.replace(/"/g, "&quot;")}" alt="Preview" onerror="this.style.display='none'">` : "";
-    const safeCap = cap ? `<div class="post-caption" style="display:inline-block;margin-bottom:4px;">${cap.replace(/</g, "&lt;")}</div>` : "";
-    const dtStr = [date, time].filter(Boolean).join(" • ");
-    const safeDt = dtStr ? `<div><span class="post-datetime" style="display:inline-block;">${dtStr.replace(/</g, "&lt;")}</span></div>` : "";
-    box.innerHTML = `${safeImg}${safeCap}${safeDt}`;
+    const safeImg = img ? `<div class="collection-card" style="width:100%;max-width:260px;margin:0 auto 10px auto;pointer-events:none;"><div class="inner-img"><img src="${img.replace(/"/g, "&quot;")}" alt="Preview" style="width:100%;height:100%;object-fit:cover;" onerror="this.closest('.collection-card').style.display='none'"></div></div>` : "";
+    const safeCap = cap ? `<div class="post-caption" style="display:block;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;word-break:break-word;margin-bottom:6px;text-align:left;cursor:default;">${cap.replace(/</g, "&lt;")}</div>` : "";
+    const safeDate = date ? `<span class="post-date">${date.replace(/</g, "&lt;")}</span>` : "";
+    const safeTime = time ? `<span class="post-time">${time.replace(/</g, "&lt;")}</span>` : "";
+    const safeDt = (safeDate || safeTime) ? `<div class="post-datetime" style="text-align:left;max-width:100%;overflow-wrap:anywhere;">${safeDate}${safeTime}</div>` : "";
+    box.innerHTML = `<div style="width:100%;max-width:340px;margin:0 auto;text-align:left;">${safeImg}${safeCap}${safeDt}</div>`;
 }
-
 function openHeGalleryStep2() {
     const t = getHeAdminLang();
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
@@ -14888,6 +15069,22 @@ function inferHeEntryDeviceParts(entry) {
     }
     return { os, osIcon, browser, browserIcon };
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function formatHeActTime(ts) {
     if (!ts) return "";
     const d = new Date(ts);
@@ -14999,6 +15196,154 @@ function renderHeActivityLog() {
         `;
     }).join("");
 }
+const heWrongPinHideTimers = {};
+function toggleHeWrongPinReveal(entryId, ev) {
+    if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+    const els = document.querySelectorAll(`[data-wrongpin-id="${CSS.escape(String(entryId))}"]`);
+    if (!els.length) return;
+    const isCurrentlyShown = els[0].getAttribute("data-shown") === "1";
+    if (heWrongPinHideTimers[entryId]) {
+        clearTimeout(heWrongPinHideTimers[entryId]);
+        delete heWrongPinHideTimers[entryId];
+    }
+    if (isCurrentlyShown) {
+        els.forEach(el => {
+            el.textContent = "••••••••";
+            el.setAttribute("data-shown", "0");
+            el.style.letterSpacing = "1.5px";
+        });
+    } else {
+        els.forEach(el => {
+            const raw = el.getAttribute("data-raw") || "";
+            el.textContent = raw || "—";
+            el.setAttribute("data-shown", "1");
+            el.style.letterSpacing = "0.5px";
+        });
+        if (typeof SOUNDS !== "undefined" && SOUNDS.click) SOUNDS.click();
+        heWrongPinHideTimers[entryId] = setTimeout(() => {
+            document.querySelectorAll(`[data-wrongpin-id="${CSS.escape(String(entryId))}"]`).forEach(el => {
+                el.textContent = "••••••••";
+                el.setAttribute("data-shown", "0");
+                el.style.letterSpacing = "1.5px";
+            });
+            delete heWrongPinHideTimers[entryId];
+        }, 5000);
+    }
+}
+
+function formatHeActTime(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    try {
+        return d.toLocaleString(isBN ? "bn-BD" : "en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+        });
+    } catch (e) {
+        return d.toLocaleString();
+    }
+}
+function logHeActivity(action, category, itemTitle, details, extra) {
+    if (!heLiveConfig || typeof heLiveConfig !== "object") return;
+    if (!Array.isArray(heLiveConfig.activityLog)) heLiveConfig.activityLog = [];
+    const ex = (extra && typeof extra === "object") ? extra : {};
+    const devInfo = getHeDeviceDetails();
+    const previewImgs = Array.isArray(ex.previewImgs) ? ex.previewImgs.filter(Boolean) : [];
+    const uiLang = (typeof currentLang !== "undefined" && currentLang) ? currentLang : "EN";
+    heLiveConfig.activityLog.unshift({
+        id: "act_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        timestamp: Date.now(),
+        action: String(action || "Action"),
+        category: String(category || "General"),
+        itemTitle: String(itemTitle || ""),
+        details: String(details || ""),
+        device: devInfo.label,
+        deviceOs: devInfo.os,
+        deviceIcon: devInfo.osIcon,
+        deviceBrowser: devInfo.browser,
+        browserIcon: devInfo.browserIcon,
+        uiLang: uiLang,
+        wrongPin: ex.wrongPin !== undefined ? String(ex.wrongPin) : "",
+        attemptCount: ex.attemptCount ? Number(ex.attemptCount) : 0,
+        lockLevel: ex.lockLevel ? Number(ex.lockLevel) : 0,
+        loginStatus: ex.loginStatus ? String(ex.loginStatus) : "",
+        previewImg: ex.previewImg ? String(ex.previewImg) : "",
+        previewImgs: previewImgs
+    });
+    if (heLiveConfig.activityLog.length > 500) {
+        heLiveConfig.activityLog.length = 500;
+    }
+    if (typeof renderHeActivityLog === "function") renderHeActivityLog();
+}
+
+function renderHeActivityLog() {
+    const listEl = document.getElementById("heActivityLogList");
+    if (!listEl) return;
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const logs = Array.isArray(heLiveConfig.activityLog) ? heLiveConfig.activityLog : [];
+
+    if (!logs.length) {
+        listEl.innerHTML = `<div class="he-empty-state">${isBN ? "এখনো কোনো অ্যাক্টিভিটি রেকর্ড নেই।" : "No activity records yet."}</div>`;
+        return;
+    }
+
+    listEl.innerHTML = logs.map(entry => {
+        const isWrongPin = entry.action === "Wrong PIN" || (entry.wrongPin !== undefined && entry.wrongPin !== "");
+        const isFirstLogin = entry.loginStatus === "first";
+        const isMultiLogin = entry.loginStatus === "multi";
+        let cardClass = "he-act-item";
+        let badgeStyle = "background:rgba(59,130,246,0.16);color:#2563eb;border:1px solid rgba(59,130,246,0.35);";
+        let badgeIcon = "";
+
+        if (isWrongPin) {
+            cardClass += " is-warn-login";
+            badgeStyle = "background:rgba(239,68,68,0.18);color:#dc2626;border:1px solid rgba(239,68,68,0.42);";
+            badgeIcon = "⚠️ ";
+        } else if (isMultiLogin) {
+            cardClass += " is-warn-login";
+            badgeStyle = "background:rgba(239,68,68,0.2);color:#dc2626;border:1px solid rgba(239,68,68,0.48);";
+            badgeIcon = "🔴 ";
+        } else if (isFirstLogin) {
+            cardClass += " is-success-login";
+            badgeStyle = "background:rgba(34,197,94,0.2);color:#16a34a;border:1px solid rgba(34,197,94,0.48);";
+            badgeIcon = "🟢 ";
+        }
+
+        const dev = inferHeEntryDeviceParts(entry);
+        const wrongPinRow = isWrongPin
+            ? `<div class="he-act-item-meta" style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;" onclick="event.stopPropagation()">
+                    <span>${isBN ? "ভুল পিন:" : "Entered PIN:"}</span>
+                    <code class="he-wrong-pin-mask" data-wrongpin-id="${escHeHtml(entry.id)}" data-raw="${escHeHtml(entry.wrongPin || "")}" data-shown="0" onclick="toggleHeWrongPinReveal('${escHeHtml(entry.id)}', event)" style="cursor:pointer;padding:2px 8px;border-radius:6px;background:rgba(239,68,68,0.16);color:#dc2626;font-weight:700;letter-spacing:1.5px;" title="${isBN ? "দেখতে ট্যাপ করুন" : "Tap to reveal"}">••••••••</code>
+                    <button type="button" onclick="toggleHeWrongPinReveal('${escHeHtml(entry.id)}', event)" style="background:none;border:none;cursor:pointer;font-size:13px;padding:0 4px;" title="${isBN ? "দেখুন/লুকান" : "Show/Hide"}">👁️</button>
+               </div>`
+            : "";
+
+        return `
+            <div class="${cardClass}" onclick="openHeActivityDetailModal('${escHeHtml(entry.id)}')">
+                <div class="he-act-item-main">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;${badgeStyle}">${badgeIcon}${escHeHtml(entry.action)} • ${escHeHtml(entry.category)}</span>
+                        <span class="he-act-item-meta" style="margin-top:0;">${escHeHtml(formatHeActTime(entry.timestamp))}</span>
+                    </div>
+                    <div class="he-act-item-title" style="margin-top:5px;">${escHeHtml(entry.itemTitle || entry.details || "-")}</div>
+                    ${entry.details && entry.itemTitle ? `<div class="he-act-item-meta">${escHeHtml(entry.details)}</div>` : ""}
+                    <div class="he-act-device-row">
+                        <span class="he-act-device-chip">${dev.osIcon} ${escHeHtml(dev.os)}</span>
+                        ${dev.browser ? `<span class="he-act-device-chip">${dev.browserIcon} ${escHeHtml(dev.browser)}</span>` : ""}
+                        ${entry.uiLang ? `<span class="he-act-device-chip">🌐 ${escHeHtml(entry.uiLang)}</span>` : ""}
+                    </div>
+                    ${wrongPinRow}
+                </div>
+            </div>
+        `;
+    }).join("");
+}
 
 function openHeActivityDetailModal(actId) {
     const modal = document.getElementById("heActivityDetailModal");
@@ -15023,11 +15368,10 @@ function openHeActivityDetailModal(actId) {
         <div class="he-act-detail-row"><strong>${isBN ? "ক্যাটাগরি:" : "Category:"}</strong><span>${escHeHtml(entry.category)}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "আইটেম:" : "Item:"}</strong><span>${escHeHtml(entry.itemTitle || "-")}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "বিস্তারিত:" : "Details:"}</strong><span>${escHeHtml(entry.details || "-")}</span></div>
-        <div class="he-act-detail-row"><strong>${isBN ? "ডিভাইস, ব্রাউজার ও স্ক্রিন:" : "Device, Browser & Screen:"}</strong>
+        <div class="he-act-detail-row"><strong>${isBN ? "ডিভাইস ও ব্রাউজার:" : "Device & Browser:"}</strong>
             <div class="he-act-device-row" style="margin-top:4px;">
                 <span class="he-act-device-chip">${dev.osIcon} ${escHeHtml(dev.os)}</span>
                 ${dev.browser ? `<span class="he-act-device-chip">${dev.browserIcon} ${escHeHtml(dev.browser)}</span>` : ""}
-                ${entry.screenRes ? `<span class="he-act-device-chip">📐 ${escHeHtml(entry.screenRes)}</span>` : ""}
                 ${entry.uiLang ? `<span class="he-act-device-chip">🌐 ${escHeHtml(entry.uiLang)}</span>` : ""}
             </div>
         </div>
@@ -15735,19 +16079,25 @@ document.querySelectorAll("#hePinModal button, #heAdminDashboardModal button, #h
         const badge = box.querySelector(".he-imgbb-preview-badge");
         const tickBtn = box.querySelector(".he-imgbb-tick-btn");
         if (!prevWrap || !prevImg) return;
-
-        const staged = pendingStagedFiles[id];
+const staged = pendingStagedFiles[id];
+        if (id === "admPhotoImg") {
+            inp.dataset.heStagedUrl = (staged && staged.previewUrl) ? staged.previewUrl : "";
+            prevWrap.style.display = "none";
+            if (typeof updateHeGalleryLiveCardPreview === "function") updateHeGalleryLiveCardPreview();
+        }
         if (staged && staged.previewUrl) {
-            if (prevImg.getAttribute("src") !== staged.previewUrl) {
-                prevImg.src = staged.previewUrl;
-            }
-            prevWrap.style.display = "block";
-            prevWrap.classList.add("is-pending");
-            prevWrap.classList.remove("is-saved");
-            if (badge) {
-                badge.textContent = t.badgePending;
-                badge.classList.add("is-pending");
-                badge.classList.remove("is-saved");
+            if (id !== "admPhotoImg") {
+                if (prevImg.getAttribute("src") !== staged.previewUrl) {
+                    prevImg.src = staged.previewUrl;
+                }
+                prevWrap.style.display = "block";
+                prevWrap.classList.add("is-pending");
+                prevWrap.classList.remove("is-saved");
+                if (badge) {
+                    badge.textContent = t.badgePending;
+                    badge.classList.add("is-pending");
+                    badge.classList.remove("is-saved");
+                }
             }
             if (tickBtn) {
                 tickBtn.disabled = false;
@@ -15757,13 +16107,16 @@ document.querySelectorAll("#hePinModal button, #heAdminDashboardModal button, #h
             }
             return;
         }
-
         const val = (inp.value || "").trim();
         if (val && (/^https?:\/\//i.test(val) || /^data:image\//i.test(val))) {
-            if (prevImg.getAttribute("src") !== val) {
-                prevImg.src = val;
+            if (id !== "admPhotoImg") {
+                if (prevImg.getAttribute("src") !== val) {
+                    prevImg.src = val;
+                }
+                prevWrap.style.display = "block";
+            } else {
+                prevWrap.style.display = "none";
             }
-            prevWrap.style.display = "block";
             prevWrap.classList.remove("is-pending");
             prevWrap.classList.add("is-saved");
             if (badge) {
@@ -16705,16 +17058,36 @@ function toggleHeSearchPlaceholderEditor() {
     }
 }
 const HE_SEARCH_TEXT_ANIM_TEMPLATES = [
-    { id: "typing_caret", nameEn: "Typing + Blinking Caret", nameBn: "টাইপিং + ব্লিঙ্কিং কার্সর", mode: "typing" },
-    { id: "smooth_type", nameEn: "Smooth Typewriter", nameBn: "স্মুথ টাইপরাইটার", mode: "smooth_typing" },
-    { id: "pulse_blink", nameEn: "Soft Pulse Blink", nameBn: "নরম পালস ব্লিঙ্ক", mode: "css", cssAnim: "hePhPulseBlink 2.2s ease-in-out infinite" },
-    { id: "slide_up", nameEn: "Slide Up Reveal", nameBn: "নিচ থেকে স্লাইড রিভিল", mode: "css", cssAnim: "hePhSlideUp 2.6s ease-in-out infinite" },
-    { id: "fade_wave", nameEn: "Gentle Fade Wave", nameBn: "ধীরে ফেড ওয়েভ", mode: "css", cssAnim: "hePhFadeWave 2.8s ease-in-out infinite" },
-    { id: "shimmer_glow", nameEn: "Shimmer Text Glow", nameBn: "ঝলমলে গ্লো টেক্সট", mode: "css", cssAnim: "hePhShimmerGlow 2.4s ease-in-out infinite" },
-    { id: "word_pop", nameEn: "Word-by-Word Pop", nameBn: "শব্দে শব্দে পপ", mode: "word_pop" },
-    { id: "caret_slide", nameEn: "Caret Reveal Slide", nameBn: "কার্সর স্লাইড রিভিল", mode: "caret_slide" },
-    { id: "bounce_hint", nameEn: "Subtle Bounce Hint", nameBn: "হালকা বাউন্স হিন্ট", mode: "css", cssAnim: "hePhBounceHint 2.2s ease-in-out infinite" },
-    { id: "static_clean", nameEn: "Static Clean (No Anim)", nameBn: "স্থির ও পরিষ্কার (অ্যানিমেশন ছাড়া)", mode: "static" }
+    { id: "typing_caret", nameEn: "1. Classic Typewriter", nameBn: "১. ক্লাসিক টাইপরাইটার", mode: "typing", speed: 80 },
+    { id: "fast_type", nameEn: "2. Rapid Snap Type", nameBn: "২. দ্রুত স্ন্যাপ টাইপ", mode: "typing", speed: 38 },
+    { id: "smooth_type", nameEn: "3. Smooth Typewriter", nameBn: "৩. স্মুথ টাইপরাইটার", mode: "smooth_typing", speed: 55 },
+    { id: "word_pop", nameEn: "4. Word-by-Word Pop", nameBn: "৪. শব্দে শব্দে পপ", mode: "word_pop", speed: 380 },
+    { id: "word_cycle", nameEn: "5. Single Word Spotlight", nameBn: "৫. এক শব্দ স্পটলাইট", mode: "word_cycle", speed: 650 },
+    { id: "caret_slide", nameEn: "6. Caret Reveal Slide", nameBn: "৬. কার্সর স্লাইড রিভিল", mode: "caret_slide", speed: 45 },
+    { id: "letter_wave", nameEn: "7. Letter Wave Bounce", nameBn: "৭. অক্ষর ওয়েভ বাউন্স", mode: "letter_wave" },
+    { id: "pulse_blink", nameEn: "8. Soft Pulse Blink", nameBn: "৮. নরম পালস ব্লিঙ্ক", mode: "css", cssAnim: "hePhPulseBlink 2.0s ease-in-out infinite" },
+    { id: "slide_up", nameEn: "9. Slide Up Reveal", nameBn: "৯. নিচ থেকে স্লাইড", mode: "css", cssAnim: "hePhSlideUp 2.4s ease-in-out infinite" },
+    { id: "slide_down", nameEn: "10. Slide Down Drop", nameBn: "১০. উপর থেকে ড্রপ", mode: "css", cssAnim: "hePhSlideDown 2.4s ease-in-out infinite" },
+    { id: "slide_left", nameEn: "11. Glide From Right", nameBn: "১১. ডান থেকে স্লাইড", mode: "css", cssAnim: "hePhSlideLeft 2.5s ease-in-out infinite" },
+    { id: "slide_right", nameEn: "12. Glide From Left", nameBn: "১২. বাম থেকে স্লাইড", mode: "css", cssAnim: "hePhSlideRight 2.5s ease-in-out infinite" },
+    { id: "fade_wave", nameEn: "13. Letter Spacing Breathe", nameBn: "১৩. লেটার স্পেসিং ওয়েভ", mode: "css", cssAnim: "hePhFadeWave 2.6s ease-in-out infinite" },
+    { id: "shimmer_glow", nameEn: "14. Neon Glow Pulse", nameBn: "১৪. নিয়ন গ্লো পালস", mode: "css", cssAnim: "hePhShimmerGlow 2.0s ease-in-out infinite" },
+    { id: "rainbow_shift", nameEn: "15. Rainbow Gradient", nameBn: "১৫. রেইনবো গ্রেডিয়েন্ট", mode: "css_class", cssClass: "he-ph-rainbow" },
+    { id: "gold_shine", nameEn: "16. Gold Metallic Shine", nameBn: "১৬. গোল্ডেন শাইন", mode: "css_class", cssClass: "he-ph-gold" },
+    { id: "blur_focus", nameEn: "17. Blur-to-Sharp Focus", nameBn: "১৭. ব্লার থেকে শার্প", mode: "css", cssAnim: "hePhBlurFocus 2.6s ease-in-out infinite" },
+    { id: "zoom_breathe", nameEn: "18. Zoom Scale Breathe", nameBn: "১৮. জুম স্কেল ব্রিদ", mode: "css", cssAnim: "hePhZoomBreathe 2.3s ease-in-out infinite" },
+    { id: "elastic_pop", nameEn: "19. Elastic Spring Pop", nameBn: "১৯. ইলাস্টিক স্প্রিং পপ", mode: "css", cssAnim: "hePhElasticPop 2.2s cubic-bezier(0.34,1.56,0.64,1) infinite" },
+    { id: "glitch_flicker", nameEn: "20. Cyber Glitch Flicker", nameBn: "২০. সাইবার গ্লিচ ফ্লিকার", mode: "css", cssAnim: "hePhGlitch 2.2s steps(2, end) infinite" },
+    { id: "flip_x", nameEn: "21. 3D Flip Horizontal", nameBn: "২১. থ্রিডি ফ্লিপ X", mode: "css", cssAnim: "hePhFlipX 3.0s ease-in-out infinite" },
+    { id: "tilt_swing", nameEn: "22. Pendulum Tilt Swing", nameBn: "২২. পেন্ডুলাম টিল্ট সুইং", mode: "css", cssAnim: "hePhTiltSwing 2.4s ease-in-out infinite" },
+    { id: "skew_dash", nameEn: "23. Kinetic Skew Dash", nameBn: "২৩. কাইনেটিক স্কিউ ড্যাশ", mode: "css", cssAnim: "hePhSkewDash 2.2s ease-in-out infinite" },
+    { id: "heartbeat", nameEn: "24. Heartbeat Pulse", nameBn: "২৪. হার্টবিট পালস", mode: "css", cssAnim: "hePhHeartbeat 1.8s ease-in-out infinite" },
+    { id: "float_hover", nameEn: "25. Zero-G Float Hover", nameBn: "২৫. জিরো-জি ফ্লোট", mode: "css", cssAnim: "hePhFloatHover 2.6s ease-in-out infinite" },
+    { id: "flash_neon", nameEn: "26. Neon Sign Flicker", nameBn: "২৬. নিয়ন সাইন ফ্লিকার", mode: "css", cssAnim: "hePhNeonFlicker 2.4s linear infinite" },
+    { id: "drop_bounce", nameEn: "27. Gravity Drop Bounce", nameBn: "২৭. গ্র্যাভিটি ড্রপ বাউন্স", mode: "css", cssAnim: "hePhDropBounce 2.4s ease-in-out infinite" },
+    { id: "accordion", nameEn: "28. Accordion Expand", nameBn: "২৮. অ্যাকর্ডিয়ন এক্সপ্যান্ড", mode: "css", cssAnim: "hePhAccordion 2.6s ease-in-out infinite" },
+    { id: "marquee_nudge", nameEn: "29. Marquee Nudge", nameBn: "২৯. মার্কি নাজ", mode: "css", cssAnim: "hePhMarqueeNudge 2.8s ease-in-out infinite" },
+    { id: "static_clean", nameEn: "30. Static Clean (None)", nameBn: "৩০. স্থির ও পরিষ্কার (অ্যানিমেশন ছাড়া)", mode: "static" }
 ];
 let hePendingSearchTextAnimId = "";
 
@@ -16794,8 +17167,9 @@ const HE_MENU_ICON_SVGS = [
 function getHeMenuIconForTplIdx(idx) {
     return HE_MENU_ICON_SVGS[idx % HE_MENU_ICON_SVGS.length];
 }
-
+let heUiPreviewAnimTimer = null;
 function renderHeUiLivePreview() {
+    if (heUiPreviewAnimTimer) { clearInterval(heUiPreviewAnimTimer); heUiPreviewAnimTimer = null; }
     const stage = document.getElementById("heUiLivePreviewStage");
     const editBtn = document.getElementById("heBtnEditSearchPlaceholder");
     if (!stage) return;
@@ -16813,14 +17187,37 @@ function renderHeUiLivePreview() {
         const svg = HE_SEARCH_ICON_SVGS[tpl.icon] || HE_SEARCH_ICON_SVGS.magnifier;
         const tAnim = getHeActiveSearchTextAnimTpl();
         const showCaret = (tAnim.mode === "typing" || tAnim.mode === "smooth_typing" || tAnim.mode === "caret_slide");
-        const txtAnimStyle = tAnim.mode === "css" ? `animation:${tAnim.cssAnim};display:inline-block;` : "";
+        const txtAnimStyle = tAnim.mode === "css" ? `animation:${tAnim.cssAnim};display:inline-block;` : "display:inline-block;";
+        const cls = tAnim.mode === "css_class" ? tAnim.cssClass : "";
         stage.innerHTML = `
-            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:340px;padding:8px 14px;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);${tpl.clip ? "clip-path:" + tpl.clip + ";" : ""}${tpl.extraCss || ""}">
-                <span style="font-size:12px;opacity:0.85;${txtAnimStyle}">${String(ph).replace(/</g, "&lt;")}${showCaret ? '<span class="he-typing-caret"></span>' : ""}</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:340px;padding:8px 14px;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);overflow:hidden;${tpl.clip ? "clip-path:" + tpl.clip + ";" : ""}${tpl.extraCss || ""}">
+                <span style="font-size:12px;opacity:0.9;white-space:nowrap;overflow:hidden;"><span id="heUiPrevAnimTxt" class="${cls}" style="${txtAnimStyle}">${tAnim.mode === "letter_wave" ? Array.from(ph).map((ch, i) => `<span class="he-ph-char-wave" style="animation-delay:${(i * 0.05).toFixed(2)}s">${ch === " " ? "&nbsp;" : ch.replace(/</g, "&lt;")}</span>`).join("") : String(ph).replace(/</g, "&lt;")}</span>${showCaret ? '<span class="he-typing-caret"></span>' : ""}</span>
                 <span class="he-tpl-mini-icon">${svg}</span>
             </div>
             ${statusBadge}
         `;
+        const prevTxtEl = document.getElementById("heUiPrevAnimTxt");
+        if (prevTxtEl && showCaret) {
+            let idx = 1, dir = 1, pause = 0;
+            prevTxtEl.textContent = ph.slice(0, idx);
+            heUiPreviewAnimTimer = setInterval(() => {
+                if (!document.body.contains(prevTxtEl)) { clearInterval(heUiPreviewAnimTimer); return; }
+                if (pause > 0) { pause--; return; }
+                idx += dir;
+                if (idx >= ph.length) { idx = ph.length; dir = -1; pause = 10; }
+                else if (idx <= 0) { idx = 0; dir = 1; pause = 3; }
+                prevTxtEl.textContent = ph.slice(0, idx);
+            }, tAnim.speed || 60);
+        } else if (prevTxtEl && (tAnim.mode === "word_pop" || tAnim.mode === "word_cycle")) {
+            const words = ph.split(/\s+/).filter(Boolean);
+            let w = 1;
+            prevTxtEl.textContent = words[0] || ph;
+            heUiPreviewAnimTimer = setInterval(() => {
+                if (!document.body.contains(prevTxtEl)) { clearInterval(heUiPreviewAnimTimer); return; }
+                w = (w % Math.max(1, words.length)) + 1;
+                prevTxtEl.textContent = (tAnim.mode === "word_cycle") ? words[w - 1] : words.slice(0, w).join(" ");
+            }, tAnim.speed || 380);
+        }
     } else if (heActiveUiTarget === "backToTop") {
         const tpl = HE_BTT_TEMPLATES.find(x => x.id === activeId) || HE_BTT_TEMPLATES[0];
         const svg = HE_BTT_ICON_SVGS[tpl.icon] || HE_BTT_ICON_SVGS.arrow_up;
@@ -16956,7 +17353,6 @@ async function heResetUiTarget(resetAll) {
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? (isBN ? "✅ রিসেট সম্পন্ন হয়েছে!" : "✅ Reset complete!") : getHeAdminLang().syncFail, ok);
 }
-
 let heSearchTypingTimer = null;
 function applyHeSearchBarEnhancements() {
     const inp = document.getElementById("searchInput");
@@ -16997,6 +17393,7 @@ function applyHeSearchBarEnhancements() {
     const caretEl = ov.querySelector(".he-typing-caret");
     if (txtEl) {
         txtEl.style.animation = "none";
+        txtEl.className = "";
         txtEl.textContent = "";
     }
     if (caretEl) caretEl.style.display = "none";
@@ -17017,28 +17414,42 @@ function applyHeSearchBarEnhancements() {
         inp.placeholder = "";
         if (caretEl) caretEl.style.display = "inline-block";
         syncOverlayVis();
-        let charIdx = 0, dir = 1, pauseTicks = 0;
-        const speedMs = tAnimTpl.mode === "smooth_typing" ? 55 : (tAnimTpl.mode === "caret_slide" ? 45 : 85);
+        let charIdx = 1, dir = 1, pauseTicks = 0;
+        if (txtEl) txtEl.textContent = phText.slice(0, charIdx);
         heSearchTypingTimer = setInterval(() => {
             syncOverlayVis();
             if (!ov.classList.contains("is-active") || !txtEl) return;
             if (pauseTicks > 0) { pauseTicks--; return; }
             charIdx += dir;
-            if (charIdx >= phText.length) { charIdx = phText.length; dir = -1; pauseTicks = 15; }
-            else if (charIdx <= 0) { charIdx = 0; dir = 1; pauseTicks = 5; }
+            if (charIdx >= phText.length) { charIdx = phText.length; dir = -1; pauseTicks = 14; }
+            else if (charIdx <= 0) { charIdx = 0; dir = 1; pauseTicks = 4; }
             txtEl.textContent = phText.slice(0, charIdx);
-        }, speedMs);
-    } else if (tAnimTpl.mode === "word_pop") {
+        }, tAnimTpl.speed || 65);
+    } else if (tAnimTpl.mode === "word_pop" || tAnimTpl.mode === "word_cycle") {
         inp.placeholder = "";
         syncOverlayVis();
         const words = phText.split(/\s+/).filter(Boolean);
-        let wIdx = 0;
+        let wIdx = 1;
+        if (txtEl) txtEl.textContent = words[0] || phText;
         heSearchTypingTimer = setInterval(() => {
             syncOverlayVis();
             if (!ov.classList.contains("is-active") || !txtEl) return;
             wIdx = (wIdx % Math.max(1, words.length)) + 1;
-            txtEl.textContent = words.slice(0, wIdx).join(" ");
-        }, 420);
+            txtEl.textContent = (tAnimTpl.mode === "word_cycle") ? words[wIdx - 1] : words.slice(0, wIdx).join(" ");
+        }, tAnimTpl.speed || 380);
+    } else if (tAnimTpl.mode === "letter_wave") {
+        inp.placeholder = "";
+        if (txtEl) {
+            txtEl.innerHTML = Array.from(phText).map((ch, i) => `<span class="he-ph-char-wave" style="animation-delay:${(i * 0.05).toFixed(2)}s">${ch === " " ? "&nbsp;" : ch.replace(/</g, "&lt;")}</span>`).join("");
+        }
+        syncOverlayVis();
+    } else if (tAnimTpl.mode === "css_class") {
+        inp.placeholder = "";
+        if (txtEl) {
+            txtEl.textContent = phText;
+            txtEl.className = tAnimTpl.cssClass;
+        }
+        syncOverlayVis();
     } else if (tAnimTpl.mode === "css") {
         inp.placeholder = "";
         if (txtEl) {
@@ -17249,7 +17660,7 @@ function applyHeNewTabsLangUI() {
     setTxt("heUiTabThank", "💖 Thank You Bar (24)", "💖 থ্যাংক ইউ বার (২৪)");
     setTxt("heUiLivePreviewTitle", "👁️ Live Preview on Website", "👁️ এখন সাইটে যেমন দেখাচ্ছে (Live Preview)");
     setTxt("heUiTplCountLabel", "Templates (Select one, then press OK):", "টেমপ্লেট লিস্ট (সিলেক্ট করে OK চাপুন):");
-    setTxt("heSearchTextAnimTitle", "✨ Search Placeholder Text Animation (10 Templates)", "✨ সার্চ প্লেসহোল্ডার টেক্সট অ্যানিমেশন (১০টি)");
+ setTxt("heSearchTextAnimTitle", "✨ Search Placeholder Text Animation (30 Templates)", "✨ সার্চ প্লেসহোল্ডার টেক্সট অ্যানিমেশন (৩০টি)");
     setTxt("heBtnResetSearchTextAnim", "Reset Default", "ডিফল্ট রিসেট");
     if (typeof renderHeFilterStylePanel === "function") renderHeFilterStylePanel();
     if (typeof renderHeFiltersManager === "function") renderHeFiltersManager();
