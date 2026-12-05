@@ -11690,9 +11690,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div id="heGalleryLiveCardPreview" class="he-photo-live-cap-preview"></div>
                     <div class="he-action-btn-row" id="heRowPhotoBtn">
                         <button type="button" class="he-btn-primary" id="admBtnAddPhoto" onclick="openHeGalleryStep2()" title="Continue to select filters &amp; keywords">Next →</button>
-                        <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevPhoto" onclick="toggleHeDraftPreview('photo')" title="Preview full photo post">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
                     </div>
-                    <div class="he-draft-preview-box" id="heDraftPreviewPhoto"></div>
                     <div class="he-preview-drawer" id="hePreviewGallery"></div>
                 </div>
 
@@ -13062,14 +13060,12 @@ function applyHeAdminLanguageUI() {
     renderHeFontControls();
     applyHeFontsToSite();
 }
-
 function extractYtIdSmart(input) {
     if (!input) return "";
     const val = input.trim();
-    const m = val.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([a-zA-Z0-9_-]{11})/);
+    const m = val.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|live\/)|[?&]v=)([a-zA-Z0-9_-]{11})/);
     return m ? m[1] : val;
 }
-
 function toggleHeEye(inputId) {
     const el = document.getElementById(inputId);
     if (!el) return;
@@ -14451,7 +14447,7 @@ function updateHeGalleryLiveCardPreview() {
         return;
     }
     box.style.display = "block";
-    const safeImg = img ? `<div class="collection-card" style="width:100%;max-width:260px;margin:0 auto 10px auto;pointer-events:none;"><div class="inner-img"><img src="${img.replace(/"/g, "&quot;")}" alt="Preview" style="width:100%;height:100%;object-fit:cover;" onerror="this.closest('.collection-card').style.display='none'"></div></div>` : "";
+    const safeImg = img ? `<div class="collection-card" onclick="openHeDraftFullscreen('photo')" title="Click to preview fullscreen &amp; test music" style="width:100%;max-width:260px;height:auto;margin:0 auto 10px auto;cursor:pointer;"><div class="inner-img" style="height:auto;"><img src="${img.replace(/"/g, "&quot;")}" alt="Preview" style="width:100%;height:auto;max-height:260px;object-fit:contain;display:block;" onerror="this.closest('.collection-card').style.display='none'"></div></div>` : "";
     const safeCap = cap ? `<div class="post-caption" style="display:block;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;word-break:break-word;margin-bottom:6px;text-align:left;cursor:default;">${cap.replace(/</g, "&lt;")}</div>` : "";
     const safeDate = date ? `<span class="post-date">${date.replace(/</g, "&lt;")}</span>` : "";
     const safeTime = time ? `<span class="post-time">${time.replace(/</g, "&lt;")}</span>` : "";
@@ -14605,15 +14601,9 @@ const sFb = (typeof extractFbVideoHref === "function") ? extractFbVideoHref(docu
     const bhTi = (document.getElementById("admBhTitle")?.value || "").trim();
     const bhEm = (document.getElementById("admBhEmbed")?.value || "").trim();
     check(bhTh && bhTi && bhEm, "admBtnDraftPrevBhShort", "heRowBhShortBtn", "heDraftPreviewBhShort");
-
-    const bhFull = (document.getElementById("admBhFullEmbed")?.value || "").trim();
+const bhFull = (document.getElementById("admBhFullEmbed")?.value || "").trim();
     check(!!bhFull, "admBtnDraftPrevBhFull", "heRowBhFullBtn", "heDraftPreviewBhFull");
-
-    const pImg = (document.getElementById("admPhotoImg")?.value || "").trim();
-    const pCap = (document.getElementById("admPhotoCap")?.value || "").trim();
-    check(pImg && pCap, "admBtnDraftPrevPhoto", "heRowPhotoBtn", "heDraftPreviewPhoto");
 }
-
 function toggleHeDraftPreview(type) {
     const map = {
         short: "heDraftPreviewShort",
@@ -14761,8 +14751,11 @@ if (type === "short") {
         if (typeof renderAndAutoplayBhReel === "function") renderAndAutoplayBhReel({ embedCode, thumb, caption });
         showHePreviewBanner(true);
     } else if (type === "photo") {
+        const photoInp = document.getElementById("admPhotoImg");
+        const draftImgUrl = ((photoInp?.value || "").trim()) || ((photoInp?.dataset?.heStagedUrl || "").trim());
+        if (!draftImgUrl) return;
         const draftItem = {
-            img: document.getElementById("admPhotoImg").value.trim(),
+            img: draftImgUrl,
             cap: document.getElementById("admPhotoCap").value.trim(),
             date: document.getElementById("admPhotoDate").value.trim(),
             time: document.getElementById("admPhotoTime").value.trim(),
@@ -16079,25 +16072,22 @@ document.querySelectorAll("#hePinModal button, #heAdminDashboardModal button, #h
         const badge = box.querySelector(".he-imgbb-preview-badge");
         const tickBtn = box.querySelector(".he-imgbb-tick-btn");
         if (!prevWrap || !prevImg) return;
-const staged = pendingStagedFiles[id];
+        const staged = pendingStagedFiles[id];
         if (id === "admPhotoImg") {
             inp.dataset.heStagedUrl = (staged && staged.previewUrl) ? staged.previewUrl : "";
-            prevWrap.style.display = "none";
             if (typeof updateHeGalleryLiveCardPreview === "function") updateHeGalleryLiveCardPreview();
         }
         if (staged && staged.previewUrl) {
-            if (id !== "admPhotoImg") {
-                if (prevImg.getAttribute("src") !== staged.previewUrl) {
-                    prevImg.src = staged.previewUrl;
-                }
-                prevWrap.style.display = "block";
-                prevWrap.classList.add("is-pending");
-                prevWrap.classList.remove("is-saved");
-                if (badge) {
-                    badge.textContent = t.badgePending;
-                    badge.classList.add("is-pending");
-                    badge.classList.remove("is-saved");
-                }
+            if (prevImg.getAttribute("src") !== staged.previewUrl) {
+                prevImg.src = staged.previewUrl;
+            }
+            prevWrap.style.display = "inline-block";
+            prevWrap.classList.add("is-pending");
+            prevWrap.classList.remove("is-saved");
+            if (badge) {
+                badge.textContent = t.badgePending;
+                badge.classList.add("is-pending");
+                badge.classList.remove("is-saved");
             }
             if (tickBtn) {
                 tickBtn.disabled = false;
@@ -16109,14 +16099,10 @@ const staged = pendingStagedFiles[id];
         }
         const val = (inp.value || "").trim();
         if (val && (/^https?:\/\//i.test(val) || /^data:image\//i.test(val))) {
-            if (id !== "admPhotoImg") {
-                if (prevImg.getAttribute("src") !== val) {
-                    prevImg.src = val;
-                }
-                prevWrap.style.display = "block";
-            } else {
-                prevWrap.style.display = "none";
+            if (prevImg.getAttribute("src") !== val) {
+                prevImg.src = val;
             }
+            prevWrap.style.display = "inline-block";
             prevWrap.classList.remove("is-pending");
             prevWrap.classList.add("is-saved");
             if (badge) {
@@ -16315,11 +16301,17 @@ const staged = pendingStagedFiles[id];
             progWrap.className = "he-imgbb-progress-wrap";
             progWrap.style.display = "none";
             progWrap.innerHTML = '<div class="he-imgbb-progress-track"><div class="he-imgbb-progress-fill"></div></div><div class="he-imgbb-progress-text">0%</div>';
-
-            const prevWrap = document.createElement("div");
+const prevWrap = document.createElement("div");
             prevWrap.className = "he-imgbb-preview-wrap";
             prevWrap.style.display = "none";
-
+            if (id === "admPhotoImg") {
+                prevWrap.style.cursor = "pointer";
+                prevWrap.setAttribute("title", "Click to open fullscreen preview & test music");
+                prevWrap.addEventListener("click", (e) => {
+                    if (e.target && e.target.closest(".he-imgbb-preview-clear")) return;
+                    if (typeof openHeDraftFullscreen === "function") openHeDraftFullscreen("photo");
+                });
+            }
             const prevImg = document.createElement("img");
             prevImg.className = "he-imgbb-preview-img";
             prevImg.alt = "Preview";
