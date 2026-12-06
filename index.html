@@ -420,6 +420,138 @@ line-height: 1.15 !important;
 }
 .custom-logo-placeholder { width: 60px; height: 60px; border-radius: 12px; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; background: var(--card-bg); flex-shrink: 0; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.4s ease; }
 .custom-logo-placeholder:hover { transform: scale(1.05) rotate(-3deg); box-shadow: 0 8px 20px var(--glow-color); }
+.header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder { cursor: pointer; }
+#heLogoSpotlightOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 98500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 5, 14, 0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity;
+    cursor: pointer;
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
+}
+#heLogoSpotlightOverlay.active {
+    display: block;
+}
+#heLogoSpotlightOverlay.visible {
+    opacity: 1;
+}
+
+#heLogoSpotlightOriginAura {
+    position: fixed;
+    width: 210px;
+    height: 210px;
+    margin-left: -105px;
+    margin-top: -105px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transform: scale(0.55);
+    background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(255, 168, 218, 0.46) 28%,
+        rgba(255, 105, 180, 0.18) 56%,
+        rgba(255, 105, 180, 0) 76%
+    );
+    filter: blur(6px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+}
+#heLogoSpotlightOverlay.visible #heLogoSpotlightOriginAura {
+    opacity: 1;
+    transform: scale(1);
+}
+
+#heLogoLightRay {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 260px;
+    pointer-events: none;
+    z-index: 2;
+    transform-origin: 0% 50%;
+    opacity: 0;
+    clip-path: polygon(0% 42%, 100% 0%, 100% 100%, 0% 58%);
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(255, 195, 228, 0.5) 18%,
+        rgba(255, 120, 192, 0.24) 55%,
+        rgba(255, 105, 180, 0.04) 86%,
+        rgba(255, 105, 180, 0) 100%
+    );
+    filter: blur(8px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+}
+#heLogoSpotlightOverlay.visible #heLogoLightRay {
+    opacity: 1;
+}
+
+#heLogoSpotlightOriginCard {
+    position: fixed;
+    z-index: 3;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    background: var(--card-bg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 1;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.75), 0 0 36px var(--glow-color);
+    transition: box-shadow 0.6s ease, opacity 0.4s ease;
+}
+#heLogoSpotlightOverlay.visible #heLogoSpotlightOriginCard {
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.92), 0 0 54px var(--glow-color), 0 0 85px rgba(255, 105, 180, 0.45);
+}
+#heLogoSpotlightOriginCard img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+}
+
+#heLogoSpotlightCard {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 4;
+    border-radius: 14px;
+    border: 2px solid var(--accent);
+    background: var(--card-bg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 rgba(255, 105, 180, 0);
+    transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, box-shadow 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+}
+#heLogoSpotlightOverlay.visible #heLogoSpotlightCard {
+    box-shadow: 0 24px 65px rgba(0, 0, 0, 0.6), 0 0 46px var(--glow-color), 0 0 80px rgba(255, 180, 225, 0.25);
+}
+#heLogoSpotlightCard img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+}
 .custom-logo-placeholder img {
 width: 100%;
 height: 100%;
@@ -5088,6 +5220,56 @@ body.light-mode .he-select-toggle-btn.active,
 body.honey-mode .he-select-toggle-btn.active {
     background: var(--accent);
     color: #fff;
+}
+.he-drag-handle {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(15, 15, 24, 0.72);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    z-index: 4;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    backdrop-filter: blur(4px);
+    transition: transform 0.16s ease, background 0.16s ease;
+}
+.he-drag-handle:active {
+    cursor: grabbing;
+    transform: scale(0.92);
+    background: var(--accent);
+}
+.he-preview-item.is-dragging {
+    opacity: 0.32;
+    transform: scale(0.95);
+    border: 2px dashed var(--accent) !important;
+}
+.he-preview-item.drag-over {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px var(--accent), 0 8px 22px var(--glow-color);
+    transform: scale(1.04);
+}
+.he-drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 99999;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 22px var(--glow-color);
+    border: 2px solid var(--accent);
+    transform: scale(1.06);
+    opacity: 0.94;
+    transition: none !important;
 }
 .he-preview-item.selectable {
     cursor: pointer;
@@ -10565,6 +10747,11 @@ function popHeHistoryIfManual() {
     }
 })();
 function handleUniversalBackAction() {
+    const logoSpotlight = document.getElementById('heLogoSpotlightOverlay');
+    if (logoSpotlight && logoSpotlight.classList.contains('active')) {
+        if (typeof closeHeLogoSpotlight === 'function') closeHeLogoSpotlight();
+        return true;
+    }
     const editModal = document.getElementById('heEditItemModal');
     const delModal = document.getElementById('heDeleteConfirmModal');
     if (delModal && delModal.classList.contains('active')) {
@@ -13946,7 +14133,6 @@ function heDeleteSelectedItems(type) {
         showHeAdminFeedback(ok ? (isBN ? `✅ ${indices.length}টি আইটেম রিসাইকেল বিনে পাঠানো হয়েছে!` : `✅ ${indices.length} items moved to Recycle Bin!`) : getHeAdminLang().syncFail, ok);
     });
 }
-
 function renderHePreviewGrid(type) {
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const boxMap = { shorts: "hePreviewShorts", fullEp: "hePreviewFullEp", baahubali: "hePreviewBaahubali", gallery: "hePreviewGallery" };
@@ -13969,6 +14155,7 @@ function renderHePreviewGrid(type) {
     }
 
     const isSelMode = !!heSelectModeState[type];
+    const canDragGallery = (type === "gallery" && !isSelMode && items.length > 1);
     const selSet = heSelectedIndices[type] || new Set();
     const countTxt = isBN ? `মোট ${items.length}টি আইটেম` : `Total ${items.length} items`;
     const selectBtnTxt = isSelMode ? (isBN ? "বাতিল" : "Cancel") : (isBN ? "সিলেক্ট" : "Select");
@@ -13976,16 +14163,18 @@ function renderHePreviewGrid(type) {
     const selectAllTxt = allSelected ? (isBN ? "সব বাদ দিন" : "Deselect All") : (isBN ? "সব সিলেক্ট" : "Select All");
     const editTitle = isBN ? "এডিট করুন" : "Edit";
     const delTitle = isBN ? "ট্র্যাশ ফাইল (রিসাইকেল বিনে সরান)" : "Move to Recycle Bin";
+    const dragTitle = isBN ? "টেনে ধরে স্থান পরিবর্তন করুন" : "Drag to reorder";
 
     const cardsHtml = items.map((it, idx) => {
         const isSelected = isSelMode && selSet.has(idx);
         return `
-        <div class="he-preview-item ${isSelMode ? 'selectable' : ''} ${isSelected ? 'selected' : ''}" onclick="${isSelMode ? `toggleHeItemSelect('${type}', ${idx})` : ''}">
+        <div class="he-preview-item ${isSelMode ? 'selectable' : ''} ${isSelected ? 'selected' : ''}" ${canDragGallery ? `data-he-idx="${idx}"` : ""} onclick="${isSelMode ? `toggleHeItemSelect('${type}', ${idx})` : ''}">
             ${isSelMode ? `<div class="he-select-check">${isSelected ? '✓' : ''}</div>` : `
+            ${canDragGallery ? `<button type="button" class="he-drag-handle" onclick="event.stopPropagation();" title="${dragTitle}" aria-label="${dragTitle}">⠿</button>` : ''}
             <button type="button" class="he-preview-edit-btn" onclick="${it.editFn}; event.stopPropagation();" title="${editTitle}">✏️</button>
             <button type="button" class="he-preview-del-btn" onclick="${it.delFn}; event.stopPropagation();" title="${delTitle}">♻️</button>
             `}
-            <img src="${it.thumb}" alt="Preview" loading="lazy">
+            <img src="${it.thumb}" alt="Preview" loading="lazy" draggable="false">
             <div class="he-preview-cap" title="${(it.label || "").replace(/"/g, '&quot;')}">${it.label || ""}</div>
         </div>`;
     }).join("");
@@ -13998,6 +14187,134 @@ function renderHePreviewGrid(type) {
     box.innerHTML = `<div class="he-preview-topbar"><div class="he-preview-count">${countTxt}</div>${items.length ? `<div class="he-preview-actions-right"><button type="button" class="he-select-toggle-btn ${allSelected ? 'active' : ''}" onclick="toggleHeSelectAll('${type}')" title="${selectAllTxt}">${selectAllTxt}</button><button type="button" class="he-select-toggle-btn ${isSelMode ? 'active' : ''}" onclick="toggleHeSelectMode('${type}')" title="${selectBtnTxt}">${selectBtnTxt}</button></div>` : ''}</div><div class="he-preview-grid">${cardsHtml}</div>${bulkBtnHtml}`;
     const newGrid = box.querySelector(".he-preview-grid");
     if (newGrid && prevScroll) newGrid.scrollTop = prevScroll;
+    if (canDragGallery && newGrid) bindHeGalleryDragDrop(newGrid);
+}
+
+function bindHeGalleryDragDrop(gridEl) {
+    if (!gridEl || gridEl.dataset.heDragBound === "1") return;
+    gridEl.dataset.heDragBound = "1";
+
+    let dragState = null;
+
+    function cleanupDrag() {
+        if (!dragState) return;
+        if (dragState.ghost && dragState.ghost.parentNode) dragState.ghost.parentNode.removeChild(dragState.ghost);
+        if (dragState.sourceCard) dragState.sourceCard.classList.remove("is-dragging");
+        if (dragState.overCard) dragState.overCard.classList.remove("drag-over");
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
+        dragState = null;
+    }
+
+    function startVisualDrag(e) {
+        const rect = dragState.sourceCard.getBoundingClientRect();
+        const ghost = dragState.sourceCard.cloneNode(true);
+        ghost.className = "he-preview-item he-drag-ghost";
+        ghost.style.width = rect.width + "px";
+        ghost.style.height = rect.height + "px";
+        ghost.style.left = rect.left + "px";
+        ghost.style.top = rect.top + "px";
+        document.body.appendChild(ghost);
+        dragState.ghost = ghost;
+        dragState.offsetX = e.clientX - rect.left;
+        dragState.offsetY = e.clientY - rect.top;
+        dragState.sourceCard.classList.add("is-dragging");
+        dragState.active = true;
+    }
+
+    function onPointerMove(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+        if (!dragState.active) {
+            if (Math.hypot(dx, dy) < 6) return;
+            startVisualDrag(e);
+        }
+        e.preventDefault();
+        if (dragState.ghost) {
+            dragState.ghost.style.left = (e.clientX - dragState.offsetX) + "px";
+            dragState.ghost.style.top = (e.clientY - dragState.offsetY) + "px";
+        }
+
+        const gridRect = gridEl.getBoundingClientRect();
+        if (e.clientY < gridRect.top + 36) gridEl.scrollTop -= 10;
+        else if (e.clientY > gridRect.bottom - 36) gridEl.scrollTop += 10;
+
+        const elUnder = document.elementFromPoint(e.clientX, e.clientY);
+        const targetCard = elUnder ? elUnder.closest(".he-preview-item[data-he-idx]") : null;
+        if (dragState.overCard && dragState.overCard !== targetCard) {
+            dragState.overCard.classList.remove("drag-over");
+            dragState.overCard = null;
+        }
+        if (targetCard && targetCard !== dragState.sourceCard && gridEl.contains(targetCard)) {
+            targetCard.classList.add("drag-over");
+            dragState.overCard = targetCard;
+            dragState.toIdx = parseInt(targetCard.getAttribute("data-he-idx"), 10);
+        } else if (!targetCard || targetCard === dragState.sourceCard) {
+            dragState.toIdx = null;
+        }
+    }
+
+    function onPointerUp(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const fromIdx = dragState.fromIdx;
+        const toIdx = dragState.toIdx;
+        const wasActive = dragState.active;
+        cleanupDrag();
+        if (wasActive && Number.isInteger(fromIdx) && Number.isInteger(toIdx) && fromIdx !== toIdx) {
+            reorderHeGalleryPhotos(fromIdx, toIdx);
+        }
+    }
+
+    gridEl.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        if (e.target.closest(".he-preview-edit-btn, .he-preview-del-btn")) return;
+
+        const handle = e.target.closest(".he-drag-handle");
+        const card = e.target.closest(".he-preview-item[data-he-idx]");
+        if (!card) return;
+        if (!handle && e.pointerType !== "mouse") return;
+
+        if (handle) e.preventDefault();
+        const fromIdx = parseInt(card.getAttribute("data-he-idx"), 10);
+        if (!Number.isInteger(fromIdx)) return;
+
+        cleanupDrag();
+        dragState = {
+            pointerId: e.pointerId,
+            sourceCard: card,
+            fromIdx: fromIdx,
+            toIdx: null,
+            startX: e.clientX,
+            startY: e.clientY,
+            offsetX: 0,
+            offsetY: 0,
+            ghost: null,
+            overCard: null,
+            active: false
+        };
+        window.addEventListener("pointermove", onPointerMove, { passive: false });
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerUp);
+    });
+}
+
+function reorderHeGalleryPhotos(fromIdx, toIdx) {
+    if (!window.galleryItems || fromIdx === toIdx) return;
+    if (fromIdx < 0 || fromIdx >= window.galleryItems.length || toIdx < 0 || toIdx >= window.galleryItems.length) return;
+    const [moved] = window.galleryItems.splice(fromIdx, 1);
+    window.galleryItems.splice(toIdx, 0, moved);
+    heLiveConfig.galleryOrder = window.galleryItems.map(p => toHeSafeKey(p._baseKey || getHePhotoKey(p)));
+    logHeActivity("Reorder", "Gallery", `${moved.cap || "Photo"} (#${fromIdx + 1} → #${toIdx + 1})`, {
+        type: "photo",
+        thumb: moved.img || "",
+        title: moved.cap || "Gallery Photo"
+    });
+    applyHeLiveConfigToSite(heLiveConfig);
+    refreshOpenHePreviews();
+    saveHeLiveConfig();
+    if (typeof SOUNDS !== "undefined" && SOUNDS.click) SOUNDS.click();
 }
 function refreshOpenHePreviews() {
     if (document.getElementById("hePreviewShorts")?.classList.contains("open")) renderHePreviewGrid("shorts");
@@ -14255,6 +14572,22 @@ if (typeof originalFeedData !== "undefined") {
                 }
             }
         }
+      if (Array.isArray(cfg.galleryOrder) && cfg.galleryOrder.length) {
+            const orderMap = new Map();
+            cfg.galleryOrder.forEach((k, i) => {
+                if (typeof k === "string" && !orderMap.has(k)) orderMap.set(k, i);
+            });
+            rebuiltPhotos.sort((a, b) => {
+                const ka = toHeSafeKey(a._baseKey || getHePhotoKey(a));
+                const kb = toHeSafeKey(b._baseKey || getHePhotoKey(b));
+                const ia = orderMap.has(ka) ? orderMap.get(ka) : -1;
+                const ib = orderMap.has(kb) ? orderMap.get(kb) : -1;
+                if (ia === -1 && ib === -1) return 0;
+                if (ia === -1) return -1;
+                if (ib === -1) return 1;
+                return ia - ib;
+            });
+        }
         window.galleryItems.length = 0;
         window.galleryItems.push(...rebuiltPhotos);
         rerenderMainGalleryDom();
@@ -14301,7 +14634,8 @@ function normalizeHeConfig(raw) {
         addedPhotos: toArr(r.addedPhotos),
         deletedPhotos: toArr(r.deletedPhotos),
         editedPhotos: sanitizeHeKeyMap(r.editedPhotos),
-        photoMeta: sanitizeHeKeyMap(r.photoMeta),
+       photoMeta: sanitizeHeKeyMap(r.photoMeta),
+        galleryOrder: toArr(r.galleryOrder),
         filterBar: toArr(r.filterBar),
         dualBtnStyle: (r.dualBtnStyle && typeof r.dualBtnStyle === "object") ? r.dualBtnStyle : {},
         uiStyles: (r.uiStyles && typeof r.uiStyles === "object") ? r.uiStyles : {},
@@ -18431,7 +18765,201 @@ document.addEventListener("DOMContentLoaded", () => {
     applyHeDualButtonStyle();
     applyHeUiStylesToSite();
     applyHeNewTabsLangUI();
+initHeLogoSpotlight();
 });
+
+let heLogoSpotlightBusy = false;
+let heLogoSpotlightTimer = null;
+let heLogoSpotlightOrigin = { dx: 0, dy: 0, angle: 0, rayLen: 0 };
+let heLogoPrevOverflow = null;
+
+function preventHeLogoBgScroll(e) {
+    const overlay = document.getElementById('heLogoSpotlightOverlay');
+    if (overlay && overlay.classList.contains('active')) {
+        e.preventDefault();
+    }
+}
+
+function lockHeLogoScroll() {
+    if (!heLogoPrevOverflow) {
+        heLogoPrevOverflow = {
+            html: document.documentElement.style.overflow,
+            body: document.body.style.overflow
+        };
+    }
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('wheel', preventHeLogoBgScroll, { passive: false });
+    window.addEventListener('touchmove', preventHeLogoBgScroll, { passive: false });
+}
+
+function unlockHeLogoScroll() {
+    window.removeEventListener('wheel', preventHeLogoBgScroll);
+    window.removeEventListener('touchmove', preventHeLogoBgScroll);
+    if (heLogoPrevOverflow) {
+        document.documentElement.style.overflow = heLogoPrevOverflow.html;
+        document.body.style.overflow = heLogoPrevOverflow.body;
+        heLogoPrevOverflow = null;
+    } else {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+    }
+}
+
+function initHeLogoSpotlight() {
+    const logos = document.querySelectorAll('.header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder');
+    logos.forEach((logoEl) => {
+        if (logoEl.dataset.heSpotlightBound === '1') return;
+        logoEl.dataset.heSpotlightBound = '1';
+        logoEl.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openHeLogoSpotlight(logoEl);
+        });
+    });
+
+    const overlay = document.getElementById('heLogoSpotlightOverlay');
+    if (overlay && overlay.dataset.heSpotlightBound !== '1') {
+        overlay.dataset.heSpotlightBound = '1';
+        overlay.addEventListener('click', () => {
+            closeHeLogoSpotlight();
+        });
+    }
+}
+
+function openHeLogoSpotlight(logoEl) {
+    const overlay = document.getElementById('heLogoSpotlightOverlay');
+    const aura = document.getElementById('heLogoSpotlightOriginAura');
+    const ray = document.getElementById('heLogoLightRay');
+    const originCard = document.getElementById('heLogoSpotlightOriginCard');
+    const originImg = document.getElementById('heLogoSpotlightOriginImg');
+    const card = document.getElementById('heLogoSpotlightCard');
+    const cardImg = document.getElementById('heLogoSpotlightImg');
+    if (!overlay || !aura || !ray || !originCard || !originImg || !card || !cardImg || heLogoSpotlightBusy) return;
+
+    const srcImg = logoEl.querySelector('img');
+    if (!srcImg || !srcImg.src) return;
+
+    if (heLogoSpotlightTimer) {
+        clearTimeout(heLogoSpotlightTimer);
+        heLogoSpotlightTimer = null;
+    }
+
+    const rect = logoEl.getBoundingClientRect();
+    const originX = rect.left + rect.width / 2;
+    const originY = rect.top + rect.height / 2;
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
+    const dx = originX - centerX;
+    const dy = originY - centerY;
+    const toCenterX = centerX - originX;
+    const toCenterY = centerY - originY;
+    const angle = Math.atan2(toCenterY, toCenterX);
+    const rayLen = Math.max(100, Math.hypot(toCenterX, toCenterY) + rect.width * 1.5);
+
+    const safeMaxScale = Math.min(3, (Math.min(window.innerWidth, window.innerHeight) * 0.78) / rect.width);
+    const targetScale = Math.max(1.5, safeMaxScale);
+
+    heLogoSpotlightOrigin = { dx, dy, angle, rayLen };
+
+    const computedImgTransform = window.getComputedStyle(srcImg).transform;
+    const imgScale = (computedImgTransform && computedImgTransform !== 'none') ? computedImgTransform : 'scale(1.5)';
+    const logoRadius = window.getComputedStyle(logoEl).borderRadius || '12px';
+
+    originImg.src = srcImg.src;
+    originImg.style.transform = imgScale;
+    originCard.style.left = rect.left + 'px';
+    originCard.style.top = rect.top + 'px';
+    originCard.style.width = rect.width + 'px';
+    originCard.style.height = rect.height + 'px';
+    originCard.style.borderRadius = logoRadius;
+    originCard.style.opacity = '1';
+
+    aura.style.left = originX + 'px';
+    aura.style.top = originY + 'px';
+
+    cardImg.src = srcImg.src;
+    cardImg.style.transform = imgScale;
+    card.style.width = rect.width + 'px';
+    card.style.height = rect.height + 'px';
+    card.style.marginLeft = (-rect.width / 2) + 'px';
+    card.style.marginTop = (-rect.height / 2) + 'px';
+    card.style.borderRadius = logoRadius;
+
+    ray.style.width = rayLen + 'px';
+    ray.style.left = originX + 'px';
+    ray.style.top = (originY - 130) + 'px';
+
+    overlay.classList.remove('visible');
+    card.style.transition = 'none';
+    ray.style.transition = 'none';
+    card.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1)`;
+    card.style.opacity = '0.92';
+    ray.style.transform = `rotate(${angle}rad) scaleX(0.12)`;
+
+    lockHeLogoScroll();
+    overlay.classList.add('active');
+    void overlay.offsetWidth;
+
+    card.style.transition = '';
+    ray.style.transition = '';
+
+    if (typeof SOUNDS !== 'undefined' && SOUNDS.imageOpen) SOUNDS.imageOpen();
+    if (typeof pushHeHistoryLayer === 'function') pushHeHistoryLayer();
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            overlay.classList.add('visible');
+            card.style.transform = `translate3d(0px, 0px, 0) scale(${targetScale})`;
+            card.style.opacity = '1';
+            ray.style.transform = `rotate(${angle}rad) scaleX(1)`;
+        });
+    });
+}
+
+function closeHeLogoSpotlight() {
+    const overlay = document.getElementById('heLogoSpotlightOverlay');
+    const ray = document.getElementById('heLogoLightRay');
+    const originCard = document.getElementById('heLogoSpotlightOriginCard');
+    const card = document.getElementById('heLogoSpotlightCard');
+    if (!overlay || !overlay.classList.contains('active') || heLogoSpotlightBusy) return;
+
+    heLogoSpotlightBusy = true;
+    if (typeof SOUNDS !== 'undefined' && SOUNDS.imageClose) SOUNDS.imageClose();
+
+    const { dx, dy, angle } = heLogoSpotlightOrigin;
+    overlay.classList.remove('visible');
+    if (card) {
+        card.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1)`;
+        card.style.opacity = '0';
+    }
+    if (ray) {
+        ray.style.transform = `rotate(${angle}rad) scaleX(0.15)`;
+    }
+    if (originCard) {
+        originCard.style.opacity = '0';
+    }
+
+    heLogoSpotlightTimer = setTimeout(() => {
+        overlay.classList.remove('active');
+        unlockHeLogoScroll();
+        heLogoSpotlightBusy = false;
+        heLogoSpotlightTimer = null;
+        if (typeof popHeHistoryIfManual === 'function') popHeHistoryIfManual();
+    }, 640);
+}
 </script>
+
+<div id="heLogoSpotlightOverlay" aria-hidden="true">
+    <div id="heLogoSpotlightOriginAura"></div>
+    <div id="heLogoLightRay"></div>
+    <div id="heLogoSpotlightOriginCard">
+        <img id="heLogoSpotlightOriginImg" src="" alt="Honey Entertainment Logo">
+    </div>
+    <div id="heLogoSpotlightCard">
+        <img id="heLogoSpotlightImg" src="" alt="Honey Entertainment Logo">
+    </div>
+</div>
 </body>
 </html>
