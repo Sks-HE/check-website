@@ -14307,7 +14307,7 @@ function normalizeHeConfig(raw) {
         uiStyles: (r.uiStyles && typeof r.uiStyles === "object") ? r.uiStyles : {},
         activityLog: toArr(r.activityLog),
         recycleBin: toArr(r.recycleBin),
-        binMoveCounts: (r.binMoveCounts && typeof r.binMoveCounts === "object") ? r.binMoveCounts : {},
+        binMoveCounts: sanitizeHeKeyMap(r.binMoveCounts),
         fonts: {
             EN: (r.fonts && r.fonts.EN && typeof r.fonts.EN === "object") ? r.fonts.EN : {},
             BN: (r.fonts && r.fonts.BN && typeof r.fonts.BN === "object") ? r.fonts.BN : {}
@@ -16144,7 +16144,8 @@ function moveItemToHeRecycleBin(type, item) {
     if (!heLiveConfig.binMoveCounts || typeof heLiveConfig.binMoveCounts !== "object") heLiveConfig.binMoveCounts = {};
     if (!item || typeof item !== "object") return;
     const cleanItem = Object.assign({}, item);
-    const stableKey = getHeBinItemStableKey(type, cleanItem);
+    const rawStableKey = getHeBinItemStableKey(type, cleanItem);
+    const stableKey = /[.#$\[\]\/]/.test(rawStableKey) ? toHeSafeKey(rawStableKey) : rawStableKey;
     const nextCount = (Number(heLiveConfig.binMoveCounts[stableKey]) || 0) + 1;
     heLiveConfig.binMoveCounts[stableKey] = nextCount;
     heLiveConfig.recycleBin.unshift({
