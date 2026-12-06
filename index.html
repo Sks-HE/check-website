@@ -13,6 +13,23 @@
 <link rel="preconnect" href="https://i.pinimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://www.youtube.com/iframe_api" defer></script>
+<style id="he-boot-gate-css">
+html.he-booting #mainContent,
+html.he-booting .bottom-cover-photo-wrap,
+html.he-booting .menu-container,
+html.he-booting #welcomePage,
+html.he-booting #baahubaliPage {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+</style>
+<script>
+document.documentElement.classList.add('he-booting');
+window._heBootConfigPromise = fetch('https://honey-65aad-default-rtdb.asia-southeast1.firebasedatabase.app/honey_entertainment_config.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .catch(function() { return null; });
+setTimeout(function() { document.documentElement.classList.remove('he-booting'); }, 2800);
+</script>
 <style>
 /* ===== GLOBAL SMOOTHNESS ENHANCEMENTS ===== */
 html {
@@ -377,10 +394,10 @@ body.honey-mode .he-wp-custom-box {
 }
 @media (min-width: 990px) {
     .bottom-cover-photo-wrap {
-        height: clamp(320px, 46vh, 500px);
+        height: clamp(460px, 72vh, 760px);
     }
     .bottom-cover-photo-wrap img {
-        object-position: center 26%;
+        object-position: center bottom;
     }
 }
 .app-container { width: 100%; max-width: 450px; padding: 40px 25px; display: flex; flex-direction: column; gap: 40px; z-index: 10; }
@@ -3567,16 +3584,34 @@ html.is-scrolling .he-tpl-chip { animation-play-state: paused !important; }
 html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animation-play-state: paused !important; }
 
 .collection-card { contain: layout paint; }
+.collection-grid {
+    overflow: visible !important;
+}
 .gallery-item-wrapper {
-    content-visibility: auto;
-    contain-intrinsic-size: 240px 260px;
+    overflow: visible !important;
+    position: relative;
+    z-index: 1;
+}
+.gallery-item-wrapper:has(.post-caption.caption-active) {
+    z-index: 80 !important;
+}
+.post-caption.caption-active {
+    position: relative;
+    z-index: 90 !important;
 }
 
-@media (max-width: 768px), (pointer: coarse) {
+@media (max-width: 989px), (pointer: coarse) {
+    html, body {
+        scroll-behavior: auto !important;
+        overscroll-behavior-y: contain;
+    }
     .collection-card,
-    .filter-btn,
     .post-caption,
     .post-datetime,
+    .filter-btn {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
     .thank-you-bar,
     .he-admin-card,
     .he-tpl-chip,
@@ -3584,14 +3619,8 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
         backdrop-filter: blur(6px) !important;
         -webkit-backdrop-filter: blur(6px) !important;
     }
-    html.is-scrolling .collection-card,
-    html.is-scrolling .filter-btn,
-    html.is-scrolling .post-caption,
-    html.is-scrolling .post-datetime {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-    }
-    .collection-card:not(.in-view)::before {
+    .collection-card::before,
+    .social-box::before {
         animation: none !important;
     }
 }
@@ -6486,7 +6515,7 @@ body.light-mode .he-wizard-photo-card {
 </svg>
 </button>
 <div class="bottom-cover-photo-wrap" aria-hidden="true">
-    <img id="heCoverImgA" class="he-slide-active" src="https://scontent.fjsr8-2.fna.fbcdn.net/v/t39.30808-6/858407943_122187448292959514_1999231556524008583_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x1024&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=7Qd2WxRM8XYQ7kNvwHIooqK&_nc_oc=AdoyyQkcRq_jWRp_qHjiKjAnLm6yv87lz-OrLHdmCaZHOXprq56TCVNhGLQC_sYT3VY&_nc_zt=23&_nc_ht=scontent.fjsr8-2.fna&_nc_gid=tKMzj5co8DWcf_Y4phRw0A&_nc_ss=7b2a8&oh=00_AQTKD3PIJA6R7b6rh0ogkh0f4Slvp4l2LQwCeb_Gcbe2EA&oe=6B0326D4" alt="Cover Photo" draggable="false">
+    <img id="heCoverImgA" class="he-slide-active" src="" alt="Cover Photo" draggable="false">
     <img id="heCoverImgB" class="he-slide-hidden" src="" alt="Cover Photo" draggable="false">
 </div>
 <!-- ===== BAAHUBALI 2D PAGE (FACEBOOK SHORTS DECK & FULL EPISODE VIEW) ===== -->
@@ -11373,8 +11402,8 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
             <h1 class="text-4xl font-black shimmer-text tracking-tighter leading-tight" id="heDelBrandName">HONEY<br>ENTERTAINMENT</h1>
         </header>
-        <h3 class="he-pin-title" id="heDelConfirmTitle">Confirm Delete</h3>
-        <p class="he-pin-sub" id="heDelConfirmMsg" style="margin-bottom:4px;">Are you sure you want to delete this item?</p>
+        <h3 class="he-pin-title" id="heDelConfirmTitle">Move to Recycle Bin</h3>
+        <p class="he-pin-sub" id="heDelConfirmMsg" style="margin-bottom:4px;">Are you sure you want to move this item to the Recycle Bin?</p>
         <div class="he-del-confirm-actions">
             <button type="button" class="he-del-btn-no" id="heDelNoBtn" onclick="closeHeDeleteConfirmModal()">No</button>
             <button type="button" class="he-del-btn-yes" id="heDelYesBtn" onclick="proceedHeDeleteToPin()">Yes</button>
@@ -11852,7 +11881,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="he-wp-mode-tabs" id="heUiTargetTabs" style="flex-wrap:wrap;">
                         <button type="button" class="he-wp-mode-tab active" id="heUiTabSearch" onclick="selectHeUiTarget('searchBar', this)" title="Customize Search Bar">🔍 Search Bar (30)</button>
                         <button type="button" class="he-wp-mode-tab" id="heUiTabBtt" onclick="selectHeUiTarget('backToTop', this)" title="Customize Back-to-Top Button">⬆️ Back-to-Top (50)</button>
-                        <button type="button" class="he-wp-mode-tab" id="heUiTabMenu" onclick="selectHeUiTarget('topMenu', this)" title="Customize Top Menu Icon &amp; Bar">☰ Top Menu Bar (24)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabMenu" onclick="selectHeUiTarget('topMenu', this)" title="Customize Top Menu Icon &amp; Bar">☰ Top Menu Bar (50)</button>
+
                         <button type="button" class="he-wp-mode-tab" id="heUiTabThank" onclick="selectHeUiTarget('thankYouBar', this)" title="Customize Thank You Bar">💖 Thank You Bar (24)</button>
                     </div>
 
@@ -12536,7 +12566,8 @@ const HE_ADMIN_I18N = {
         lPhotoYt: "Song YouTube ID or Link",
         lPhotoStart: "Start (Sec)",
         lPhotoEnd: "End (Sec)",
-        bAddPhoto: "Add New Photo",
+        bAddPhoto: "Next →",
+        bAddPhotoTip: "Continue to select filters & keywords",
         tSecurity: "9. Security — Change PIN",
         lOldPin: "Current PIN",
         lMaster: "Master Key (Max 20 chars)",
@@ -12677,7 +12708,8 @@ const HE_ADMIN_I18N = {
         lPhotoYt: "গানের ইউটিউব আইডি বা লিংক",
         lPhotoStart: "শুরু (সেকেন্ড)",
         lPhotoEnd: "শেষ (সেকেন্ড)",
-        bAddPhoto: "নতুন ছবি যোগ করুন",
+        bAddPhoto: "পরবর্তী →",
+        bAddPhotoTip: "ফিল্টার ও কিওয়ার্ড বাছাই করতে এগিয়ে যান",
         tSecurity: "৯. সিকিউরিটি — পিন পরিবর্তন",
         lOldPin: "বর্তমান পিন",
         lMaster: "মাস্টার কী (সর্বোচ্চ ২০ অক্ষর)",
@@ -12944,8 +12976,8 @@ function applyHeAdminLanguageUI() {
     setTip("admBtnAddFullEp", t.bAddFullEp);
     setTip("admBtnAddBhShort", t.bAddBhShort);
     setTip("admBtnSaveBhFull", t.bSaveBhFull);
-    setTip("admBtnAddPhoto", t.bAddPhoto);
-    setTip("admBtnChangePin", t.bChangePin);
+    setTip("admBtnAddPhoto", t.bAddPhotoTip || t.bAddPhoto);
+     setTip("admBtnChangePin", t.bChangePin);
     setTip("admEyeOldPin", t.eyeTip);
     setTip("admEyeMasterKey", t.eyeMasterTip);
     setTip("admEyeNewPin", t.eyeTip);
@@ -13103,8 +13135,8 @@ function requestHeActionWithConfirm(callback, mode) {
         if (mEl) mEl.textContent = isBN ? "আপনি কি এই পরিবর্তনটি সেভ করতে চাচ্ছেন?" : "Are you sure you want to save these changes?";
         if (yEl) yEl.classList.add("confirm-save");
     } else {
-        if (tEl) tEl.textContent = isBN ? "ডিলিট নিশ্চিত করুন" : "Confirm Delete";
-        if (mEl) mEl.textContent = isBN ? "আপনি কি এটি ডিলিট করতে চাচ্ছেন?" : "Are you sure you want to delete this item?";
+        if (tEl) tEl.textContent = isBN ? "ট্র্যাশ ফাইলে সরান" : "Move to Recycle Bin";
+        if (mEl) mEl.textContent = isBN ? "আপনি কি এটি ট্র্যাশ ফাইলে (রিসাইকেল বিন) সরাতে চাচ্ছেন?" : "Are you sure you want to move this item to the Recycle Bin?";
         if (yEl) yEl.classList.remove("confirm-save");
     }
     if (yEl) yEl.textContent = isBN ? "হ্যাঁ" : "Yes";
@@ -13142,9 +13174,9 @@ function openHePinModal(purpose) {
     const inp = document.getElementById("heLoginPinInput");
     if (inp) inp.placeholder = t.pinPlaceholder;
     if (hePinPurpose === "delete") {
-        if (titleEl) titleEl.textContent = isBN ? "ডিলিট ভেরিফিকেশন" : "Delete Verification";
-        if (subEl) subEl.textContent = isBN ? "ডিলিট সম্পন্ন করতে আপনার অ্যাডমিন পিন দিন" : "Enter your Admin PIN to confirm deletion";
-        if (btnEl) btnEl.textContent = isBN ? "নিশ্চিত ও ডিলিট করুন" : "Verify & Delete";
+        if (titleEl) titleEl.textContent = isBN ? "ট্র্যাশ ফাইলে সরানোর ভেরিফিকেশন" : "Recycle Bin Verification";
+        if (subEl) subEl.textContent = isBN ? "রিসাইকেল বিনে (ট্র্যাশ ফাইল) সরানোর জন্য আপনার অ্যাডমিন পিন দিন" : "Enter your Admin PIN to move to Recycle Bin";
+        if (btnEl) btnEl.textContent = isBN ? "যাচাই করে রিসাইকেল বিনে সরান" : "Verify & Move to Recycle Bin";
     } else if (hePinPurpose === "edit") {
         if (titleEl) titleEl.textContent = isBN ? "এডিট ভেরিফিকেশন" : "Edit Verification";
         if (subEl) subEl.textContent = isBN ? "পরিবর্তন সেভ করতে আপনার অ্যাডমিন পিন দিন" : "Enter your Admin PIN to save changes";
@@ -13517,6 +13549,7 @@ function submitHeEditModal() {
         let logTitle = titleVal || "Edited Item";
         let logDetails = "Item updated";
         let logPreviewImg = thumbVal || "";
+        let logExtra = {};
 
         if (type === "shorts") {
             const item = originalFeedData[idx];
@@ -13530,15 +13563,21 @@ function submitHeEditModal() {
             if (typeof item._addedIdx === "number" && heLiveConfig.addedShorts[item._addedIdx]) {
                 Object.assign(heLiveConfig.addedShorts[item._addedIdx], patch);
             } else {
-             const rawKey = item._baseKey || getHeShortKey(item);
-const key = toHeSafeKey(rawKey);
+                const rawKey = item._baseKey || getHeShortKey(item);
+                const key = toHeSafeKey(rawKey);
                 if (!heLiveConfig.editedShorts) heLiveConfig.editedShorts = {};
                 heLiveConfig.editedShorts[key] = patch;
             }
+            const ch = [];
+            if ((item.title || "") !== (patch.title || "")) ch.push(`Title: "${item.title || ""}" → "${patch.title || ""}"`);
+            if ((item.thumb || "") !== (patch.thumb || "")) ch.push("Thumbnail updated");
+            if ((item.fbEmbed || "") !== (patch.fbEmbed || "")) ch.push("Video embed updated");
+            if (!!item.isNew !== !!patch.isNew) ch.push(`NEW badge: ${patch.isNew ? "ON" : "OFF"}`);
             logCat = "Reels Video";
             logTitle = patch.title || "Reels Video";
-            logDetails = "Updated Reels video details";
+            logDetails = ch.length ? ch.join(" | ") : "Updated Reels video details";
             logPreviewImg = patch.thumb || "";
+            logExtra = { previewImg: logPreviewImg, videoEmbed: patch.fbEmbed || "", videoType: patch.fbEmbed ? "facebook" : (item.ytId ? "youtube" : ""), videoId: item.ytId || "" };
         } else if (type === "fullEp") {
             const item = welcomeVideoData[idx];
             if (!item) return;
@@ -13557,10 +13596,16 @@ const key = toHeSafeKey(rawKey);
                 if (!heLiveConfig.fullEpNewOverrides) heLiveConfig.fullEpNewOverrides = {};
                 heLiveConfig.fullEpNewOverrides[item.id] = isNewVal;
             }
+            const ch = [];
+            if ((item.title || "") !== (patch.title || "")) ch.push(`Title: "${item.title || ""}" → "${patch.title || ""}"`);
+            if ((item.thumb || "") !== (patch.thumb || "")) ch.push("Thumbnail updated");
+            if ((item.fbEmbed || "") !== (patch.fbEmbed || "")) ch.push("Video embed updated");
+            if (!!item.isNew !== !!patch.isNew) ch.push(`NEW badge: ${patch.isNew ? "ON" : "OFF"}`);
             logCat = "Full Episodes";
             logTitle = patch.title || item.id || "Full Episode";
-            logDetails = "Updated Full Episode details";
+            logDetails = ch.length ? ch.join(" | ") : "Updated Full Episode details";
             logPreviewImg = patch.thumb || "";
+            logExtra = { previewImg: logPreviewImg, videoEmbed: patch.fbEmbed || "", videoType: patch.fbEmbed ? "facebook" : (item.type === "youtube" ? "youtube" : ""), videoId: (item.type !== "facebook" ? item.id : "") };
         } else if (type === "baahubali") {
             const item = baahubaliFbShortsList[idx];
             if (!item) return;
@@ -13572,15 +13617,20 @@ const key = toHeSafeKey(rawKey);
             if (typeof item._addedIdx === "number" && heLiveConfig.addedBaahubaliShorts[item._addedIdx]) {
                 Object.assign(heLiveConfig.addedBaahubaliShorts[item._addedIdx], patch);
             } else {
-             const rawKey = item._baseKey || getHeBhKey(item);
-const key = toHeSafeKey(rawKey);
+                const rawKey = item._baseKey || getHeBhKey(item);
+                const key = toHeSafeKey(rawKey);
                 if (!heLiveConfig.editedBaahubaliShorts) heLiveConfig.editedBaahubaliShorts = {};
                 heLiveConfig.editedBaahubaliShorts[key] = patch;
             }
+            const ch = [];
+            if ((item.caption || "") !== (patch.caption || "")) ch.push(`Caption: "${item.caption || ""}" → "${patch.caption || ""}"`);
+            if ((item.thumb || "") !== (patch.thumb || "")) ch.push("Thumbnail updated");
+            if ((item.embedCode || "") !== (patch.embedCode || "")) ch.push("Video embed updated");
             logCat = "Baahubali 2D";
             logTitle = patch.caption || "Baahubali 2D";
-            logDetails = "Updated Baahubali 2D video";
+            logDetails = ch.length ? ch.join(" | ") : "Updated Baahubali 2D video";
             logPreviewImg = patch.thumb || "";
+            logExtra = { previewImg: logPreviewImg, videoEmbed: patch.embedCode || "", videoType: "facebook" };
         } else if (type === "gallery") {
             const item = window.galleryItems[idx];
             if (!item) return;
@@ -13603,40 +13653,22 @@ const key = toHeSafeKey(rawKey);
                 heLiveConfig.editedPhotos[key] = patch;
                 if (rawKey !== key && heLiveConfig.editedPhotos[rawKey]) delete heLiveConfig.editedPhotos[rawKey];
             }
+            const ch = [];
+            if ((item.cap || "") !== (patch.cap || "")) ch.push(`Caption: "${item.cap || ""}" → "${patch.cap || ""}"`);
+            if ((item.img || "") !== (patch.img || "")) ch.push("Photo URL updated");
+            if ((item.ytId || "") !== (patch.ytId || "") || Number(item.start || 0) !== Number(startVal) || Number(item.end || 0) !== Number(endVal)) {
+                ch.push(`Song: ${parsedYt || "none"} (${startVal}s–${endVal}s)`);
+            }
+            if ((item.keywords || "") !== (kwVal || "")) ch.push("Keywords updated");
             logCat = "Gallery";
             logTitle = patch.cap || "Gallery Photo";
-            logDetails = `Updated Gallery photo/song (ytId: ${parsedYt || "none"}, ${startVal}s-${endVal}s)`;
+            logDetails = ch.length ? ch.join(" | ") : "Updated Gallery photo details";
             logPreviewImg = patch.img || "";
+            logExtra = { previewImg: logPreviewImg, keywords: kwVal };
         }
         if (typeof logHeActivity === "function") {
-            logHeActivity("Edit", logCat, logTitle, logDetails, logPreviewImg ? { previewImg: logPreviewImg } : undefined);
+            logHeActivity("Edit", logCat, logTitle, logDetails, logExtra);
         }
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         applyHeLiveConfigToSite(heLiveConfig);
         populateAdminControls();
         if (typeof applyHeDynamicFilterBar === "function") applyHeDynamicFilterBar();
@@ -13779,7 +13811,7 @@ const selectBtnTxt = isSelMode ? (isBN ? "বাতিল" : "Cancel") : (isBN ?
     const allSelected = items.length > 0 && selSet.size === items.length;
     const selectAllTxt = allSelected ? (isBN ? "সব বাদ দিন" : "Deselect All") : (isBN ? "সব সিলেক্ট" : "Select All");
     const editTitle = isBN ? "এডিট করুন" : "Edit";
-    const delTitle = isBN ? "ডিলিট করুন" : "Delete";
+    const delTitle = isBN ? "ট্র্যাশ ফাইলে (রিসাইকেল বিন) সরান" : "Move to Recycle Bin";
 
     const cardsHtml = items.map((it, idx) => {
         const isSelected = isSelMode && selSet.has(idx);
@@ -13795,7 +13827,7 @@ const selectBtnTxt = isSelMode ? (isBN ? "বাতিল" : "Cancel") : (isBN ?
     }).join("");
 
     const bulkBtnHtml = (isSelMode && selSet.size > 0)
-        ? `<div class="he-bulk-del-bar"><button type="button" class="he-bulk-del-btn" onclick="heDeleteSelectedItems('${type}')">${isBN ? `সিলেক্ট করা ${selSet.size}টি ডিলিট করুন` : `Delete Selected (${selSet.size})`}</button></div>`
+        ? `<div class="he-bulk-del-bar"><button type="button" class="he-bulk-del-btn" onclick="heDeleteSelectedItems('${type}')">${isBN ? `সিলেক্ট করা ${selSet.size}টি ট্র্যাশ ফাইলে সরান` : `Move Selected (${selSet.size}) to Recycle Bin`}</button></div>`
         : "";
 const prevGrid = box.querySelector(".he-preview-grid");
   const prevScroll = prevGrid ? prevGrid.scrollTop : 0;
@@ -14114,7 +14146,6 @@ async function saveHeLiveConfig() {
         return true;
     }
 }
-
 async function loadHeLiveConfigOnBoot() {
     const t = getHeAdminLang();
     const pill = document.getElementById("heSyncStatusPill");
@@ -14125,24 +14156,35 @@ async function loadHeLiveConfigOnBoot() {
 
     if (HONEY_FIREBASE_DB_URL && HONEY_FIREBASE_DB_URL.startsWith("http")) {
         try {
-            const url = HONEY_FIREBASE_DB_URL.replace(/\/$/, "") + "/honey_entertainment_config.json?t=" + Date.now();
-            const res = await fetch(url, { cache: "no-store" });
-            if (res.ok) {
-                const remote = await res.json();
-                if (remote && typeof remote === "object") {
-                    heLiveConfig = normalizeHeConfig(remote);
-                    try { localStorage.setItem(HONEY_ADMIN_STORAGE_KEY, JSON.stringify(heLiveConfig)); } catch (e) {}
-                    if (pill) pill.textContent = t.syncCloud;
+            let remote = null;
+            if (window._heBootConfigPromise) {
+                remote = await window._heBootConfigPromise;
+                window._heBootConfigPromise = null;
+            }
+            if (!remote) {
+                const url = HONEY_FIREBASE_DB_URL.replace(/\/$/, "") + "/honey_entertainment_config.json?t=" + Date.now();
+                const res = await fetch(url, { cache: "no-store" });
+                if (res.ok) {
+                    remote = await res.json();
+                } else {
+                    if (pill) pill.textContent = `${t.syncFail} (${res.status})`;
                 }
-            } else {
-                if (pill) pill.textContent = `${t.syncFail} (${res.status})`;
+            }
+            if (remote && typeof remote === "object") {
+                heLiveConfig = normalizeHeConfig(remote);
+                try { localStorage.setItem(HONEY_ADMIN_STORAGE_KEY, JSON.stringify(heLiveConfig)); } catch (e) {}
+                if (pill) pill.textContent = t.syncCloud;
             }
         } catch (e) {
             if (pill) pill.textContent = t.syncFail;
         }
     }
-    applyHeLiveConfigToSite(heLiveConfig);
-    applyHeAdminLanguageUI();
+    try {
+        applyHeLiveConfigToSite(heLiveConfig);
+        applyHeAdminLanguageUI();
+    } finally {
+        document.documentElement.classList.remove("he-booting");
+    }
 }
 // ===== ADMIN ACTION HANDLERS =====
 async function admSaveLogo() {
@@ -14374,7 +14416,7 @@ async function admAddShortVideo() {
     if (!fbHref || !thumb || !title) return showHeAdminFeedback(t.errShort, false);
 
    heLiveConfig.addedShorts.push({ fbEmbed, thumb, title, pos, isNew });
-logHeActivity("Add", "Reels Video", title, "Added new Reels video", { previewImg: thumb });
+logHeActivity("Add", "Reels Video", title, "Added new Reels video", { previewImg: thumb, videoEmbed: fbEmbed, videoType: "facebook" });
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     populateAdminControls();
@@ -14392,7 +14434,7 @@ async function admAddFullEpisode() {
 
     const id = "fb_" + btoa(unescape(encodeURIComponent(fbHref))).replace(/[^a-zA-Z0-9]/g, "").slice(-16);
   heLiveConfig.addedFullEpisodes.unshift({ id, type: "facebook", fbEmbed, thumb, title, isNew });
-logHeActivity("Add", "Full Episodes", title || id, "Added new Full Episode", { previewImg: thumb });
+logHeActivity("Add", "Full Episodes", title || id, "Added new Full Episode", { previewImg: thumb, videoEmbed: fbEmbed, videoType: "facebook" });
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     populateAdminControls();
@@ -14416,7 +14458,7 @@ async function admAddBaahubaliShort() {
     if (!thumb || !embedCode) return showHeAdminFeedback(t.errBhShort, false);
 
     heLiveConfig.addedBaahubaliShorts.push({ thumb, caption: caption || "Baahubali Short", embedCode });
-logHeActivity("Add", "Baahubali 2D", caption || "Baahubali Short", "Added Baahubali 2D video", { previewImg: thumb });
+logHeActivity("Add", "Baahubali 2D", caption || "Baahubali Short", "Added Baahubali 2D video", { previewImg: thumb, videoEmbed: embedCode, videoType: "facebook" });
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okBhShort : t.syncFail, ok);
@@ -14427,7 +14469,7 @@ async function admSaveBaahubaliFullEp() {
     if (!embed) return showHeAdminFeedback(t.errBhFull, false);
     heLiveConfig.baahubaliFullEmbed = embed;
     if (typeof logHeActivity === "function") {
-        logHeActivity("Save", "Baahubali Full Episode", "Baahubali Full Episode Embed", "Updated Baahubali Full Episode embed");
+     logHeActivity("Save", "Baahubali Full Episode", "Baahubali Full Episode Embed", "Updated Baahubali Full Episode embed", { videoEmbed: embed, videoType: "facebook" });
     }
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
@@ -14509,7 +14551,7 @@ async function admAddNewPhoto() {
 
     heLiveConfig.addedPhotos.unshift({ img, cap, date, time, ytId, start, end, keywords, assignedFilters });
     closeHeGalleryStep2();
-    logHeActivity("Add", "Gallery", cap, `Added photo (${date} ${time}) | Filters: [${assignedFilters.join(", ") || "All"}] | Keywords: "${keywords}"`, { previewImg: img });
+  logHeActivity("Add", "Gallery", cap, `Added photo (${date} ${time}) | Filters: [${assignedFilters.join(", ") || "All"}]`, { previewImg: img, keywords: keywords });
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okPhoto : t.syncFail, ok);
@@ -15248,6 +15290,7 @@ function logHeActivity(action, category, itemTitle, details, extra) {
     const ex = (extra && typeof extra === "object") ? extra : {};
     const devInfo = getHeDeviceDetails();
     const previewImgs = Array.isArray(ex.previewImgs) ? ex.previewImgs.filter(Boolean) : [];
+    const screenRes = (window.screen && window.screen.width) ? `${window.screen.width}×${window.screen.height}` : "";
     const uiLang = (typeof currentLang !== "undefined" && currentLang) ? currentLang : "EN";
     heLiveConfig.activityLog.unshift({
         id: "act_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -15261,18 +15304,85 @@ function logHeActivity(action, category, itemTitle, details, extra) {
         deviceIcon: devInfo.osIcon,
         deviceBrowser: devInfo.browser,
         browserIcon: devInfo.browserIcon,
+        screenRes: screenRes,
         uiLang: uiLang,
         wrongPin: ex.wrongPin !== undefined ? String(ex.wrongPin) : "",
         attemptCount: ex.attemptCount ? Number(ex.attemptCount) : 0,
         lockLevel: ex.lockLevel ? Number(ex.lockLevel) : 0,
         loginStatus: ex.loginStatus ? String(ex.loginStatus) : "",
         previewImg: ex.previewImg ? String(ex.previewImg) : "",
-        previewImgs: previewImgs
+        previewImgs: previewImgs,
+        keywords: ex.keywords ? String(ex.keywords) : "",
+        videoEmbed: ex.videoEmbed ? String(ex.videoEmbed) : "",
+        videoType: ex.videoType ? String(ex.videoType) : "",
+        videoId: ex.videoId ? String(ex.videoId) : "",
+        uiTarget: ex.uiTarget ? String(ex.uiTarget) : "",
+        prevStyleId: ex.prevStyleId ? String(ex.prevStyleId) : "",
+        newStyleId: ex.newStyleId ? String(ex.newStyleId) : ""
     });
     if (heLiveConfig.activityLog.length > 500) {
         heLiveConfig.activityLog.length = 500;
     }
     if (typeof renderHeActivityLog === "function") renderHeActivityLog();
+}
+
+function renderHeActKeywordChipsHtml(kwStr) {
+    if (!kwStr || !String(kwStr).trim()) return "";
+    const tags = String(kwStr).split(",").map(s => s.trim()).filter(Boolean);
+    if (!tags.length) return "";
+    return `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${tags.map(t => `<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(244,114,182,0.16);border:1px solid rgba(244,114,182,0.4);">#${escHeHtml(t)}</span>`).join("")}</div>`;
+}
+
+function renderHeActStyleChipBox(target, tplId, labelTag) {
+    if (!tplId || tplId === "default") {
+        return `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:3px;"><div style="padding:6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.08);font-size:11px;font-weight:700;">Default</div><small style="font-size:9px;opacity:0.7;">${escHeHtml(labelTag)}</small></div>`;
+    }
+    let list = (typeof getHeUiTemplateListForTarget === "function") ? getHeUiTemplateListForTarget(target) : [];
+    const idx = list.findIndex(x => x.id === tplId);
+    const tpl = idx >= 0 ? list[idx] : null;
+    if (!tpl) {
+        return `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:3px;"><div style="padding:6px 10px;border-radius:12px;border:1px solid currentColor;font-size:11px;">${escHeHtml(tplId)}</div><small style="font-size:9px;opacity:0.7;">${escHeHtml(labelTag)}</small></div>`;
+    }
+    let inner = escHeHtml(tpl.nameEn || tpl.id);
+    if (target === "topMenu" && typeof getHeMenuIconForTplIdx === "function") {
+        inner = `<span class="he-tpl-mini-icon">${getHeMenuIconForTplIdx(idx).svg}</span>`;
+    } else if (target === "backToTop" && typeof HE_BTT_ICON_SVGS !== "undefined" && tpl.icon) {
+        inner = `<span class="he-tpl-mini-icon">${HE_BTT_ICON_SVGS[tpl.icon] || ""}</span>`;
+    } else if (target === "searchBar" && typeof HE_SEARCH_ICON_SVGS !== "undefined" && tpl.icon) {
+        inner = `<span class="he-tpl-mini-icon">${HE_SEARCH_ICON_SVGS[tpl.icon] || ""}</span>`;
+    }
+    return `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:3px;"><div style="min-width:44px;min-height:36px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.12);border:${tpl.borderStyle || "1px solid"} currentColor;border-radius:${tpl.radius || "12px"};${tpl.clip ? "clip-path:" + tpl.clip + ";" : ""}${tpl.extra || ""}" title="${escHeHtml(tpl.nameEn || tpl.id)}">${inner}</div><small style="font-size:9px;opacity:0.7;">${escHeHtml(labelTag)}</small></div>`;
+}
+
+function renderHeActStyleCompareHtml(entry, isBN) {
+    if (!entry.uiTarget || (!entry.prevStyleId && !entry.newStyleId)) return "";
+    return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;" onclick="event.stopPropagation()">${renderHeActStyleChipBox(entry.uiTarget, entry.prevStyleId || "default", isBN ? "আগে" : "Before")}<span style="font-weight:900;font-size:15px;">→</span>${renderHeActStyleChipBox(entry.uiTarget, entry.newStyleId || "default", isBN ? "এখন" : "Now")}</div>`;
+}
+
+function buildHeActVideoIframeSrc(entry) {
+    if (!entry) return "";
+    if (entry.videoType === "youtube" && entry.videoId) {
+        return `https://www.youtube.com/embed/${encodeURIComponent(entry.videoId)}?rel=0`;
+    }
+    if (entry.videoEmbed) {
+        if (typeof extractFbVideoHref === "function") {
+            const href = extractFbVideoHref(entry.videoEmbed);
+            if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=560`;
+        }
+        const m = String(entry.videoEmbed).match(/src=["']([^"']+)["']/i);
+        if (m && m[1]) return m[1];
+    }
+    return "";
+}
+
+function renderHeActInlineVideoToggle(entry, isBN) {
+    const src = buildHeActVideoIframeSrc(entry);
+    if (!src) return "";
+    const playerId = "heActVid_" + escHeHtml(entry.id);
+    return `<div style="margin-top:8px;" onclick="event.stopPropagation()">
+        <button type="button" class="he-btn-primary" style="padding:5px 12px;font-size:11px;" onclick="var b=document.getElementById('${playerId}');if(!b)return;if(b.dataset.loaded!=='1'){b.innerHTML='<iframe src=\\'${escHeHtml(src)}\\' style=\\'width:100%;height:210px;border:none;border-radius:10px;\\' allowfullscreen allow=\\'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share\\'></iframe>';b.dataset.loaded='1';b.style.display='block';}else{b.style.display=b.style.display==='none'?'block':'none';}">▶ ${isBN ? "লাইভ ভিডিও দেখুন" : "Play Live Video"}</button>
+        <div id="${playerId}" style="display:none;margin-top:8px;"></div>
+    </div>`;
 }
 
 function renderHeActivityLog() {
@@ -15326,9 +15436,13 @@ function renderHeActivityLog() {
                     </div>
                     <div class="he-act-item-title" style="margin-top:5px;">${escHeHtml(entry.itemTitle || entry.details || "-")}</div>
                     ${entry.details && entry.itemTitle ? `<div class="he-act-item-meta">${escHeHtml(entry.details)}</div>` : ""}
+                    ${renderHeActKeywordChipsHtml(entry.keywords)}
+                    ${renderHeActStyleCompareHtml(entry, isBN)}
+                    ${renderHeActInlineVideoToggle(entry, isBN)}
                     <div class="he-act-device-row">
                         <span class="he-act-device-chip">${dev.osIcon} ${escHeHtml(dev.os)}</span>
                         ${dev.browser ? `<span class="he-act-device-chip">${dev.browserIcon} ${escHeHtml(dev.browser)}</span>` : ""}
+                        ${entry.screenRes ? `<span class="he-act-device-chip">📐 ${escHeHtml(entry.screenRes)}</span>` : ""}
                         ${entry.uiLang ? `<span class="he-act-device-chip">🌐 ${escHeHtml(entry.uiLang)}</span>` : ""}
                     </div>
                     ${wrongPinRow}
@@ -15355,16 +15469,20 @@ function openHeActivityDetailModal(actId) {
     if (Array.isArray(entry.previewImgs)) {
         entry.previewImgs.forEach(u => { if (u && !imgs.includes(u)) imgs.push(u); });
     }
+    const videoSrc = buildHeActVideoIframeSrc(entry);
 
     let rowsHtml = `
         <div class="he-act-detail-row"><strong>${isBN ? "অ্যাকশন:" : "Action:"}</strong><span>${escHeHtml(entry.action)}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "ক্যাটাগরি:" : "Category:"}</strong><span>${escHeHtml(entry.category)}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "আইটেম:" : "Item:"}</strong><span>${escHeHtml(entry.itemTitle || "-")}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "বিস্তারিত:" : "Details:"}</strong><span>${escHeHtml(entry.details || "-")}</span></div>
+        ${entry.keywords ? `<div class="he-act-detail-row"><strong>${isBN ? "কিওয়ার্ড:" : "Keywords:"}</strong>${renderHeActKeywordChipsHtml(entry.keywords)}</div>` : ""}
+        ${(entry.uiTarget && (entry.prevStyleId || entry.newStyleId)) ? `<div class="he-act-detail-row"><strong>${isBN ? "স্টাইল পরিবর্তন (আগে → এখন):" : "Style Change (Before → Now):"}</strong>${renderHeActStyleCompareHtml(entry, isBN)}</div>` : ""}
         <div class="he-act-detail-row"><strong>${isBN ? "ডিভাইস ও ব্রাউজার:" : "Device & Browser:"}</strong>
             <div class="he-act-device-row" style="margin-top:4px;">
                 <span class="he-act-device-chip">${dev.osIcon} ${escHeHtml(dev.os)}</span>
                 ${dev.browser ? `<span class="he-act-device-chip">${dev.browserIcon} ${escHeHtml(dev.browser)}</span>` : ""}
+                ${entry.screenRes ? `<span class="he-act-device-chip">📐 ${escHeHtml(entry.screenRes)}</span>` : ""}
                 ${entry.uiLang ? `<span class="he-act-device-chip">🌐 ${escHeHtml(entry.uiLang)}</span>` : ""}
             </div>
         </div>
@@ -15377,6 +15495,17 @@ function openHeActivityDetailModal(actId) {
 
     if (entry.attemptCount && !isWrongPin) {
         rowsHtml += `<div class="he-act-detail-row"><strong>${isBN ? "লগইন এটেম্পট:" : "Login Attempt:"}</strong><span>${escHeHtml(entry.attemptCount)} (${entry.loginStatus === "first" ? (isBN ? "১ম বারেই সফল 🟢" : "1st Attempt Success 🟢") : (isBN ? "একাধিক এটেম্পটের পর সফল 🔴" : "Multiple Attempts 🔴")})</span></div>`;
+    }
+
+    if (videoSrc) {
+        rowsHtml += `
+            <div class="he-act-detail-row">
+                <strong>${isBN ? "ভিডিও লাইভ প্লেব্যাক:" : "Live Video Playback:"}</strong>
+                <div style="margin-top:6px;">
+                    <iframe src="${escHeHtml(videoSrc)}" style="width:100%;height:240px;border:none;border-radius:12px;" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+                </div>
+            </div>
+        `;
     }
 
     if (imgs.length > 0) {
@@ -15524,6 +15653,22 @@ async function confirmHeActivityDelete() {
             ok
         );
     }
+}
+function moveItemToHeRecycleBin(type, item) {
+    if (!heLiveConfig || typeof heLiveConfig !== "object") return;
+    if (!Array.isArray(heLiveConfig.recycleBin)) heLiveConfig.recycleBin = [];
+    if (!item || typeof item !== "object") return;
+    const cleanItem = Object.assign({}, item);
+    heLiveConfig.recycleBin.unshift({
+        id: "bin_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        type: String(type || "gallery"),
+        deletedAt: Date.now(),
+        item: cleanItem
+    });
+    if (heLiveConfig.recycleBin.length > 300) {
+        heLiveConfig.recycleBin.length = 300;
+    }
+    if (typeof renderHeRecycleBin === "function") renderHeRecycleBin();
 }
 
 function getHeBinTypeLabel(type, isBN) {
@@ -16542,10 +16687,45 @@ const HE_BTT_TEMPLATES = (function() {
     });
     return out;
 })();
-
 const HE_DUAL_TEMPLATES = HE_FILTER_SHAPE_TEMPLATES.slice(0, 24);
 const HE_MENU_THANK_TEMPLATES = HE_FILTER_SHAPE_TEMPLATES.slice(0, 24);
-
+const HE_TOP_MENU_TEMPLATES = (function() {
+    const shapes = [
+        { id: "pill", nEn: "Frosted Pill", nBn: "ফ্রস্টেড পিল", r: "999px", blur: 18, bs: "1px solid", sh: "0 6px 20px rgba(0,0,0,0.16)", ex: "" },
+        { id: "squircle", nEn: "Squircle Glass", nBn: "স্কুইর্কল গ্লাস", r: "16px", blur: 18, bs: "1px solid", sh: "0 6px 18px rgba(0,0,0,0.16)", ex: "" },
+        { id: "crystal", nEn: "Sharp Crystal", nBn: "শার্প ক্রিস্টাল", r: "4px", blur: 20, bs: "1px solid", sh: "0 4px 16px rgba(0,0,0,0.18)", ex: "" },
+        { id: "bevel", nEn: "Beveled Cut", nBn: "বেভেলড কাট", r: "0px", blur: 18, bs: "1px solid", sh: "0 6px 18px rgba(0,0,0,0.18)", ex: "clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);" },
+        { id: "leaf", nEn: "Leaf Asymmetric", nBn: "পাতা আকৃতি", r: "22px 6px 22px 6px", blur: 18, bs: "1px solid", sh: "0 6px 20px rgba(0,0,0,0.16)", ex: "" },
+        { id: "mirror", nEn: "Mirror Leaf", nBn: "মিরর পাতা", r: "6px 22px 6px 22px", blur: 18, bs: "1px solid", sh: "0 6px 20px rgba(0,0,0,0.16)", ex: "" },
+        { id: "double", nEn: "Double Rim", nBn: "ডাবল রিম", r: "20px", blur: 20, bs: "2px double", sh: "0 0 0 3px rgba(255,255,255,0.14), 0 8px 20px rgba(0,0,0,0.18)", ex: "" },
+        { id: "dome", nEn: "Top Dome", nBn: "টপ ডোম", r: "24px 24px 8px 8px", blur: 20, bs: "1px solid", sh: "0 6px 18px rgba(0,0,0,0.16)", ex: "" },
+        { id: "shield", nEn: "Shield Curve", nBn: "শিল্ড কার্ভ", r: "10px 10px 24px 24px", blur: 18, bs: "1.5px solid", sh: "0 8px 20px rgba(0,0,0,0.18)", ex: "" },
+        { id: "mist", nEn: "Deep Mist", nBn: "গভীর কুয়াশা", r: "18px", blur: 28, bs: "1px solid", sh: "inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 24px rgba(0,0,0,0.18)", ex: "" }
+    ];
+    const styles = [
+        { k: "classic", lEn: "Classic", lBn: "ক্লাসিক", bs: null, ex: "" },
+        { k: "glow", lEn: "Neon Glow", lBn: "নিয়ন গ্লো", bs: "1.5px solid", ex: "box-shadow: 0 0 18px var(--glow-color), 0 8px 24px rgba(0,0,0,0.2);" },
+        { k: "dashed", lEn: "Dashed Rim", lBn: "ড্যাশড রিম", bs: "1.5px dashed", ex: "" },
+        { k: "dotted", lEn: "Dotted Halo", lBn: "ডটেড হ্যালো", bs: "1.5px dotted", ex: "" },
+        { k: "slab", lEn: "3D Slab", lBn: "থ্রিডি স্ল্যাব", bs: "2px solid", ex: "box-shadow: 0 10px 26px rgba(0,0,0,0.24), inset 0 2px 3px rgba(255,255,255,0.35);" }
+    ];
+    const out = [];
+    styles.forEach(st => {
+        shapes.forEach(sh => {
+            out.push({
+                id: `menu_${st.k}_${sh.id}`,
+                nameEn: `${sh.nEn} • ${st.lEn}`,
+                nameBn: `${sh.nBn} • ${st.lBn}`,
+                radius: sh.r,
+                blur: sh.blur,
+                borderStyle: st.bs || sh.bs,
+                shadow: sh.sh,
+                extra: st.ex || sh.ex
+            });
+        });
+    });
+    return out;
+})();
 function getHeFilterBarConfig() {
     return (typeof heLiveConfig !== "undefined" && Array.isArray(heLiveConfig.filterBar) && heLiveConfig.filterBar.length)
         ? heLiveConfig.filterBar
@@ -17142,18 +17322,63 @@ async function saveHeSearchPlaceholderDone() {
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? (isBN ? "✅ সার্চ প্লেসহোল্ডার লেখা গ্লোবালি সেভ হয়েছে!" : "✅ Search placeholder saved globally!") : getHeAdminLang().syncFail, ok);
 }
-
 function getHeUiTemplateListForTarget(target) {
     if (target === "searchBar") return HE_SEARCH_TEMPLATES;
     if (target === "backToTop") return HE_BTT_TEMPLATES;
+    if (target === "topMenu") return HE_TOP_MENU_TEMPLATES;
     return HE_MENU_THANK_TEMPLATES;
 }
 const HE_MENU_ICON_SVGS = [
-    { id: "3bar", label: "3-Bar", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>' },
+    { id: "3bar", label: "3-Bar Classic", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>' },
     { id: "3dot_v", label: "3-Dot Vertical", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>' },
     { id: "3dot_h", label: "3-Dot Horizontal", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>' },
-    { id: "grid_bento", label: "Bento Grid", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>' },
-    { id: "diamond_menu", label: "Diamond Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="4.5" r="2"/><circle cx="19.5" cy="12" r="2"/><circle cx="12" cy="19.5" r="2"/><circle cx="4.5" cy="12" r="2"/></svg>' }
+    { id: "grid_bento", label: "Bento 4-Grid", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>' },
+    { id: "diamond_menu", label: "Diamond Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="4.5" r="2"/><circle cx="19.5" cy="12" r="2"/><circle cx="12" cy="19.5" r="2"/><circle cx="4.5" cy="12" r="2"/></svg>' },
+    { id: "2bar_minimal", label: "Minimal 2-Bar", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="15" y2="15"/></svg>' },
+    { id: "stagger_left", label: "Stagger Left", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="18" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>' },
+    { id: "stagger_right", label: "Stagger Right", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/></svg>' },
+    { id: "pyramid_bars", label: "Pyramid Bars", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="9" y1="6" x2="15" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' },
+    { id: "funnel_bars", label: "Funnel Bars", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>' },
+    { id: "9dot_matrix", label: "9-Dot Matrix", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg>' },
+    { id: "ring_dots", label: "Ring 4-Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/></svg>' },
+    { id: "hex_menu", label: "Hexagon Menu", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/><line x1="8" y1="12" x2="16" y2="12"/></svg>' },
+    { id: "circle_3bar", label: "Circle 3-Bar", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg>' },
+    { id: "squircle_3bar", label: "Box 3-Bar", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="7.5" y1="9" x2="16.5" y2="9"/><line x1="7.5" y1="12" x2="16.5" y2="12"/><line x1="7.5" y1="15" x2="16.5" y2="15"/></svg>' },
+    { id: "plus_cross", label: "Crystal Plus", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>' },
+    { id: "star_4pt", label: "Sparkle Menu", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"/></svg>' },
+    { id: "compass_dot", label: "Compass Orbit", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>' },
+    { id: "slant_bars", label: "Slanted Bars", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="20" y2="6"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/></svg>' },
+    { id: "wave_lines", label: "Wave Menu", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7c3-2 5 2 8 0s5-2 8 0"/><path d="M4 12c3-2 5 2 8 0s5-2 8 0"/><path d="M4 17c3-2 5 2 8 0s5-2 8 0"/></svg>' },
+    { id: "capsule_bars", label: "Capsule Stack", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="4" y="5" width="16" height="3.2" rx="1.6"/><rect x="4" y="10.4" width="12" height="3.2" rx="1.6"/><rect x="4" y="15.8" width="16" height="3.2" rx="1.6"/></svg>' },
+    { id: "dot_bar_combo", label: "Bullet Lines", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="7" r="1.5" fill="currentColor"/><line x1="9" y1="7" x2="20" y2="7"/><circle cx="5" cy="12" r="1.5" fill="currentColor"/><line x1="9" y1="12" x2="20" y2="12"/><circle cx="5" cy="17" r="1.5" fill="currentColor"/><line x1="9" y1="17" x2="20" y2="17"/></svg>' },
+    { id: "chevron_menu", label: "Chevron Stack", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 8 12 13 18 8"/><polyline points="6 14 12 19 18 14"/></svg>' },
+    { id: "window_pane", label: "Window Pane", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>' },
+    { id: "equalizer", label: "Equalizer", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="19" x2="6" y2="10"/><line x1="12" y1="19" x2="12" y2="5"/><line x1="18" y1="19" x2="18" y2="13"/></svg>' },
+    { id: "sliders_h", label: "Control Sliders", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="currentColor"/></svg>' },
+    { id: "tri_dots", label: "Triangle Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5.5" r="2.2"/><circle cx="6" cy="17" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg>' },
+    { id: "double_ring", label: "Double Ring", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>' },
+    { id: "crown_menu", label: "Crown Menu", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 17L6 7l6 5 6-5 2 10z"/><line x1="4" y1="20" x2="20" y2="20"/></svg>' },
+    { id: "honeycomb", label: "Honeycomb", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12,3 17,6 17,11 12,14 7,11 7,6"/><polygon points="7,11 12,14 12,19 7,22 2,19 2,14"/><polygon points="17,11 22,14 22,19 17,22 12,19 12,14"/></svg>' },
+    { id: "target_grid", label: "Crosshair Menu", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>' },
+    { id: "corner_4", label: "4-Corner Focus", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>' },
+    { id: "gem_cut", label: "Crystal Gem", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="6,4 18,4 21,9 12,20 3,9"/><line x1="3" y1="9" x2="21" y2="9"/></svg>' },
+    { id: "arrow_bars", label: "Arrow Drawer", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="15" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="15" y2="17"/><polyline points="17 9 20 12 17 15"/></svg>' },
+    { id: "shield_bars", label: "Shield Drawer", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="14" x2="15" y2="14"/></svg>' },
+    { id: "leaf_menu", label: "Leaf Menu", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z"/><line x1="5" y1="19" x2="13" y2="11"/></svg>' },
+    { id: "layers_3", label: "3D Layers", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12,3 21,8 12,13 3,8"/><polyline points="3 12 12 17 21 12"/><polyline points="3 16 12 21 21 16"/></svg>' },
+    { id: "orbit_3", label: "Atom Orbit", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>' },
+    { id: "dots_x", label: "X-Dots Grid", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="12" r="2.2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>' },
+    { id: "bars_split", label: "Split Bars", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="10" y2="7"/><line x1="14" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="20" y2="17"/></svg>' },
+    { id: "4_pills", label: "4-Pill Grid", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="4" y="5" width="7" height="5" rx="2.5"/><rect x="13" y="5" width="7" height="5" rx="2.5"/><rect x="4" y="14" width="7" height="5" rx="2.5"/><rect x="13" y="14" width="7" height="5" rx="2.5"/></svg>' },
+    { id: "sun_burst", label: "Sunburst Menu", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="16.9" y2="7.1"/><line x1="7.1" y1="16.9" x2="4.9" y2="19.1"/></svg>' },
+    { id: "zig_zag", label: "Pulse Line", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 12 7 6 11 18 15 8 18 14 21 12"/></svg>' },
+    { id: "ribbon_menu", label: "Bookmark Menu", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>' },
+    { id: "infinity_menu", label: "Infinity Loop", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>' },
+    { id: "dot_ring_6", label: "Hexa Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="4.5" r="1.9"/><circle cx="18.5" cy="8.2" r="1.9"/><circle cx="18.5" cy="15.8" r="1.9"/><circle cx="12" cy="19.5" r="1.9"/><circle cx="5.5" cy="15.8" r="1.9"/><circle cx="5.5" cy="8.2" r="1.9"/></svg>' },
+    { id: "dock_bars", label: "App Dock", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="4"/><line x1="8" y1="15" x2="16" y2="15"/></svg>' },
+    { id: "spiral_menu", label: "Vortex Swirl", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12a2 2 0 1 0-2-2 4 4 0 1 0 4 4 6 6 0 1 0-6-6 8 8 0 1 0 8 8"/></svg>' },
+    { id: "chevron_r", label: "Double Arrow", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><polyline points="7 7 12 12 7 17"/><polyline points="13 7 18 12 13 17"/></svg>' },
+    { id: "crown_dots", label: "Royal 5-Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="10" r="1.8"/><circle cx="12" cy="6" r="2.2"/><circle cx="19" cy="10" r="1.8"/><rect x="5" y="15" width="14" height="3" rx="1.5"/></svg>' }
 ];
 
 function getHeMenuIconForTplIdx(idx) {
@@ -17220,8 +17445,8 @@ function renderHeUiLivePreview() {
             ${statusBadge}
         `;
     } else if (heActiveUiTarget === "topMenu") {
-        const idx = Math.max(0, HE_MENU_THANK_TEMPLATES.findIndex(x => x.id === activeId));
-        const tpl = HE_MENU_THANK_TEMPLATES[idx] || HE_MENU_THANK_TEMPLATES[0];
+        const idx = Math.max(0, HE_TOP_MENU_TEMPLATES.findIndex(x => x.id === activeId));
+        const tpl = HE_TOP_MENU_TEMPLATES[idx] || HE_TOP_MENU_TEMPLATES[0];
         const mIcon = getHeMenuIconForTplIdx(idx);
         stage.innerHTML = `
             <div style="display:inline-flex;align-items:center;gap:10px;padding:9px 16px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);${tpl.extra || ""}">
@@ -17319,7 +17544,7 @@ async function confirmHeUiStyleOk() {
     if (!heLiveConfig.uiStyles || typeof heLiveConfig.uiStyles !== "object") heLiveConfig.uiStyles = {};
     const prev = heLiveConfig.uiStyles[heActiveUiTarget]?.templateId || "default";
     heLiveConfig.uiStyles[heActiveUiTarget] = { enabled: true, templateId: p.id };
-    if (typeof logHeActivity === "function") logHeActivity("Style", "UI Shape/Icon", `${heActiveUiTarget}: ${p.nameEn}`, `${prev} -> ${p.id}`);
+  if (typeof logHeActivity === "function") logHeActivity("Style", "UI Shape/Icon", `${heActiveUiTarget}: ${p.nameEn}`, `${prev} -> ${p.id}`, { uiTarget: heActiveUiTarget, prevStyleId: prev, newStyleId: p.id });
     hePendingUiTplId = "";
     applyHeUiStylesToSite();
     renderHeUiStylesPanel();
@@ -17550,7 +17775,7 @@ function renderHeAllDynamicCss() {
         }
     }
     if (ui.topMenu && ui.topMenu.enabled && ui.topMenu.templateId) {
-        const t = HE_MENU_THANK_TEMPLATES.find(x => x.id === ui.topMenu.templateId);
+        const t = HE_TOP_MENU_TEMPLATES.find(x => x.id === ui.topMenu.templateId) || HE_MENU_THANK_TEMPLATES.find(x => x.id === ui.topMenu.templateId);
         if (t) {
             css += `
             body .dropdown-menu {
@@ -17583,7 +17808,7 @@ function applyHeTopMenuIconEnhancement() {
     const ui = (typeof heLiveConfig !== "undefined" && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
     const mCfg = ui.topMenu || {};
     if (mCfg.enabled && mCfg.templateId) {
-        const idx = Math.max(0, HE_MENU_THANK_TEMPLATES.findIndex(x => x.id === mCfg.templateId));
+        const idx = Math.max(0, HE_TOP_MENU_TEMPLATES.findIndex(x => x.id === mCfg.templateId));
         const mIcon = getHeMenuIconForTplIdx(idx);
         if (mIcon.id === "3bar") {
             btn.innerHTML = '<div class="bar"></div><div class="bar"></div><div class="bar"></div>';
@@ -17648,7 +17873,7 @@ function applyHeNewTabsLangUI() {
     setTxt("heBtnResetThisUi", "Reset This", "এটি রিসেট");
     setTxt("heUiTabSearch", "🔍 Search Bar (30)", "🔍 সার্চ বার (৩০)");
     setTxt("heUiTabBtt", "⬆️ Back-to-Top (50)", "⬆️ ব্যাক-টু-টপ (৫০)");
-    setTxt("heUiTabMenu", "☰ Top Menu Bar (24)", "☰ টপ মেনু বার (২৪)");
+   setTxt("heUiTabMenu", "☰ Top Menu Bar (50)", "☰ টপ মেনু বার (৫০)");
     setTxt("heUiTabThank", "💖 Thank You Bar (24)", "💖 থ্যাংক ইউ বার (২৪)");
     setTxt("heUiLivePreviewTitle", "👁️ Live Preview on Website", "👁️ এখন সাইটে যেমন দেখাচ্ছে (Live Preview)");
     setTxt("heUiTplCountLabel", "Templates (Select one, then press OK):", "টেমপ্লেট লিস্ট (সিলেক্ট করে OK চাপুন):");
