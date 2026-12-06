@@ -4018,6 +4018,41 @@ body.honey-mode .he-sec-backdrop {
 .he-pin-card {
     padding-top: 58px;
 }
+#heActivityDetailModal .he-pin-card,
+#heRecycleBinDetailModal .he-pin-card {
+    padding: 20px 18px 18px;
+    max-height: 86vh;
+    max-height: 86dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+#heActivityDetailModal .he-act-detail-table,
+#heRecycleBinDetailModal .he-act-detail-table {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+    margin: 10px 0;
+}
+.he-act-video-box {
+    width: 100%;
+    max-width: 260px;
+    aspect-ratio: 16 / 9;
+    margin: 6px auto 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.he-act-video-box iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
 .he-edit-card {
     max-width: 460px;
     max-height: 90vh;
@@ -14279,6 +14314,14 @@ function normalizeHeConfig(raw) {
         }
     };
 }
+function getHeFirebaseEndpoints(pathSuffix) {
+    const base = (HONEY_FIREBASE_DB_URL || "").replace(/\/$/, "");
+    if (!base) return [];
+    const list = [base + pathSuffix];
+    const alt = base.replace(/\.[a-z0-9-]+\.firebasedatabase\.app$/i, ".firebaseio.com");
+    if (alt !== base) list.push(alt + pathSuffix);
+    return list;
+}
 
 async function saveHeLiveConfig() {
     const t = getHeAdminLang();
@@ -14286,23 +14329,26 @@ async function saveHeLiveConfig() {
     try { localStorage.setItem(HONEY_ADMIN_STORAGE_KEY, JSON.stringify(heLiveConfig)); } catch (e) {}
     const pill = document.getElementById("heSyncStatusPill");
     if (HONEY_FIREBASE_DB_URL && HONEY_FIREBASE_DB_URL.startsWith("http")) {
-        try {
-            const url = HONEY_FIREBASE_DB_URL.replace(/\/$/, "") + "/honey_entertainment_config.json";
-            const res = await fetch(url, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(heLiveConfig)
-            });
-            if (res.ok) {
-                if (pill) pill.textContent = t.syncCloud;
-                return true;
-            }
-            if (pill) pill.textContent = `${t.syncFail} (${res.status})`;
-            return false;
-        } catch (e) {
-            if (pill) pill.textContent = t.syncFail;
-            return false;
+        const endpoints = getHeFirebaseEndpoints("/honey_entertainment_config.json");
+        let lastStatus = 0;
+        const payload = JSON.stringify(heLiveConfig);
+        for (let i = 0; i < endpoints.length; i++) {
+            try {
+                const res = await fetch(endpoints[i], {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: payload
+                });
+                if (res.ok) {
+                    if (pill) pill.textContent = t.syncCloud;
+                    return true;
+                }
+                lastStatus = res.status;
+                if (res.status !== 404) break;
+            } catch (e) {}
         }
+        if (pill) pill.textContent = lastStatus ? `${t.syncFail} (${lastStatus})` : t.syncFail;
+        return false;
     } else {
         if (pill) pill.textContent = t.syncLocal;
         return true;
@@ -14324,12 +14370,19 @@ async function loadHeLiveConfigOnBoot() {
                 window._heBootConfigPromise = null;
             }
             if (!remote) {
-                const url = HONEY_FIREBASE_DB_URL.replace(/\/$/, "") + "/honey_entertainment_config.json?t=" + Date.now();
-                const res = await fetch(url, { cache: "no-store" });
-                if (res.ok) {
-                    remote = await res.json();
-                } else {
-                    if (pill) pill.textContent = `${t.syncFail} (${res.status})`;
+                const endpoints = getHeFirebaseEndpoints("/honey_entertainment_config.json?t=" + Date.now());
+                let lastStatus = 0;
+                for (let i = 0; i < endpoints.length; i++) {
+                    const res = await fetch(endpoints[i], { cache: "no-store" });
+                    if (res.ok) {
+                        remote = await res.json();
+                        break;
+                    }
+                    lastStatus = res.status;
+                    if (res.status !== 404) break;
+                }
+                if (!remote && lastStatus && pill) {
+                    pill.textContent = `${t.syncFail} (${lastStatus})`;
                 }
             }
             if (remote && typeof remote === "object") {
@@ -15527,7 +15580,6 @@ function renderHeActStyleCompareHtml(entry, isBN) {
     if (!entry.uiTarget || (!entry.prevStyleId && !entry.newStyleId)) return "";
     return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;" onclick="event.stopPropagation()">${renderHeActStyleChipBox(entry.uiTarget, entry.prevStyleId || "default", isBN ? "আগে" : "Before")}<span style="font-weight:900;font-size:15px;">→</span>${renderHeActStyleChipBox(entry.uiTarget, entry.newStyleId || "default", isBN ? "এখন" : "Now")}</div>`;
 }
-
 function buildHeActVideoIframeSrc(entry) {
     if (!entry) return "";
     if (entry.videoType === "youtube" && entry.videoId) {
@@ -15536,7 +15588,7 @@ function buildHeActVideoIframeSrc(entry) {
     if (entry.videoEmbed) {
         if (typeof extractFbVideoHref === "function") {
             const href = extractFbVideoHref(entry.videoEmbed);
-            if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=560`;
+            if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=260`;
         }
         const m = String(entry.videoEmbed).match(/src=["']([^"']+)["']/i);
         if (m && m[1]) return m[1];
@@ -15549,8 +15601,8 @@ function renderHeActInlineVideoToggle(entry, isBN) {
     if (!src) return "";
     const playerId = "heActVid_" + escHeHtml(entry.id);
     return `<div style="margin-top:8px;" onclick="event.stopPropagation()">
-        <button type="button" class="he-btn-primary" style="padding:5px 12px;font-size:11px;" onclick="var b=document.getElementById('${playerId}');if(!b)return;if(b.dataset.loaded!=='1'){b.innerHTML='<iframe src=\\'${escHeHtml(src)}\\' style=\\'width:100%;height:210px;border:none;border-radius:10px;\\' allowfullscreen allow=\\'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share\\'></iframe>';b.dataset.loaded='1';b.style.display='block';}else{b.style.display=b.style.display==='none'?'block':'none';}">▶ ${isBN ? "লাইভ ভিডিও দেখুন" : "Play Live Video"}</button>
-        <div id="${playerId}" style="display:none;margin-top:8px;"></div>
+        <button type="button" class="he-btn-primary" style="padding:5px 12px;font-size:11px;" onclick="var b=document.getElementById('${playerId}');if(!b)return;if(b.dataset.loaded!=='1'){b.innerHTML='<div class=\\'he-act-video-box\\'><iframe src=\\'${escHeHtml(src)}\\' allowfullscreen allow=\\'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share\\'></iframe></div>';b.dataset.loaded='1';b.style.display='block';}else{b.style.display=b.style.display==='none'?'block':'none';}">▶ ${isBN ? "লাইভ ভিডিও দেখুন" : "Play Live Video"}</button>
+        <div id="${playerId}" style="display:none;margin-top:6px;"></div>
     </div>`;
 }
 function renderHeActEditDiffsHtml(entry, isBN) {
@@ -15717,17 +15769,16 @@ function openHeActivityDetailModal(actId) {
         rowsHtml += `<div class="he-act-detail-row"><strong>${isBN ? "লগইন এটেম্পট:" : "Login Attempt:"}</strong><span>${escHeHtml(entry.attemptCount)} (${entry.loginStatus === "first" ? (isBN ? "১ম বারেই সফল 🟢" : "1st Attempt Success 🟢") : (isBN ? "একাধিক এটেম্পটের পর সফল 🔴" : "Multiple Attempts 🔴")})</span></div>`;
     }
 
-    if (videoSrc) {
+   if (videoSrc) {
         rowsHtml += `
             <div class="he-act-detail-row">
                 <strong>${isBN ? "ভিডিও লাইভ প্লেব্যাক:" : "Live Video Playback:"}</strong>
-                <div style="margin-top:6px;">
-                    <iframe src="${escHeHtml(videoSrc)}" style="width:100%;height:240px;border:none;border-radius:12px;" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+                <div class="he-act-video-box">
+                    <iframe src="${escHeHtml(videoSrc)}" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
                 </div>
             </div>
         `;
     }
-
     if (imgs.length > 0) {
         rowsHtml += `
             <div class="he-act-detail-row">
@@ -15892,7 +15943,6 @@ function getHeBinItemThumb(entry) {
     if (entry.type === "fullEp" && typeof getWelcomeThumb === "function") return getWelcomeThumb(it) || it.thumb || "";
     return it.thumb || it.img || "";
 }
-
 function buildHeBinVideoIframeSrc(entry) {
     if (!entry || !entry.item) return "";
     const it = entry.item;
@@ -15900,7 +15950,7 @@ function buildHeBinVideoIframeSrc(entry) {
         if (it.fbEmbed) {
             if (typeof extractFbVideoHref === "function") {
                 const href = extractFbVideoHref(it.fbEmbed);
-                if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=560`;
+                if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=260`;
             }
             const m = String(it.fbEmbed).match(/src=["']([^"']+)["']/i);
             if (m && m[1]) return m[1];
@@ -15910,7 +15960,7 @@ function buildHeBinVideoIframeSrc(entry) {
         if (it.fbEmbed) {
             if (typeof extractFbVideoHref === "function") {
                 const href = extractFbVideoHref(it.fbEmbed);
-                if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=560`;
+                if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=260`;
             }
             const m = String(it.fbEmbed).match(/src=["']([^"']+)["']/i);
             if (m && m[1]) return m[1];
@@ -15921,7 +15971,7 @@ function buildHeBinVideoIframeSrc(entry) {
         if (emb) {
             if (typeof extractFbVideoHref === "function") {
                 const href = extractFbVideoHref(emb);
-                if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=560`;
+                if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=260`;
             }
             const m = String(emb).match(/src=["']([^"']+)["']/i);
             if (m && m[1]) return m[1];
@@ -15929,7 +15979,6 @@ function buildHeBinVideoIframeSrc(entry) {
     }
     return "";
 }
-
 function buildHeBinAudioIframeSrc(entry) {
     if (!entry || entry.type !== "gallery" || !entry.item || !entry.item.ytId) return "";
     const it = entry.item;
@@ -15968,7 +16017,7 @@ function toggleHeBinDetailVideo(btnEl, boxId, encodedSrc) {
     } else {
         const src = decodeURIComponent(encodedSrc || "");
         if (!src) return;
-        box.innerHTML = `<iframe src="${escHeHtml(src)}" style="width:100%;height:230px;border:none;border-radius:12px;" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>`;
+        box.innerHTML = `<div class="he-act-video-box"><iframe src="${escHeHtml(src)}" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe></div>`;
         box.style.display = "block";
         if (btnEl) btnEl.textContent = isBN ? "✖ ভিডিও বন্ধ করুন" : "✖ Hide Video";
     }
