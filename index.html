@@ -9938,14 +9938,23 @@ if (query && isSpecialSearch(query)) {
 // ===== END SPECIAL EASTER EGG CHECK =====
 // Show/hide clear button
 searchClearBtn.style.display = query ? 'flex' : 'none';
-// If query is empty, show all items and filter bar
+// If query is empty, restore currently selected filter and show filter bar
 if (!query) {
+const activeF = (typeof currentFilter !== 'undefined' && currentFilter) ? currentFilter : 'all';
 items.forEach(item => {
+const shouldShow = (activeF === 'all' || typeof checkFilter !== 'function') ? true : checkFilter(item, activeF);
 item.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+if (shouldShow) {
 item.style.display = '';
 item.style.opacity = '1';
 item.style.transform = 'scale(1)';
 item.style.pointerEvents = 'auto';
+} else {
+item.style.display = 'none';
+item.style.opacity = '0';
+item.style.transform = 'scale(0.9)';
+item.style.pointerEvents = 'none';
+}
 });
 searchResultInfo.style.display = 'none';
 searchNoResult.style.display = 'none';
@@ -9971,55 +9980,57 @@ filterBar.style.display = 'none';
 }
 }, 300);
 }
-// ===== FILTER KEYWORD DETECTION =====
-// সার্চ বক্সে ফিল্টার কিওয়ার্ড লিখলে সেই ফিল্টারের ছবি দেখাবে
+// ===== DYNAMIC FILTER NAME & KEYWORD DETECTION =====
 const lowerQuery = query.toLowerCase();
-const filterKeywords = {
-'honey sticker': 'honey-sticker',
-'honey স্টিকার': 'honey-sticker',
-'2026': '2026',
-'2025': '2025',
-'emoji': 'emoji',
-'ইমোজি': 'emoji',
-'fifa': 'fifa',
-'fifa 2026': 'fifa'
-};
-let filterType = null;
-for (const keyword in filterKeywords) {
-if (lowerQuery.includes(keyword)) {
-filterType = filterKeywords[keyword];
-break;
+const matchedFilterIds = [];
+if (typeof getHeFilterBarConfig === 'function') {
+getHeFilterBarConfig().forEach(f => {
+if (!f || !f.id || f.id === 'all') return;
+const candidates = [
+String(f.id || '').toLowerCase(),
+String(f.labelEn || '').toLowerCase(),
+String(f.labelBn || '').toLowerCase()
+];
+if (f.keywords) {
+String(f.keywords).split(',').forEach(k => {
+const t = k.trim().toLowerCase();
+if (t) candidates.push(t);
+});
 }
+if (candidates.some(c => c && (lowerQuery === c || lowerQuery.includes(c) || (lowerQuery.length >= 2 && c.includes(lowerQuery))))) {
+if (!matchedFilterIds.includes(f.id)) matchedFilterIds.push(f.id);
+}
+});
 }
 // ===== FILTER AND SORT =====
 let matchingItems = [];
-if (filterType) {
-// ফিল্টার কিওয়ার্ড ম্যাচ হলে সেই ফিল্টারের ছবি দেখাও
+const seenEls = new Set();
+if (matchedFilterIds.length > 0 && typeof checkFilter === 'function') {
 items.forEach(item => {
-if (checkFilter(item, filterType)) {
+if (matchedFilterIds.some(fid => checkFilter(item, fid))) {
 const caption = item.querySelector('.post-caption')?.textContent || '';
+seenEls.add(item);
 matchingItems.push({
 element: item,
 cap: caption
 });
 }
 });
-} else {
-// সাধারণ সার্চ
+}
 items.forEach(item => {
+if (seenEls.has(item)) return;
 const caption = item.querySelector('.post-caption')?.textContent || '';
 const hiddenKw = item.dataset.keywords || '';
 const searchable = hiddenKw ? `${caption} ${hiddenKw}` : caption;
 if (matchesSearch(searchable, query)) {
+seenEls.add(item);
 matchingItems.push({
 element: item,
 cap: caption
 });
 }
 });
-// Sort by relevance
 matchingItems = sortSearchResults(matchingItems, query);
-}
 // ===== SMOOTH TRANSITION (NO STAGGER) =====
 // প্রথমে সব item কে transition সেট করি
 items.forEach(item => {
@@ -13375,7 +13386,7 @@ function rerenderMainGalleryDom() {
         const meta = (typeof heLiveConfig !== "undefined" && heLiveConfig.photoMeta && safeKey && heLiveConfig.photoMeta[safeKey]) ? heLiveConfig.photoMeta[safeKey] : {};
         const hiddenKw = String(item.keywords || meta.keywords || "").replace(/"/g, "&quot;");
         const customFilts = Array.isArray(item.assignedFilters || meta.assignedFilters) ? (item.assignedFilters || meta.assignedFilters).join(",") : "";
-        gal.insertAdjacentHTML("beforeend", `
+       gal.insertAdjacentHTML("beforeend", `
             <div class="flex flex-col gap-2 scroll-reveal gallery-item-wrapper" data-year="${year}" data-emoji-only="${emojiOnly}" data-fifa="${fifa}" data-honey-sticker="${hasHoneySticker}" data-keywords="${hiddenKw}" data-custom-filters="${customFilts}">
                 <p class="post-caption" onclick="toggleCaption(this, event)">${item.cap}</p>
                 ${datetimeHtml}
@@ -13387,6 +13398,15 @@ function rerenderMainGalleryDom() {
             </div>
         `);
     });
+    if (typeof currentFilter !== "undefined" && currentFilter !== "all" && typeof checkFilter === "function") {
+        gal.querySelectorAll(".gallery-item-wrapper").forEach(el => {
+            if (!checkFilter(el, currentFilter)) {
+                el.style.display = "none";
+                el.style.opacity = "0";
+                el.style.pointerEvents = "none";
+            }
+        });
+    }
 }
 const getHeShortKey = s => `${s.fbEmbed || s.ytId || ""}||${s.title || ""}`;
 const getHeBhKey = b => `${b.thumb || ""}||${b.caption || ""}`;
@@ -13569,18 +13589,40 @@ function submitHeEditModal() {
                 heLiveConfig.editedShorts[key] = patch;
             }
             const ch = [];
-            if ((item.title || "") !== (patch.title || "")) ch.push(`Title: "${item.title || ""}" → "${patch.title || ""}"`);
-            if ((item.thumb || "") !== (patch.thumb || "")) ch.push("Thumbnail updated");
-            if ((item.fbEmbed || "") !== (patch.fbEmbed || "")) ch.push("Video embed updated");
-            if (!!item.isNew !== !!patch.isNew) ch.push(`NEW badge: ${patch.isNew ? "ON" : "OFF"}`);
+            const editDiffs = [];
+            if ((item.title || "") !== (patch.title || "")) {
+                ch.push(`Title: "${item.title || ""}" → "${patch.title || ""}"`);
+                editDiffs.push({ label: isBN ? "টাইটেল" : "Title", before: item.title || "—", after: patch.title || "—" });
+            }
+            if ((item.thumb || "") !== (patch.thumb || "")) {
+                ch.push("Thumbnail updated");
+                editDiffs.push({ label: isBN ? "থাম্বনেইল" : "Thumbnail", before: isBN ? "আগের ছবি" : "Previous image", after: isBN ? "নতুন ছবি" : "New image" });
+            }
+            if ((item.fbEmbed || "") !== (patch.fbEmbed || "")) {
+                ch.push("Video embed updated");
+                editDiffs.push({ label: isBN ? "ভিডিও এম্বেড" : "Video Embed", before: item.fbEmbed ? (isBN ? "আগের এম্বেড" : "Previous embed") : "—", after: patch.fbEmbed ? (isBN ? "নতুন এম্বেড" : "Updated embed") : "—" });
+            }
+            if (!!item.isNew !== !!patch.isNew) {
+                ch.push(`NEW badge: ${patch.isNew ? "ON" : "OFF"}`);
+                editDiffs.push({ label: "NEW Badge", before: item.isNew ? "ON" : "OFF", after: patch.isNew ? "ON" : "OFF" });
+            }
             logCat = "Reels Video";
             logTitle = patch.title || "Reels Video";
             logDetails = ch.length ? ch.join(" | ") : "Updated Reels video details";
             logPreviewImg = patch.thumb || "";
-            logExtra = { previewImg: logPreviewImg, videoEmbed: patch.fbEmbed || "", videoType: patch.fbEmbed ? "facebook" : (item.ytId ? "youtube" : ""), videoId: item.ytId || "" };
+            logExtra = {
+                previewImg: logPreviewImg,
+                beforeImg: (item.thumb || "") !== (patch.thumb || "") ? (item.thumb || "") : "",
+                afterImg: (item.thumb || "") !== (patch.thumb || "") ? (patch.thumb || "") : "",
+                editDiffs: editDiffs,
+                videoEmbed: patch.fbEmbed || "",
+                videoType: patch.fbEmbed ? "facebook" : (item.ytId ? "youtube" : ""),
+                videoId: item.ytId || ""
+            };
         } else if (type === "fullEp") {
             const item = welcomeVideoData[idx];
             if (!item) return;
+            const prevThumb = (typeof getWelcomeThumb === "function") ? getWelcomeThumb(item) : (item.thumb || "");
             const patch = {
                 thumb: thumbVal || item.thumb || "",
                 title: titleVal,
@@ -13596,16 +13638,38 @@ function submitHeEditModal() {
                 if (!heLiveConfig.fullEpNewOverrides) heLiveConfig.fullEpNewOverrides = {};
                 heLiveConfig.fullEpNewOverrides[item.id] = isNewVal;
             }
+            const nextThumb = patch.thumb || prevThumb;
             const ch = [];
-            if ((item.title || "") !== (patch.title || "")) ch.push(`Title: "${item.title || ""}" → "${patch.title || ""}"`);
-            if ((item.thumb || "") !== (patch.thumb || "")) ch.push("Thumbnail updated");
-            if ((item.fbEmbed || "") !== (patch.fbEmbed || "")) ch.push("Video embed updated");
-            if (!!item.isNew !== !!patch.isNew) ch.push(`NEW badge: ${patch.isNew ? "ON" : "OFF"}`);
+            const editDiffs = [];
+            if ((item.title || "") !== (patch.title || "")) {
+                ch.push(`Title: "${item.title || ""}" → "${patch.title || ""}"`);
+                editDiffs.push({ label: isBN ? "টাইটেল" : "Title", before: item.title || "—", after: patch.title || "—" });
+            }
+            if ((item.thumb || "") !== (patch.thumb || "")) {
+                ch.push("Thumbnail updated");
+                editDiffs.push({ label: isBN ? "থাম্বনেইল" : "Thumbnail", before: isBN ? "আগের ছবি" : "Previous image", after: isBN ? "নতুন ছবি" : "New image" });
+            }
+            if ((item.fbEmbed || "") !== (patch.fbEmbed || "")) {
+                ch.push("Video embed updated");
+                editDiffs.push({ label: isBN ? "ভিডিও এম্বেড" : "Video Embed", before: item.fbEmbed ? (isBN ? "আগের এম্বেড" : "Previous embed") : "—", after: patch.fbEmbed ? (isBN ? "নতুন এম্বেড" : "Updated embed") : "—" });
+            }
+            if (!!item.isNew !== !!patch.isNew) {
+                ch.push(`NEW badge: ${patch.isNew ? "ON" : "OFF"}`);
+                editDiffs.push({ label: "NEW Badge", before: item.isNew ? "ON" : "OFF", after: patch.isNew ? "ON" : "OFF" });
+            }
             logCat = "Full Episodes";
             logTitle = patch.title || item.id || "Full Episode";
             logDetails = ch.length ? ch.join(" | ") : "Updated Full Episode details";
-            logPreviewImg = patch.thumb || "";
-            logExtra = { previewImg: logPreviewImg, videoEmbed: patch.fbEmbed || "", videoType: patch.fbEmbed ? "facebook" : (item.type === "youtube" ? "youtube" : ""), videoId: (item.type !== "facebook" ? item.id : "") };
+            logPreviewImg = nextThumb || "";
+            logExtra = {
+                previewImg: logPreviewImg,
+                beforeImg: (prevThumb && nextThumb && prevThumb !== nextThumb) ? prevThumb : "",
+                afterImg: (prevThumb && nextThumb && prevThumb !== nextThumb) ? nextThumb : "",
+                editDiffs: editDiffs,
+                videoEmbed: patch.fbEmbed || "",
+                videoType: patch.fbEmbed ? "facebook" : (item.type === "youtube" ? "youtube" : ""),
+                videoId: (item.type !== "facebook" ? item.id : "")
+            };
         } else if (type === "baahubali") {
             const item = baahubaliFbShortsList[idx];
             if (!item) return;
@@ -13623,14 +13687,31 @@ function submitHeEditModal() {
                 heLiveConfig.editedBaahubaliShorts[key] = patch;
             }
             const ch = [];
-            if ((item.caption || "") !== (patch.caption || "")) ch.push(`Caption: "${item.caption || ""}" → "${patch.caption || ""}"`);
-            if ((item.thumb || "") !== (patch.thumb || "")) ch.push("Thumbnail updated");
-            if ((item.embedCode || "") !== (patch.embedCode || "")) ch.push("Video embed updated");
+            const editDiffs = [];
+            if ((item.caption || "") !== (patch.caption || "")) {
+                ch.push(`Caption: "${item.caption || ""}" → "${patch.caption || ""}"`);
+                editDiffs.push({ label: isBN ? "ক্যাপশন" : "Caption", before: item.caption || "—", after: patch.caption || "—" });
+            }
+            if ((item.thumb || "") !== (patch.thumb || "")) {
+                ch.push("Thumbnail updated");
+                editDiffs.push({ label: isBN ? "থাম্বনেইল" : "Thumbnail", before: isBN ? "আগের ছবি" : "Previous image", after: isBN ? "নতুন ছবি" : "New image" });
+            }
+            if ((item.embedCode || "") !== (patch.embedCode || "")) {
+                ch.push("Video embed updated");
+                editDiffs.push({ label: isBN ? "ভিডিও এম্বেড" : "Video Embed", before: item.embedCode ? (isBN ? "আগের এম্বেড" : "Previous embed") : "—", after: patch.embedCode ? (isBN ? "নতুন এম্বেড" : "Updated embed") : "—" });
+            }
             logCat = "Baahubali 2D";
             logTitle = patch.caption || "Baahubali 2D";
             logDetails = ch.length ? ch.join(" | ") : "Updated Baahubali 2D video";
             logPreviewImg = patch.thumb || "";
-            logExtra = { previewImg: logPreviewImg, videoEmbed: patch.embedCode || "", videoType: "facebook" };
+            logExtra = {
+                previewImg: logPreviewImg,
+                beforeImg: (item.thumb || "") !== (patch.thumb || "") ? (item.thumb || "") : "",
+                afterImg: (item.thumb || "") !== (patch.thumb || "") ? (patch.thumb || "") : "",
+                editDiffs: editDiffs,
+                videoEmbed: patch.embedCode || "",
+                videoType: "facebook"
+            };
         } else if (type === "gallery") {
             const item = window.galleryItems[idx];
             if (!item) return;
@@ -13654,17 +13735,34 @@ function submitHeEditModal() {
                 if (rawKey !== key && heLiveConfig.editedPhotos[rawKey]) delete heLiveConfig.editedPhotos[rawKey];
             }
             const ch = [];
-            if ((item.cap || "") !== (patch.cap || "")) ch.push(`Caption: "${item.cap || ""}" → "${patch.cap || ""}"`);
-            if ((item.img || "") !== (patch.img || "")) ch.push("Photo URL updated");
+            const editDiffs = [];
+            if ((item.cap || "") !== (patch.cap || "")) {
+                ch.push(`Caption: "${item.cap || ""}" → "${patch.cap || ""}"`);
+                editDiffs.push({ label: isBN ? "ক্যাপশন" : "Caption", before: item.cap || "—", after: patch.cap || "—" });
+            }
+            if ((item.img || "") !== (patch.img || "")) {
+                ch.push("Photo URL updated");
+                editDiffs.push({ label: isBN ? "ছবি" : "Photo", before: isBN ? "আগের ছবি" : "Previous photo", after: isBN ? "নতুন ছবি" : "New photo" });
+            }
             if ((item.ytId || "") !== (patch.ytId || "") || Number(item.start || 0) !== Number(startVal) || Number(item.end || 0) !== Number(endVal)) {
                 ch.push(`Song: ${parsedYt || "none"} (${startVal}s–${endVal}s)`);
+                editDiffs.push({ label: isBN ? "গান (Song)" : "Song", before: `${item.ytId || "none"} (${item.start || 0}s–${item.end || 0}s)`, after: `${parsedYt || "none"} (${startVal}s–${endVal}s)` });
             }
-            if ((item.keywords || "") !== (kwVal || "")) ch.push("Keywords updated");
+            if ((item.keywords || "") !== (kwVal || "")) {
+                ch.push("Keywords updated");
+                editDiffs.push({ label: isBN ? "কিওয়ার্ড" : "Keywords", before: item.keywords || "—", after: kwVal || "—" });
+            }
             logCat = "Gallery";
             logTitle = patch.cap || "Gallery Photo";
             logDetails = ch.length ? ch.join(" | ") : "Updated Gallery photo details";
             logPreviewImg = patch.img || "";
-            logExtra = { previewImg: logPreviewImg, keywords: kwVal };
+            logExtra = {
+                previewImg: logPreviewImg,
+                beforeImg: (item.img || "") !== (patch.img || "") ? (item.img || "") : "",
+                afterImg: (item.img || "") !== (patch.img || "") ? (patch.img || "") : "",
+                editDiffs: editDiffs,
+                keywords: kwVal
+            };
         }
         if (typeof logHeActivity === "function") {
             logHeActivity("Edit", logCat, logTitle, logDetails, logExtra);
@@ -13726,10 +13824,14 @@ function heDeleteSelectedItems(type) {
         const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
         const fullEpAddedToRemove = new Set();
         const fullEpIdsToRemove = new Set();
+        const deletedThumbs = [];
+        const deletedTitles = [];
         indices.forEach(idx => {
             if (type === "shorts") {
                 const item = originalFeedData[idx];
                 if (!item) return;
+                if (item.thumb) deletedThumbs.push(item.thumb);
+                deletedTitles.push(item.title || item.ytId || "Reels Video");
                 moveItemToHeRecycleBin("shorts", item);
                 if (typeof item._addedIdx === "number") heLiveConfig.addedShorts.splice(item._addedIdx, 1);
                 else {
@@ -13740,6 +13842,9 @@ function heDeleteSelectedItems(type) {
             } else if (type === "fullEp") {
                 const item = welcomeVideoData[idx];
                 if (!item) return;
+                const t = (typeof getWelcomeThumb === "function") ? getWelcomeThumb(item) : (item.thumb || "");
+                if (t) deletedThumbs.push(t);
+                deletedTitles.push(item.title || item.id || "Full Episode");
                 moveItemToHeRecycleBin("fullEp", item);
                 if (typeof item._addedIdx === "number") fullEpAddedToRemove.add(item._addedIdx);
                 if (item.id) fullEpIdsToRemove.add(item.id);
@@ -13750,6 +13855,8 @@ function heDeleteSelectedItems(type) {
             } else if (type === "baahubali") {
                 const item = baahubaliFbShortsList[idx];
                 if (!item) return;
+                if (item.thumb) deletedThumbs.push(item.thumb);
+                deletedTitles.push(item.caption || "Baahubali 2D");
                 moveItemToHeRecycleBin("baahubali", item);
                 if (typeof item._addedIdx === "number") heLiveConfig.addedBaahubaliShorts.splice(item._addedIdx, 1);
                 else {
@@ -13760,6 +13867,8 @@ function heDeleteSelectedItems(type) {
             } else if (type === "gallery") {
                 const item = window.galleryItems[idx];
                 if (!item) return;
+                if (item.img) deletedThumbs.push(item.img);
+                deletedTitles.push(item.cap || "Gallery Photo");
                 moveItemToHeRecycleBin("gallery", item);
                 if (typeof item._addedIdx === "number") heLiveConfig.addedPhotos.splice(item._addedIdx, 1);
                 else {
@@ -13768,11 +13877,18 @@ function heDeleteSelectedItems(type) {
                     if (!heLiveConfig.deletedPhotos.includes(key)) heLiveConfig.deletedPhotos.push(key);
                 }
             }
-});
+        });
         if (type === "fullEp") {
             heLiveConfig.addedFullEpisodes = (heLiveConfig.addedFullEpisodes || []).filter((v, aIdx) => !fullEpAddedToRemove.has(aIdx) && (!v.id || !fullEpIdsToRemove.has(v.id)));
         }
-        logHeActivity("Bulk Delete", type, `${indices.length} items`, "Moved to Recycle Bin");
+        const catMap = { shorts: "Reels Video", fullEp: "Full Episodes", baahubali: "Baahubali 2D", gallery: "Gallery" };
+        logHeActivity(
+            "Bulk Delete",
+            catMap[type] || type,
+            `${indices.length} items (${deletedTitles.slice(0, 3).join(", ")}${deletedTitles.length > 3 ? "..." : ""})`,
+            "Moved to Recycle Bin",
+            { previewImg: deletedThumbs[0] || "", previewImgs: deletedThumbs.slice(0, 6) }
+        );
         heSelectedIndices[type].clear();
         heSelectModeState[type] = false;
         applyHeLiveConfigToSite(heLiveConfig);
@@ -13854,7 +13970,12 @@ function admDeleteShortVideo(idx) {
             if (!heLiveConfig.deletedShorts) heLiveConfig.deletedShorts = [];
             if (!heLiveConfig.deletedShorts.includes(key)) heLiveConfig.deletedShorts.push(key);
         }
-        logHeActivity("Delete", "Reels Video", item.title || item.ytId || "Reels Video", "Moved to Recycle Bin");
+        logHeActivity("Delete", "Reels Video", item.title || item.ytId || "Reels Video", "Moved to Recycle Bin", {
+            previewImg: item.thumb || "",
+            videoEmbed: item.fbEmbed || "",
+            videoType: item.fbEmbed ? "facebook" : (item.ytId ? "youtube" : ""),
+            videoId: item.ytId || ""
+        });
         applyHeLiveConfigToSite(heLiveConfig);
         populateAdminControls();
         refreshOpenHePreviews();
@@ -13878,7 +13999,13 @@ function admDeleteFullEpisode(idx) {
         if (item.id && HE_BASE_FULL_EPS.some(v => v.id === item.id) && !heLiveConfig.deletedFullEpisodes.includes(item.id)) {
             heLiveConfig.deletedFullEpisodes.push(item.id);
         }
-        logHeActivity("Delete", "Full Episodes", item.title || item.id || "Full Episode", "Moved to Recycle Bin");
+        const epThumb = (typeof getWelcomeThumb === "function") ? getWelcomeThumb(item) : (item.thumb || "");
+        logHeActivity("Delete", "Full Episodes", item.title || item.id || "Full Episode", "Moved to Recycle Bin", {
+            previewImg: epThumb,
+            videoEmbed: item.fbEmbed || "",
+            videoType: item.fbEmbed ? "facebook" : (item.type || ""),
+            videoId: (item.type !== "facebook" ? (item.id || "") : "")
+        });
         applyHeLiveConfigToSite(heLiveConfig);
         populateAdminControls();
         refreshOpenHePreviews();
@@ -13900,7 +14027,11 @@ function admDeleteBaahubaliShort(idx) {
             if (!heLiveConfig.deletedBaahubaliShorts) heLiveConfig.deletedBaahubaliShorts = [];
             if (!heLiveConfig.deletedBaahubaliShorts.includes(key)) heLiveConfig.deletedBaahubaliShorts.push(key);
         }
-        logHeActivity("Delete", "Baahubali 2D", item.caption || "Baahubali 2D", "Moved to Recycle Bin");
+        logHeActivity("Delete", "Baahubali 2D", item.caption || "Baahubali 2D", "Moved to Recycle Bin", {
+            previewImg: item.thumb || "",
+            videoEmbed: item.embedCode || "",
+            videoType: item.embedCode ? "facebook" : ""
+        });
         applyHeLiveConfigToSite(heLiveConfig);
         refreshOpenHePreviews();
         const ok = await saveHeLiveConfig();
@@ -13934,7 +14065,10 @@ function admDeleteGalleryPhoto(idx) {
             if (!heLiveConfig.deletedPhotos) heLiveConfig.deletedPhotos = [];
             if (!heLiveConfig.deletedPhotos.includes(key)) heLiveConfig.deletedPhotos.push(key);
         }
-        logHeActivity("Delete", "Gallery", item.cap || "Gallery Photo", "Moved to Recycle Bin");
+        logHeActivity("Delete", "Gallery", item.cap || "Gallery Photo", "Moved to Recycle Bin", {
+            previewImg: item.img || "",
+            keywords: item.keywords || ""
+        });
         applyHeLiveConfigToSite(heLiveConfig);
         refreshOpenHePreviews();
         const ok = await saveHeLiveConfig();
@@ -15318,7 +15452,14 @@ function logHeActivity(action, category, itemTitle, details, extra) {
         videoId: ex.videoId ? String(ex.videoId) : "",
         uiTarget: ex.uiTarget ? String(ex.uiTarget) : "",
         prevStyleId: ex.prevStyleId ? String(ex.prevStyleId) : "",
-        newStyleId: ex.newStyleId ? String(ex.newStyleId) : ""
+        newStyleId: ex.newStyleId ? String(ex.newStyleId) : "",
+        beforeImg: ex.beforeImg ? String(ex.beforeImg) : "",
+        afterImg: ex.afterImg ? String(ex.afterImg) : "",
+        editDiffs: Array.isArray(ex.editDiffs) ? ex.editDiffs.map(d => ({
+            label: String(d.label || ""),
+            before: String(d.before || ""),
+            after: String(d.after || "")
+        })) : []
     });
     if (heLiveConfig.activityLog.length > 500) {
         heLiveConfig.activityLog.length = 500;
@@ -15384,6 +15525,35 @@ function renderHeActInlineVideoToggle(entry, isBN) {
         <div id="${playerId}" style="display:none;margin-top:8px;"></div>
     </div>`;
 }
+function renderHeActEditDiffsHtml(entry, isBN) {
+    const diffs = Array.isArray(entry.editDiffs) ? entry.editDiffs : [];
+    const hasBeforeAfterImg = entry.beforeImg && entry.afterImg && entry.beforeImg !== entry.afterImg;
+    if (!diffs.length && !hasBeforeAfterImg) return "";
+    let html = `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);display:flex;flex-direction:column;gap:6px;" onclick="event.stopPropagation()">`;
+    if (hasBeforeAfterImg) {
+        html += `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="text-align:center;"><img src="${escHeHtml(entry.beforeImg)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.25);" alt="Before"><div style="font-size:9px;opacity:0.75;margin-top:2px;">${isBN ? "আগে" : "Before"}</div></div>
+            <span style="font-weight:900;font-size:15px;">→</span>
+            <div style="text-align:center;"><img src="${escHeHtml(entry.afterImg)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1.5px solid #22c55e;" alt="After"><div style="font-size:9px;color:#22c55e;font-weight:700;margin-top:2px;">${isBN ? "এখন" : "Now"}</div></div>
+        </div>`;
+    }
+    diffs.forEach(d => {
+        html += `<div style="font-size:11.5px;line-height:1.4;"><strong>${escHeHtml(d.label)}:</strong> <span style="opacity:0.7;text-decoration:line-through;">${escHeHtml(d.before || "—")}</span> <span style="font-weight:800;">→</span> <span style="color:#22c55e;font-weight:700;">${escHeHtml(d.after || "—")}</span></div>`;
+    });
+    html += `</div>`;
+    return html;
+}
+
+function renderHeActCardThumbHtml(entry) {
+    if (entry.beforeImg && entry.afterImg && entry.beforeImg !== entry.afterImg) return "";
+    const imgs = [];
+    if (entry.previewImg) imgs.push(entry.previewImg);
+    if (Array.isArray(entry.previewImgs)) {
+        entry.previewImgs.forEach(u => { if (u && !imgs.includes(u)) imgs.push(u); });
+    }
+    if (!imgs.length) return "";
+    return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">${imgs.slice(0, 4).map(u => `<img src="${escHeHtml(u)}" alt="Preview" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.22);">`).join("")}</div>`;
+}
 
 function renderHeActivityLog() {
     const listEl = document.getElementById("heActivityLogList");
@@ -15436,8 +15606,10 @@ function renderHeActivityLog() {
                     </div>
                     <div class="he-act-item-title" style="margin-top:5px;">${escHeHtml(entry.itemTitle || entry.details || "-")}</div>
                     ${entry.details && entry.itemTitle ? `<div class="he-act-item-meta">${escHeHtml(entry.details)}</div>` : ""}
-                    ${renderHeActKeywordChipsHtml(entry.keywords)}
+          ${renderHeActKeywordChipsHtml(entry.keywords)}
                     ${renderHeActStyleCompareHtml(entry, isBN)}
+                    ${renderHeActEditDiffsHtml(entry, isBN)}
+                    ${renderHeActCardThumbHtml(entry)}
                     ${renderHeActInlineVideoToggle(entry, isBN)}
                     <div class="he-act-device-row">
                         <span class="he-act-device-chip">${dev.osIcon} ${escHeHtml(dev.os)}</span>
@@ -15477,7 +15649,8 @@ function openHeActivityDetailModal(actId) {
         <div class="he-act-detail-row"><strong>${isBN ? "আইটেম:" : "Item:"}</strong><span>${escHeHtml(entry.itemTitle || "-")}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "বিস্তারিত:" : "Details:"}</strong><span>${escHeHtml(entry.details || "-")}</span></div>
         ${entry.keywords ? `<div class="he-act-detail-row"><strong>${isBN ? "কিওয়ার্ড:" : "Keywords:"}</strong>${renderHeActKeywordChipsHtml(entry.keywords)}</div>` : ""}
-        ${(entry.uiTarget && (entry.prevStyleId || entry.newStyleId)) ? `<div class="he-act-detail-row"><strong>${isBN ? "স্টাইল পরিবর্তন (আগে → এখন):" : "Style Change (Before → Now):"}</strong>${renderHeActStyleCompareHtml(entry, isBN)}</div>` : ""}
+     ${(entry.uiTarget && (entry.prevStyleId || entry.newStyleId)) ? `<div class="he-act-detail-row"><strong>${isBN ? "স্টাইল পরিবর্তন (আগে → এখন):" : "Style Change (Before → Now):"}</strong>${renderHeActStyleCompareHtml(entry, isBN)}</div>` : ""}
+        ${((Array.isArray(entry.editDiffs) && entry.editDiffs.length) || (entry.beforeImg && entry.afterImg && entry.beforeImg !== entry.afterImg)) ? `<div class="he-act-detail-row"><strong>${isBN ? "পরিবর্তনের বিবরণ (আগে → এখন):" : "Edit Changes (Before → Now):"}</strong>${renderHeActEditDiffsHtml(entry, isBN)}</div>` : ""}
         <div class="he-act-detail-row"><strong>${isBN ? "ডিভাইস ও ব্রাউজার:" : "Device & Browser:"}</strong>
             <div class="he-act-device-row" style="margin-top:4px;">
                 <span class="he-act-device-chip">${dev.osIcon} ${escHeHtml(dev.os)}</span>
