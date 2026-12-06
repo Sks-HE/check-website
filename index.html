@@ -11682,7 +11682,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevBhFull" onclick="toggleHeDraftPreview('bhFull')" title="Preview before saving">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
                         </div>
                         <div class="he-draft-preview-box" id="heDraftPreviewBhFull"></div>
-                        <button type="button" class="he-btn-danger" id="admBtnDelBhFull" onclick="admDeleteBaahubaliFullEp()" title="Delete Baahubali full episode">🗑️ Delete Baahubali Full Episode</button>
+                       <button type="button" class="he-btn-danger" id="admBtnDelBhFull" onclick="admDeleteBaahubaliFullEp()" title="Move to Recycle Bin">♻️ Move Baahubali Full Episode to Recycle Bin</button>
                     </div>
                     <div class="he-preview-drawer" id="hePreviewBaahubali"></div>
                 </div>
@@ -12100,9 +12100,21 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
         </div>
         <div class="he-pin-error" id="heBinDelMsg"></div>
-        <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
+       <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
             <button type="button" class="he-btn-secondary" id="heBinDelCancelBtn" onclick="closeHeBinDeleteModal()">Cancel</button>
             <button type="button" class="he-btn-danger" id="heBinDelConfirmBtn" onclick="confirmHeBinDelete()">Delete Forever</button>
+        </div>
+    </div>
+</div>
+<!-- ===== RECYCLE BIN DETAIL MODAL ===== -->
+<div class="he-sec-backdrop" id="heRecycleBinDetailModal" style="z-index:99997;" onclick="closeHeRecycleBinDetailModal()">
+    <div class="he-pin-card" style="max-width:460px;" onclick="event.stopPropagation()">
+        <h3 class="he-pin-title" id="heBinDetailTitle">Recycle Bin Item Details</h3>
+        <div class="he-act-detail-table" id="heBinDetailBody"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="he-btn-primary" id="heBinDetailRestoreBtn" title="Restore this item to the site">♻️ Restore</button>
+            <button type="button" class="he-btn-danger" id="heBinDetailPurgeBtn" title="Delete this item permanently">🗑️ Delete Forever</button>
+            <button type="button" class="he-btn-secondary" id="heBinDetailCloseBtn" onclick="closeHeRecycleBinDetailModal()" title="Close details">Close</button>
         </div>
     </div>
 </div>
@@ -13058,8 +13070,10 @@ function applyHeAdminLanguageUI() {
     setTxt("admLblBhTitle", t.lBhTitle);
     setTxt("admLblBhEmbed", t.lBhEmbed);
     setTxt("admBtnAddBhShort", t.bAddBhShort);
-    setTxt("admLblBhFull", t.lBhFull);
+   setTxt("admLblBhFull", t.lBhFull);
     setTxt("admBtnSaveBhFull", t.bSaveBhFull);
+    setTxt("admBtnDelBhFull", (typeof currentLang !== "undefined" && currentLang === "BN") ? "♻️ ট্র্যাশ ফাইল (রিসাইকেল বিনে সরান)" : "♻️ Move Baahubali Full Episode to Recycle Bin");
+    setTip("admBtnDelBhFull", (typeof currentLang !== "undefined" && currentLang === "BN") ? "ট্র্যাশ ফাইল (রিসাইকেল বিনে সরান)" : "Move to Recycle Bin");
 
     setTxt("admTitlePhoto", t.tPhoto);
     setTxt("admLblPhotoImg", t.lPhotoImg);
@@ -13816,7 +13830,6 @@ function toggleHeSelectAll(type) {
     }
     renderHePreviewGrid(type);
 }
-
 function heDeleteSelectedItems(type) {
     const indices = Array.from(heSelectedIndices[type] || []).sort((a, b) => b - a);
     if (!indices.length) return;
@@ -13883,7 +13896,7 @@ function heDeleteSelectedItems(type) {
         }
         const catMap = { shorts: "Reels Video", fullEp: "Full Episodes", baahubali: "Baahubali 2D", gallery: "Gallery" };
         logHeActivity(
-            "Bulk Delete",
+            "Bulk → Recycle Bin",
             catMap[type] || type,
             `${indices.length} items (${deletedTitles.slice(0, 3).join(", ")}${deletedTitles.length > 3 ? "..." : ""})`,
             "Moved to Recycle Bin",
@@ -13895,7 +13908,7 @@ function heDeleteSelectedItems(type) {
         populateAdminControls();
         refreshOpenHePreviews();
         const ok = await saveHeLiveConfig();
-        showHeAdminFeedback(ok ? (isBN ? `✅ ${indices.length}টি আইটেম ডিলিট হয়েছে!` : `✅ ${indices.length} items deleted!`) : getHeAdminLang().syncFail, ok);
+        showHeAdminFeedback(ok ? (isBN ? `✅ ${indices.length}টি আইটেম রিসাইকেল বিনে পাঠানো হয়েছে!` : `✅ ${indices.length} items moved to Recycle Bin!`) : getHeAdminLang().syncFail, ok);
     });
 }
 
@@ -13923,11 +13936,11 @@ function renderHePreviewGrid(type) {
     const isSelMode = !!heSelectModeState[type];
     const selSet = heSelectedIndices[type] || new Set();
     const countTxt = isBN ? `মোট ${items.length}টি আইটেম` : `Total ${items.length} items`;
-const selectBtnTxt = isSelMode ? (isBN ? "বাতিল" : "Cancel") : (isBN ? "সিলেক্ট" : "Select");
+    const selectBtnTxt = isSelMode ? (isBN ? "বাতিল" : "Cancel") : (isBN ? "সিলেক্ট" : "Select");
     const allSelected = items.length > 0 && selSet.size === items.length;
     const selectAllTxt = allSelected ? (isBN ? "সব বাদ দিন" : "Deselect All") : (isBN ? "সব সিলেক্ট" : "Select All");
     const editTitle = isBN ? "এডিট করুন" : "Edit";
-    const delTitle = isBN ? "ট্র্যাশ ফাইলে (রিসাইকেল বিন) সরান" : "Move to Recycle Bin";
+    const delTitle = isBN ? "ট্র্যাশ ফাইল (রিসাইকেল বিনে সরান)" : "Move to Recycle Bin";
 
     const cardsHtml = items.map((it, idx) => {
         const isSelected = isSelMode && selSet.has(idx);
@@ -13935,7 +13948,7 @@ const selectBtnTxt = isSelMode ? (isBN ? "বাতিল" : "Cancel") : (isBN ?
         <div class="he-preview-item ${isSelMode ? 'selectable' : ''} ${isSelected ? 'selected' : ''}" onclick="${isSelMode ? `toggleHeItemSelect('${type}', ${idx})` : ''}">
             ${isSelMode ? `<div class="he-select-check">${isSelected ? '✓' : ''}</div>` : `
             <button type="button" class="he-preview-edit-btn" onclick="${it.editFn}; event.stopPropagation();" title="${editTitle}">✏️</button>
-            <button type="button" class="he-preview-del-btn" onclick="${it.delFn}; event.stopPropagation();" title="${delTitle}">🗑️</button>
+            <button type="button" class="he-preview-del-btn" onclick="${it.delFn}; event.stopPropagation();" title="${delTitle}">♻️</button>
             `}
             <img src="${it.thumb}" alt="Preview" loading="lazy">
             <div class="he-preview-cap" title="${(it.label || "").replace(/"/g, '&quot;')}">${it.label || ""}</div>
@@ -13943,13 +13956,13 @@ const selectBtnTxt = isSelMode ? (isBN ? "বাতিল" : "Cancel") : (isBN ?
     }).join("");
 
     const bulkBtnHtml = (isSelMode && selSet.size > 0)
-        ? `<div class="he-bulk-del-bar"><button type="button" class="he-bulk-del-btn" onclick="heDeleteSelectedItems('${type}')">${isBN ? `সিলেক্ট করা ${selSet.size}টি ট্র্যাশ ফাইলে সরান` : `Move Selected (${selSet.size}) to Recycle Bin`}</button></div>`
+        ? `<div class="he-bulk-del-bar"><button type="button" class="he-bulk-del-btn" onclick="heDeleteSelectedItems('${type}')" title="${delTitle}">${isBN ? `♻️ সিলেক্ট করা ${selSet.size}টি রিসাইকেল বিনে সরান` : `♻️ Move Selected (${selSet.size}) to Recycle Bin`}</button></div>`
         : "";
-const prevGrid = box.querySelector(".he-preview-grid");
-  const prevScroll = prevGrid ? prevGrid.scrollTop : 0;
-  box.innerHTML = `<div class="he-preview-topbar"><div class="he-preview-count">${countTxt}</div>${items.length ? `<div class="he-preview-actions-right"><button type="button" class="he-select-toggle-btn ${allSelected ? 'active' : ''}" onclick="toggleHeSelectAll('${type}')" title="${selectAllTxt}">${selectAllTxt}</button><button type="button" class="he-select-toggle-btn ${isSelMode ? 'active' : ''}" onclick="toggleHeSelectMode('${type}')" title="${selectBtnTxt}">${selectBtnTxt}</button></div>` : ''}</div><div class="he-preview-grid">${cardsHtml}</div>${bulkBtnHtml}`;
-  const newGrid = box.querySelector(".he-preview-grid");
-  if (newGrid && prevScroll) newGrid.scrollTop = prevScroll;
+    const prevGrid = box.querySelector(".he-preview-grid");
+    const prevScroll = prevGrid ? prevGrid.scrollTop : 0;
+    box.innerHTML = `<div class="he-preview-topbar"><div class="he-preview-count">${countTxt}</div>${items.length ? `<div class="he-preview-actions-right"><button type="button" class="he-select-toggle-btn ${allSelected ? 'active' : ''}" onclick="toggleHeSelectAll('${type}')" title="${selectAllTxt}">${selectAllTxt}</button><button type="button" class="he-select-toggle-btn ${isSelMode ? 'active' : ''}" onclick="toggleHeSelectMode('${type}')" title="${selectBtnTxt}">${selectBtnTxt}</button></div>` : ''}</div><div class="he-preview-grid">${cardsHtml}</div>${bulkBtnHtml}`;
+    const newGrid = box.querySelector(".he-preview-grid");
+    if (newGrid && prevScroll) newGrid.scrollTop = prevScroll;
 }
 function refreshOpenHePreviews() {
     if (document.getElementById("hePreviewShorts")?.classList.contains("open")) renderHePreviewGrid("shorts");
@@ -13970,7 +13983,7 @@ function admDeleteShortVideo(idx) {
             if (!heLiveConfig.deletedShorts) heLiveConfig.deletedShorts = [];
             if (!heLiveConfig.deletedShorts.includes(key)) heLiveConfig.deletedShorts.push(key);
         }
-        logHeActivity("Delete", "Reels Video", item.title || item.ytId || "Reels Video", "Moved to Recycle Bin", {
+        logHeActivity("Moved to Recycle Bin", "Reels Video", item.title || item.ytId || "Reels Video", "Moved to Recycle Bin", {
             previewImg: item.thumb || "",
             videoEmbed: item.fbEmbed || "",
             videoType: item.fbEmbed ? "facebook" : (item.ytId ? "youtube" : ""),
@@ -14000,7 +14013,7 @@ function admDeleteFullEpisode(idx) {
             heLiveConfig.deletedFullEpisodes.push(item.id);
         }
         const epThumb = (typeof getWelcomeThumb === "function") ? getWelcomeThumb(item) : (item.thumb || "");
-        logHeActivity("Delete", "Full Episodes", item.title || item.id || "Full Episode", "Moved to Recycle Bin", {
+        logHeActivity("Moved to Recycle Bin", "Full Episodes", item.title || item.id || "Full Episode", "Moved to Recycle Bin", {
             previewImg: epThumb,
             videoEmbed: item.fbEmbed || "",
             videoType: item.fbEmbed ? "facebook" : (item.type || ""),
@@ -14027,7 +14040,7 @@ function admDeleteBaahubaliShort(idx) {
             if (!heLiveConfig.deletedBaahubaliShorts) heLiveConfig.deletedBaahubaliShorts = [];
             if (!heLiveConfig.deletedBaahubaliShorts.includes(key)) heLiveConfig.deletedBaahubaliShorts.push(key);
         }
-        logHeActivity("Delete", "Baahubali 2D", item.caption || "Baahubali 2D", "Moved to Recycle Bin", {
+        logHeActivity("Moved to Recycle Bin", "Baahubali 2D", item.caption || "Baahubali 2D", "Moved to Recycle Bin", {
             previewImg: item.thumb || "",
             videoEmbed: item.embedCode || "",
             videoType: item.embedCode ? "facebook" : ""
@@ -14039,17 +14052,31 @@ function admDeleteBaahubaliShort(idx) {
     });
 }
 function admDeleteBaahubaliFullEp() {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const currentEmbed = (heLiveConfig && typeof heLiveConfig.baahubaliFullEmbed === "string" && heLiveConfig.baahubaliFullEmbed.trim())
+        ? heLiveConfig.baahubaliFullEmbed.trim()
+        : (typeof BAAHUBALI_FULL_EPISODE_EMBED_CODE === "string" ? BAAHUBALI_FULL_EPISODE_EMBED_CODE.trim() : "");
+    if (!currentEmbed) {
+        showHeAdminFeedback(isBN ? "ℹ️ রিসাইকেল বিনে সরানোর মতো কোনো বাহুবলী ফুল এপিসোড নেই।" : "ℹ️ No Baahubali Full Episode is set to move to Recycle Bin.", false);
+        return;
+    }
     requestHeDeleteWithConfirm(async () => {
-        const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+        moveItemToHeRecycleBin("baahubaliFull", {
+            title: "Baahubali 2D Full Episode",
+            embedCode: currentEmbed
+        });
         heLiveConfig.baahubaliFullEmbed = "";
         const ta = document.getElementById("admBhFullEmbed");
         if (ta) ta.value = "";
         if (typeof logHeActivity === "function") {
-            logHeActivity("Delete", "Baahubali Full Episode", "Baahubali Full Episode Embed", "Removed Baahubali Full Episode embed");
+            logHeActivity("Moved to Recycle Bin", "Baahubali 2D Full Episode", "Baahubali 2D Full Episode", "Moved to Recycle Bin", {
+                videoEmbed: currentEmbed,
+                videoType: "facebook"
+            });
         }
         applyHeLiveConfigToSite(heLiveConfig);
         const ok = await saveHeLiveConfig();
-        showHeAdminFeedback(ok ? (isBN ? "✅ বাহুবলী ফুল এপিসোড ডিলিট হয়েছে!" : "✅ Baahubali Full Episode deleted!") : getHeAdminLang().syncFail, ok);
+        showHeAdminFeedback(ok ? (isBN ? "✅ বাহুবলী ফুল এপিসোড রিসাইকেল বিনে পাঠানো হয়েছে!" : "✅ Baahubali Full Episode moved to Recycle Bin!") : getHeAdminLang().syncFail, ok);
     });
 }
 function admDeleteGalleryPhoto(idx) {
@@ -14065,7 +14092,7 @@ function admDeleteGalleryPhoto(idx) {
             if (!heLiveConfig.deletedPhotos) heLiveConfig.deletedPhotos = [];
             if (!heLiveConfig.deletedPhotos.includes(key)) heLiveConfig.deletedPhotos.push(key);
         }
-        logHeActivity("Delete", "Gallery", item.cap || "Gallery Photo", "Moved to Recycle Bin", {
+        logHeActivity("Moved to Recycle Bin", "Gallery", item.cap || "Gallery Photo", "Moved to Recycle Bin", {
             previewImg: item.img || "",
             keywords: item.keywords || ""
         });
@@ -14245,6 +14272,7 @@ function normalizeHeConfig(raw) {
         uiStyles: (r.uiStyles && typeof r.uiStyles === "object") ? r.uiStyles : {},
         activityLog: toArr(r.activityLog),
         recycleBin: toArr(r.recycleBin),
+        binMoveCounts: (r.binMoveCounts && typeof r.binMoveCounts === "object") ? r.binMoveCounts : {},
         fonts: {
             EN: (r.fonts && r.fonts.EN && typeof r.fonts.EN === "object") ? r.fonts.EN : {},
             BN: (r.fonts && r.fonts.BN && typeof r.fonts.BN === "object") ? r.fonts.BN : {}
@@ -15554,6 +15582,25 @@ function renderHeActCardThumbHtml(entry) {
     if (!imgs.length) return "";
     return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">${imgs.slice(0, 4).map(u => `<img src="${escHeHtml(u)}" alt="Preview" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.22);">`).join("")}</div>`;
 }
+function getHeActActionLabel(action, isBN) {
+    if (!isBN) return action || "";
+    const map = {
+        "Moved to Recycle Bin": "রিসাইকেল বিনে সরানো হয়েছে",
+        "Bulk → Recycle Bin": "একাধিক → রিসাইকেল বিন",
+        "Delete": "ডিলিট",
+        "Bulk Delete": "বাল্ক ডিলিট",
+        "Delete Forever": "চিরতরে ডিলিট",
+        "Deleted Forever": "চিরতরে ডিলিট",
+        "Restore": "রিস্টোর",
+        "Restored": "রিস্টোর",
+        "Save": "সেভ",
+        "Add": "যোগ",
+        "Edit": "এডিট",
+        "Wrong PIN": "ভুল পিন",
+        "Login": "লগইন"
+    };
+    return map[action] || action || "";
+}
 
 function renderHeActivityLog() {
     const listEl = document.getElementById("heActivityLogList");
@@ -15599,9 +15646,9 @@ function renderHeActivityLog() {
 
         return `
             <div class="${cardClass}" onclick="openHeActivityDetailModal('${escHeHtml(entry.id)}')">
-                <div class="he-act-item-main">
+            <div class="he-act-item-main">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;${badgeStyle}">${badgeIcon}${escHeHtml(entry.action)} • ${escHeHtml(entry.category)}</span>
+                        <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;${badgeStyle}">${badgeIcon}${escHeHtml(getHeActActionLabel(entry.action, isBN))} • ${escHeHtml(entry.category)}</span>
                         <span class="he-act-item-meta" style="margin-top:0;">${escHeHtml(formatHeActTime(entry.timestamp))}</span>
                     </div>
                     <div class="he-act-item-title" style="margin-top:5px;">${escHeHtml(entry.itemTitle || entry.details || "-")}</div>
@@ -15644,7 +15691,7 @@ function openHeActivityDetailModal(actId) {
     const videoSrc = buildHeActVideoIframeSrc(entry);
 
     let rowsHtml = `
-        <div class="he-act-detail-row"><strong>${isBN ? "অ্যাকশন:" : "Action:"}</strong><span>${escHeHtml(entry.action)}</span></div>
+        <div class="he-act-detail-row"><strong>${isBN ? "অ্যাকশন:" : "Action:"}</strong><span>${escHeHtml(getHeActActionLabel(entry.action, isBN))}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "ক্যাটাগরি:" : "Category:"}</strong><span>${escHeHtml(entry.category)}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "আইটেম:" : "Item:"}</strong><span>${escHeHtml(entry.itemTitle || "-")}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "বিস্তারিত:" : "Details:"}</strong><span>${escHeHtml(entry.details || "-")}</span></div>
@@ -15827,15 +15874,235 @@ async function confirmHeActivityDelete() {
         );
     }
 }
+
+function getHeBinItemStableKey(type, item) {
+    if (!item || typeof item !== "object") return String(type || "item") + ":unknown";
+    if (type === "shorts") return "shorts:" + (item._baseKey || item.ytId || item.fbEmbed || item.title || item.thumb || "");
+    if (type === "fullEp") return "fullEp:" + (item.id || item.fbEmbed || item.title || "");
+    if (type === "baahubali") return "baahubali:" + (item._baseKey || item.embedCode || item.caption || item.thumb || "");
+    if (type === "baahubaliFull") return "baahubaliFull:" + (item.embedCode || "main");
+    if (type === "gallery") return "gallery:" + (item._baseKey || item.img || item.cap || "");
+    return String(type || "item") + ":" + (item.id || item.title || item.cap || "");
+}
+
+function getHeBinItemThumb(entry) {
+    if (!entry || !entry.item) return "";
+    const it = entry.item;
+    if (entry.type === "gallery") return it.img || "";
+    if (entry.type === "fullEp" && typeof getWelcomeThumb === "function") return getWelcomeThumb(it) || it.thumb || "";
+    return it.thumb || it.img || "";
+}
+
+function buildHeBinVideoIframeSrc(entry) {
+    if (!entry || !entry.item) return "";
+    const it = entry.item;
+    if (entry.type === "shorts") {
+        if (it.fbEmbed) {
+            if (typeof extractFbVideoHref === "function") {
+                const href = extractFbVideoHref(it.fbEmbed);
+                if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=560`;
+            }
+            const m = String(it.fbEmbed).match(/src=["']([^"']+)["']/i);
+            if (m && m[1]) return m[1];
+        }
+        if (it.ytId) return `https://www.youtube.com/embed/${encodeURIComponent(it.ytId)}?rel=0`;
+    } else if (entry.type === "fullEp") {
+        if (it.fbEmbed) {
+            if (typeof extractFbVideoHref === "function") {
+                const href = extractFbVideoHref(it.fbEmbed);
+                if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=560`;
+            }
+            const m = String(it.fbEmbed).match(/src=["']([^"']+)["']/i);
+            if (m && m[1]) return m[1];
+        }
+        if (it.type !== "facebook" && it.id) return `https://www.youtube.com/embed/${encodeURIComponent(it.id)}?rel=0`;
+    } else if (entry.type === "baahubali" || entry.type === "baahubaliFull") {
+        const emb = it.embedCode || it.fbEmbed || "";
+        if (emb) {
+            if (typeof extractFbVideoHref === "function") {
+                const href = extractFbVideoHref(emb);
+                if (href) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&width=560`;
+            }
+            const m = String(emb).match(/src=["']([^"']+)["']/i);
+            if (m && m[1]) return m[1];
+        }
+    }
+    return "";
+}
+
+function buildHeBinAudioIframeSrc(entry) {
+    if (!entry || entry.type !== "gallery" || !entry.item || !entry.item.ytId) return "";
+    const it = entry.item;
+    let url = `https://www.youtube.com/embed/${encodeURIComponent(it.ytId)}?rel=0&autoplay=1`;
+    if (it.start !== undefined && it.start !== "" && !isNaN(Number(it.start))) url += `&start=${Math.max(0, Math.floor(Number(it.start)))}`;
+    if (it.end !== undefined && it.end !== "" && !isNaN(Number(it.end))) url += `&end=${Math.max(0, Math.floor(Number(it.end)))}`;
+    return url;
+}
+
+function toggleHeBinDetailThumbZoom(imgEl) {
+    if (!imgEl) return;
+    const isZoomed = imgEl.dataset.zoomed === "1";
+    if (isZoomed) {
+        imgEl.style.width = "88px";
+        imgEl.style.height = "88px";
+        imgEl.style.maxHeight = "";
+        imgEl.style.objectFit = "cover";
+        imgEl.dataset.zoomed = "0";
+    } else {
+        imgEl.style.width = "100%";
+        imgEl.style.height = "auto";
+        imgEl.style.maxHeight = "340px";
+        imgEl.style.objectFit = "contain";
+        imgEl.dataset.zoomed = "1";
+    }
+}
+
+function toggleHeBinDetailVideo(btnEl, boxId, encodedSrc) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    if (box.style.display === "block") {
+        box.innerHTML = "";
+        box.style.display = "none";
+        if (btnEl) btnEl.textContent = isBN ? "🎬 ভিডিও দেখুন" : "🎬 Video";
+    } else {
+        const src = decodeURIComponent(encodedSrc || "");
+        if (!src) return;
+        box.innerHTML = `<iframe src="${escHeHtml(src)}" style="width:100%;height:230px;border:none;border-radius:12px;" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>`;
+        box.style.display = "block";
+        if (btnEl) btnEl.textContent = isBN ? "✖ ভিডিও বন্ধ করুন" : "✖ Hide Video";
+    }
+}
+
+function toggleHeBinDetailAudio(btnEl, boxId, encodedSrc) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    if (box.style.display === "block") {
+        box.innerHTML = "";
+        box.style.display = "none";
+        if (btnEl) btnEl.textContent = isBN ? "🎵 গান / অডিও শুনুন" : "🎵 Song / Audio Preview";
+    } else {
+        const src = decodeURIComponent(encodedSrc || "");
+        if (!src) return;
+        box.innerHTML = `<iframe src="${escHeHtml(src)}" style="width:100%;height:140px;border:none;border-radius:12px;" allow="autoplay; encrypted-media"></iframe>`;
+        box.style.display = "block";
+        if (btnEl) btnEl.textContent = isBN ? "✖ গান বন্ধ করুন" : "✖ Hide Song";
+    }
+}
+
+function openHeRecycleBinDetailModal(binId) {
+    const modal = document.getElementById("heRecycleBinDetailModal");
+    const body = document.getElementById("heBinDetailBody");
+    const titleEl = document.getElementById("heBinDetailTitle");
+    const restoreBtn = document.getElementById("heBinDetailRestoreBtn");
+    const purgeBtn = document.getElementById("heBinDetailPurgeBtn");
+    const closeBtn = document.getElementById("heBinDetailCloseBtn");
+    if (!modal || !body) return;
+
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const bin = Array.isArray(heLiveConfig.recycleBin) ? heLiveConfig.recycleBin : [];
+    const entry = bin.find(x => x.id === binId);
+    if (!entry) return;
+
+    const it = entry.item || {};
+    const typeLbl = getHeBinTypeLabel(entry.type, isBN);
+    const itemTitle = getHeBinItemTitle(entry);
+    const movedCount = Number(entry.movedCount || 1);
+    const thumb = getHeBinItemThumb(entry);
+    const videoSrc = buildHeBinVideoIframeSrc(entry);
+    const audioSrc = buildHeBinAudioIframeSrc(entry);
+
+    if (titleEl) titleEl.textContent = isBN ? "রিসাইকেল বিন আইটেমের বিস্তারিত" : "Recycle Bin Item Details";
+    if (restoreBtn) {
+        restoreBtn.textContent = isBN ? "♻️ রিস্টোর" : "♻️ Restore";
+        restoreBtn.title = isBN ? "সাইটে ফিরিয়ে আনুন" : "Restore this item to the site";
+        restoreBtn.onclick = () => { closeHeRecycleBinDetailModal(); openHeBinActionModal(entry.id, "restore"); };
+    }
+    if (purgeBtn) {
+        purgeBtn.textContent = isBN ? "🗑️ চিরতরে ডিলিট" : "🗑️ Delete Forever";
+        purgeBtn.title = isBN ? "চিরতরে মুছে ফেলুন" : "Delete this item permanently";
+        purgeBtn.onclick = () => { closeHeRecycleBinDetailModal(); openHeBinActionModal(entry.id, "deleteForever"); };
+    }
+    if (closeBtn) {
+        closeBtn.textContent = isBN ? "বন্ধ করুন" : "Close";
+        closeBtn.title = isBN ? "বিস্তারিত বন্ধ করুন" : "Close details";
+    }
+
+    let rowsHtml = `
+        <div class="he-act-detail-row"><strong>${isBN ? "ক্যাটাগরি:" : "Category:"}</strong><span>${escHeHtml(typeLbl)}</span></div>
+        <div class="he-act-detail-row"><strong>${isBN ? "নাম / ক্যাপশন:" : "Title / Caption:"}</strong><span>${escHeHtml(itemTitle)}</span></div>
+        <div class="he-act-detail-row"><strong>${isBN ? "রিসাইকেল বিনে সরানোর সময়:" : "Moved to Recycle Bin:"}</strong><span>${escHeHtml(formatHeActTime(entry.deletedAt))}</span></div>
+        <div class="he-act-detail-row"><strong>${isBN ? "কতবার রিসাইকেল বিনে এসেছে:" : "Times Moved to Recycle Bin:"}</strong><span>${isBN ? `${movedCount} বার` : `${movedCount} ${movedCount === 1 ? "time" : "times"}`}</span></div>
+    `;
+
+    if (entry.type === "gallery" && (it.date || it.time)) {
+        const dtStr = [it.date || "", it.time || ""].filter(Boolean).join(" • ");
+        rowsHtml += `<div class="he-act-detail-row"><strong>${isBN ? "ছবির তারিখ ও সময়:" : "Photo Date & Time:"}</strong><span>${escHeHtml(dtStr)}</span></div>`;
+    }
+    if (it.keywords) {
+        rowsHtml += `<div class="he-act-detail-row"><strong>${isBN ? "কিওয়ার্ড:" : "Keywords:"}</strong>${renderHeActKeywordChipsHtml(it.keywords)}</div>`;
+    }
+    if (thumb) {
+        rowsHtml += `
+            <div class="he-act-detail-row">
+                <strong>${isBN ? "লাইভ থাম্বনেইল (ক্লিক করে বড়/ছোট করুন):" : "Live Thumbnail (Click to Zoom):"}</strong>
+                <div style="margin-top:6px;">
+                    <img src="${escHeHtml(thumb)}" alt="Preview" data-zoomed="0" onclick="toggleHeBinDetailThumbZoom(this)" title="${isBN ? "বড় বা ছোট করতে ক্লিক করুন" : "Click to expand or shrink"}" style="width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.25);cursor:pointer;transition:all 0.2s ease;">
+                </div>
+            </div>
+        `;
+    }
+    if (videoSrc) {
+        const vBoxId = "heBinDetailVid_" + escHeHtml(entry.id);
+        rowsHtml += `
+            <div class="he-act-detail-row">
+                <strong>${isBN ? "ভিডিও প্রিভিউ:" : "Video Preview:"}</strong>
+                <div style="margin-top:6px;">
+                    <button type="button" class="he-btn-primary" style="padding:6px 12px;font-size:12px;" onclick="toggleHeBinDetailVideo(this, '${vBoxId}', '${encodeURIComponent(videoSrc)}')" title="${isBN ? "ভিডিও চালান বা লুকান" : "Play or hide video"}">${isBN ? "🎬 ভিডিও দেখুন" : "🎬 Video"}</button>
+                    <div id="${vBoxId}" style="display:none;margin-top:8px;"></div>
+                </div>
+            </div>
+        `;
+    }
+    if (audioSrc) {
+        const aBoxId = "heBinDetailAud_" + escHeHtml(entry.id);
+        rowsHtml += `
+            <div class="he-act-detail-row">
+                <strong>${isBN ? "গান / অডিও প্রিভিউ:" : "Song / Audio Preview:"}</strong>
+                <div style="margin-top:6px;">
+                    <button type="button" class="he-btn-primary" style="padding:6px 12px;font-size:12px;" onclick="toggleHeBinDetailAudio(this, '${aBoxId}', '${encodeURIComponent(audioSrc)}')" title="${isBN ? "গান শুনুন বা বন্ধ করুন" : "Play or hide song"}">${isBN ? "🎵 গান / অডিও শুনুন" : "🎵 Song / Audio Preview"}</button>
+                    <div id="${aBoxId}" style="display:none;margin-top:8px;"></div>
+                </div>
+            </div>
+        `;
+    }
+
+    body.innerHTML = rowsHtml;
+    modal.classList.add("active");
+}
+
+function closeHeRecycleBinDetailModal() {
+    const modal = document.getElementById("heRecycleBinDetailModal");
+    const body = document.getElementById("heBinDetailBody");
+    if (body) body.querySelectorAll("iframe").forEach(f => f.remove());
+    if (modal) modal.classList.remove("active");
+}
+
 function moveItemToHeRecycleBin(type, item) {
     if (!heLiveConfig || typeof heLiveConfig !== "object") return;
     if (!Array.isArray(heLiveConfig.recycleBin)) heLiveConfig.recycleBin = [];
+    if (!heLiveConfig.binMoveCounts || typeof heLiveConfig.binMoveCounts !== "object") heLiveConfig.binMoveCounts = {};
     if (!item || typeof item !== "object") return;
     const cleanItem = Object.assign({}, item);
+    const stableKey = getHeBinItemStableKey(type, cleanItem);
+    const nextCount = (Number(heLiveConfig.binMoveCounts[stableKey]) || 0) + 1;
+    heLiveConfig.binMoveCounts[stableKey] = nextCount;
     heLiveConfig.recycleBin.unshift({
         id: "bin_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
         type: String(type || "gallery"),
         deletedAt: Date.now(),
+        movedCount: nextCount,
         item: cleanItem
     });
     if (heLiveConfig.recycleBin.length > 300) {
@@ -15847,7 +16114,8 @@ function moveItemToHeRecycleBin(type, item) {
 function getHeBinTypeLabel(type, isBN) {
     if (type === "shorts") return isBN ? "Reels ভিডিও" : "Reels Video";
     if (type === "fullEp") return isBN ? "ফুল এপিসোড" : "Full Episode";
-    if (type === "baahubali") return isBN ? "বাহুবলী 2D" : "Baahubali 2D";
+    if (type === "baahubali") return isBN ? "বাহুবলী 2D রিলস" : "Baahubali 2D Reels";
+    if (type === "baahubaliFull") return isBN ? "বাহুবলী 2D ফুল এপিসোড" : "Baahubali 2D Full Episode";
     if (type === "gallery") return isBN ? "গ্যালারি ছবি" : "Gallery Photo";
     return type || "Item";
 }
@@ -15867,18 +16135,26 @@ function renderHeRecycleBin() {
         return;
     }
 
+    const restoreTip = isBN ? "সাইটে ফিরিয়ে আনুন" : "Restore to site";
+    const purgeTip = isBN ? "চিরতরে ডিলিট করুন" : "Delete permanently";
+    const openTip = isBN ? "বিস্তারিত ও লাইভ প্রিভিউ দেখতে ক্লিক করুন" : "Click to view full details & live preview";
+
     listEl.innerHTML = bin.map(entry => {
         const typeLbl = getHeBinTypeLabel(entry.type, isBN);
         const title = getHeBinItemTitle(entry);
+        const thumb = getHeBinItemThumb(entry);
+        const movedCount = Number(entry.movedCount || 1);
+        const countTxt = isBN ? `${movedCount} বার` : `${movedCount}x`;
         return `
-            <div class="he-bin-item">
+            <div class="he-bin-item" style="cursor:pointer;" onclick="openHeRecycleBinDetailModal('${escHeHtml(entry.id)}')" title="${openTip}">
+                ${thumb ? `<img src="${escHeHtml(thumb)}" alt="Preview" style="width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.22);flex-shrink:0;">` : ""}
                 <div class="he-bin-info">
-                    <div class="he-bin-meta">${escHeHtml(typeLbl)} • ${escHeHtml(formatHeActTime(entry.deletedAt))}</div>
+                    <div class="he-bin-meta">${escHeHtml(typeLbl)} • ${escHeHtml(formatHeActTime(entry.deletedAt))} • <span style="opacity:0.85;">♻️ ${escHeHtml(countTxt)}</span></div>
                     <div class="he-bin-title">${escHeHtml(title)}</div>
                 </div>
-                <div class="he-bin-actions">
-                    <button type="button" class="he-bin-btn restore" onclick="openHeBinActionModal('${escHeHtml(entry.id)}', 'restore')">${isBN ? "রিস্টোর" : "Restore"}</button>
-                    <button type="button" class="he-bin-btn purge" onclick="openHeBinActionModal('${escHeHtml(entry.id)}', 'deleteForever')">${isBN ? "চিরতরে ডিলিট" : "Delete Forever"}</button>
+                <div class="he-bin-actions" onclick="event.stopPropagation()">
+                    <button type="button" class="he-bin-btn restore" onclick="openHeBinActionModal('${escHeHtml(entry.id)}', 'restore')" title="${restoreTip}">${isBN ? "রিস্টোর" : "Restore"}</button>
+                    <button type="button" class="he-bin-btn purge" onclick="openHeBinActionModal('${escHeHtml(entry.id)}', 'deleteForever')" title="${purgeTip}">${isBN ? "চিরতরে ডিলিট" : "Delete Forever"}</button>
                 </div>
             </div>
         `;
@@ -16121,8 +16397,15 @@ async function executeHeBinModalAction() {
             }
             return;
         }
+        const actExtra = {
+            previewImg: getHeBinItemThumb(entry),
+            videoEmbed: (item && (item.fbEmbed || item.embedCode)) ? (item.fbEmbed || item.embedCode) : "",
+            videoType: (item && (item.fbEmbed || item.embedCode)) ? "facebook" : ((item && (item.ytId || (entry.type === "fullEp" && item.type !== "facebook" && item.id))) ? "youtube" : ""),
+            videoId: (item && (item.ytId || (entry.type === "fullEp" && item.type !== "facebook" && item.id))) ? (item.ytId || item.id) : "",
+            keywords: (item && item.keywords) ? item.keywords : ""
+        };
         bin.splice(idx, 1);
-        logHeActivity("Delete Forever", getHeBinTypeLabel(entry.type, false), itemTitle, "Permanently deleted from Recycle Bin");
+        logHeActivity("Deleted Forever", getHeBinTypeLabel(entry.type, false), itemTitle, "Permanently deleted from Recycle Bin", actExtra);
         closeHeBinActionModal();
         renderHeRecycleBin();
         const ok = await saveHeLiveConfig();
@@ -16161,6 +16444,10 @@ async function executeHeBinModalAction() {
             const key = item._baseKey || (typeof getHeBhKey === "function" ? getHeBhKey(item) : "");
             heLiveConfig.deletedBaahubaliShorts = (heLiveConfig.deletedBaahubaliShorts || []).filter(k => k !== key);
         }
+    } else if (entry.type === "baahubaliFull") {
+        heLiveConfig.baahubaliFullEmbed = (item && item.embedCode) ? item.embedCode : "";
+        const ta = document.getElementById("admBhFullEmbed");
+        if (ta) ta.value = heLiveConfig.baahubaliFullEmbed;
     } else if (entry.type === "gallery") {
         if (typeof item._addedIdx === "number") {
             const clean = Object.assign({}, item);
@@ -16173,8 +16460,15 @@ async function executeHeBinModalAction() {
         }
     }
 
+    const restoreExtra = {
+        previewImg: getHeBinItemThumb(entry),
+        videoEmbed: (item && (item.fbEmbed || item.embedCode)) ? (item.fbEmbed || item.embedCode) : "",
+        videoType: (item && (item.fbEmbed || item.embedCode)) ? "facebook" : ((item && (item.ytId || (entry.type === "fullEp" && item.type !== "facebook" && item.id))) ? "youtube" : ""),
+        videoId: (item && (item.ytId || (entry.type === "fullEp" && item.type !== "facebook" && item.id))) ? (item.ytId || item.id) : "",
+        keywords: (item && item.keywords) ? item.keywords : ""
+    };
     bin.splice(idx, 1);
-    logHeActivity("Restore", getHeBinTypeLabel(entry.type, false), itemTitle, "Restored from Recycle Bin");
+    logHeActivity("Restored", getHeBinTypeLabel(entry.type, false), itemTitle, "Restored from Recycle Bin", restoreExtra);
     closeHeBinActionModal();
     applyHeLiveConfigToSite(heLiveConfig);
     if (typeof populateAdminControls === "function") populateAdminControls();
@@ -16226,10 +16520,14 @@ function updateHeActivityAndBinLangUI() {
     setPh("heBinDelPinInput", isBN ? "অ্যাডমিন পিন লিখুন" : "Enter Admin PIN");
     setTxt("heBinDelCancelBtn", isBN ? "বাতিল" : "Cancel");
     setTxt("heBinDelConfirmBtn", isBN ? "চিরতরে ডিলিট" : "Delete Forever");
-
-    setTxt("heBinPinLbl", isBN ? "অ্যাডমিন পিন" : "Admin PIN");
+setTxt("heBinPinLbl", isBN ? "অ্যাডমিন পিন" : "Admin PIN");
     setPh("heBinPinInput", isBN ? "অ্যাডমিন পিন লিখুন" : "Enter Admin PIN");
     setTxt("heBinModalCancelBtn", isBN ? "বাতিল" : "Cancel");
+
+    setTxt("heBinDetailTitle", isBN ? "রিসাইকেল বিন আইটেমের বিস্তারিত" : "Recycle Bin Item Details");
+    setTxt("heBinDetailRestoreBtn", isBN ? "♻️ রিস্টোর" : "♻️ Restore");
+    setTxt("heBinDetailPurgeBtn", isBN ? "🗑️ চিরতরে ডিলিট" : "🗑️ Delete Forever");
+    setTxt("heBinDetailCloseBtn", isBN ? "বন্ধ করুন" : "Close");
 
     renderHeActivityLog();
     renderHeRecycleBin();
