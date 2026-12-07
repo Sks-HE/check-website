@@ -643,6 +643,168 @@ line-height: 1.15 !important;
     background: rgba(255, 105, 180, 0.2);
     box-shadow: 0 0 14px rgba(255, 105, 180, 0.25);
 }
+.he-logo-crop-wrap {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.he-logo-crop-flex {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+.he-logo-crop-stage {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: 16px;
+    border: 2px solid var(--accent);
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.35);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    flex-shrink: 0;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+.he-logo-crop-stage.is-dragging {
+    cursor: grabbing;
+}
+.he-logo-crop-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+.he-logo-crop-guide {
+    position: absolute;
+    inset: 0;
+    border: 1px dashed rgba(255, 255, 255, 0.35);
+    border-radius: 14px;
+    pointer-events: none;
+}
+#heLogoSoundWave {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 98600;
+    display: none;
+    align-items: flex-end;
+    gap: 4px;
+    height: 36px;
+    padding: 8px 11px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 18px var(--he-spot-glow, rgba(255, 105, 180, 0.55));
+    pointer-events: none;
+}
+#heLogoSoundWave.active {
+    display: inline-flex;
+}
+#heLogoSoundWave span {
+    display: block;
+    width: 3.5px;
+    height: 6px;
+    border-radius: 4px;
+    background: linear-gradient(to top, var(--accent, #ff69b4), #ffffff);
+    animation: heSoundWaveBar 0.85s ease-in-out infinite;
+    will-change: transform;
+}
+#heLogoSoundWave span:nth-child(1) { animation-delay: 0s; height: 11px; }
+#heLogoSoundWave span:nth-child(2) { animation-delay: 0.16s; height: 18px; }
+#heLogoSoundWave span:nth-child(3) { animation-delay: 0.32s; height: 22px; }
+#heLogoSoundWave span:nth-child(4) { animation-delay: 0.12s; height: 16px; }
+#heLogoSoundWave span:nth-child(5) { animation-delay: 0.26s; height: 12px; }
+@keyframes heSoundWaveBar {
+    0%, 100% { transform: scaleY(0.35); opacity: 0.72; }
+    50% { transform: scaleY(1); opacity: 1; }
+}
+.he-act-logo-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+}
+.he-act-logo-mini-card {
+    border-radius: 12px;
+    padding: 8px;
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.he-act-logo-mini-stage {
+    position: relative;
+    height: 112px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08), rgba(15, 23, 42, 0.92));
+    cursor: pointer;
+}
+.he-act-logo-mini-stage svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.he-act-logo-mini-orig {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1.5px solid var(--accent);
+    overflow: hidden;
+    z-index: 2;
+}
+.he-act-logo-mini-orig img,
+.he-act-logo-mini-big img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.he-act-logo-mini-big {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
+    border-radius: 10px;
+    border: 2px solid var(--accent);
+    overflow: hidden;
+    z-index: 3;
+    will-change: transform, opacity;
+}
+.he-act-swatch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 11px;
+    font-weight: 700;
+}
+.he-act-swatch-box {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    flex-shrink: 0;
+}
 #heLogoSpotlightOriginCard {
     position: fixed;
     z-index: 3;
@@ -3875,7 +4037,14 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
     position: relative;
     z-index: 90 !important;
 }
-
+.gallery-item-wrapper,
+.he-act-item {
+    content-visibility: auto;
+    contain-intrinsic-size: 280px;
+}
+.gallery-item-wrapper:has(.post-caption.caption-active) {
+    content-visibility: visible;
+}
 @media (max-width: 989px), (pointer: coarse) {
     html, body {
         scroll-behavior: auto !important;
@@ -3884,19 +4053,45 @@ html.tab-hidden *, html.tab-hidden *::before, html.tab-hidden *::after { animati
     .collection-card,
     .post-caption,
     .post-datetime,
-    .filter-btn {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-    }
+    .filter-btn,
     .thank-you-bar,
     .he-admin-card,
     .he-tpl-chip,
-    .he-act-item {
-        backdrop-filter: blur(6px) !important;
-        -webkit-backdrop-filter: blur(6px) !important;
+    .he-act-item,
+    .menu-btn,
+    .dropdown-menu,
+    .search-wrapper,
+    .social-box,
+    .btn-premium,
+    .he-logo-toggle-btn,
+    .he-preview-toggle-btn {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    .bubble,
+    .cursor-glow {
+        display: none !important;
+        animation: none !important;
+    }
+    .bottom-cover-photo-wrap {
+        transform: translateZ(0);
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+        contain: strict;
+    }
+    .bottom-cover-photo-wrap::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, var(--bg-color, #0f172a) 0%, transparent 52%);
+        pointer-events: none;
+    }
+    .bottom-cover-photo-wrap img {
+        filter: none !important;
     }
     .collection-card::before,
-    .social-box::before {
+    .social-box::before,
+    .parallax-waves > use {
         animation: none !important;
     }
 }
@@ -7206,22 +7401,38 @@ let feedWasDragged = false;
 let isSwipingFeed = false;
 let feedTouchStartX = 0;
 let feedDragStartScrollLeft = 0;
-
-// ১. ঘূর্ণায়মান চাকার (3D Wheel) মতো স্মুথ স্কেল, আর্ক ও অপাসিটি আপডেট
+// ১. ঘূর্ণায়মান চাকার (3D Wheel) মতো স্মুথ স্কেল, আর্ক ও অপাসিটি আপডেট (Zero Reflow)
 function updateFeedScales() {
     if (!feedContainer) return;
     const items = feedContainer.querySelectorAll('.feed-item');
     if (!items.length) return;
-    const containerRect = feedContainer.getBoundingClientRect();
-    if (!containerRect.width) return;
-    const containerCenter = containerRect.left + containerRect.width / 2;
-    const halfWidth = containerRect.width / 2;
+    const cw = feedContainer.clientWidth;
+    if (!cw) return;
+    const sl = feedContainer.scrollLeft;
+    const containerCenter = sl + cw / 2;
+    const halfWidth = cw / 2;
+
+    if (feedContainer._heCachedWidth !== cw || feedContainer._heCachedLen !== items.length) {
+        for (let i = 0; i < items.length; i++) {
+            items[i]._heCenter = items[i].offsetLeft + items[i].offsetWidth / 2;
+        }
+        feedContainer._heCachedWidth = cw;
+        feedContainer._heCachedLen = items.length;
+    }
 
     for (let i = 0; i < items.length; i++) {
         const item = items[i];
-        const itemRect = item.getBoundingClientRect();
-        const itemCenter = itemRect.left + itemRect.width / 2;
+        const itemCenter = item._heCenter || (item.offsetLeft + item.offsetWidth / 2);
         const rawNorm = (itemCenter - containerCenter) / halfWidth;
+        if (Math.abs(rawNorm) > 1.75) {
+            if (item._heHiddenFar !== true) {
+                item._heHiddenFar = true;
+                item.style.opacity = '0.58';
+                item.style.transform = 'translate3d(0, 14px, 0) scale(0.78)';
+            }
+            continue;
+        }
+        item._heHiddenFar = false;
         const norm = Math.max(-1.35, Math.min(1.35, rawNorm));
         const absNorm = Math.min(1, Math.abs(norm));
 
@@ -7253,8 +7464,7 @@ function wrapFeedWheelPosition() {
         feedContainer.scrollLeft = feedWheelPos;
     }
 }
-
-// ২. ৬০fps নিরবচ্ছিন্ন ঘূর্ণায়মান চাকা লুপ
+// ২. নিরবচ্ছিন্ন ঘূর্ণায়মান চাকা লুপ (মোবাইলে অটো স্মুথ অপটিমাইজেশনসহ)
 function feedWheelLoop(now) {
     if (isFeedPaused || !feedContainer) {
         feedWheelRafId = null;
@@ -7265,10 +7475,14 @@ function feedWheelLoop(now) {
         feedWheelRafId = requestAnimationFrame(feedWheelLoop);
         return;
     }
+    const isCoarseMobile = window.innerWidth <= 989 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    if (isCoarseMobile && feedWheelLastTime && (now - feedWheelLastTime) < 30) {
+        feedWheelRafId = requestAnimationFrame(feedWheelLoop);
+        return;
+    }
     if (!feedWheelLastTime) feedWheelLastTime = now;
     const dt = Math.min(0.05, Math.max(0, (now - feedWheelLastTime) / 1000));
     feedWheelLastTime = now;
-
     if (!isSwipingFeed) {
         const speedPxPerSec = 42;
         feedWheelPos += speedPxPerSec * dt;
@@ -9988,7 +10202,8 @@ if (e.key === '-' || e.key === '_') {
 document.getElementById('fullImg').addEventListener('dragstart', (e) => e.preventDefault());
 function createBubbles() {
     if (document.hidden || document.documentElement.classList.contains('is-scrolling')) return;
-    const isMobile = window.innerWidth <= 768;
+    const isMobile = window.innerWidth <= 989 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    if (isMobile) return;
     const bubbleCount = isMobile ? 4 : 10;
     const stepDelay = isMobile ? 1200 : 800;
     for (let i = 0; i < bubbleCount; i++) {
@@ -10975,7 +11190,11 @@ window.addEventListener('keydown', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
     setTimeout(updateAllButtonTooltips, 200);
     if ('MutationObserver' in window) {
-        const obs = new MutationObserver(() => { updateAllButtonTooltips(); });
+        let heTipDeb = null;
+        const obs = new MutationObserver(() => {
+            clearTimeout(heTipDeb);
+            heTipDeb = setTimeout(updateAllButtonTooltips, 140);
+        });
         ['videoFeedContainer', 'welcomeVideoGrid', 'gallery'].forEach(id => {
             const el = document.getElementById(id);
             if (el) obs.observe(el, { childList: true });
@@ -11928,10 +12147,30 @@ document.addEventListener('DOMContentLoaded', function() {
                             <span id="admLogoBtnText">Logo</span>
                         </button>
                     </div>
-                    <div class="he-logo-drawer" id="heLogoDrawer">
+                  <div class="he-logo-drawer" id="heLogoDrawer">
                         <label class="he-label" id="admLblLogoUrl">Logo Image URL</label>
-                        <input type="url" id="admLogoUrl" class="he-input" placeholder="https://example.com/logo.jpg" title="Paste new website logo image URL">
-                        <button type="button" class="he-btn-primary" id="admBtnSaveLogo" onclick="admSaveLogo()" title="Save and sync website logo globally">Update Website Logo</button>
+                        <input type="url" id="admLogoUrl" class="he-input" placeholder="https://example.com/logo.jpg" oninput="refreshHeLogoCropPreview()" title="Paste new website logo image URL">
+                        <div class="he-logo-crop-wrap">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span class="he-label" id="admLblLogoCropTitle" style="margin:0;">Logo Position &amp; Zoom (Drag to Reposition)</span>
+                                <button type="button" class="he-logo-toggle-btn" id="admBtnResetLogoCrop" onclick="resetHeLogoCropDraft()" title="Reset logo zoom and position to default">↺ <span id="admTxtResetLogoCrop">Reset Crop</span></button>
+                            </div>
+                            <div class="he-logo-crop-flex">
+                                <div class="he-logo-crop-stage" id="heLogoCropStage" title="Drag with mouse or finger to choose which part of the logo appears">
+                                    <img id="heLogoCropPreviewImg" src="" alt="Logo Crop Preview">
+                                    <div class="he-logo-crop-guide"></div>
+                                </div>
+                                <div style="flex:1;min-width:170px;">
+                                    <label class="he-label" style="display:flex;justify-content:space-between;">
+                                        <span id="admLblLogoZoom">Zoom</span>
+                                        <strong id="heLogoCropZoomVal">1.50×</strong>
+                                    </label>
+                                    <input type="range" id="heLogoCropZoom" min="1" max="3.5" step="0.05" value="1.5" oninput="onHeLogoCropZoomInput(this.value)" style="width:100%;" title="Zoom logo in or out (1.0× to 3.5×)">
+                                    <div id="heLogoCropCoords" style="font-size:11px;opacity:0.78;margin-top:6px;">Position: 50% × 50%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="he-btn-primary" id="admBtnSaveLogo" onclick="admSaveLogo()" style="margin-top:12px;" title="Save logo URL, zoom &amp; position globally">Update Website Logo &amp; Crop</button>
                     </div>
                 </div>
 
@@ -12025,8 +12264,30 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="he-logo-tpl-grid" id="heLogoTplGrid"></div>
                         </div>
 
+                        <!-- Optional Spotlight Song -->
+                        <div class="he-logo-crop-wrap" style="margin-top:14px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                                <span class="he-label" id="admLblLogoSongTitle" style="margin:0;">🎵 Spotlight Song on Logo Click (Optional)</span>
+                                <button type="button" class="he-logo-toggle-btn" id="admBtnClearLogoSong" onclick="clearHeLogoSongInputs()" title="Remove spotlight song (optional)">🗑️ <span id="admTxtClearLogoSong">Remove Song</span></button>
+                            </div>
+                            <div class="he-field-grid two-col" style="align-items:end;">
+                                <div style="grid-column:1 / -1;">
+                                    <label class="he-label" id="admLblLogoSongUrl">YouTube Song Link or ID (Optional)</label>
+                                    <input type="text" id="heLogoSongUrl" class="he-input" placeholder="https://youtu.be/... (Leave empty for no song)" oninput="onHeLogoSongInputChange()" title="Optional YouTube song to play invisibly when logo is clicked">
+                                </div>
+                                <div>
+                                    <label class="he-label" id="admLblLogoSongStart">Start (Sec)</label>
+                                    <input type="number" id="heLogoSongStart" class="he-input" min="0" value="0" oninput="onHeLogoSongInputChange()" title="Start time in seconds">
+                                </div>
+                                <div>
+                                    <label class="he-label" id="admLblLogoSongEnd">End (Sec, 0 = Full)</label>
+                                    <input type="number" id="heLogoSongEnd" class="he-input" min="0" value="0" oninput="onHeLogoSongInputChange()" title="End time in seconds (0 plays full song)">
+                                </div>
+                            </div>
+                        </div>
+
                         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-                            <button type="button" class="he-btn-primary" id="admBtnSaveLogoFx" onclick="admSaveLogoSpotlight()" style="flex:1;" title="Save Logo Light & Animation settings globally">Save Logo Effects</button>
+                            <button type="button" class="he-btn-primary" id="admBtnSaveLogoFx" onclick="admSaveLogoSpotlight()" style="flex:1;" title="Save Logo Light, Animations &amp; Optional Song globally">Save Logo Effects</button>
                             <button type="button" class="he-logo-toggle-btn" id="admBtnResetLogoFx" onclick="admResetLogoSpotlight()" title="Reset Logo Light & Animation to defaults">↺ <span id="admTxtResetLogoFx">Reset Default</span></button>
                         </div>
                     </div>
@@ -14708,6 +14969,12 @@ function applyHeLiveConfigToSite(cfg) {
         const fav = document.querySelector('link[rel="icon"]');
         if (fav) fav.href = cfg.logoUrl;
     }
+    const lc = (typeof normalizeHeLogoCrop === "function") ? normalizeHeLogoCrop(cfg.logoCrop) : { zoom: 1.5, x: 50, y: 50 };
+    document.querySelectorAll(".custom-logo-placeholder img").forEach(img => {
+        img.style.objectPosition = `${lc.x}% ${lc.y}%`;
+        img.style.transformOrigin = `${lc.x}% ${lc.y}%`;
+        img.style.transform = `scale(${lc.zoom})`;
+    });
     if (cfg.siteNameLine1 || cfg.siteNameLine2) {
         const l1 = cfg.siteNameLine1 || "HONEY";
         const l2 = cfg.siteNameLine2 || "ENTERTAINMENT";
@@ -14893,6 +15160,9 @@ function normalizeHeConfig(raw) {
             EN: (r.fonts && r.fonts.EN && typeof r.fonts.EN === "object") ? r.fonts.EN : {},
             BN: (r.fonts && r.fonts.BN && typeof r.fonts.BN === "object") ? r.fonts.BN : {}
         },
+        logoCrop: (typeof normalizeHeLogoCrop === "function")
+            ? normalizeHeLogoCrop(r.logoCrop)
+            : { zoom: 1.5, x: 50, y: 50 },
         logoSpotlight: (typeof normalizeHeLogoSpotlightConfig === "function")
             ? normalizeHeLogoSpotlightConfig(r.logoSpotlight)
             : (r.logoSpotlight && typeof r.logoSpotlight === "object" ? r.logoSpotlight : {})
@@ -14988,24 +15258,52 @@ async function loadHeLiveConfigOnBoot() {
 // ===== ADMIN ACTION HANDLERS =====
 async function admSaveLogo() {
     const t = getHeAdminLang();
-    const url = document.getElementById("admLogoUrl").value.trim();
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const liveImg = document.querySelector(".header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder img");
+    const oldUrl = heLiveConfig.logoUrl || (liveImg ? liveImg.src : "") || "";
+    const enteredUrl = (document.getElementById("admLogoUrl")?.value || "").trim();
+    const url = enteredUrl || oldUrl;
     if (!url) return showHeAdminFeedback(t.errLogo, false);
-    const hadOld = Boolean(heLiveConfig.logoUrl);
+
+    const prevCrop = (typeof normalizeHeLogoCrop === "function") ? normalizeHeLogoCrop(heLiveConfig.logoCrop) : { zoom: 1.5, x: 50, y: 50 };
+    const newCrop = (typeof normalizeHeLogoCrop === "function") ? normalizeHeLogoCrop(typeof heLogoDraftCrop !== "undefined" ? heLogoDraftCrop : prevCrop) : prevCrop;
+
     heLiveConfig.logoUrl = url;
+    heLiveConfig.logoCrop = newCrop;
+
+    const urlChanged = url !== oldUrl;
+    const cropChanged = (prevCrop.zoom !== newCrop.zoom || prevCrop.x !== newCrop.x || prevCrop.y !== newCrop.y);
+    const editDiffs = [];
+    if (urlChanged) {
+        editDiffs.push({ label: isBN ? "লোগো ছবি" : "Logo Image", before: oldUrl ? "Previous Logo" : "Default Logo", after: "New Logo" });
+    }
+    if (cropChanged) {
+        editDiffs.push({
+            label: isBN ? "জুম ও পজিশন" : "Zoom & Position",
+            before: `${prevCrop.zoom.toFixed(2)}× (${prevCrop.x}%, ${prevCrop.y}%)`,
+            after: `${newCrop.zoom.toFixed(2)}× (${newCrop.x}%, ${newCrop.y}%)`
+        });
+    }
+
     if (typeof logHeActivity === "function") {
-      logHeActivity(
+        logHeActivity(
             "Logo Change",
             "Logo",
-            "Website Logo Updated",
-            hadOld ? "Replaced previous custom logo with a new logo" : "Updated from default logo to new custom logo",
-            { previewImg: url }
+            urlChanged ? "Website Logo & Crop Updated" : "Logo Zoom & Position Updated",
+            cropChanged ? `Zoom: ${prevCrop.zoom.toFixed(2)}× → ${newCrop.zoom.toFixed(2)}× | Pos: (${prevCrop.x}%,${prevCrop.y}%) → (${newCrop.x}%,${newCrop.y}%)` : "Updated website logo image",
+            {
+                previewImg: url,
+                beforeImg: oldUrl,
+                afterImg: url,
+                editDiffs: editDiffs,
+                logoCropDiff: { before: prevCrop, after: newCrop, beforeImg: oldUrl, afterImg: url }
+            }
         );
     }
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okLogo : t.syncFail, ok);
 }
-
 async function admSaveSiteName() {
     const t = getHeAdminLang();
     const l1 = document.getElementById("admSiteNameLine1").value.trim();
@@ -16333,7 +16631,8 @@ function openHeActivityDetailModal(actId) {
         <div class="he-act-detail-row"><strong>${isBN ? "আইটেম:" : "Item:"}</strong><span>${escHeHtml(entry.itemTitle || "-")}</span></div>
         <div class="he-act-detail-row"><strong>${isBN ? "বিস্তারিত:" : "Details:"}</strong><span>${escHeHtml(entry.details || "-")}</span></div>
         ${entry.keywords ? `<div class="he-act-detail-row"><strong>${isBN ? "কিওয়ার্ড:" : "Keywords:"}</strong>${renderHeActKeywordChipsHtml(entry.keywords)}</div>` : ""}
-     ${(entry.uiTarget && (entry.prevStyleId || entry.newStyleId)) ? `<div class="he-act-detail-row"><strong>${isBN ? "স্টাইল পরিবর্তন (আগে → এখন):" : "Style Change (Before → Now):"}</strong>${renderHeActStyleCompareHtml(entry, isBN)}</div>` : ""}
+        ${(entry.uiTarget && (entry.prevStyleId || entry.newStyleId)) ? `<div class="he-act-detail-row"><strong>${isBN ? "স্টাইল পরিবর্তন (আগে → এখন):" : "Style Change (Before → Now):"}</strong>${renderHeActStyleCompareHtml(entry, isBN)}</div>` : ""}
+        ${(typeof renderHeActLogoDetailHtml === "function" && (entry.logoFxDiff || entry.logoCropDiff || entry.logoFxSnapshot)) ? renderHeActLogoDetailHtml(entry, isBN) : ""}
         ${((Array.isArray(entry.editDiffs) && entry.editDiffs.length) || (entry.beforeImg && entry.afterImg && entry.beforeImg !== entry.afterImg)) ? `<div class="he-act-detail-row"><strong>${isBN ? "পরিবর্তনের বিবরণ (আগে → এখন):" : "Edit Changes (Before → Now):"}</strong>${renderHeActEditDiffsHtml(entry, isBN)}</div>` : ""}
         <div class="he-act-detail-row"><strong>${isBN ? "ডিভাইস ও ব্রাউজার:" : "Device & Browser:"}</strong>
             <div class="he-act-device-row" style="margin-top:4px;">
@@ -19075,6 +19374,127 @@ const HE_LOGO_TEMPLATES = [
     { id: "velvet-pulse", en: "Velvet Pulse", bn: "ভেলভেট পালস", from: "translate3d({DX}px,{DY}px,0) scale(0.84)", ease: "cubic-bezier(0.34,1.4,0.64,1)", dur: 780, loop: "he-spot-loop-pulse" },
     { id: "grand-finale", en: "Grand Finale", bn: "গ্র্যান্ড ফিনালে", from: "translate3d({DX}px,{DY}px,0) perspective(900px) rotateY(45deg) scale(0.55)", ease: "cubic-bezier(0.34,1.45,0.64,1)", dur: 880, loop: "he-spot-loop-float" }
 ];
+function normalizeHeLogoCrop(raw) {
+    const r = (raw && typeof raw === "object") ? raw : {};
+    const z = Number(r.zoom);
+    const x = Number(r.x);
+    const y = Number(r.y);
+    return {
+        zoom: Number.isFinite(z) ? Math.round(Math.min(3.5, Math.max(1, z)) * 100) / 100 : 1.5,
+        x: Number.isFinite(x) ? Math.round(Math.min(100, Math.max(0, x)) * 10) / 10 : 50,
+        y: Number.isFinite(y) ? Math.round(Math.min(100, Math.max(0, y)) * 10) / 10 : 50
+    };
+}
+
+let heLogoDraftCrop = { zoom: 1.5, x: 50, y: 50 };
+
+function refreshHeLogoCropPreview() {
+    const img = document.getElementById("heLogoCropPreviewImg");
+    const zoomInput = document.getElementById("heLogoCropZoom");
+    const zoomVal = document.getElementById("heLogoCropZoomVal");
+    const coords = document.getElementById("heLogoCropCoords");
+    const urlInput = document.getElementById("admLogoUrl");
+    const liveLogo = document.querySelector(".header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder img");
+    const srcUrl = (urlInput && urlInput.value.trim()) || (typeof heLiveConfig !== "undefined" && heLiveConfig && heLiveConfig.logoUrl) || (liveLogo ? liveLogo.src : "") || "";
+    const c = normalizeHeLogoCrop(heLogoDraftCrop);
+    heLogoDraftCrop = c;
+    if (img && srcUrl && img.src !== srcUrl) img.src = srcUrl;
+    if (img) {
+        img.style.objectPosition = `${c.x}% ${c.y}%`;
+        img.style.transformOrigin = `${c.x}% ${c.y}%`;
+        img.style.transform = `scale(${c.zoom})`;
+    }
+    if (zoomInput) zoomInput.value = String(c.zoom);
+    if (zoomVal) zoomVal.textContent = c.zoom.toFixed(2) + "×";
+    if (coords) {
+        const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+        coords.textContent = `${isBN ? "অবস্থান" : "Position"}: ${c.x}% × ${c.y}%`;
+    }
+    const pvOrig = document.getElementById("heLogoPvOriginImg");
+    const pvBig = document.getElementById("heLogoPvBigImg");
+    [pvOrig, pvBig].forEach(el => {
+        if (!el) return;
+        if (srcUrl) el.src = srcUrl;
+        el.style.objectPosition = `${c.x}% ${c.y}%`;
+        el.style.transformOrigin = `${c.x}% ${c.y}%`;
+        el.style.transform = `scale(${c.zoom})`;
+    });
+}
+
+function onHeLogoCropZoomInput(val) {
+    heLogoDraftCrop = normalizeHeLogoCrop(Object.assign({}, heLogoDraftCrop, { zoom: parseFloat(val) || 1.5 }));
+    refreshHeLogoCropPreview();
+}
+
+function resetHeLogoCropDraft() {
+    heLogoDraftCrop = { zoom: 1.5, x: 50, y: 50 };
+    refreshHeLogoCropPreview();
+}
+
+(function bindHeLogoCropDrag() {
+    const stage = document.getElementById("heLogoCropStage");
+    if (!stage || stage.dataset.heCropBound === "1") return;
+    stage.dataset.heCropBound = "1";
+    let dragging = false;
+    let startX = 0, startY = 0, origX = 50, origY = 50;
+    stage.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = heLogoDraftCrop.x;
+        origY = heLogoDraftCrop.y;
+        stage.classList.add("is-dragging");
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+    });
+    stage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const sens = Math.max(0.35, 0.9 / Math.max(1, heLogoDraftCrop.zoom * 0.65));
+        heLogoDraftCrop.x = Math.round(Math.min(100, Math.max(0, origX - dx * sens)) * 10) / 10;
+        heLogoDraftCrop.y = Math.round(Math.min(100, Math.max(0, origY - dy * sens)) * 10) / 10;
+        refreshHeLogoCropPreview();
+    });
+    const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        stage.classList.remove("is-dragging");
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+})();
+
+function getHeColorDisplayName(hex, isBN) {
+    let h = String(hex || "").replace("#", "").trim().toLowerCase();
+    if (h.length === 3) h = h.split("").map(x => x + x).join("");
+    if (h.length !== 6) return hex || "";
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    const palette = [
+        { rgb: [255, 105, 180], en: "Hot Pink", bn: "হট পিঙ্ক" },
+        { rgb: [255, 77, 166], en: "Neon Pink", bn: "নিয়ন পিঙ্ক" },
+        { rgb: [236, 72, 153], en: "Rose Pink", bn: "রোজ পিঙ্ক" },
+        { rgb: [251, 113, 133], en: "Coral Pink", bn: "কোরাল পিঙ্ক" },
+        { rgb: [255, 209, 102], en: "Honey Gold", bn: "হানি গোল্ড" },
+        { rgb: [245, 158, 11], en: "Amber Gold", bn: "অ্যাম্বার গোল্ড" },
+        { rgb: [251, 146, 60], en: "Sunset Orange", bn: "সানসেট অরেঞ্জ" },
+        { rgb: [239, 68, 68], en: "Crimson Red", bn: "ক্রিমসন রেড" },
+        { rgb: [56, 189, 248], en: "Sky Blue", bn: "স্কাই ব্লু" },
+        { rgb: [59, 130, 246], en: "Royal Blue", bn: "রয়েল ব্লু" },
+        { rgb: [34, 211, 238], en: "Electric Cyan", bn: "ইলেকট্রিক সায়ান" },
+        { rgb: [168, 85, 247], en: "Vivid Purple", bn: "ভিভিড পার্পল" },
+        { rgb: [34, 197, 94], en: "Emerald Green", bn: "এমারেল্ড গ্রিন" },
+        { rgb: [255, 255, 255], en: "Pure White", bn: "পিওর হোয়াইট" },
+        { rgb: [15, 23, 42], en: "Midnight Dark", bn: "মিডনাইট ডার্ক" }
+    ];
+    let best = palette[0], minDist = Infinity;
+    for (let i = 0; i < palette.length; i++) {
+        const p = palette[i].rgb;
+        const d = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
+        if (d < minDist) { minDist = d; best = palette[i]; }
+    }
+    return isBN ? best.bn : best.en;
+}
 
 function getDefaultHeLogoSpotlightConfig() {
     return {
@@ -19083,6 +19503,7 @@ function getDefaultHeLogoSpotlightConfig() {
         templateId: "cinematic-beam",
         cycleEnabled: false,
         cycleSec: 2.5,
+        song: { ytId: "", start: 0, end: 0 },
         modes: {
             honey: { color: "#ff69b4", cycleColors: ["#ff69b4", "#ffd166", "#ff4da6"] },
             dark: { color: "#38bdf8", cycleColors: ["#38bdf8", "#a855f7", "#22d3ee"] },
@@ -19105,12 +19526,18 @@ function normalizeHeLogoSpotlightConfig(raw) {
     };
     const dens = Number(r.density);
     const cyc = Number(r.cycleSec);
+    const rawSong = (r.song && typeof r.song === "object") ? r.song : {};
+    const rawYt = String(rawSong.ytId || "").trim();
+    const cleanYt = (typeof extractYtIdSmart === "function" && rawYt) ? (extractYtIdSmart(rawYt) || rawYt) : rawYt;
+    const sStart = Math.max(0, parseInt(rawSong.start, 10) || 0);
+    const sEnd = Math.max(0, parseInt(rawSong.end, 10) || 0);
     return {
         lightEnabled: r.lightEnabled !== false,
         density: Number.isFinite(dens) ? Math.min(100, Math.max(10, dens)) : def.density,
         templateId: HE_LOGO_TEMPLATES.some(t => t.id === r.templateId) ? r.templateId : def.templateId,
         cycleEnabled: Boolean(r.cycleEnabled),
         cycleSec: Number.isFinite(cyc) ? Math.min(30, Math.max(0.5, cyc)) : def.cycleSec,
+        song: { ytId: cleanYt, start: sStart, end: sEnd },
         modes: {
             honey: normMode("honey"),
             dark: normMode("dark"),
@@ -19118,7 +19545,6 @@ function normalizeHeLogoSpotlightConfig(raw) {
         }
     };
 }
-
 function getActiveHeThemeModeKey() {
     const b = document.body;
     if (b && b.classList.contains("dark-mode")) return "dark";
@@ -19301,6 +19727,29 @@ function replayHeLogoAdminPreview(animateCard) {
         bigCard.style.opacity = "1";
     }
 }
+function onHeLogoSongInputChange() {
+    const fx = ensureHeLogoDraftFx();
+    const urlVal = (document.getElementById("heLogoSongUrl")?.value || "").trim();
+    const ytId = (typeof extractYtIdSmart === "function" && urlVal) ? (extractYtIdSmart(urlVal) || urlVal) : urlVal;
+    const startVal = Math.max(0, parseInt(document.getElementById("heLogoSongStart")?.value, 10) || 0);
+    const endVal = Math.max(0, parseInt(document.getElementById("heLogoSongEnd")?.value, 10) || 0);
+    fx.song = { ytId, start: startVal, end: endVal };
+}
+
+function clearHeLogoSongInputs() {
+    const fx = ensureHeLogoDraftFx();
+    fx.song = { ytId: "", start: 0, end: 0 };
+    const u = document.getElementById("heLogoSongUrl");
+    const s = document.getElementById("heLogoSongStart");
+    const e = document.getElementById("heLogoSongEnd");
+    if (u) u.value = "";
+    if (s) s.value = "0";
+    if (e) e.value = "0";
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    if (typeof showHeAdminFeedback === "function") {
+        showHeAdminFeedback(isBN ? "🗑️ গান মুছে ফেলা হয়েছে (সেভ করতে 'Save Logo Effects' চাপুন)" : "🗑️ Song cleared (click Save Logo Effects to apply)", true);
+    }
+}
 
 function renderHeLogoAdminPanel() {
     const fx = ensureHeLogoDraftFx();
@@ -19319,7 +19768,16 @@ function renderHeLogoAdminPanel() {
     if (cs) cs.value = fx.cycleSec;
     if (cp) cp.value = mc.color;
     if (ch) ch.value = mc.color;
+
+    const su = document.getElementById("heLogoSongUrl");
+    const ss = document.getElementById("heLogoSongStart");
+    const se = document.getElementById("heLogoSongEnd");
+    if (su) su.value = (fx.song && fx.song.ytId) ? fx.song.ytId : "";
+    if (ss) ss.value = String((fx.song && fx.song.start) || 0);
+    if (se) se.value = String((fx.song && fx.song.end) || 0);
+
     renderHeLogoCycleChips();
+    refreshHeLogoCropPreview();
 
     const grid = document.getElementById("heLogoTplGrid");
     if (grid) {
@@ -19339,47 +19797,110 @@ function selectHeLogoTemplate(tplId) {
     replayHeLogoAdminPreview(true);
 }
 
+function buildHeLogoSnapshotForLog(fx) {
+    const tpl = HE_LOGO_TEMPLATES.find(t => t.id === fx.templateId) || HE_LOGO_TEMPLATES[0];
+    const activeMode = getActiveHeThemeModeKey();
+    return {
+        lightEnabled: fx.lightEnabled,
+        density: fx.density,
+        templateId: tpl.id,
+        templateNameEn: tpl.en,
+        templateNameBn: tpl.bn,
+        cycleEnabled: fx.cycleEnabled,
+        cycleSec: fx.cycleSec,
+        activeColor: fx.modes[activeMode].color,
+        modes: JSON.parse(JSON.stringify(fx.modes)),
+        song: fx.song ? { ytId: fx.song.ytId || "", start: fx.song.start || 0, end: fx.song.end || 0 } : { ytId: "", start: 0, end: 0 }
+    };
+}
+
 async function admSaveLogoSpotlight() {
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    onHeLogoSongInputChange();
+    const prevFx = normalizeHeLogoSpotlightConfig(heLiveConfig.logoSpotlight);
     const fx = normalizeHeLogoSpotlightConfig(ensureHeLogoDraftFx());
     heLiveConfig.logoSpotlight = fx;
+
+    const beforeSnap = buildHeLogoSnapshotForLog(prevFx);
+    const afterSnap = buildHeLogoSnapshotForLog(fx);
     const tpl = HE_LOGO_TEMPLATES.find(t => t.id === fx.templateId) || HE_LOGO_TEMPLATES[0];
-    const activeCol = fx.modes[getActiveHeThemeModeKey()].color;
+
+    const editDiffs = [];
+    if (beforeSnap.templateId !== afterSnap.templateId) {
+        editDiffs.push({ label: isBN ? "অ্যানিমেশন" : "Animation", before: isBN ? beforeSnap.templateNameBn : beforeSnap.templateNameEn, after: isBN ? afterSnap.templateNameBn : afterSnap.templateNameEn });
+    }
+    if (beforeSnap.lightEnabled !== afterSnap.lightEnabled) {
+        editDiffs.push({ label: isBN ? "আলোর রশ্মি" : "Spotlight Beam", before: beforeSnap.lightEnabled ? "ON" : "OFF", after: afterSnap.lightEnabled ? "ON" : "OFF" });
+    }
+    if (beforeSnap.density !== afterSnap.density) {
+        editDiffs.push({ label: isBN ? "আলোর ঘনত্ব" : "Density", before: beforeSnap.density + "%", after: afterSnap.density + "%" });
+    }
+    if (beforeSnap.cycleEnabled !== afterSnap.cycleEnabled || beforeSnap.cycleSec !== afterSnap.cycleSec) {
+        editDiffs.push({
+            label: isBN ? "অটো রঙ পরিবর্তন" : "Color Cycle",
+            before: beforeSnap.cycleEnabled ? `ON (${beforeSnap.cycleSec}s)` : "OFF",
+            after: afterSnap.cycleEnabled ? `ON (${afterSnap.cycleSec}s)` : "OFF"
+        });
+    }
+    ["honey", "dark", "light"].forEach(m => {
+        const bCol = beforeSnap.modes[m].color, aCol = afterSnap.modes[m].color;
+        if (bCol !== aCol) {
+            editDiffs.push({
+                label: m.toUpperCase() + (isBN ? " রঙ" : " Color"),
+                before: `${getHeColorDisplayName(bCol, isBN)} (${bCol})`,
+                after: `${getHeColorDisplayName(aCol, isBN)} (${aCol})`
+            });
+        }
+    });
+    const bSong = beforeSnap.song.ytId ? `${beforeSnap.song.ytId} (${beforeSnap.song.start}s-${beforeSnap.song.end || "Full"}s)` : (isBN ? "গান নেই" : "No Song");
+    const aSong = afterSnap.song.ytId ? `${afterSnap.song.ytId} (${afterSnap.song.start}s-${afterSnap.song.end || "Full"}s)` : (isBN ? "গান নেই" : "No Song");
+    if (bSong !== aSong) {
+        editDiffs.push({ label: isBN ? "লোগো গান" : "Spotlight Song", before: bSong, after: aSong });
+    }
+
+    const liveImg = document.querySelector(".header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder img");
+    const logoImgUrl = heLiveConfig.logoUrl || (liveImg ? liveImg.src : "") || "";
+
     if (typeof logHeActivity === "function") {
         logHeActivity(
             "Logo Light Update",
             "Logo",
-            `${tpl.en} • ${fx.lightEnabled ? "Light ON" : "Light OFF"} (${fx.density}%)`,
-            `Cycle: ${fx.cycleEnabled ? `ON (${fx.cycleSec}s)` : "OFF"} | Honey: ${fx.modes.honey.color}, Dark: ${fx.modes.dark.color}, Light: ${fx.modes.light.color}`,
+            `${beforeSnap.templateNameEn} → ${afterSnap.templateNameEn} • ${fx.lightEnabled ? "Light ON" : "Light OFF"} (${fx.density}%)`,
+            `Cycle: ${fx.cycleEnabled ? `ON (${fx.cycleSec}s)` : "OFF"} | ${editDiffs.length} change(s)`,
             {
-                previewImg: heLiveConfig.logoUrl || "",
-                logoFxSnapshot: {
-                    lightEnabled: fx.lightEnabled,
-                    density: fx.density,
-                    templateId: tpl.id,
-                    templateNameEn: tpl.en,
-                    templateNameBn: tpl.bn,
-                    activeColor: activeCol
-                }
+                previewImg: logoImgUrl,
+                editDiffs: editDiffs,
+                logoFxSnapshot: afterSnap,
+                logoFxDiff: { before: beforeSnap, after: afterSnap, logoImg: logoImgUrl, logoCrop: normalizeHeLogoCrop(heLiveConfig.logoCrop) }
             }
         );
     }
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     if (typeof showHeAdminFeedback === "function") {
-        showHeAdminFeedback(ok ? (isBN ? "✅ লোগো লাইট ও অ্যানিমেশন সেভ হয়েছে!" : "✅ Logo Light & Animations Saved!") : (isBN ? "❌ সিঙ্ক ব্যর্থ হয়েছে" : "❌ Sync Failed"), ok);
+        showHeAdminFeedback(ok ? (isBN ? "✅ লোগো লাইট, অ্যানিমেশন ও গান সেভ হয়েছে!" : "✅ Logo Effects & Song Saved!") : (isBN ? "❌ সিঙ্ক ব্যর্থ হয়েছে" : "❌ Sync Failed"), ok);
     }
 }
 
 async function admResetLogoSpotlight() {
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const prevFx = normalizeHeLogoSpotlightConfig(heLiveConfig.logoSpotlight);
     heLogoDraftFx = getDefaultHeLogoSpotlightConfig();
-    heLiveConfig.logoSpotlight = normalizeHeLogoSpotlightConfig(heLogoDraftFx);
+    const fx = normalizeHeLogoSpotlightConfig(heLogoDraftFx);
+    heLiveConfig.logoSpotlight = fx;
     renderHeLogoAdminPanel();
     replayHeLogoAdminPreview(true);
+
+    const beforeSnap = buildHeLogoSnapshotForLog(prevFx);
+    const afterSnap = buildHeLogoSnapshotForLog(fx);
+    const liveImg = document.querySelector(".header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder img");
+    const logoImgUrl = heLiveConfig.logoUrl || (liveImg ? liveImg.src : "") || "";
+
     if (typeof logHeActivity === "function") {
         logHeActivity("Logo Light Reset", "Logo", "Logo Light & Animation Reset to Default", "Restored default Cinematic Beam and mode colors", {
-            previewImg: heLiveConfig.logoUrl || ""
+            previewImg: logoImgUrl,
+            logoFxSnapshot: afterSnap,
+            logoFxDiff: { before: beforeSnap, after: afterSnap, logoImg: logoImgUrl, logoCrop: normalizeHeLogoCrop(heLiveConfig.logoCrop) }
         });
     }
     applyHeLiveConfigToSite(heLiveConfig);
@@ -19389,17 +19910,172 @@ async function admResetLogoSpotlight() {
     }
 }
 
+function renderHeActSwatchPillHtml(hex, isBN) {
+    if (!hex) return "";
+    const name = getHeColorDisplayName(hex, isBN);
+    return `<span class="he-act-swatch-pill"><span class="he-act-swatch-box" style="background:${escHeHtml(hex)};box-shadow:0 0 8px ${heHexToRgba(hex, 0.55)};"></span><span>${escHeHtml(name)} (${escHeHtml(hex)})</span></span>`;
+}
+
 function renderHeActLogoFxBadgeHtml(entry, isBN) {
-    if (!entry || !entry.logoFxSnapshot) return "";
+    if (!entry) return "";
+    if (entry.logoFxDiff && entry.logoFxDiff.before && entry.logoFxDiff.after) {
+        const b = entry.logoFxDiff.before;
+        const a = entry.logoFxDiff.after;
+        const bName = isBN ? b.templateNameBn : b.templateNameEn;
+        const aName = isBN ? a.templateNameBn : a.templateNameEn;
+        return `
+            <div style="margin-top:7px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid ${escHeHtml(a.activeColor || "#ff69b4")};display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;">
+                <div>✨ ${escHeHtml(bName)} → <span style="color:#22c55e;">${escHeHtml(aName)}</span> • ${a.lightEnabled ? (isBN ? "লাইট ON" : "Light ON") : (isBN ? "লাইট OFF" : "Light OFF")} (${a.density}%)</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    ${renderHeActSwatchPillHtml(b.activeColor, isBN)}
+                    <span>→</span>
+                    ${renderHeActSwatchPillHtml(a.activeColor, isBN)}
+                </div>
+            </div>
+        `;
+    }
+    if (!entry.logoFxSnapshot) return "";
     const s = entry.logoFxSnapshot;
     const tplName = isBN ? (s.templateNameBn || s.templateNameEn) : (s.templateNameEn || s.templateId);
     const st = s.lightEnabled ? (isBN ? "লাইট ON" : "Light ON") : (isBN ? "লাইট OFF" : "Light OFF");
     return `
         <div style="margin-top:6px;display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid ${escHeHtml(s.activeColor || "#ff69b4")};box-shadow:0 0 12px ${heHexToRgba(s.activeColor || "#ff69b4", 0.32)};font-size:11px;font-weight:700;">
-            <span class="he-logo-color-dot" style="background:${escHeHtml(s.activeColor || "#ff69b4")};"></span>
+            ${renderHeActSwatchPillHtml(s.activeColor || "#ff69b4", isBN)}
             <span>✨ ${escHeHtml(tplName)} • ${escHeHtml(st)} (${escHeHtml(String(s.density || 80))}%)</span>
         </div>
     `;
+}
+
+function replayHeActMiniLogoStage(stageId, tplId) {
+    const stage = document.getElementById(stageId);
+    if (!stage) return;
+    const big = stage.querySelector(".he-act-logo-mini-big");
+    if (!big) return;
+    const tpl = HE_LOGO_TEMPLATES.find(t => t.id === tplId) || HE_LOGO_TEMPLATES[0];
+    const fromTf = tpl.from.replace(/\{DX\}/g, "-72").replace(/\{DY\}/g, "-42");
+    big.style.transition = "none";
+    big.style.transform = fromTf;
+    big.style.opacity = "0.2";
+    void big.offsetWidth;
+    big.style.transition = `transform ${tpl.dur}ms ${tpl.ease}, opacity 0.35s ease`;
+    big.style.transform = "translate3d(0,0,0) scale(1)";
+    big.style.opacity = "1";
+}
+
+function renderHeActLogoMiniStageHtml(snap, logoImg, crop, stageId, labelText, isBN) {
+    const col = snap.activeColor || "#ff69b4";
+    const d = snap.lightEnabled ? ((snap.density || 80) / 100) : 0;
+    const tplName = isBN ? (snap.templateNameBn || snap.templateNameEn) : (snap.templateNameEn || snap.templateId);
+    const imgStyle = crop ? `object-position:${crop.x}% ${crop.y}%;transform-origin:${crop.x}% ${crop.y}%;transform:scale(${crop.zoom});` : "";
+    const gradId = "grad_" + stageId;
+    return `
+        <div class="he-act-logo-mini-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11px;font-weight:800;">
+                <span>${escHeHtml(labelText)}</span>
+                <button type="button" class="he-logo-toggle-btn" style="padding:2px 8px;font-size:10px;" onclick="replayHeActMiniLogoStage('${escHeHtml(stageId)}','${escHeHtml(snap.templateId)}')">▶ ${isBN ? "প্লে" : "Replay"}</button>
+            </div>
+            <div class="he-act-logo-mini-stage" id="${escHeHtml(stageId)}" onclick="replayHeActMiniLogoStage('${escHeHtml(stageId)}','${escHeHtml(snap.templateId)}')" style="border:1px solid ${heHexToRgba(col, 0.5)};">
+                <svg viewBox="0 0 200 112" preserveAspectRatio="none" style="opacity:${snap.lightEnabled ? 1 : 0};">
+                    <defs>
+                        <linearGradient id="${escHeHtml(gradId)}" x1="22" y1="22" x2="100" y2="58" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="${(0.88 * d).toFixed(2)}"/>
+                            <stop offset="45%" stop-color="${escHeHtml(col)}" stop-opacity="${(0.58 * d).toFixed(2)}"/>
+                            <stop offset="100%" stop-color="${escHeHtml(col)}" stop-opacity="0.06"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="34,10 124,34 124,82 76,82 10,34" fill="url(#${escHeHtml(gradId)})"/>
+                </svg>
+                <div class="he-act-logo-mini-orig"><img src="${escHeHtml(logoImg)}" style="${imgStyle}" alt="Logo"></div>
+                <div class="he-act-logo-mini-big" style="box-shadow:0 0 ${Math.round(22 * d)}px ${heHexToRgba(col, 0.75 * d)};"><img src="${escHeHtml(logoImg)}" style="${imgStyle}" alt="Logo"></div>
+            </div>
+            <div style="margin-top:6px;font-size:11px;font-weight:700;">✨ ${escHeHtml(tplName)}</div>
+            <div style="margin-top:4px;">${renderHeActSwatchPillHtml(col, isBN)}</div>
+            <div style="margin-top:4px;font-size:10.5px;opacity:0.85;">${snap.lightEnabled ? (isBN ? "আলো ON" : "Light ON") : (isBN ? "আলো OFF" : "Light OFF")} (${snap.density}%) • ${snap.cycleEnabled ? (isBN ? `অটো সাইকেল ${snap.cycleSec}s` : `Cycle ${snap.cycleSec}s`) : (isBN ? "সাইকেল OFF" : "Cycle OFF")}</div>
+        </div>
+    `;
+}
+
+function renderHeActLogoDetailHtml(entry, isBN) {
+    let html = "";
+    const liveImg = document.querySelector(".header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder img");
+    const fallbackImg = entry.previewImg || (typeof heLiveConfig !== "undefined" && heLiveConfig && heLiveConfig.logoUrl) || (liveImg ? liveImg.src : "") || "";
+
+    if (entry.logoCropDiff) {
+        const cd = entry.logoCropDiff;
+        const bImg = cd.beforeImg || fallbackImg;
+        const aImg = cd.afterImg || fallbackImg;
+        const bc = cd.before || { zoom: 1.5, x: 50, y: 50 };
+        const ac = cd.after || { zoom: 1.5, x: 50, y: 50 };
+        html += `
+            <div class="he-act-detail-row">
+                <strong>${isBN ? "লোগো ক্রপ ও জুম প্রিভিউ (আগে → এখন):" : "Logo Crop & Zoom Preview (Before → Now):"}</strong>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;">
+                    <div style="text-align:center;">
+                        <div style="width:72px;height:72px;border-radius:12px;border:1.5px solid rgba(255,255,255,0.3);overflow:hidden;">
+                            <img src="${escHeHtml(bImg)}" style="width:100%;height:100%;object-fit:cover;object-position:${bc.x}% ${bc.y}%;transform-origin:${bc.x}% ${bc.y}%;transform:scale(${bc.zoom});" alt="Before Crop">
+                        </div>
+                        <div style="font-size:10px;opacity:0.8;margin-top:4px;">${isBN ? "আগে" : "Before"}: ${bc.zoom}× (${bc.x}%, ${bc.y}%)</div>
+                    </div>
+                    <span style="font-weight:900;font-size:16px;">→</span>
+                    <div style="text-align:center;">
+                        <div style="width:72px;height:72px;border-radius:12px;border:2px solid #22c55e;overflow:hidden;">
+                            <img src="${escHeHtml(aImg)}" style="width:100%;height:100%;object-fit:cover;object-position:${ac.x}% ${ac.y}%;transform-origin:${ac.x}% ${ac.y}%;transform:scale(${ac.zoom});" alt="After Crop">
+                        </div>
+                        <div style="font-size:10px;color:#22c55e;font-weight:700;margin-top:4px;">${isBN ? "এখন" : "Now"}: ${ac.zoom}× (${ac.x}%, ${ac.y}%)</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    if (entry.logoFxDiff && entry.logoFxDiff.before && entry.logoFxDiff.after) {
+        const d = entry.logoFxDiff;
+        const imgUrl = d.logoImg || fallbackImg;
+        const bId = "heActMiniB_" + entry.id;
+        const aId = "heActMiniA_" + entry.id;
+        html += `
+            <div class="he-act-detail-row">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong>${isBN ? "অ্যানিমেশন ও আলোর তুলনা (আগে → এখন):" : "Animation & Light Preview (Before → Now):"}</strong>
+                    <button type="button" class="he-logo-toggle-btn" style="padding:3px 10px;font-size:11px;" onclick="replayHeActMiniLogoStage('${escHeHtml(bId)}','${escHeHtml(d.before.templateId)}');replayHeActMiniLogoStage('${escHeHtml(aId)}','${escHeHtml(d.after.templateId)}')">▶ ${isBN ? "দুটো একসাথে দেখুন" : "Replay Both"}</button>
+                </div>
+                <div class="he-act-logo-compare-grid">
+                    ${renderHeActLogoMiniStageHtml(d.before, imgUrl, d.logoCrop, bId, isBN ? "আগে (Before)" : "Before", isBN)}
+                    ${renderHeActLogoMiniStageHtml(d.after, imgUrl, d.logoCrop, aId, isBN ? "এখন (Now)" : "Now", isBN)}
+                </div>
+            </div>
+        `;
+        const modeRows = ["honey", "dark", "light"].map(m => {
+            const bm = d.before.modes[m], am = d.after.modes[m];
+            const bChips = (bm.cycleColors || []).map(c => renderHeActSwatchPillHtml(c, isBN)).join(" ");
+            const aChips = (am.cycleColors || []).map(c => renderHeActSwatchPillHtml(c, isBN)).join(" ");
+            return `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);">
+                <div style="font-size:11px;font-weight:800;margin-bottom:4px;">${m.toUpperCase()}</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${renderHeActSwatchPillHtml(bm.color, isBN)} <span>→</span> ${renderHeActSwatchPillHtml(am.color, isBN)}</div>
+                <div style="font-size:10px;opacity:0.8;margin-top:4px;">${isBN ? "সাইকেল রঙ" : "Cycle"}: ${bChips} → ${aChips}</div>
+            </div>`;
+        }).join("");
+        html += `<div class="he-act-detail-row"><strong>${isBN ? "সব মোডের রঙ ও সাইকেল তালিকা:" : "All Mode Colors & Cycle Lists:"}</strong>${modeRows}</div>`;
+
+        const bSong = d.before.song || {};
+        const aSong = d.after.song || {};
+        if (bSong.ytId || aSong.ytId) {
+            const playId = "heActSongPv_" + escHeHtml(entry.id);
+            const activeYt = aSong.ytId || bSong.ytId;
+            const activeSt = aSong.ytId ? (aSong.start || 0) : (bSong.start || 0);
+            html += `
+                <div class="he-act-detail-row">
+                    <strong>${isBN ? "লোগো গান (আগে → এখন):" : "Spotlight Song (Before → Now):"}</strong>
+                    <div style="font-size:11.5px;margin-top:4px;">
+                        ${bSong.ytId ? `${escHeHtml(bSong.ytId)} (${bSong.start || 0}s - ${bSong.end || "Full"}s)` : (isBN ? "গান ছিল না" : "No Song")} → 
+                        <strong style="color:#22c55e;">${aSong.ytId ? `${escHeHtml(aSong.ytId)} (${aSong.start || 0}s - ${aSong.end || "Full"}s)` : (isBN ? "গান মুছে ফেলা হয়েছে" : "Removed")}</strong>
+                    </div>
+                    ${activeYt ? `<button type="button" class="he-btn-primary" style="padding:4px 12px;font-size:11px;margin-top:6px;" onclick="var el=document.getElementById('${playId}');if(el){el.innerHTML='<iframe width=\\'100%\\' height=\\'150\\' style=\\'border:none;border-radius:10px;margin-top:6px;\\' src=\\'https://www.youtube.com/embed/${encodeURIComponent(activeYt)}?start=${activeSt}&autoplay=1\\' allow=\\'autoplay\\'></iframe>';el.style.display='block';}">▶ ${isBN ? "গানটি শুনে দেখুন" : "Preview Song"}</button><div id="${playId}" style="display:none;"></div>` : ""}
+                </div>
+            `;
+        }
+    }
+    return html;
 }
 
 function applyHeLogoAdminLanguageUI() {
@@ -19413,6 +20089,10 @@ function applyHeLogoAdminLanguageUI() {
     };
     setTxt("heTabLogo", "✨ Logo", "✨ লোগো");
     setTip("heTabLogo", "Website Logo, Spotlight Light & 55 Animations", "ওয়েবসাইট লোগো, আলোর রশ্মি ও ৫৫টি অ্যানিমেশন");
+    setTxt("admLblLogoCropTitle", "Logo Position & Zoom (Drag to Reposition)", "লোগোর অবস্থান ও জুম (টেনে সেট করুন)");
+    setTxt("admTxtResetLogoCrop", "Reset Crop", "ক্রপ রিসেট");
+    setTxt("admLblLogoZoom", "Zoom", "জুম");
+    setTxt("admBtnSaveLogo", "Update Website Logo & Crop", "লোগো ও ক্রপ আপডেট করুন");
     setTxt("admTitleLogoFx", "2. Logo Light, Colors & 55 Animations", "২. লোগোর আলো, রঙ ও ৫৫টি অ্যানিমেশন");
     setTxt("admLogoFxBtnText", "Light & FX", "লাইট ও FX");
     setTxt("admLblLogoPv", "👁️ Live Interactive Preview (Tap Logo or Replay)", "👁️ লাইভ প্রিভিউ (ট্যাপ করে অ্যানিমেশন দেখুন)");
@@ -19429,6 +20109,11 @@ function applyHeLogoAdminLanguageUI() {
     setTxt("admLblLogoCycleList", "Cycle Colors List (Selected Mode)", "পর্যায়ক্রমিক রঙের লিস্ট");
     setTxt("admTxtAddCycleColor", "Add Color", "রঙ যোগ করুন");
     setTxt("admLblLogoTplList", "55 Animation Templates (Click to Preview)", "৫৫টি অ্যানিমেশন টেমপ্লেট (চাপলেই প্রিভিউ হবে)");
+    setTxt("admLblLogoSongTitle", "🎵 Spotlight Song on Logo Click (Optional)", "🎵 লোগোতে ক্লিক করলে গান (ঐচ্ছিক)");
+    setTxt("admTxtClearLogoSong", "Remove Song", "গান মুছুন");
+    setTxt("admLblLogoSongUrl", "YouTube Song Link or ID (Optional)", "ইউটিউব গানের লিংক বা আইডি (ঐচ্ছিক)");
+    setTxt("admLblLogoSongStart", "Start (Sec)", "শুরু (সেকেন্ড)");
+    setTxt("admLblLogoSongEnd", "End (Sec, 0 = Full)", "শেষ (সেকেন্ড, ০ = পুরো)");
     setTxt("admBtnSaveLogoFx", "Save Logo Effects", "লোগো ইফেক্ট সেভ করুন");
     setTxt("admTxtResetLogoFx", "Reset Default", "ডিফল্ট রিসেট");
     if (document.getElementById("hePaneLogo")?.classList.contains("active")) {
@@ -19444,6 +20129,7 @@ function applyHeLogoAdminLanguageUI() {
             const res = origSwitch.apply(this, arguments);
             if (tabName === "logo") {
                 heLogoDraftFx = normalizeHeLogoSpotlightConfig((typeof heLiveConfig !== "undefined" && heLiveConfig) ? heLiveConfig.logoSpotlight : {});
+                heLogoDraftCrop = normalizeHeLogoCrop((typeof heLiveConfig !== "undefined" && heLiveConfig) ? heLiveConfig.logoCrop : {});
                 renderHeLogoAdminPanel();
                 applyHeLogoAdminLanguageUI();
                 replayHeLogoAdminPreview(true);
@@ -19629,11 +20315,15 @@ function openHeLogoSpotlight(logoEl) {
     const tpl = HE_LOGO_TEMPLATES.find(t => t.id === fx.templateId) || HE_LOGO_TEMPLATES[0];
 
     heLogoSpotlightOrigin = { dx, dy };
-    const computedImgTransform = window.getComputedStyle(srcImg).transform;
-    const imgScale = (computedImgTransform && computedImgTransform !== "none") ? computedImgTransform : "scale(1.5)";
+    const computedSrcStyle = window.getComputedStyle(srcImg);
+    const imgScale = (computedSrcStyle.transform && computedSrcStyle.transform !== "none") ? computedSrcStyle.transform : "scale(1.5)";
+    const imgPos = srcImg.style.objectPosition || computedSrcStyle.objectPosition || "50% 50%";
+    const imgOrigin = srcImg.style.transformOrigin || computedSrcStyle.transformOrigin || "50% 50%";
     const logoRadius = window.getComputedStyle(logoEl).borderRadius || "12px";
 
     originImg.src = srcImg.src;
+    originImg.style.objectPosition = imgPos;
+    originImg.style.transformOrigin = imgOrigin;
     originImg.style.transform = imgScale;
     originCard.style.left = rect.left + "px";
     originCard.style.top = rect.top + "px";
@@ -19646,6 +20336,8 @@ function openHeLogoSpotlight(logoEl) {
     aura.style.top = originY + "px";
 
     cardImg.src = srcImg.src;
+    cardImg.style.objectPosition = imgPos;
+    cardImg.style.transformOrigin = imgOrigin;
     cardImg.style.transform = imgScale;
     card.style.width = rect.width + "px";
     card.style.height = rect.height + "px";
@@ -19679,9 +20371,9 @@ function openHeLogoSpotlight(logoEl) {
 
     card.style.transition = `transform ${tpl.dur}ms ${tpl.ease}, opacity 0.42s ease, box-shadow 0.65s ease`;
     beamSvg.style.transition = "";
-
-    if (typeof SOUNDS !== "undefined" && SOUNDS.imageOpen) SOUNDS.imageOpen();
+if (typeof SOUNDS !== "undefined" && SOUNDS.imageOpen) SOUNDS.imageOpen();
     if (typeof pushHeHistoryLayer === "function") pushHeHistoryLayer();
+    if (typeof startHeLogoSpotlightSong === "function") startHeLogoSpotlightSong(fx);
 
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -19694,6 +20386,72 @@ function openHeLogoSpotlight(logoEl) {
     });
 }
 
+let heLogoYtPlayer = null;
+let heLogoYtPoll = null;
+
+function startHeLogoSpotlightSong(fx) {
+    stopHeLogoSpotlightSong();
+    const song = fx && fx.song;
+    if (!song || !song.ytId) return;
+    const wave = document.getElementById("heLogoSoundWave");
+    if (wave) wave.classList.add("active");
+    const host = document.getElementById("heLogoYtPlayerHost");
+    if (!host) return;
+    const startSec = Math.max(0, parseInt(song.start, 10) || 0);
+    const endSec = Math.max(0, parseInt(song.end, 10) || 0);
+
+    const playViaApi = () => {
+        if (heLogoYtPlayer && typeof heLogoYtPlayer.loadVideoById === "function") {
+            try {
+                heLogoYtPlayer.loadVideoById({ videoId: song.ytId, startSeconds: startSec });
+                heLogoYtPlayer.playVideo();
+            } catch (e) {}
+        } else if (window.YT && window.YT.Player && location.protocol !== "file:") {
+            host.innerHTML = '<div id="heLogoYtInner"></div>';
+            heLogoYtPlayer = new window.YT.Player("heLogoYtInner", {
+                height: "1",
+                width: "1",
+                videoId: song.ytId,
+                playerVars: { autoplay: 1, controls: 0, start: startSec, playsinline: 1, rel: 0 },
+                events: {
+                    onReady: (ev) => { try { ev.target.setVolume(100); ev.target.playVideo(); } catch (e) {} },
+                    onStateChange: (ev) => {
+                        if (ev.data === window.YT.PlayerState.ENDED) {
+                            try { ev.target.seekTo(startSec, true); ev.target.playVideo(); } catch (e) {}
+                        }
+                    }
+                }
+            });
+        } else {
+            host.innerHTML = `<iframe width="1" height="1" src="https://www.youtube.com/embed/${encodeURIComponent(song.ytId)}?autoplay=1&start=${startSec}&loop=1&playlist=${encodeURIComponent(song.ytId)}" allow="autoplay"></iframe>`;
+        }
+        if (endSec > startSec) {
+            heLogoYtPoll = setInterval(() => {
+                if (heLogoYtPlayer && typeof heLogoYtPlayer.getCurrentTime === "function") {
+                    try {
+                        if (heLogoYtPlayer.getCurrentTime() >= endSec) {
+                            heLogoYtPlayer.seekTo(startSec, true);
+                        }
+                    } catch (e) {}
+                }
+            }, 350);
+        }
+    };
+    playViaApi();
+}
+
+function stopHeLogoSpotlightSong() {
+    if (heLogoYtPoll) { clearInterval(heLogoYtPoll); heLogoYtPoll = null; }
+    const wave = document.getElementById("heLogoSoundWave");
+    if (wave) wave.classList.remove("active");
+    if (heLogoYtPlayer && typeof heLogoYtPlayer.stopVideo === "function") {
+        try { heLogoYtPlayer.stopVideo(); } catch (e) {}
+    } else {
+        const host = document.getElementById("heLogoYtPlayerHost");
+        if (host) host.innerHTML = "";
+    }
+}
+
 function closeHeLogoSpotlight() {
     const overlay = document.getElementById("heLogoSpotlightOverlay");
     const beamSvg = document.getElementById("heLogoBeamSvg");
@@ -19703,8 +20461,8 @@ function closeHeLogoSpotlight() {
 
     heLogoSpotlightBusy = true;
     if (heLogoCycleTimer) { clearInterval(heLogoCycleTimer); heLogoCycleTimer = null; }
+    stopHeLogoSpotlightSong();
     if (typeof SOUNDS !== "undefined" && SOUNDS.imageClose) SOUNDS.imageClose();
-
     const { dx, dy } = heLogoSpotlightOrigin;
     overlay.classList.remove("visible", "he-spot-loop-float", "he-spot-loop-pulse");
     if (card) {
@@ -19749,9 +20507,11 @@ function closeHeLogoSpotlight() {
     <div id="heLogoSpotlightOriginCard">
         <img id="heLogoSpotlightOriginImg" src="" alt="Honey Entertainment Logo">
     </div>
-    <div id="heLogoSpotlightCard">
+   <div id="heLogoSpotlightCard">
         <img id="heLogoSpotlightImg" src="" alt="Honey Entertainment Logo">
     </div>
+    <div id="heLogoSoundWave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 </div>
+<div id="heLogoYtPlayerHost" style="position:fixed;left:-9999px;bottom:0;width:1px;height:1px;opacity:0.01;pointer-events:none;overflow:hidden;" aria-hidden="true"></div>
 </body>
 </html>
