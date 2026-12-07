@@ -472,33 +472,177 @@ line-height: 1.15 !important;
     opacity: 1;
     transform: scale(1);
 }
-
-#heLogoLightRay {
+#heLogoBeamSvg {
     position: fixed;
-    left: 0;
-    top: 0;
-    height: 260px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
     z-index: 2;
-    transform-origin: 0% 50%;
     opacity: 0;
-    clip-path: polygon(0% 42%, 100% 0%, 100% 100%, 0% 58%);
-    background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.88) 0%,
-        rgba(255, 195, 228, 0.5) 18%,
-        rgba(255, 120, 192, 0.24) 55%,
-        rgba(255, 105, 180, 0.04) 86%,
-        rgba(255, 105, 180, 0) 100%
-    );
-    filter: blur(8px);
-    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: scale(0.18);
+    transition: opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1), transform 0.76s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
     will-change: transform, opacity;
+    overflow: visible;
 }
-#heLogoSpotlightOverlay.visible #heLogoLightRay {
+#heLogoSpotlightOverlay.visible #heLogoBeamSvg {
     opacity: 1;
+    transform: scale(1);
+}
+#heLogoBeamOuter {
+    filter: blur(16px);
+    transition: fill 0.55s ease, opacity 0.45s ease;
+}
+#heLogoBeamCore {
+    filter: blur(5px);
+    transition: fill 0.55s ease, opacity 0.45s ease;
+}
+@keyframes heLogoFloatLoop {
+    0%, 100% { filter: drop-shadow(0 20px 55px rgba(0,0,0,0.55)); }
+    50% { filter: drop-shadow(0 28px 72px rgba(255,105,180,0.45)); }
+}
+@keyframes heLogoPulseLoop {
+    0%, 100% { box-shadow: 0 24px 65px rgba(0,0,0,0.6), 0 0 42px var(--he-spot-glow, var(--glow-color)); }
+    50% { box-shadow: 0 28px 75px rgba(0,0,0,0.65), 0 0 78px var(--he-spot-glow, var(--glow-color)); }
+}
+#heLogoSpotlightOverlay.visible.he-spot-loop-float #heLogoSpotlightCard {
+    animation: heLogoFloatLoop 3.2s ease-in-out infinite;
+}
+#heLogoSpotlightOverlay.visible.he-spot-loop-pulse #heLogoSpotlightCard {
+    animation: heLogoPulseLoop 2.4s ease-in-out infinite;
 }
 
+/* Logo Admin Studio & Live Preview */
+.he-logo-preview-stage {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    margin: 10px 0 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.35s ease;
+}
+.he-logo-preview-stage.mode-honey {
+    background: radial-gradient(circle at 22% 24%, rgba(255, 105, 180, 0.18), rgba(24, 14, 28, 0.94));
+}
+.he-logo-preview-stage.mode-dark {
+    background: radial-gradient(circle at 22% 24%, rgba(56, 189, 248, 0.18), rgba(8, 12, 24, 0.96));
+}
+.he-logo-preview-stage.mode-light {
+    background: radial-gradient(circle at 22% 24%, rgba(245, 158, 11, 0.22), rgba(245, 240, 232, 0.96));
+}
+.he-logo-pv-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+.he-logo-pv-origin {
+    position: absolute;
+    left: 20px;
+    top: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1.5px solid var(--accent);
+    overflow: hidden;
+    z-index: 2;
+    background: var(--card-bg);
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
+}
+.he-logo-pv-origin img,
+.he-logo-pv-big img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.4);
+}
+.he-logo-pv-big {
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    width: 86px;
+    height: 86px;
+    margin-left: -43px;
+    margin-top: -43px;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    overflow: hidden;
+    z-index: 3;
+    background: var(--card-bg);
+    will-change: transform, opacity;
+}
+.he-logo-pv-badge {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    z-index: 4;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.58);
+    color: #fff;
+    backdrop-filter: blur(6px);
+}
+.he-logo-cycle-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 10px;
+}
+.he-logo-color-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 11px;
+    font-weight: 700;
+}
+.he-logo-color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+}
+.he-logo-tpl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 4px 2px;
+}
+.he-logo-tpl-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.he-logo-tpl-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+}
+.he-logo-tpl-btn.active {
+    border-color: var(--accent);
+    background: rgba(255, 105, 180, 0.2);
+    box-shadow: 0 0 14px rgba(255, 105, 180, 0.25);
+}
 #heLogoSpotlightOriginCard {
     position: fixed;
     z-index: 3;
@@ -11693,7 +11837,8 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
 <!-- ৮টি ক্যাটাগরি ট্যাব -->
         <div class="he-admin-tabs" id="heAdminTabs">
-            <button type="button" class="he-tab-btn active" id="heTabBrand" onclick="switchHeAdminTab('brand', this)">🎨 Branding</button>
+            <button type="button" class="he-tab-btn active" id="heTabBrand" onclick="switchHeAdminTab('brand', this)" title="Site Name & Wallpaper Settings">🎨 Branding</button>
+            <button type="button" class="he-tab-btn" id="heTabLogo" onclick="switchHeAdminTab('logo', this)" title="Website Logo, Spotlight Light & 55 Animations">✨ Logo</button>
             <button type="button" class="he-tab-btn" id="heTabVideos" onclick="switchHeAdminTab('videos', this)">🎬 Videos</button>
             <button type="button" class="he-tab-btn" id="heTabBaahubali" onclick="switchHeAdminTab('baahubali', this)">⚔️ Baahubali 2D</button>
           <button type="button" class="he-tab-btn" id="heTabGallery" onclick="switchHeAdminTab('gallery', this)">🖼️ Gallery</button>
@@ -11711,21 +11856,6 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="he-admin-body">
             <!-- TAB 1: BRANDING -->
             <div class="he-tab-pane active" id="hePaneBrand">
-                <div class="he-admin-card">
-                    <div class="he-admin-card-title">
-                        <span id="admTitleLogo">1. Change Website Logo</span>
-                        <button type="button" class="he-logo-toggle-btn" id="admLogoDrawerBtn" onclick="document.getElementById('heLogoDrawer').classList.toggle('open')">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-                            <span id="admLogoBtnText">Logo</span>
-                        </button>
-                    </div>
-                    <div class="he-logo-drawer" id="heLogoDrawer">
-                        <label class="he-label" id="admLblLogoUrl">Logo Image URL</label>
-                        <input type="url" id="admLogoUrl" class="he-input" placeholder="https://example.com/logo.jpg">
-                        <button type="button" class="he-btn-primary" id="admBtnSaveLogo" onclick="admSaveLogo()">Update Website Logo</button>
-                    </div>
-                </div>
-
                 <div class="he-admin-card">
                     <h3 class="he-admin-card-title" id="admTitleSiteName">2. Change Website Name</h3>
                     <div class="he-field-grid two-col">
@@ -11787,6 +11917,122 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             </div>
             <!-- TAB 2: VIDEOS -->
+            <!-- TAB 1B: LOGO STUDIO -->
+            <div class="he-tab-pane" id="hePaneLogo">
+                <!-- Card 1: Website Logo URL (Auto-Fold Drawer) -->
+                <div class="he-admin-card">
+                    <div class="he-admin-card-title">
+                        <span id="admTitleLogo">1. Change Website Logo</span>
+                        <button type="button" class="he-logo-toggle-btn" id="admLogoDrawerBtn" onclick="document.getElementById('heLogoDrawer').classList.toggle('open')" title="Open or Fold Logo URL Settings">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                            <span id="admLogoBtnText">Logo</span>
+                        </button>
+                    </div>
+                    <div class="he-logo-drawer" id="heLogoDrawer">
+                        <label class="he-label" id="admLblLogoUrl">Logo Image URL</label>
+                        <input type="url" id="admLogoUrl" class="he-input" placeholder="https://example.com/logo.jpg" title="Paste new website logo image URL">
+                        <button type="button" class="he-btn-primary" id="admBtnSaveLogo" onclick="admSaveLogo()" title="Save and sync website logo globally">Update Website Logo</button>
+                    </div>
+                </div>
+
+                <!-- Card 2: Logo Spotlight Light & 55 Animations Studio -->
+                <div class="he-admin-card">
+                    <div class="he-admin-card-title">
+                        <span id="admTitleLogoFx">2. Logo Light, Colors &amp; 55 Animations</span>
+                        <button type="button" class="he-logo-toggle-btn" id="admLogoFxDrawerBtn" onclick="document.getElementById('heLogoFxDrawer').classList.toggle('open')" title="Open or Fold Logo Light & Animation Studio">
+                            ✨ <span id="admLogoFxBtnText">Light &amp; FX</span>
+                        </button>
+                    </div>
+                    <div class="he-logo-drawer open" id="heLogoFxDrawer">
+                        <!-- Live Interactive Preview Stage -->
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span class="he-label" id="admLblLogoPv" style="margin:0;">👁️ Live Interactive Preview (Tap Logo or Replay)</span>
+                            <button type="button" class="he-logo-toggle-btn" id="admBtnReplayLogoPv" onclick="replayHeLogoAdminPreview(true)" title="Play selected animation & light effect in preview">▶ <span id="admTxtReplayLogoPv">Test Animation</span></button>
+                        </div>
+                        <div class="he-logo-preview-stage mode-honey" id="heLogoFxPreviewStage" onclick="replayHeLogoAdminPreview(true)" title="Click anywhere here to replay the logo spotlight preview">
+                            <svg class="he-logo-pv-svg" id="heLogoPvSvg" viewBox="0 0 400 220" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="heLogoPvGrad" x1="38" y1="36" x2="200" y2="119" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" id="heLogoPvStop0" stop-color="#ffffff" stop-opacity="0.92"/>
+                                        <stop offset="40%" id="heLogoPvStop1" stop-color="#ff69b4" stop-opacity="0.58"/>
+                                        <stop offset="100%" id="heLogoPvStop2" stop-color="#ff69b4" stop-opacity="0.06"/>
+                                    </linearGradient>
+                                </defs>
+                                <polygon id="heLogoPvPoly" points="56,18 243,76 243,162 157,162 20,54" fill="url(#heLogoPvGrad)"/>
+                            </svg>
+                            <div class="he-logo-pv-origin"><img id="heLogoPvOriginImg" src="" alt="Origin Logo"></div>
+                            <div class="he-logo-pv-big" id="heLogoPvBigCard"><img id="heLogoPvBigImg" src="" alt="Enlarged Logo"></div>
+                            <div class="he-logo-pv-badge" id="heLogoPvBadge">Cinematic Beam</div>
+                        </div>
+
+                        <!-- Light ON/OFF & Density -->
+                        <div class="he-field-grid two-col" style="align-items:center;margin-bottom:10px;">
+                            <label class="he-check-row" title="Turn the corner-to-corner light beam ON or OFF">
+                                <input type="checkbox" id="heLogoFxLightToggle" onchange="onHeLogoFxControlChange()" checked>
+                                <span id="admLblLogoLightOn">Spotlight Light Effect ON</span>
+                            </label>
+                            <div>
+                                <label class="he-label" style="display:flex;justify-content:space-between;">
+                                    <span id="admLblLogoDensity">Light Density / Intensity</span>
+                                    <strong id="heLogoFxDensityVal">80%</strong>
+                                </label>
+                                <input type="range" id="heLogoFxDensity" min="10" max="100" step="5" value="80" oninput="onHeLogoFxControlChange()" style="width:100%;" title="Adjust light beam density (10% to 100%)">
+                            </div>
+                        </div>
+
+                        <!-- Mode Selector for Colors -->
+                        <label class="he-label" id="admLblLogoModeSelect">Mode-Wise Light Color Settings</label>
+                        <div class="he-wp-mode-tabs" style="margin-bottom:10px;">
+                            <button type="button" class="he-wp-mode-tab active" id="heLogoModeBtnHoney" onclick="selectHeLogoAdminMode('honey')" title="Customize light color for Honey Mode">🍯 Honey</button>
+                            <button type="button" class="he-wp-mode-tab" id="heLogoModeBtnDark" onclick="selectHeLogoAdminMode('dark')" title="Customize light color for Dark Mode">🌙 Dark Mode</button>
+                            <button type="button" class="he-wp-mode-tab" id="heLogoModeBtnLight" onclick="selectHeLogoAdminMode('light')" title="Customize light color for Light Mode">☀️ Light Mode</button>
+                        </div>
+
+                        <!-- Primary Color & Auto Color Cycling -->
+                        <div class="he-field-grid two-col" style="align-items:center;">
+                            <div>
+                                <label class="he-label" id="admLblLogoModeColor">Main Light Color (Selected Mode)</label>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <input type="color" id="heLogoModeColorPicker" value="#ff69b4" oninput="onHeLogoModeColorInput(this.value)" title="Pick primary light color for this mode" style="width:46px;height:36px;border:none;border-radius:8px;cursor:pointer;background:none;">
+                                    <input type="text" id="heLogoModeColorHex" class="he-input" value="#ff69b4" onchange="onHeLogoModeColorInput(this.value)" style="margin:0;flex:1;" title="Hex color code">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="he-check-row" title="Automatically cycle through multiple light colors over time">
+                                    <input type="checkbox" id="heLogoFxCycleToggle" onchange="onHeLogoFxControlChange()">
+                                    <span id="admLblLogoCycleOn">Auto Color Cycling ON</span>
+                                </label>
+                                <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+                                    <span class="he-label" id="admLblLogoCycleSec" style="margin:0;white-space:nowrap;">Interval (sec):</span>
+                                    <input type="number" id="heLogoFxCycleSec" class="he-input" min="0.5" max="30" step="0.5" value="2.5" onchange="onHeLogoFxControlChange()" style="margin:0;width:86px;" title="Seconds between each color shift">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cycle Color List -->
+                        <div style="margin-top:10px;">
+                            <label class="he-label" id="admLblLogoCycleList">Cycle Colors List (Selected Mode)</label>
+                            <div class="he-logo-cycle-chips" id="heLogoCycleChips"></div>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <input type="color" id="heLogoCycleAddPicker" value="#ffd166" title="Pick a color to add to cycling list" style="width:40px;height:34px;border:none;border-radius:8px;cursor:pointer;background:none;">
+                                <button type="button" class="he-logo-toggle-btn" id="admBtnAddCycleColor" onclick="addHeLogoCycleColor()" title="Add chosen color to the cycle list">+ <span id="admTxtAddCycleColor">Add Color</span></button>
+                            </div>
+                        </div>
+
+                        <!-- 55 Animation Templates -->
+                        <div style="margin-top:14px;">
+                            <label class="he-label" id="admLblLogoTplList">55 Animation Templates (Click to Preview)</label>
+                            <div class="he-logo-tpl-grid" id="heLogoTplGrid"></div>
+                        </div>
+
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+                            <button type="button" class="he-btn-primary" id="admBtnSaveLogoFx" onclick="admSaveLogoSpotlight()" style="flex:1;" title="Save Logo Light & Animation settings globally">Save Logo Effects</button>
+                            <button type="button" class="he-logo-toggle-btn" id="admBtnResetLogoFx" onclick="admResetLogoSpotlight()" title="Reset Logo Light & Animation to defaults">↺ <span id="admTxtResetLogoFx">Reset Default</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="he-tab-pane" id="hePaneVideos">
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
@@ -13147,6 +13393,7 @@ function switchHeAdminTab(tabName, btnEl) {
     if (btnEl) btnEl.classList.add("active");
     const paneMap = {
         brand: "hePaneBrand",
+        logo: "hePaneLogo",
         videos: "hePaneVideos",
         baahubali: "hePaneBaahubali",
         gallery: "hePaneGallery",
@@ -14645,7 +14892,10 @@ function normalizeHeConfig(raw) {
         fonts: {
             EN: (r.fonts && r.fonts.EN && typeof r.fonts.EN === "object") ? r.fonts.EN : {},
             BN: (r.fonts && r.fonts.BN && typeof r.fonts.BN === "object") ? r.fonts.BN : {}
-        }
+        },
+        logoSpotlight: (typeof normalizeHeLogoSpotlightConfig === "function")
+            ? normalizeHeLogoSpotlightConfig(r.logoSpotlight)
+            : (r.logoSpotlight && typeof r.logoSpotlight === "object" ? r.logoSpotlight : {})
     };
 }
 function getHeFirebaseEndpoints(pathSuffix) {
@@ -14743,9 +14993,9 @@ async function admSaveLogo() {
     const hadOld = Boolean(heLiveConfig.logoUrl);
     heLiveConfig.logoUrl = url;
     if (typeof logHeActivity === "function") {
-        logHeActivity(
+      logHeActivity(
             "Logo Change",
-            "Branding",
+            "Logo",
             "Website Logo Updated",
             hadOld ? "Replaced previous custom logo with a new logo" : "Updated from default logo to new custom logo",
             { previewImg: url }
@@ -16042,6 +16292,7 @@ function renderHeActivityLog() {
           ${renderHeActKeywordChipsHtml(entry.keywords)}
                     ${renderHeActStyleCompareHtml(entry, isBN)}
                     ${renderHeActEditDiffsHtml(entry, isBN)}
+                  ${typeof renderHeActLogoFxBadgeHtml === "function" ? renderHeActLogoFxBadgeHtml(entry, isBN) : ""}
                     ${renderHeActCardThumbHtml(entry)}
                     ${renderHeActInlineVideoToggle(entry, isBN)}
                     <div class="he-act-device-row">
@@ -18767,15 +19018,477 @@ document.addEventListener("DOMContentLoaded", () => {
     applyHeNewTabsLangUI();
 initHeLogoSpotlight();
 });
+const HE_LOGO_TEMPLATES = [
+    { id: "cinematic-beam", en: "Cinematic Beam", bn: "সিনেমাটিক বিম", from: "translate3d({DX}px,{DY}px,0) scale(1)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 760, loop: "" },
+    { id: "velvet-glide", en: "Velvet Glide", bn: "ভেলভেট গ্লাইড", from: "translate3d({DX}px,{DY}px,0) scale(0.9)", ease: "cubic-bezier(0.16,1,0.3,1)", dur: 820, loop: "" },
+    { id: "elastic-pop", en: "Elastic Pop", bn: "ইলাস্টিক পপ", from: "translate3d({DX}px,{DY}px,0) scale(0.65)", ease: "cubic-bezier(0.34,1.56,0.64,1)", dur: 780, loop: "" },
+    { id: "spring-bounce", en: "Spring Bounce", bn: "স্প্রিং বাউন্স", from: "translate3d({DX}px,{DY}px,0) scale(0.45)", ease: "cubic-bezier(0.175,0.885,0.32,1.45)", dur: 850, loop: "" },
+    { id: "crystal-zoom", en: "Crystal Zoom", bn: "ক্রিস্টাল জুম", from: "translate3d(0,0,0) scale(0.2)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 680, loop: "" },
+    { id: "comet-rush", en: "Comet Rush", bn: "ধূমকেতু ছুট", from: "translate3d({DX}px,{DY}px,0) scale(0.75) rotate(-18deg)", ease: "cubic-bezier(0.19,1,0.22,1)", dur: 700, loop: "" },
+    { id: "prism-unfold", en: "Prism Unfold", bn: "প্রিজম আনফোল্ড", from: "translate3d({DX}px,{DY}px,0) scale(0.5) rotate(16deg)", ease: "cubic-bezier(0.25,1,0.5,1)", dur: 760, loop: "" },
+    { id: "spiral-in", en: "Spiral Spin", bn: "স্পাইরাল স্পিন", from: "translate3d({DX}px,{DY}px,0) scale(0.35) rotate(-180deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 860, loop: "" },
+    { id: "reverse-spiral", en: "Reverse Spiral", bn: "রিভার্স স্পাইরাল", from: "translate3d({DX}px,{DY}px,0) scale(0.35) rotate(180deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 860, loop: "" },
+    { id: "flip-3d-y", en: "3D Flip Horizontal", bn: "৩ডি ফ্লিপ অনুভূমিক", from: "translate3d({DX}px,{DY}px,0) perspective(900px) rotateY(90deg) scale(1)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 820, loop: "" },
+    { id: "flip-3d-x", en: "3D Flip Vertical", bn: "৩ডি ফ্লিপ উল্লম্ব", from: "translate3d({DX}px,{DY}px,0) perspective(900px) rotateX(90deg) scale(1)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 820, loop: "" },
+    { id: "card-swing", en: "Card Swing", bn: "কার্ড সুইং", from: "translate3d({DX}px,{DY}px,0) perspective(800px) rotateY(-45deg) rotateZ(-10deg) scale(0.8)", ease: "cubic-bezier(0.34,1.35,0.64,1)", dur: 820, loop: "" },
+    { id: "tilt-rise", en: "Tilt Rise", bn: "টিল্ট রাইজ", from: "translate3d(0,80px,0) scale(0.75) rotate(-8deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 720, loop: "" },
+    { id: "royal-curtain", en: "Royal Curtain", bn: "রয়্যাল কার্টেন", from: "translate3d(0,-70px,0) scale(0.85)", ease: "cubic-bezier(0.16,1,0.3,1)", dur: 800, loop: "" },
+    { id: "silk-float", en: "Silk Float", bn: "সিল্ক ফ্লোট", from: "translate3d({DX}px,{DY}px,0) scale(0.95)", ease: "cubic-bezier(0.25,0.8,0.25,1)", dur: 880, loop: "he-spot-loop-float" },
+    { id: "levitate-glow", en: "Levitate Glow", bn: "লেভিটেট গ্লো", from: "translate3d(0,45px,0) scale(0.9)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 780, loop: "he-spot-loop-float" },
+    { id: "meteor-drop", en: "Meteor Drop", bn: "উল্কা পতন", from: "translate3d(-120px,-160px,0) scale(0.6) rotate(-25deg)", ease: "cubic-bezier(0.19,1,0.22,1)", dur: 740, loop: "" },
+    { id: "zenith-lift", en: "Zenith Lift", bn: "জেনিথ লিফট", from: "translate3d(0,140px,0) scale(0.6)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 760, loop: "" },
+    { id: "nebula-bloom", en: "Nebula Bloom", bn: "নেবুলা ব্লুম", from: "translate3d({DX}px,{DY}px,0) scale(0.3)", ease: "cubic-bezier(0.16,1,0.3,1)", dur: 900, loop: "he-spot-loop-pulse" },
+    { id: "aurora-sweep", en: "Aurora Sweep", bn: "অরোরা সুইপ", from: "translate3d(-160px,{DY}px,0) scale(0.8) skewX(10deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 780, loop: "" },
+    { id: "starlight-burst", en: "Starlight Burst", bn: "স্টারলাইট বার্স্ট", from: "translate3d(0,0,0) scale(0.1) rotate(45deg)", ease: "cubic-bezier(0.34,1.4,0.64,1)", dur: 720, loop: "he-spot-loop-pulse" },
+    { id: "prism-twist", en: "Prism Twist", bn: "প্রিজম টুইস্ট", from: "translate3d({DX}px,{DY}px,0) scale(0.7) rotate(90deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 790, loop: "" },
+    { id: "rubber-snap", en: "Rubber Snap", bn: "রাবার স্ন্যাপ", from: "translate3d({DX}px,{DY}px,0) scaleX(1.35) scaleY(0.65)", ease: "cubic-bezier(0.34,1.56,0.64,1)", dur: 760, loop: "" },
+    { id: "silk-pendulum", en: "Silk Pendulum", bn: "সিল্ক পেন্ডুলাম", from: "translate3d({DX}px,{DY}px,0) scale(0.85) rotate(-32deg)", ease: "cubic-bezier(0.34,1.4,0.64,1)", dur: 840, loop: "" },
+    { id: "horizon-slide", en: "Horizon Slide", bn: "দিগন্ত স্লাইড", from: "translate3d(180px,0,0) scale(0.85)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 720, loop: "" },
+    { id: "diagonal-dash", en: "Diagonal Dash", bn: "কোণাকুণি ড্যাশ", from: "translate3d({DX}px,{DY}px,0) scale(0.82)", ease: "cubic-bezier(0.12,0.9,0.24,1)", dur: 640, loop: "" },
+    { id: "quantum-fade", en: "Quantum Fade", bn: "কোয়ান্টাম ফেড", from: "translate3d(0,0,0) scale(1.25)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 660, loop: "" },
+    { id: "mirror-flip", en: "Mirror Flip", bn: "মিরর ফ্লিপ", from: "translate3d({DX}px,{DY}px,0) perspective(900px) rotateY(-180deg) scale(0.85)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 880, loop: "" },
+    { id: "halo-expand", en: "Halo Expand", bn: "হ্যালো এক্সপ্যান্ড", from: "translate3d({DX}px,{DY}px,0) scale(0.55)", ease: "cubic-bezier(0.16,1,0.3,1)", dur: 820, loop: "he-spot-loop-pulse" },
+    { id: "prism-orbit", en: "Prism Orbit", bn: "প্রিজম অরবিট", from: "translate3d({DX}px,{DY}px,0) scale(0.6) rotate(-120deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 840, loop: "" },
+    { id: "velvet-drop", en: "Velvet Drop", bn: "ভেলভেট ড্রপ", from: "translate3d(0,-130px,0) scale(1.1)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 760, loop: "" },
+    { id: "feather-land", en: "Feather Land", bn: "পালকের মতো নামা", from: "translate3d(40px,-90px,0) scale(1.05) rotate(8deg)", ease: "cubic-bezier(0.16,1,0.3,1)", dur: 900, loop: "he-spot-loop-float" },
+    { id: "turbo-zoom", en: "Turbo Zoom", bn: "টার্বো জুম", from: "translate3d({DX}px,{DY}px,0) scale(0.4)", ease: "cubic-bezier(0.19,1,0.22,1)", dur: 540, loop: "" },
+    { id: "slow-cinema", en: "Slow Cinema", bn: "স্লো সিনেমা", from: "translate3d({DX}px,{DY}px,0) scale(0.92)", ease: "cubic-bezier(0.25,0.8,0.25,1)", dur: 1050, loop: "" },
+    { id: "royal-seal", en: "Royal Seal", bn: "রাজকীয় সীল", from: "translate3d(0,0,0) scale(3.8)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 700, loop: "" },
+    { id: "pulse-bloom", en: "Pulse Bloom", bn: "পালস ব্লুম", from: "translate3d({DX}px,{DY}px,0) scale(0.72)", ease: "cubic-bezier(0.34,1.45,0.64,1)", dur: 780, loop: "he-spot-loop-pulse" },
+    { id: "diamond-tilt", en: "Diamond Tilt", bn: "ডায়মন্ড টিল্ট", from: "translate3d({DX}px,{DY}px,0) scale(0.75) rotate(45deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 760, loop: "" },
+    { id: "wave-glide", en: "Wave Glide", bn: "ওয়েভ গ্লাইড", from: "translate3d(-120px,60px,0) scale(0.8) rotate(-12deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 800, loop: "he-spot-loop-float" },
+    { id: "orbit-snap", en: "Orbit Snap", bn: "অরবিট স্ন্যাপ", from: "translate3d(120px,-100px,0) scale(0.55) rotate(60deg)", ease: "cubic-bezier(0.34,1.3,0.64,1)", dur: 780, loop: "" },
+    { id: "sunbeam-rise", en: "Sunbeam Rise", bn: "সূর্যরশ্মি উদয়", from: "translate3d(0,110px,0) scale(0.85)", ease: "cubic-bezier(0.16,1,0.3,1)", dur: 820, loop: "he-spot-loop-pulse" },
+    { id: "moonbeam-drift", en: "Moonbeam Drift", bn: "চন্দ্ররশ্মি ভাসা", from: "translate3d(-70px,-50px,0) scale(0.95)", ease: "cubic-bezier(0.25,0.8,0.25,1)", dur: 880, loop: "he-spot-loop-float" },
+    { id: "cyber-snap", en: "Cyber Snap", bn: "সাইবার স্ন্যাপ", from: "translate3d({DX}px,{DY}px,0) scale(0.8) skewY(-8deg)", ease: "cubic-bezier(0.19,1,0.22,1)", dur: 600, loop: "" },
+    { id: "neon-surge", en: "Neon Surge", bn: "নিয়ন সার্জ", from: "translate3d({DX}px,{DY}px,0) scale(0.65)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 690, loop: "he-spot-loop-pulse" },
+    { id: "glass-reveal", en: "Glass Reveal", bn: "গ্লাস রিভিল", from: "translate3d(0,28px,0) scale(1.15)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 760, loop: "" },
+    { id: "aero-swoop", en: "Aero Swoop", bn: "অ্যারো সুইপ", from: "translate3d({DX}px,-80px,0) scale(0.75) rotate(-15deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 760, loop: "" },
+    { id: "gentle-breathe", en: "Gentle Breathe", bn: "মৃদু শ্বাস", from: "translate3d({DX}px,{DY}px,0) scale(0.96)", ease: "cubic-bezier(0.25,0.8,0.25,1)", dur: 840, loop: "he-spot-loop-pulse" },
+    { id: "crown-emerge", en: "Crown Emerge", bn: "মুকুট উদয়", from: "translate3d(0,-50px,0) perspective(800px) rotateX(-35deg) scale(0.8)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 820, loop: "" },
+    { id: "spark-flash", en: "Spark Flash", bn: "স্পার্ক ফ্ল্যাশ", from: "translate3d({DX}px,{DY}px,0) scale(0.35)", ease: "cubic-bezier(0.19,1,0.22,1)", dur: 580, loop: "he-spot-loop-pulse" },
+    { id: "vortex-pull", en: "Vortex Pull", bn: "ঘূর্ণি টান", from: "translate3d({DX}px,{DY}px,0) scale(0.25) rotate(240deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 880, loop: "" },
+    { id: "boomerang-arc", en: "Boomerang Arc", bn: "বুমেরাং আর্ক", from: "translate3d(140px,{DY}px,0) scale(0.7) rotate(35deg)", ease: "cubic-bezier(0.34,1.35,0.64,1)", dur: 820, loop: "" },
+    { id: "silk-curtsy", en: "Silk Curtsy", bn: "সিল্ক বাঁক", from: "translate3d({DX}px,{DY}px,0) perspective(800px) rotateX(40deg) scale(0.88)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 800, loop: "" },
+    { id: "prism-rise", en: "Prism Rise", bn: "প্রিজম রাইজ", from: "translate3d(0,95px,0) perspective(800px) rotateY(35deg) scale(0.75)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 800, loop: "" },
+    { id: "star-twirl", en: "Star Twirl", bn: "তারা ঘূর্ণন", from: "translate3d(0,0,0) scale(0.3) rotate(-360deg)", ease: "cubic-bezier(0.22,1,0.36,1)", dur: 900, loop: "" },
+    { id: "velvet-pulse", en: "Velvet Pulse", bn: "ভেলভেট পালস", from: "translate3d({DX}px,{DY}px,0) scale(0.84)", ease: "cubic-bezier(0.34,1.4,0.64,1)", dur: 780, loop: "he-spot-loop-pulse" },
+    { id: "grand-finale", en: "Grand Finale", bn: "গ্র্যান্ড ফিনালে", from: "translate3d({DX}px,{DY}px,0) perspective(900px) rotateY(45deg) scale(0.55)", ease: "cubic-bezier(0.34,1.45,0.64,1)", dur: 880, loop: "he-spot-loop-float" }
+];
+
+function getDefaultHeLogoSpotlightConfig() {
+    return {
+        lightEnabled: true,
+        density: 80,
+        templateId: "cinematic-beam",
+        cycleEnabled: false,
+        cycleSec: 2.5,
+        modes: {
+            honey: { color: "#ff69b4", cycleColors: ["#ff69b4", "#ffd166", "#ff4da6"] },
+            dark: { color: "#38bdf8", cycleColors: ["#38bdf8", "#a855f7", "#22d3ee"] },
+            light: { color: "#f59e0b", cycleColors: ["#f59e0b", "#ec4899", "#fb7185"] }
+        }
+    };
+}
+
+function normalizeHeLogoSpotlightConfig(raw) {
+    const def = getDefaultHeLogoSpotlightConfig();
+    const r = (raw && typeof raw === "object") ? raw : {};
+    const normMode = (mKey) => {
+        const src = (r.modes && r.modes[mKey] && typeof r.modes[mKey] === "object") ? r.modes[mKey] : {};
+        const d = def.modes[mKey];
+        let arr = Array.isArray(src.cycleColors) ? src.cycleColors : (src.cycleColors && typeof src.cycleColors === "object" ? Object.values(src.cycleColors) : d.cycleColors);
+        arr = arr.map(c => String(c || "").trim()).filter(c => /^#[0-9a-fA-F]{3,8}$/.test(c));
+        if (!arr.length) arr = d.cycleColors.slice();
+        const col = /^#[0-9a-fA-F]{3,8}$/.test(String(src.color || "").trim()) ? String(src.color).trim() : d.color;
+        return { color: col, cycleColors: arr };
+    };
+    const dens = Number(r.density);
+    const cyc = Number(r.cycleSec);
+    return {
+        lightEnabled: r.lightEnabled !== false,
+        density: Number.isFinite(dens) ? Math.min(100, Math.max(10, dens)) : def.density,
+        templateId: HE_LOGO_TEMPLATES.some(t => t.id === r.templateId) ? r.templateId : def.templateId,
+        cycleEnabled: Boolean(r.cycleEnabled),
+        cycleSec: Number.isFinite(cyc) ? Math.min(30, Math.max(0.5, cyc)) : def.cycleSec,
+        modes: {
+            honey: normMode("honey"),
+            dark: normMode("dark"),
+            light: normMode("light")
+        }
+    };
+}
+
+function getActiveHeThemeModeKey() {
+    const b = document.body;
+    if (b && b.classList.contains("dark-mode")) return "dark";
+    if (b && b.classList.contains("light-mode")) return "light";
+    return "honey";
+}
+
+function heHexToRgba(hex, alpha) {
+    let h = String(hex || "#ff69b4").replace("#", "").trim();
+    if (h.length === 3) h = h.split("").map(x => x + x).join("");
+    if (h.length !== 6) h = "ff69b4";
+    const r = parseInt(h.slice(0, 2), 16) || 255;
+    const g = parseInt(h.slice(2, 4), 16) || 105;
+    const b = parseInt(h.slice(4, 6), 16) || 180;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+let heLogoAdminMode = "honey";
+let heLogoDraftFx = null;
+let heLogoPvCycleTimer = null;
+let heLogoPvCycleIdx = 0;
+
+function ensureHeLogoDraftFx() {
+    if (!heLogoDraftFx) {
+        heLogoDraftFx = normalizeHeLogoSpotlightConfig((typeof heLiveConfig !== "undefined" && heLiveConfig) ? heLiveConfig.logoSpotlight : {});
+    }
+    return heLogoDraftFx;
+}
+
+function selectHeLogoAdminMode(modeKey) {
+    heLogoAdminMode = (modeKey === "dark" || modeKey === "light") ? modeKey : "honey";
+    ["Honey", "Dark", "Light"].forEach(n => {
+        const b = document.getElementById("heLogoModeBtn" + n);
+        if (b) b.classList.toggle("active", n.toLowerCase() === heLogoAdminMode);
+    });
+    renderHeLogoAdminPanel();
+    replayHeLogoAdminPreview(false);
+}
+
+function onHeLogoModeColorInput(val) {
+    const fx = ensureHeLogoDraftFx();
+    const clean = String(val || "").trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(clean)) {
+        fx.modes[heLogoAdminMode].color = clean;
+        const p = document.getElementById("heLogoModeColorPicker");
+        const t = document.getElementById("heLogoModeColorHex");
+        if (p) p.value = clean;
+        if (t) t.value = clean;
+        applyHeLogoPreviewColors(clean);
+    }
+}
+
+function onHeLogoFxControlChange() {
+    const fx = ensureHeLogoDraftFx();
+    const lt = document.getElementById("heLogoFxLightToggle");
+    const dn = document.getElementById("heLogoFxDensity");
+    const cy = document.getElementById("heLogoFxCycleToggle");
+    const cs = document.getElementById("heLogoFxCycleSec");
+    if (lt) fx.lightEnabled = lt.checked;
+    if (dn) {
+        fx.density = Math.min(100, Math.max(10, parseInt(dn.value, 10) || 80));
+        const dv = document.getElementById("heLogoFxDensityVal");
+        if (dv) dv.textContent = fx.density + "%";
+    }
+    if (cy) fx.cycleEnabled = cy.checked;
+    if (cs) fx.cycleSec = Math.min(30, Math.max(0.5, parseFloat(cs.value) || 2.5));
+    replayHeLogoAdminPreview(false);
+}
+
+function addHeLogoCycleColor() {
+    const fx = ensureHeLogoDraftFx();
+    const picker = document.getElementById("heLogoCycleAddPicker");
+    const col = picker ? picker.value : "#ffd166";
+    const list = fx.modes[heLogoAdminMode].cycleColors;
+    if (list.length < 10) list.push(col);
+    renderHeLogoCycleChips();
+    replayHeLogoAdminPreview(false);
+}
+
+function removeHeLogoCycleColor(idx) {
+    const fx = ensureHeLogoDraftFx();
+    const list = fx.modes[heLogoAdminMode].cycleColors;
+    if (list.length > 1) {
+        list.splice(idx, 1);
+        renderHeLogoCycleChips();
+        replayHeLogoAdminPreview(false);
+    }
+}
+
+function renderHeLogoCycleChips() {
+    const fx = ensureHeLogoDraftFx();
+    const wrap = document.getElementById("heLogoCycleChips");
+    if (!wrap) return;
+    const list = fx.modes[heLogoAdminMode].cycleColors || [];
+    wrap.innerHTML = list.map((c, idx) => `
+        <span class="he-logo-color-chip">
+            <span class="he-logo-color-dot" style="background:${escHeHtml(c)};"></span>
+            <span>${escHeHtml(c)}</span>
+            ${list.length > 1 ? `<button type="button" onclick="removeHeLogoCycleColor(${idx})" style="background:none;border:none;color:inherit;cursor:pointer;font-weight:800;padding:0 2px;" title="Remove color">×</button>` : ""}
+        </span>
+    `).join("");
+}
+
+function applyHeLogoPreviewColors(hex) {
+    const fx = ensureHeLogoDraftFx();
+    const dFactor = fx.lightEnabled ? (fx.density / 100) : 0;
+    const s0 = document.getElementById("heLogoPvStop0");
+    const s1 = document.getElementById("heLogoPvStop1");
+    const s2 = document.getElementById("heLogoPvStop2");
+    const poly = document.getElementById("heLogoPvPoly");
+    if (s0) s0.setAttribute("stop-opacity", (0.92 * dFactor).toFixed(2));
+    if (s1) {
+        s1.setAttribute("stop-color", hex);
+        s1.setAttribute("stop-opacity", (0.62 * dFactor).toFixed(2));
+    }
+    if (s2) {
+        s2.setAttribute("stop-color", hex);
+        s2.setAttribute("stop-opacity", (0.08 * dFactor).toFixed(2));
+    }
+    if (poly) poly.style.opacity = fx.lightEnabled ? "1" : "0";
+    const big = document.getElementById("heLogoPvBigCard");
+    if (big) {
+        big.style.boxShadow = fx.lightEnabled
+            ? `0 10px 28px rgba(0,0,0,0.45), 0 0 ${Math.round(36 * dFactor)}px ${heHexToRgba(hex, 0.72 * dFactor)}`
+            : "0 10px 28px rgba(0,0,0,0.45)";
+    }
+}
+
+function stopHeLogoAdminPreviewTimer() {
+    if (heLogoPvCycleTimer) {
+        clearInterval(heLogoPvCycleTimer);
+        heLogoPvCycleTimer = null;
+    }
+}
+
+function replayHeLogoAdminPreview(animateCard) {
+    const fx = ensureHeLogoDraftFx();
+    const stage = document.getElementById("heLogoFxPreviewStage");
+    const origImg = document.getElementById("heLogoPvOriginImg");
+    const bigImg = document.getElementById("heLogoPvBigImg");
+    const bigCard = document.getElementById("heLogoPvBigCard");
+    const badge = document.getElementById("heLogoPvBadge");
+    if (!stage || !bigCard) return;
+
+    const liveLogo = document.querySelector(".header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder img");
+    const logoSrc = (typeof heLiveConfig !== "undefined" && heLiveConfig.logoUrl) || (liveLogo && liveLogo.src) || "";
+    if (origImg && logoSrc) origImg.src = logoSrc;
+    if (bigImg && logoSrc) bigImg.src = logoSrc;
+
+    stage.className = "he-logo-preview-stage mode-" + heLogoAdminMode;
+    const modeCfg = fx.modes[heLogoAdminMode];
+    const tpl = HE_LOGO_TEMPLATES.find(t => t.id === fx.templateId) || HE_LOGO_TEMPLATES[0];
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    if (badge) badge.textContent = isBN ? tpl.bn : tpl.en;
+
+    stopHeLogoAdminPreviewTimer();
+    heLogoPvCycleIdx = 0;
+    applyHeLogoPreviewColors(modeCfg.color);
+
+    if (fx.lightEnabled && fx.cycleEnabled && modeCfg.cycleColors.length > 1) {
+        heLogoPvCycleTimer = setInterval(() => {
+            const tabPane = document.getElementById("hePaneLogo");
+            if (!tabPane || !tabPane.classList.contains("active")) {
+                stopHeLogoAdminPreviewTimer();
+                return;
+            }
+            heLogoPvCycleIdx = (heLogoPvCycleIdx + 1) % modeCfg.cycleColors.length;
+            applyHeLogoPreviewColors(modeCfg.cycleColors[heLogoPvCycleIdx]);
+        }, Math.max(500, fx.cycleSec * 1000));
+    }
+
+    if (animateCard) {
+        const fromTf = tpl.from.replace(/\{DX\}/g, "-142").replace(/\{DY\}/g, "-82");
+        bigCard.style.transition = "none";
+        bigCard.style.transform = fromTf;
+        bigCard.style.opacity = "0.2";
+        void bigCard.offsetWidth;
+        bigCard.style.transition = `transform ${tpl.dur}ms ${tpl.ease}, opacity 0.35s ease, box-shadow 0.4s ease`;
+        bigCard.style.transform = "translate3d(0,0,0) scale(1)";
+        bigCard.style.opacity = "1";
+    }
+}
+
+function renderHeLogoAdminPanel() {
+    const fx = ensureHeLogoDraftFx();
+    const lt = document.getElementById("heLogoFxLightToggle");
+    const dn = document.getElementById("heLogoFxDensity");
+    const dv = document.getElementById("heLogoFxDensityVal");
+    const cy = document.getElementById("heLogoFxCycleToggle");
+    const cs = document.getElementById("heLogoFxCycleSec");
+    const mc = fx.modes[heLogoAdminMode];
+    const cp = document.getElementById("heLogoModeColorPicker");
+    const ch = document.getElementById("heLogoModeColorHex");
+    if (lt) lt.checked = fx.lightEnabled;
+    if (dn) dn.value = fx.density;
+    if (dv) dv.textContent = fx.density + "%";
+    if (cy) cy.checked = fx.cycleEnabled;
+    if (cs) cs.value = fx.cycleSec;
+    if (cp) cp.value = mc.color;
+    if (ch) ch.value = mc.color;
+    renderHeLogoCycleChips();
+
+    const grid = document.getElementById("heLogoTplGrid");
+    if (grid) {
+        const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+        grid.innerHTML = HE_LOGO_TEMPLATES.map((tpl, idx) => `
+            <button type="button" class="he-logo-tpl-btn ${fx.templateId === tpl.id ? "active" : ""}" onclick="selectHeLogoTemplate('${tpl.id}')" title="${escHeHtml(isBN ? tpl.bn : tpl.en)}">
+                ${idx + 1}. ${escHeHtml(isBN ? tpl.bn : tpl.en)}
+            </button>
+        `).join("");
+    }
+}
+
+function selectHeLogoTemplate(tplId) {
+    const fx = ensureHeLogoDraftFx();
+    fx.templateId = tplId;
+    renderHeLogoAdminPanel();
+    replayHeLogoAdminPreview(true);
+}
+
+async function admSaveLogoSpotlight() {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const fx = normalizeHeLogoSpotlightConfig(ensureHeLogoDraftFx());
+    heLiveConfig.logoSpotlight = fx;
+    const tpl = HE_LOGO_TEMPLATES.find(t => t.id === fx.templateId) || HE_LOGO_TEMPLATES[0];
+    const activeCol = fx.modes[getActiveHeThemeModeKey()].color;
+    if (typeof logHeActivity === "function") {
+        logHeActivity(
+            "Logo Light Update",
+            "Logo",
+            `${tpl.en} • ${fx.lightEnabled ? "Light ON" : "Light OFF"} (${fx.density}%)`,
+            `Cycle: ${fx.cycleEnabled ? `ON (${fx.cycleSec}s)` : "OFF"} | Honey: ${fx.modes.honey.color}, Dark: ${fx.modes.dark.color}, Light: ${fx.modes.light.color}`,
+            {
+                previewImg: heLiveConfig.logoUrl || "",
+                logoFxSnapshot: {
+                    lightEnabled: fx.lightEnabled,
+                    density: fx.density,
+                    templateId: tpl.id,
+                    templateNameEn: tpl.en,
+                    templateNameBn: tpl.bn,
+                    activeColor: activeCol
+                }
+            }
+        );
+    }
+    applyHeLiveConfigToSite(heLiveConfig);
+    const ok = await saveHeLiveConfig();
+    if (typeof showHeAdminFeedback === "function") {
+        showHeAdminFeedback(ok ? (isBN ? "✅ লোগো লাইট ও অ্যানিমেশন সেভ হয়েছে!" : "✅ Logo Light & Animations Saved!") : (isBN ? "❌ সিঙ্ক ব্যর্থ হয়েছে" : "❌ Sync Failed"), ok);
+    }
+}
+
+async function admResetLogoSpotlight() {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    heLogoDraftFx = getDefaultHeLogoSpotlightConfig();
+    heLiveConfig.logoSpotlight = normalizeHeLogoSpotlightConfig(heLogoDraftFx);
+    renderHeLogoAdminPanel();
+    replayHeLogoAdminPreview(true);
+    if (typeof logHeActivity === "function") {
+        logHeActivity("Logo Light Reset", "Logo", "Logo Light & Animation Reset to Default", "Restored default Cinematic Beam and mode colors", {
+            previewImg: heLiveConfig.logoUrl || ""
+        });
+    }
+    applyHeLiveConfigToSite(heLiveConfig);
+    const ok = await saveHeLiveConfig();
+    if (typeof showHeAdminFeedback === "function") {
+        showHeAdminFeedback(ok ? (isBN ? "↺ ডিফল্ট সেটিংস রিসেট হয়েছে!" : "↺ Reset to Default!") : (isBN ? "❌ সিঙ্ক ব্যর্থ হয়েছে" : "❌ Sync Failed"), ok);
+    }
+}
+
+function renderHeActLogoFxBadgeHtml(entry, isBN) {
+    if (!entry || !entry.logoFxSnapshot) return "";
+    const s = entry.logoFxSnapshot;
+    const tplName = isBN ? (s.templateNameBn || s.templateNameEn) : (s.templateNameEn || s.templateId);
+    const st = s.lightEnabled ? (isBN ? "লাইট ON" : "Light ON") : (isBN ? "লাইট OFF" : "Light OFF");
+    return `
+        <div style="margin-top:6px;display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid ${escHeHtml(s.activeColor || "#ff69b4")};box-shadow:0 0 12px ${heHexToRgba(s.activeColor || "#ff69b4", 0.32)};font-size:11px;font-weight:700;">
+            <span class="he-logo-color-dot" style="background:${escHeHtml(s.activeColor || "#ff69b4")};"></span>
+            <span>✨ ${escHeHtml(tplName)} • ${escHeHtml(st)} (${escHeHtml(String(s.density || 80))}%)</span>
+        </div>
+    `;
+}
+
+function applyHeLogoAdminLanguageUI() {
+    const setTxt = (id, en, bn) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = (typeof currentLang !== "undefined" && currentLang === "BN") ? bn : en;
+    };
+    const setTip = (id, en, bn) => {
+        const el = document.getElementById(id);
+        if (el) el.title = (typeof currentLang !== "undefined" && currentLang === "BN") ? bn : en;
+    };
+    setTxt("heTabLogo", "✨ Logo", "✨ লোগো");
+    setTip("heTabLogo", "Website Logo, Spotlight Light & 55 Animations", "ওয়েবসাইট লোগো, আলোর রশ্মি ও ৫৫টি অ্যানিমেশন");
+    setTxt("admTitleLogoFx", "2. Logo Light, Colors & 55 Animations", "২. লোগোর আলো, রঙ ও ৫৫টি অ্যানিমেশন");
+    setTxt("admLogoFxBtnText", "Light & FX", "লাইট ও FX");
+    setTxt("admLblLogoPv", "👁️ Live Interactive Preview (Tap Logo or Replay)", "👁️ লাইভ প্রিভিউ (ট্যাপ করে অ্যানিমেশন দেখুন)");
+    setTxt("admTxtReplayLogoPv", "Test Animation", "অ্যানিমেশন দেখুন");
+    setTxt("admLblLogoLightOn", "Spotlight Light Effect ON", "লোগো আলোর ইফেক্ট চালু (ON)");
+    setTxt("admLblLogoDensity", "Light Density / Intensity", "আলোর ঘনত্ব (Density)");
+    setTxt("admLblLogoModeSelect", "Mode-Wise Light Color Settings", "মোড অনুযায়ী আলোর রঙ");
+    setTxt("heLogoModeBtnHoney", "🍯 Honey", "🍯 হানি");
+    setTxt("heLogoModeBtnDark", "🌙 Dark Mode", "🌙 ডার্ক মোড");
+    setTxt("heLogoModeBtnLight", "☀️ Light Mode", "☀️ লাইট মোড");
+    setTxt("admLblLogoModeColor", "Main Light Color (Selected Mode)", "মূল আলোর রঙ (নির্বাচিত মোড)");
+    setTxt("admLblLogoCycleOn", "Auto Color Cycling ON", "অটো রঙ পরিবর্তন চালু (ON)");
+    setTxt("admLblLogoCycleSec", "Interval (sec):", "সময় (সেকেন্ড):");
+    setTxt("admLblLogoCycleList", "Cycle Colors List (Selected Mode)", "পর্যায়ক্রমিক রঙের লিস্ট");
+    setTxt("admTxtAddCycleColor", "Add Color", "রঙ যোগ করুন");
+    setTxt("admLblLogoTplList", "55 Animation Templates (Click to Preview)", "৫৫টি অ্যানিমেশন টেমপ্লেট (চাপলেই প্রিভিউ হবে)");
+    setTxt("admBtnSaveLogoFx", "Save Logo Effects", "লোগো ইফেক্ট সেভ করুন");
+    setTxt("admTxtResetLogoFx", "Reset Default", "ডিফল্ট রিসেট");
+    if (document.getElementById("hePaneLogo")?.classList.contains("active")) {
+        renderHeLogoAdminPanel();
+    }
+}
+
+(function hookHeLogoSectionIntegrations() {
+    if (typeof window.switchHeAdminTab === "function" && !window._heLogoTabHooked) {
+        window._heLogoTabHooked = true;
+        const origSwitch = window.switchHeAdminTab;
+        window.switchHeAdminTab = function(tabName, btnEl) {
+            const res = origSwitch.apply(this, arguments);
+            if (tabName === "logo") {
+                heLogoDraftFx = normalizeHeLogoSpotlightConfig((typeof heLiveConfig !== "undefined" && heLiveConfig) ? heLiveConfig.logoSpotlight : {});
+                renderHeLogoAdminPanel();
+                applyHeLogoAdminLanguageUI();
+                replayHeLogoAdminPreview(true);
+            } else {
+                stopHeLogoAdminPreviewTimer();
+            }
+            return res;
+        };
+    }
+    if (typeof window.applyHeNewTabsLangUI === "function" && !window._heLogoLangHooked) {
+        window._heLogoLangHooked = true;
+        const origLang = window.applyHeNewTabsLangUI;
+        window.applyHeNewTabsLangUI = function() {
+            const res = origLang.apply(this, arguments);
+            applyHeLogoAdminLanguageUI();
+            return res;
+        };
+    }
+    if (typeof window.applyHeLiveConfigToSite === "function" && !window._heLogoCfgHooked) {
+        window._heLogoCfgHooked = true;
+        const origApply = window.applyHeLiveConfigToSite;
+        window.applyHeLiveConfigToSite = function(cfg) {
+            const res = origApply.apply(this, arguments);
+            if (cfg && cfg.logoSpotlight) {
+                heLogoDraftFx = normalizeHeLogoSpotlightConfig(cfg.logoSpotlight);
+                if (document.getElementById("hePaneLogo")?.classList.contains("active")) {
+                    renderHeLogoAdminPanel();
+                    replayHeLogoAdminPreview(false);
+                }
+            }
+            return res;
+        };
+    }
+})();
 
 let heLogoSpotlightBusy = false;
 let heLogoSpotlightTimer = null;
-let heLogoSpotlightOrigin = { dx: 0, dy: 0, angle: 0, rayLen: 0 };
+let heLogoCycleTimer = null;
+let heLogoCycleIdx = 0;
+let heLogoSpotlightOrigin = { dx: 0, dy: 0 };
 let heLogoPrevOverflow = null;
 
 function preventHeLogoBgScroll(e) {
-    const overlay = document.getElementById('heLogoSpotlightOverlay');
-    if (overlay && overlay.classList.contains('active')) {
+    const overlay = document.getElementById("heLogoSpotlightOverlay");
+    if (overlay && overlay.classList.contains("active")) {
         e.preventDefault();
     }
 }
@@ -18787,173 +19500,252 @@ function lockHeLogoScroll() {
             body: document.body.style.overflow
         };
     }
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('wheel', preventHeLogoBgScroll, { passive: false });
-    window.addEventListener('touchmove', preventHeLogoBgScroll, { passive: false });
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    window.addEventListener("wheel", preventHeLogoBgScroll, { passive: false });
+    window.addEventListener("touchmove", preventHeLogoBgScroll, { passive: false });
 }
 
 function unlockHeLogoScroll() {
-    window.removeEventListener('wheel', preventHeLogoBgScroll);
-    window.removeEventListener('touchmove', preventHeLogoBgScroll);
+    window.removeEventListener("wheel", preventHeLogoBgScroll);
+    window.removeEventListener("touchmove", preventHeLogoBgScroll);
     if (heLogoPrevOverflow) {
         document.documentElement.style.overflow = heLogoPrevOverflow.html;
         document.body.style.overflow = heLogoPrevOverflow.body;
         heLogoPrevOverflow = null;
     } else {
-        document.documentElement.style.overflow = '';
-        document.body.style.overflow = '';
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+    }
+}
+
+function applyHeSpotlightBeamColors(hex, fx) {
+    const overlay = document.getElementById("heLogoSpotlightOverlay");
+    const aura = document.getElementById("heLogoSpotlightOriginAura");
+    const card = document.getElementById("heLogoSpotlightCard");
+    const beamSvg = document.getElementById("heLogoBeamSvg");
+    const cStop0 = document.getElementById("heLogoBeamCoreStop0");
+    const cStop1 = document.getElementById("heLogoBeamCoreStop1");
+    const cStop2 = document.getElementById("heLogoBeamCoreStop2");
+    const oStop0 = document.getElementById("heLogoBeamOuterStop0");
+    const oStop1 = document.getElementById("heLogoBeamOuterStop1");
+    const oStop2 = document.getElementById("heLogoBeamOuterStop2");
+
+    const d = fx.lightEnabled ? (fx.density / 100) : 0;
+    if (beamSvg) beamSvg.style.display = fx.lightEnabled ? "block" : "none";
+    if (aura) {
+        aura.style.display = fx.lightEnabled ? "block" : "none";
+        aura.style.background = `radial-gradient(circle, rgba(255,255,255,${(0.85 * d).toFixed(2)}) 0%, ${heHexToRgba(hex, 0.5 * d)} 30%, ${heHexToRgba(hex, 0.16 * d)} 58%, ${heHexToRgba(hex, 0)} 78%)`;
+    }
+    if (cStop0) cStop0.setAttribute("stop-opacity", (0.9 * d).toFixed(2));
+    if (cStop1) { cStop1.setAttribute("stop-color", hex); cStop1.setAttribute("stop-opacity", (0.58 * d).toFixed(2)); }
+    if (cStop2) { cStop2.setAttribute("stop-color", hex); cStop2.setAttribute("stop-opacity", (0.14 * d).toFixed(2)); }
+    if (oStop0) { oStop0.setAttribute("stop-color", hex); oStop0.setAttribute("stop-opacity", (0.45 * d).toFixed(2)); }
+    if (oStop1) { oStop1.setAttribute("stop-color", hex); oStop1.setAttribute("stop-opacity", (0.28 * d).toFixed(2)); }
+    if (oStop2) { oStop2.setAttribute("stop-color", hex); oStop2.setAttribute("stop-opacity", (0.04 * d).toFixed(2)); }
+    if (overlay) overlay.style.setProperty("--he-spot-glow", heHexToRgba(hex, 0.85 * d));
+    if (card) {
+        card.style.boxShadow = fx.lightEnabled
+            ? `0 24px 65px rgba(0,0,0,0.6), 0 0 ${Math.round(52 * d)}px ${heHexToRgba(hex, 0.72 * d)}, 0 0 ${Math.round(92 * d)}px ${heHexToRgba(hex, 0.35 * d)}`
+            : "0 24px 65px rgba(0,0,0,0.6)";
     }
 }
 
 function initHeLogoSpotlight() {
-    const logos = document.querySelectorAll('.header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder');
+    const logos = document.querySelectorAll(".header-wrapper:not(.he-modal-brand-header) .custom-logo-placeholder");
     logos.forEach((logoEl) => {
-        if (logoEl.dataset.heSpotlightBound === '1') return;
-        logoEl.dataset.heSpotlightBound = '1';
-        logoEl.addEventListener('click', (e) => {
+        if (logoEl.dataset.heSpotlightBound === "1") return;
+        logoEl.dataset.heSpotlightBound = "1";
+        logoEl.addEventListener("click", (e) => {
             e.preventDefault();
             e.stopPropagation();
             openHeLogoSpotlight(logoEl);
         });
     });
-
-    const overlay = document.getElementById('heLogoSpotlightOverlay');
-    if (overlay && overlay.dataset.heSpotlightBound !== '1') {
-        overlay.dataset.heSpotlightBound = '1';
-        overlay.addEventListener('click', () => {
-            closeHeLogoSpotlight();
-        });
+    const overlay = document.getElementById("heLogoSpotlightOverlay");
+    if (overlay && overlay.dataset.heSpotlightBound !== "1") {
+        overlay.dataset.heSpotlightBound = "1";
+        overlay.addEventListener("click", () => closeHeLogoSpotlight());
     }
+    applyHeLogoAdminLanguageUI();
 }
 
 function openHeLogoSpotlight(logoEl) {
-    const overlay = document.getElementById('heLogoSpotlightOverlay');
-    const aura = document.getElementById('heLogoSpotlightOriginAura');
-    const ray = document.getElementById('heLogoLightRay');
-    const originCard = document.getElementById('heLogoSpotlightOriginCard');
-    const originImg = document.getElementById('heLogoSpotlightOriginImg');
-    const card = document.getElementById('heLogoSpotlightCard');
-    const cardImg = document.getElementById('heLogoSpotlightImg');
-    if (!overlay || !aura || !ray || !originCard || !originImg || !card || !cardImg || heLogoSpotlightBusy) return;
+    const overlay = document.getElementById("heLogoSpotlightOverlay");
+    const aura = document.getElementById("heLogoSpotlightOriginAura");
+    const beamSvg = document.getElementById("heLogoBeamSvg");
+    const beamGradCore = document.getElementById("heLogoBeamGradCore");
+    const beamGradOuter = document.getElementById("heLogoBeamGradOuter");
+    const beamCore = document.getElementById("heLogoBeamCore");
+    const beamOuter = document.getElementById("heLogoBeamOuter");
+    const originCard = document.getElementById("heLogoSpotlightOriginCard");
+    const originImg = document.getElementById("heLogoSpotlightOriginImg");
+    const card = document.getElementById("heLogoSpotlightCard");
+    const cardImg = document.getElementById("heLogoSpotlightImg");
+    if (!overlay || !aura || !beamSvg || !beamCore || !beamOuter || !originCard || !originImg || !card || !cardImg || heLogoSpotlightBusy) return;
 
-    const srcImg = logoEl.querySelector('img');
+    const srcImg = logoEl.querySelector("img");
     if (!srcImg || !srcImg.src) return;
 
-    if (heLogoSpotlightTimer) {
-        clearTimeout(heLogoSpotlightTimer);
-        heLogoSpotlightTimer = null;
-    }
+    if (heLogoSpotlightTimer) { clearTimeout(heLogoSpotlightTimer); heLogoSpotlightTimer = null; }
+    if (heLogoCycleTimer) { clearInterval(heLogoCycleTimer); heLogoCycleTimer = null; }
 
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
     const rect = logoEl.getBoundingClientRect();
     const originX = rect.left + rect.width / 2;
     const originY = rect.top + rect.height / 2;
-    const centerX = window.innerWidth / 2;
-    const centerY = window.innerHeight / 2;
-
+    const centerX = vw / 2;
+    const centerY = vh / 2;
     const dx = originX - centerX;
     const dy = originY - centerY;
-    const toCenterX = centerX - originX;
-    const toCenterY = centerY - originY;
-    const angle = Math.atan2(toCenterY, toCenterX);
-    const rayLen = Math.max(100, Math.hypot(toCenterX, toCenterY) + rect.width * 1.5);
 
-    const safeMaxScale = Math.min(3, (Math.min(window.innerWidth, window.innerHeight) * 0.78) / rect.width);
+    const safeMaxScale = Math.min(3, (Math.min(vw, vh) * 0.72) / rect.width);
     const targetScale = Math.max(1.5, safeMaxScale);
+    const bigW = rect.width * targetScale;
+    const bigH = rect.height * targetScale;
+    const bigLeft = centerX - bigW / 2;
+    const bigRight = centerX + bigW / 2;
+    const bigTop = centerY - bigH / 2;
+    const bigBottom = centerY + bigH / 2;
 
-    heLogoSpotlightOrigin = { dx, dy, angle, rayLen };
+    // Exact corner-to-corner beam polygon (Small top-right -> Big top-right -> Big bottom-right -> Big bottom-left -> Small bottom-left)
+    const pts = `${rect.right.toFixed(1)},${rect.top.toFixed(1)} ${bigRight.toFixed(1)},${bigTop.toFixed(1)} ${bigRight.toFixed(1)},${bigBottom.toFixed(1)} ${bigLeft.toFixed(1)},${bigBottom.toFixed(1)} ${rect.left.toFixed(1)},${rect.bottom.toFixed(1)}`;
+    beamSvg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
+    beamSvg.style.transformOrigin = `${originX}px ${originY}px`;
+    beamCore.setAttribute("points", pts);
+    beamOuter.setAttribute("points", pts);
 
+    [beamGradCore, beamGradOuter].forEach(g => {
+        if (!g) return;
+        g.setAttribute("x1", originX.toFixed(1));
+        g.setAttribute("y1", originY.toFixed(1));
+        g.setAttribute("x2", centerX.toFixed(1));
+        g.setAttribute("y2", centerY.toFixed(1));
+    });
+
+    const fx = normalizeHeLogoSpotlightConfig((typeof heLiveConfig !== "undefined" && heLiveConfig) ? heLiveConfig.logoSpotlight : {});
+    const modeCfg = fx.modes[getActiveHeThemeModeKey()];
+    const tpl = HE_LOGO_TEMPLATES.find(t => t.id === fx.templateId) || HE_LOGO_TEMPLATES[0];
+
+    heLogoSpotlightOrigin = { dx, dy };
     const computedImgTransform = window.getComputedStyle(srcImg).transform;
-    const imgScale = (computedImgTransform && computedImgTransform !== 'none') ? computedImgTransform : 'scale(1.5)';
-    const logoRadius = window.getComputedStyle(logoEl).borderRadius || '12px';
+    const imgScale = (computedImgTransform && computedImgTransform !== "none") ? computedImgTransform : "scale(1.5)";
+    const logoRadius = window.getComputedStyle(logoEl).borderRadius || "12px";
 
     originImg.src = srcImg.src;
     originImg.style.transform = imgScale;
-    originCard.style.left = rect.left + 'px';
-    originCard.style.top = rect.top + 'px';
-    originCard.style.width = rect.width + 'px';
-    originCard.style.height = rect.height + 'px';
+    originCard.style.left = rect.left + "px";
+    originCard.style.top = rect.top + "px";
+    originCard.style.width = rect.width + "px";
+    originCard.style.height = rect.height + "px";
     originCard.style.borderRadius = logoRadius;
-    originCard.style.opacity = '1';
+    originCard.style.opacity = "1";
 
-    aura.style.left = originX + 'px';
-    aura.style.top = originY + 'px';
+    aura.style.left = originX + "px";
+    aura.style.top = originY + "px";
 
     cardImg.src = srcImg.src;
     cardImg.style.transform = imgScale;
-    card.style.width = rect.width + 'px';
-    card.style.height = rect.height + 'px';
-    card.style.marginLeft = (-rect.width / 2) + 'px';
-    card.style.marginTop = (-rect.height / 2) + 'px';
+    card.style.width = rect.width + "px";
+    card.style.height = rect.height + "px";
+    card.style.marginLeft = (-rect.width / 2) + "px";
+    card.style.marginTop = (-rect.height / 2) + "px";
     card.style.borderRadius = logoRadius;
 
-    ray.style.width = rayLen + 'px';
-    ray.style.left = originX + 'px';
-    ray.style.top = (originY - 130) + 'px';
+    overlay.classList.remove("visible", "he-spot-loop-float", "he-spot-loop-pulse");
+    if (tpl.loop) overlay.classList.add(tpl.loop);
 
-    overlay.classList.remove('visible');
-    card.style.transition = 'none';
-    ray.style.transition = 'none';
-    card.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1)`;
-    card.style.opacity = '0.92';
-    ray.style.transform = `rotate(${angle}rad) scaleX(0.12)`;
+    heLogoCycleIdx = 0;
+    applyHeSpotlightBeamColors(modeCfg.color, fx);
+    if (fx.lightEnabled && fx.cycleEnabled && modeCfg.cycleColors.length > 1) {
+        heLogoCycleTimer = setInterval(() => {
+            heLogoCycleIdx = (heLogoCycleIdx + 1) % modeCfg.cycleColors.length;
+            applyHeSpotlightBeamColors(modeCfg.cycleColors[heLogoCycleIdx], fx);
+        }, Math.max(500, fx.cycleSec * 1000));
+    }
+
+    const fromTf = tpl.from.replace(/\{DX\}/g, dx.toFixed(1)).replace(/\{DY\}/g, dy.toFixed(1));
+    card.style.transition = "none";
+    beamSvg.style.transition = "none";
+    card.style.transform = fromTf;
+    card.style.opacity = "0.9";
+    beamSvg.style.transform = "scale(0.18)";
+    beamSvg.style.opacity = "0";
 
     lockHeLogoScroll();
-    overlay.classList.add('active');
+    overlay.classList.add("active");
     void overlay.offsetWidth;
 
-    card.style.transition = '';
-    ray.style.transition = '';
+    card.style.transition = `transform ${tpl.dur}ms ${tpl.ease}, opacity 0.42s ease, box-shadow 0.65s ease`;
+    beamSvg.style.transition = "";
 
-    if (typeof SOUNDS !== 'undefined' && SOUNDS.imageOpen) SOUNDS.imageOpen();
-    if (typeof pushHeHistoryLayer === 'function') pushHeHistoryLayer();
+    if (typeof SOUNDS !== "undefined" && SOUNDS.imageOpen) SOUNDS.imageOpen();
+    if (typeof pushHeHistoryLayer === "function") pushHeHistoryLayer();
 
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-            overlay.classList.add('visible');
+            overlay.classList.add("visible");
             card.style.transform = `translate3d(0px, 0px, 0) scale(${targetScale})`;
-            card.style.opacity = '1';
-            ray.style.transform = `rotate(${angle}rad) scaleX(1)`;
+            card.style.opacity = "1";
+            beamSvg.style.transform = "scale(1)";
+            beamSvg.style.opacity = "1";
         });
     });
 }
 
 function closeHeLogoSpotlight() {
-    const overlay = document.getElementById('heLogoSpotlightOverlay');
-    const ray = document.getElementById('heLogoLightRay');
-    const originCard = document.getElementById('heLogoSpotlightOriginCard');
-    const card = document.getElementById('heLogoSpotlightCard');
-    if (!overlay || !overlay.classList.contains('active') || heLogoSpotlightBusy) return;
+    const overlay = document.getElementById("heLogoSpotlightOverlay");
+    const beamSvg = document.getElementById("heLogoBeamSvg");
+    const originCard = document.getElementById("heLogoSpotlightOriginCard");
+    const card = document.getElementById("heLogoSpotlightCard");
+    if (!overlay || !overlay.classList.contains("active") || heLogoSpotlightBusy) return;
 
     heLogoSpotlightBusy = true;
-    if (typeof SOUNDS !== 'undefined' && SOUNDS.imageClose) SOUNDS.imageClose();
+    if (heLogoCycleTimer) { clearInterval(heLogoCycleTimer); heLogoCycleTimer = null; }
+    if (typeof SOUNDS !== "undefined" && SOUNDS.imageClose) SOUNDS.imageClose();
 
-    const { dx, dy, angle } = heLogoSpotlightOrigin;
-    overlay.classList.remove('visible');
+    const { dx, dy } = heLogoSpotlightOrigin;
+    overlay.classList.remove("visible", "he-spot-loop-float", "he-spot-loop-pulse");
     if (card) {
+        card.style.transition = "transform 0.56s cubic-bezier(0.22,1,0.36,1), opacity 0.42s ease";
         card.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1)`;
-        card.style.opacity = '0';
+        card.style.opacity = "0";
     }
-    if (ray) {
-        ray.style.transform = `rotate(${angle}rad) scaleX(0.15)`;
+    if (beamSvg) {
+        beamSvg.style.transform = "scale(0.18)";
+        beamSvg.style.opacity = "0";
     }
-    if (originCard) {
-        originCard.style.opacity = '0';
-    }
+    if (originCard) originCard.style.opacity = "0";
 
     heLogoSpotlightTimer = setTimeout(() => {
-        overlay.classList.remove('active');
+        overlay.classList.remove("active");
         unlockHeLogoScroll();
         heLogoSpotlightBusy = false;
         heLogoSpotlightTimer = null;
-        if (typeof popHeHistoryIfManual === 'function') popHeHistoryIfManual();
-    }, 640);
+        if (typeof popHeHistoryIfManual === "function") popHeHistoryIfManual();
+    }, 600);
 }
 </script>
 
 <div id="heLogoSpotlightOverlay" aria-hidden="true">
     <div id="heLogoSpotlightOriginAura"></div>
-    <div id="heLogoLightRay"></div>
+    <svg id="heLogoBeamSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+            <linearGradient id="heLogoBeamGradOuter" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" id="heLogoBeamOuterStop0" stop-color="#ff69b4" stop-opacity="0.4"/>
+                <stop offset="55%" id="heLogoBeamOuterStop1" stop-color="#ff69b4" stop-opacity="0.22"/>
+                <stop offset="100%" id="heLogoBeamOuterStop2" stop-color="#ff69b4" stop-opacity="0.03"/>
+            </linearGradient>
+            <linearGradient id="heLogoBeamGradCore" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" id="heLogoBeamCoreStop0" stop-color="#ffffff" stop-opacity="0.88"/>
+                <stop offset="45%" id="heLogoBeamCoreStop1" stop-color="#ff69b4" stop-opacity="0.52"/>
+                <stop offset="100%" id="heLogoBeamCoreStop2" stop-color="#ff69b4" stop-opacity="0.12"/>
+            </linearGradient>
+        </defs>
+        <polygon id="heLogoBeamOuter" points="0,0 100,0 100,100 0,100" fill="url(#heLogoBeamGradOuter)"/>
+        <polygon id="heLogoBeamCore" points="0,0 100,0 100,100 0,100" fill="url(#heLogoBeamGradCore)"/>
+    </svg>
     <div id="heLogoSpotlightOriginCard">
         <img id="heLogoSpotlightOriginImg" src="" alt="Honey Entertainment Logo">
     </div>
