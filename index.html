@@ -4880,7 +4880,7 @@ function startAutoPlay() {
                         if (xhr.status >= 200 && xhr.status < 300 && res && res.name) {
                             resolve("enc://" + res.name);
                         } else {
-                            reject(new Error("Upload failed"));
+                            reject(new Error("HTTP " + xhr.status + ": " + (res.error || "Upload failed")));
                         }
                     } catch (e) {
                         reject(e);
@@ -4955,7 +4955,7 @@ function startAutoPlay() {
                 tickBtn.disabled = false;
                 tickBtn.classList.add("is-pending");
                 progText.className = "top-imgbb-progress-text is-err";
-                progText.textContent = getTopTexts().errFail;
+progText.textContent = getTopTexts().errFail + (err && err.message ? " (" + err.message + ")" : "");
             }
         }
 
