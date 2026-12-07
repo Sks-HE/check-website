@@ -7,11 +7,12 @@
 <title>Honey Entertainment | sajeeb saha </title>
 <link rel="icon" type="image/jpg" href="https://i.pinimg.com/736x/bc/38/0b/bc380b8ba3de65f7b3804331c148ce2a.jpg">
 <link rel="apple-touch-icon" href="https://i.pinimg.com/736x/bc/38/0b/bc380b8ba3de65f7b3804331c148ce2a.jpg">
-<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.pinimg.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://honey-65aad-default-rtdb.asia-southeast1.firebasedatabase.app">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://www.youtube.com/iframe_api" defer></script>
 <style id="he-boot-gate-css">
 html.he-booting #mainContent,
@@ -25,10 +26,21 @@ html.he-booting #baahubaliPage {
 </style>
 <script>
 document.documentElement.classList.add('he-booting');
-window._heBootConfigPromise = fetch('https://honey-65aad-default-rtdb.asia-southeast1.firebasedatabase.app/honey_entertainment_config.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(function(r) { return r.ok ? r.json() : null; })
-    .catch(function() { return null; });
-setTimeout(function() { document.documentElement.classList.remove('he-booting'); }, 2800);
+(function() {
+    var hasLocal = false;
+    try { hasLocal = !!localStorage.getItem('he_admin_live_config_v1'); } catch (e) {}
+    window._heHasLocalBootCache = hasLocal;
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, 4500) : null;
+    window._heBootConfigPromise = fetch('https://honey-65aad-default-rtdb.asia-southeast1.firebasedatabase.app/honey_entertainment_config.json?t=' + Date.now(), {
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+    })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .catch(function() { return null; })
+        .finally(function() { if (timer) clearTimeout(timer); });
+    setTimeout(function() { document.documentElement.classList.remove('he-booting'); }, hasLocal ? 1200 : 3500);
+})();
 </script>
 <style>
 /* ===== GLOBAL SMOOTHNESS ENHANCEMENTS ===== */
@@ -10798,8 +10810,10 @@ window.addEventListener('resize', updateSwipeHintPosition);
     setTimeout(hideNow, 700);
 })();
 document.addEventListener('DOMContentLoaded', () => {
-    renderVideoFeed();
+    if (!window._heHasLocalBootCache) {
+        renderVideoFeed();
         renderWelcomeVideoGrid();
+    }
 document.querySelectorAll('.btn-premium').forEach(btn => {
 btn.addEventListener('mouseenter', () => SOUNDS.hover());
 btn.addEventListener('click', () => SOUNDS.click());
@@ -10828,10 +10842,13 @@ backToTopBtn.addEventListener('mouseenter', () => SOUNDS.hover());
 </script>
 <script>
     // ===== 1. AUTO VIDEO/BUTTON BILINGUAL TOOLTIPS & 2. UNIVERSAL BACK / ESC NAVIGATION =====
-const ytAutoTitleCache = {};
+    const ytAutoTitleCache = {};
+const ytAutoTitlePending = new Set();
 
 // ফুল এপিসোড ভিডিওতে ক্যাপশন না দেওয়া থাকলে ইউটিউব থেকে অটোমেটিক ভিডিওর নাম নিয়ে আসা
 function fetchAutoYoutubeTitlesForWelcomeGrid() {
+    const welcomePageEl = document.getElementById('welcomePage');
+    if (!welcomePageEl || !welcomePageEl.classList.contains('active')) return;
     if (typeof welcomeVideoData === 'undefined' || !Array.isArray(welcomeVideoData)) return;
     const cards = document.querySelectorAll('.welcome-video-card');
     welcomeVideoData.forEach((video, idx) => {
@@ -10846,6 +10863,8 @@ function fetchAutoYoutubeTitlesForWelcomeGrid() {
             if (card) card.setAttribute('title', ytAutoTitleCache[video.id]);
             return;
         }
+        if (ytAutoTitlePending.has(video.id)) return;
+        ytAutoTitlePending.add(video.id);
         fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`)
             .then(r => r.ok ? r.json() : null)
             .then(data => {
@@ -10857,10 +10876,10 @@ function fetchAutoYoutubeTitlesForWelcomeGrid() {
                     }
                 }
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => { ytAutoTitlePending.delete(video.id); });
     });
 }
-
 // ওয়েবসাইটের সব বাটন এবং বর্তমান ও ভবিষ্যতের সব ভিডিও/ছবির জন্য অটোমেটিক বাংলা ও ইংরেজি টুলটিপ
 function updateAllButtonTooltips() {
     const isBN = currentLang === 'BN';
@@ -14965,9 +14984,11 @@ function admDeleteGalleryPhoto(idx) {
 function applyHeLiveConfigToSite(cfg) {
     if (!cfg) return;
     if (cfg.logoUrl) {
-        document.querySelectorAll(".custom-logo-placeholder img").forEach(img => { img.src = cfg.logoUrl; });
+        document.querySelectorAll(".custom-logo-placeholder img").forEach(img => {
+            if (img.getAttribute("src") !== cfg.logoUrl) img.src = cfg.logoUrl;
+        });
         const fav = document.querySelector('link[rel="icon"]');
-        if (fav) fav.href = cfg.logoUrl;
+        if (fav && fav.getAttribute("href") !== cfg.logoUrl) fav.href = cfg.logoUrl;
     }
     const lc = (typeof normalizeHeLogoCrop === "function") ? normalizeHeLogoCrop(cfg.logoCrop) : { zoom: 1.5, x: 50, y: 50 };
     document.querySelectorAll(".custom-logo-placeholder img").forEach(img => {
@@ -15211,9 +15232,16 @@ async function saveHeLiveConfig() {
 async function loadHeLiveConfigOnBoot() {
     const t = getHeAdminLang();
     const pill = document.getElementById("heSyncStatusPill");
+    let appliedLocalJson = "";
     try {
         const local = localStorage.getItem(HONEY_ADMIN_STORAGE_KEY);
-        if (local) heLiveConfig = normalizeHeConfig(JSON.parse(local));
+        if (local) {
+            heLiveConfig = normalizeHeConfig(JSON.parse(local));
+            appliedLocalJson = JSON.stringify(heLiveConfig);
+            applyHeLiveConfigToSite(heLiveConfig);
+            applyHeAdminLanguageUI();
+            document.documentElement.classList.remove("he-booting");
+        }
     } catch (e) {}
 
     if (HONEY_FIREBASE_DB_URL && HONEY_FIREBASE_DB_URL.startsWith("http")) {
@@ -15227,30 +15255,49 @@ async function loadHeLiveConfigOnBoot() {
                 const endpoints = getHeFirebaseEndpoints("/honey_entertainment_config.json?t=" + Date.now());
                 let lastStatus = 0;
                 for (let i = 0; i < endpoints.length; i++) {
-                    const res = await fetch(endpoints[i], { cache: "no-store" });
-                    if (res.ok) {
-                        remote = await res.json();
-                        break;
+                    const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+                    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 5000) : null;
+                    try {
+                        const res = await fetch(endpoints[i], {
+                            cache: "no-store",
+                            signal: ctrl ? ctrl.signal : undefined
+                        });
+                        if (res.ok) {
+                            remote = await res.json();
+                            break;
+                        }
+                        lastStatus = res.status;
+                        if (res.status !== 404) break;
+                    } finally {
+                        if (timer) clearTimeout(timer);
                     }
-                    lastStatus = res.status;
-                    if (res.status !== 404) break;
                 }
                 if (!remote && lastStatus && pill) {
                     pill.textContent = `${t.syncFail} (${lastStatus})`;
                 }
             }
             if (remote && typeof remote === "object") {
-                heLiveConfig = normalizeHeConfig(remote);
-                try { localStorage.setItem(HONEY_ADMIN_STORAGE_KEY, JSON.stringify(heLiveConfig)); } catch (e) {}
+                const normalizedRemote = normalizeHeConfig(remote);
+                const remoteJson = JSON.stringify(normalizedRemote);
+                heLiveConfig = normalizedRemote;
                 if (pill) pill.textContent = t.syncCloud;
+                if (remoteJson !== appliedLocalJson) {
+                    try { localStorage.setItem(HONEY_ADMIN_STORAGE_KEY, remoteJson); } catch (e) {}
+                    applyHeLiveConfigToSite(heLiveConfig);
+                    applyHeAdminLanguageUI();
+                }
+                document.documentElement.classList.remove("he-booting");
+                return;
             }
         } catch (e) {
             if (pill) pill.textContent = t.syncFail;
         }
     }
     try {
-        applyHeLiveConfigToSite(heLiveConfig);
-        applyHeAdminLanguageUI();
+        if (!appliedLocalJson) {
+            applyHeLiveConfigToSite(heLiveConfig);
+            applyHeAdminLanguageUI();
+        }
     } finally {
         document.documentElement.classList.remove("he-booting");
     }
