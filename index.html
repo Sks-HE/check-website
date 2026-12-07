@@ -1626,9 +1626,67 @@
             flex-shrink: 0;
             transition: transform 0.2s ease, background 0.2s ease;
         }
-        .top-imgbb-preview-clear:hover {
+       .top-imgbb-preview-clear:hover {
             transform: scale(1.12);
             background: #dc2626;
+        }
+        .top-imgbb-link-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(96, 165, 250, 0.45);
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.16), rgba(37, 99, 235, 0.1));
+            color: #93c5fd;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            user-select: none;
+        }
+        .top-imgbb-link-btn:hover,
+        .top-imgbb-link-btn.active {
+            transform: translateY(-2px);
+            border-color: #60a5fa;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.48);
+        }
+        .top-imgbb-link-panel {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(96, 165, 250, 0.42);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+        }
+        .top-imgbb-link-panel.open {
+            display: flex;
+        }
+        .top-imgbb-link-panel .settings-input,
+        .top-imgbb-link-panel .edit-textarea {
+            margin-bottom: 0;
+        }
+        .top-imgbb-link-ok-btn {
+            align-self: flex-end;
+            height: 36px;
+            padding: 0 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(147, 197, 253, 0.6);
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .top-imgbb-link-ok-btn:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
         }
     </style>
 </head>
@@ -3415,7 +3473,15 @@ function parsePhotoLinks(rawText) {
                 delChBtn.textContent = t('edit_delete_ch_btn');
                 delChBtn.addEventListener('click', () => {
                     openDeleteConfirmModal(t('edit_confirm_del_ch', displayName), async () => {
-                        allChaptersList.splice(chIdx, 1);
+                        const removedCh = allChaptersList.splice(chIdx, 1)[0];
+                        if (removedCh && Array.isArray(removedCh.links)) {
+                            removedCh.links.forEach(u => {
+                                if (u && u.startsWith('enc://')) {
+                                    const encId = u.slice(6).trim();
+                                    fetch(`${FIREBASE_DB_URL}/encrypted_images/${encodeURIComponent(encId)}.json`, { method: 'DELETE' }).catch(() => {});
+                                }
+                            });
+                        }
                         expandedPreviewSet.clear();
                         if (activeFilterChapterIdx !== 'all' && activeFilterChapterIdx >= allChaptersList.length) {
                             activeFilterChapterIdx = 'all';
@@ -3468,7 +3534,11 @@ const img = document.createElement('img');
                             delBtn.addEventListener('click', (e) => {
                                 e.stopPropagation();
                                 openDeleteConfirmModal(t('edit_confirm_del_photo'), async () => {
-                                    ch.links.splice(photoIdx, 1);
+                                    const removedUrl = ch.links.splice(photoIdx, 1)[0];
+                                    if (removedUrl && removedUrl.startsWith('enc://')) {
+                                        const encId = removedUrl.slice(6).trim();
+                                        fetch(`${FIREBASE_DB_URL}/encrypted_images/${encodeURIComponent(encId)}.json`, { method: 'DELETE' }).catch(() => {});
+                                    }
                                     await commitChaptersUpdate(t('edit_photo_deleted'), null);
                                 });
                             });
@@ -4650,7 +4720,11 @@ function startAutoPlay() {
                     errSize: "প্রতিটি ছবির সাইজ ৩২ এমবির কম হতে হবে।",
                     badgePending: "প্রিভিউ • সেভ হয়নি",
                     badgeSaved: "এনক্রিপ্টেড ✓",
-                    clearTip: "ছবি সরান"
+                    clearTip: "ছবি সরান",
+                    linkTip: "ছবির লিংক দিন",
+                    linkPlaceholderSingle: "এখানে ছবির লিংক পেস্ট করুন (https://...)",
+                    linkPlaceholderMulti: "এক বা একাধিক ছবির লিংক পেস্ট করুন (নতুন লাইন বা কমা দিয়ে)",
+                    linkOk: "OK ✓"
                 };
             }
             return {
@@ -4665,7 +4739,11 @@ function startAutoPlay() {
                 errSize: "Each image must be under 32 MB.",
                 badgePending: "Preview • Not Saved",
                 badgeSaved: "Encrypted ✓",
-                clearTip: "Remove image"
+                clearTip: "Remove image",
+                linkTip: "Paste image link(s)",
+                linkPlaceholderSingle: "Paste image link here (https://...)",
+                linkPlaceholderMulti: "Paste one or more image links (new line or comma)",
+                linkOk: "OK ✓"
             };
         }
 
@@ -4969,8 +5047,7 @@ progText.textContent = getTopTexts().errFail + (err && err.message ? " (" + err.
 
                 const box = document.createElement("div");
                 box.className = "top-imgbb-field-box";
-
-                const row = document.createElement("div");
+const row = document.createElement("div");
                 row.className = "top-imgbb-input-row";
 
                 const fileInp = document.createElement("input");
@@ -4985,12 +5062,72 @@ progText.textContent = getTopTexts().errFail + (err && err.message ? " (" + err.
                 pickBtn.setAttribute("data-tooltip", cfg.multiple ? tPack.pickTipMulti : tPack.pickTipSingle);
                 pickBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
 
+                const linkBtn = document.createElement("button");
+                linkBtn.type = "button";
+                linkBtn.className = "top-imgbb-link-btn";
+                linkBtn.setAttribute("data-tooltip", tPack.linkTip);
+                linkBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
                 const tickBtn = document.createElement("button");
                 tickBtn.type = "button";
                 tickBtn.className = "top-imgbb-tick-btn";
                 tickBtn.disabled = true;
                 tickBtn.setAttribute("data-tooltip", tPack.tickTipDisabled);
                 tickBtn.textContent = "✓";
+
+                const linkPanel = document.createElement("div");
+                linkPanel.className = "top-imgbb-link-panel";
+
+                const linkField = document.createElement(cfg.multiple ? "textarea" : "input");
+                if (!cfg.multiple) linkField.type = "url";
+                linkField.className = (cfg.multiple ? "edit-textarea" : "settings-input") + " allow-paste-input top-imgbb-link-field";
+                linkField.autocomplete = "off";
+                linkField.placeholder = cfg.multiple ? tPack.linkPlaceholderMulti : tPack.linkPlaceholderSingle;
+
+                const linkOkBtn = document.createElement("button");
+                linkOkBtn.type = "button";
+                linkOkBtn.className = "top-imgbb-link-ok-btn";
+                linkOkBtn.textContent = tPack.linkOk;
+
+                linkPanel.appendChild(linkField);
+                linkPanel.appendChild(linkOkBtn);
+
+                linkBtn.addEventListener("click", () => {
+                    const willOpen = !linkPanel.classList.contains("open");
+                    linkPanel.classList.toggle("open", willOpen);
+                    linkBtn.classList.toggle("active", willOpen);
+                    if (willOpen) setTimeout(() => linkField.focus(), 60);
+                });
+
+                const applyPastedLinks = () => {
+                    const entered = String(linkField.value || "")
+                        .split(/[\n,]+/)
+                        .map(s => s.trim())
+                        .filter(s => /^(https?:\/\/|enc:\/\/).+/i.test(s));
+                    if (!entered.length) {
+                        alert(typeof t === "function" ? t("err_valid_url") : "Please enter a valid image URL!");
+                        return;
+                    }
+                    if (cfg.multiple) {
+                        const existing = parseUrls(inp.value);
+                        inp.value = [...existing, ...entered].join("\n");
+                    } else {
+                        inp.value = entered[0];
+                    }
+                    inp.dispatchEvent(new Event("input", { bubbles: true }));
+                    linkField.value = "";
+                    linkPanel.classList.remove("open");
+                    linkBtn.classList.remove("active");
+                    updateTopImgbbPreview(cfg.id);
+                    if (typeof triggerVibration === "function") triggerVibration(50);
+                };
+
+                linkOkBtn.addEventListener("click", applyPastedLinks);
+                if (!cfg.multiple) {
+                    linkField.addEventListener("keydown", (e) => {
+                        if (e.key === "Enter") { e.preventDefault(); applyPastedLinks(); }
+                    });
+                }
 
                 pickBtn.addEventListener("click", () => {
                     fileInp.value = "";
@@ -5017,12 +5154,13 @@ progText.textContent = getTopTexts().errFail + (err && err.message ? " (" + err.
                 inp.parentNode.insertBefore(box, inp);
                 row.appendChild(inp);
                 row.appendChild(pickBtn);
+                row.appendChild(linkBtn);
                 row.appendChild(tickBtn);
                 row.appendChild(fileInp);
                 box.appendChild(row);
+                box.appendChild(linkPanel);
                 box.appendChild(progWrap);
                 box.appendChild(prevGrid);
-
                 updateTopImgbbPreview(cfg.id);
             });
         }
@@ -5038,6 +5176,12 @@ progText.textContent = getTopTexts().errFail + (err && err.message ? " (" + err.
                 if (pickBtn) {
                     pickBtn.setAttribute("data-tooltip", cfg.multiple ? tPack.pickTipMulti : tPack.pickTipSingle);
                 }
+                const linkBtn = box.querySelector(".top-imgbb-link-btn");
+                if (linkBtn) linkBtn.setAttribute("data-tooltip", tPack.linkTip);
+                const linkField = box.querySelector(".top-imgbb-link-field");
+                if (linkField) linkField.placeholder = cfg.multiple ? tPack.linkPlaceholderMulti : tPack.linkPlaceholderSingle;
+                const linkOkBtn = box.querySelector(".top-imgbb-link-ok-btn");
+                if (linkOkBtn) linkOkBtn.textContent = tPack.linkOk;
                 updateTopImgbbPreview(cfg.id);
             });
         }
