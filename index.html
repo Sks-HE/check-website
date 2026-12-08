@@ -4006,7 +4006,47 @@ body.light-mode .bh-full-corner-btn {
     color: #0f172a;
     border-color: rgba(15, 23, 42, 0.22);
 }
-
+#bhFullPortalHost {
+    position: fixed;
+    display: none;
+    overflow: hidden;
+    z-index: 50;
+    background: #000;
+    border-radius: 14px;
+    pointer-events: auto;
+}
+#bhFullPortalHost.popup-active {
+    z-index: 100000;
+    border-radius: 0 0 14px 14px;
+}
+#bhFullPortalHost.is-interacting,
+#bhFullPortalHost.is-interacting iframe {
+    pointer-events: none !important;
+}
+.bh-full-seek-badge {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) scale(0.92);
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.84);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    font-family: 'Hind Siliguri', 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    pointer-events: none;
+    z-index: 12;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    backdrop-filter: blur(8px);
+}
+.bh-full-seek-badge.left { left: 16%; }
+.bh-full-seek-badge.right { right: 16%; }
+.bh-full-seek-badge.show {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.04);
+}
 #bhFullPopupModal {
     position: fixed;
     right: 20px;
@@ -4014,7 +4054,7 @@ body.light-mode .bh-full-corner-btn {
     width: 340px;
     height: 224px;
     min-width: 240px;
-    min-height: 165px;
+    min-height: 168px;
     max-width: 92vw;
     max-height: 85vh;
     border-radius: 16px;
@@ -4022,7 +4062,6 @@ body.light-mode .bh-full-corner-btn {
     display: none;
     flex-direction: column;
     z-index: 99999;
-    resize: both;
     box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
 }
 #bhFullPopupModal.active { display: flex; }
@@ -4083,6 +4122,22 @@ body.light-mode .bh-full-popup-header {
     position: relative;
     background: #000;
     overflow: hidden;
+}
+.bh-full-popup-resize-handle {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    cursor: nwse-resize;
+    z-index: 100005;
+    touch-action: none;
+    display: none;
+    background: linear-gradient(135deg, transparent 50%, var(--accent) 50%);
+    border-bottom-right-radius: 14px;
+    opacity: 0.9;
+}
+#bhFullPopupModal.active ~ .bh-full-popup-resize-handle,
+.bh-full-popup-resize-handle.active {
+    display: block;
 }
 .bh-blinking-dots {
     display: inline-flex;
@@ -11587,12 +11642,21 @@ let BAAHUBALI_FULL_EPISODE_THUMB = "";
 let bhFullPopupActive = false;
 let bhFullIsPlaying = false;
 let bhFullIsEnded = false;
+let bhFullPlayerMounted = false;
 let bhFullFbController = null;
 let bhFullFbEventBound = false;
 let bhFullHideTimer = null;
 let bhFullReappearTimer = null;
 let bhFullReappearDelay = 5000;
-
+let bhFullSingleTapTimer = null;
+let bhFullLastTapTime = 0;
+let bhFullLastTapSide = '';
+let bhFullSeekStreak = 0;
+let bhFullSeekResetTimer = null;
+let bhFullSeekBadgeTimer = null;
+let bhFullRectSyncRaf = null;
+let bhFullResizeObserver = null;
+let bhFullVisibilityObserver = null;
 // কোথা থেকে বাহুবলী ট্যাবে আসা হয়েছে তা মনে রাখার ভেরিয়েবল ('home' অথবা 'photo')
 let baahubaliSourceContext = 'home';
 let savedPhotoIndexBeforeBaahubali = 0;
@@ -11669,6 +11733,103 @@ function clearBhFullControlTimers() {
     if (bhFullReappearTimer) { clearTimeout(bhFullReappearTimer); bhFullReappearTimer = null; }
 }
 
+function pauseBhFullVideo() {
+    if (!bhFullPlayerMounted || bhFullIsEnded) return;
+    bhFullIsPlaying = false;
+    clearBhFullControlTimers();
+    if (bhFullFbController) {
+        try { bhFullFbController.pause(); } catch (e) {}
+    }
+    setBhFullControlsVisible(true);
+}
+
+function isBhFullPageBlockingOverlayOpen() {
+    const adm = document.getElementById('heAdminDashboardModal');
+    const pin = document.getElementById('hePinModal');
+    const reels = document.getElementById('baahubaliReelsOverlay');
+    const fullImg = document.getElementById('fullscreenOverlay');
+    const welModal = document.getElementById('welcomeVideoModal');
+    if (adm && adm.classList.contains('active')) return true;
+    if (pin && pin.classList.contains('active')) return true;
+    if (reels && reels.classList.contains('active')) return true;
+    if (fullImg && fullImg.style.display === 'flex') return true;
+    if (welModal && welModal.classList.contains('active') && !welModal.classList.contains('popup-mode')) return true;
+    return false;
+}
+
+function syncBhFullPortalRect() {
+    const portal = document.getElementById('bhFullPortalHost');
+    const modal = document.getElementById('bhFullPopupModal');
+    const resizeHandle = document.getElementById('bhFullPopupResizeHandle');
+    if (!portal) return;
+
+    if (!bhFullPlayerMounted || !document.getElementById('bhFullPlayerStage')) {
+        portal.style.display = 'none';
+        if (resizeHandle) resizeHandle.classList.remove('active');
+        return;
+    }
+
+    if (document.fullscreenElement) {
+        if (resizeHandle) resizeHandle.classList.remove('active');
+        return;
+    }
+
+    if (bhFullPopupActive) {
+        const body = document.getElementById('bhFullPopupBody');
+        if (!body || !modal || !modal.classList.contains('active')) {
+            portal.style.display = 'none';
+            if (resizeHandle) resizeHandle.classList.remove('active');
+            return;
+        }
+        const rect = body.getBoundingClientRect();
+        const mRect = modal.getBoundingClientRect();
+        portal.classList.add('popup-active');
+        portal.style.display = 'block';
+        portal.style.left = rect.left + 'px';
+        portal.style.top = rect.top + 'px';
+        portal.style.width = Math.max(0, rect.width) + 'px';
+        portal.style.height = Math.max(0, rect.height) + 'px';
+        if (resizeHandle) {
+            resizeHandle.classList.add('active');
+            resizeHandle.style.left = (mRect.right - 24) + 'px';
+            resizeHandle.style.top = (mRect.bottom - 24) + 'px';
+        }
+        return;
+    }
+
+    if (resizeHandle) resizeHandle.classList.remove('active');
+    portal.classList.remove('popup-active');
+
+    const bhPage = document.getElementById('baahubaliPage');
+    const box = document.getElementById('baahubaliFullEpContainer');
+    const pageActive = Boolean(bhPage && bhPage.classList.contains('active'));
+    if (!pageActive || !box || isBhFullPageBlockingOverlayOpen()) {
+        portal.style.display = 'none';
+        return;
+    }
+
+    const rect = box.getBoundingClientRect();
+    const outOfView = (rect.bottom < 0 || rect.top > window.innerHeight || rect.width < 10 || rect.height < 10);
+    if (outOfView) {
+        portal.style.display = 'none';
+        return;
+    }
+
+    portal.style.display = 'block';
+    portal.style.left = rect.left + 'px';
+    portal.style.top = rect.top + 'px';
+    portal.style.width = rect.width + 'px';
+    portal.style.height = rect.height + 'px';
+}
+
+function scheduleBhFullRectSync() {
+    if (bhFullRectSyncRaf) return;
+    bhFullRectSyncRaf = requestAnimationFrame(() => {
+        bhFullRectSyncRaf = null;
+        syncBhFullPortalRect();
+    });
+}
+
 function setBhFullControlsVisible(visible) {
     const ctrl = document.getElementById('bhFullCornerControls');
     const shield = document.getElementById('bhFullTapShield');
@@ -11710,6 +11871,64 @@ function onBhFullVideoTap() {
     }, 3000);
 }
 
+function showBhFullSeekBadge(side, stepSec) {
+    const badge = document.getElementById('bhFullSeekBadge');
+    if (!badge) return;
+    badge.classList.remove('left', 'right', 'show');
+    badge.classList.add(side === 'left' ? 'left' : 'right');
+    badge.textContent = side === 'left' ? `⏪ -${stepSec}s` : `⏩ +${stepSec}s`;
+    void badge.offsetWidth;
+    badge.classList.add('show');
+    if (bhFullSeekBadgeTimer) clearTimeout(bhFullSeekBadgeTimer);
+    bhFullSeekBadgeTimer = setTimeout(() => {
+        badge.classList.remove('show');
+    }, 650);
+}
+
+function onBhFullShieldPointerUp(e) {
+    if (!bhFullIsPlaying || bhFullIsEnded) return;
+    const shield = document.getElementById('bhFullTapShield');
+    if (!shield) return;
+    const rect = shield.getBoundingClientRect();
+    const clientX = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : e.clientX;
+    const side = (clientX - rect.left) < (rect.width / 2) ? 'left' : 'right';
+    const now = Date.now();
+
+    if (now - bhFullLastTapTime < 360 && side === bhFullLastTapSide) {
+        if (bhFullSingleTapTimer) {
+            clearTimeout(bhFullSingleTapTimer);
+            bhFullSingleTapTimer = null;
+        }
+        bhFullLastTapTime = now;
+        const step = bhFullSeekStreak === 0 ? 5 : (bhFullSeekStreak === 1 ? 5 : 5 * Math.pow(2, bhFullSeekStreak - 1));
+        bhFullSeekStreak += 1;
+
+        if (bhFullFbController) {
+            try {
+                const cur = Number(bhFullFbController.getCurrentPosition() || 0);
+                const target = Math.max(0, cur + (side === 'right' ? step : -step));
+                bhFullFbController.seek(target);
+            } catch (err) {}
+        }
+        showBhFullSeekBadge(side, step);
+
+        if (bhFullSeekResetTimer) clearTimeout(bhFullSeekResetTimer);
+        bhFullSeekResetTimer = setTimeout(() => {
+            bhFullSeekStreak = 0;
+        }, 900);
+        return;
+    }
+
+    bhFullLastTapTime = now;
+    bhFullLastTapSide = side;
+    bhFullSeekStreak = 0;
+    if (bhFullSingleTapTimer) clearTimeout(bhFullSingleTapTimer);
+    bhFullSingleTapTimer = setTimeout(() => {
+        bhFullSingleTapTimer = null;
+        onBhFullVideoTap();
+    }, 260);
+}
+
 function ensureBhFullFbBinding() {
     if (bhFullFbEventBound) return;
     if (window.FB && window.FB.Event) {
@@ -11721,6 +11940,20 @@ function ensureBhFullFbBinding() {
                 try { msg.instance.setVolume(1); } catch (e) {}
                 try { msg.instance.play(); } catch (e) {}
                 try {
+                    msg.instance.subscribe('startedPlaying', function() {
+                        if (bhFullFbController !== msg.instance) return;
+                        bhFullIsPlaying = true;
+                        bhFullIsEnded = false;
+                        const repBtn = document.getElementById('bhFullCenterReplayBtn');
+                        if (repBtn) repBtn.style.display = 'none';
+                        startBhFullControlsCycle(false);
+                    });
+                    msg.instance.subscribe('paused', function() {
+                        if (bhFullFbController !== msg.instance) return;
+                        bhFullIsPlaying = false;
+                        clearBhFullControlTimers();
+                        setBhFullControlsVisible(true);
+                    });
                     msg.instance.subscribe('finishedPlaying', function() {
                         if (bhFullFbController !== msg.instance) return;
                         onBhFullVideoEnded();
@@ -11757,33 +11990,37 @@ function onBhFullVideoEnded() {
 function playBaahubaliFullEpisode(isReplay) {
     if (!BAAHUBALI_FULL_EPISODE_EMBED_CODE || !BAAHUBALI_FULL_EPISODE_EMBED_CODE.trim()) return;
     const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
+    const portal = document.getElementById('bhFullPortalHost');
     const box = document.getElementById('baahubaliFullEpContainer');
-    const targetParent = bhFullPopupActive ? document.getElementById('bhFullPopupBody') : box;
-    if (!targetParent) return;
+    const targetLayout = bhFullPopupActive ? document.getElementById('bhFullPopupBody') : box;
+    if (!portal || !targetLayout) return;
 
-    if (isReplay && bhFullFbController && document.getElementById('bhFullPlayerStage')) {
+    if (isReplay && bhFullPlayerMounted && bhFullFbController && document.getElementById('bhFullPlayerStage')) {
         const repBtn = document.getElementById('bhFullCenterReplayBtn');
         if (repBtn) repBtn.style.display = 'none';
         bhFullIsPlaying = true;
         bhFullIsEnded = false;
         try { bhFullFbController.seek(0); bhFullFbController.play(); } catch (e) {}
         startBhFullControlsCycle(true);
+        syncBhFullPortalRect();
         return;
     }
 
+    bhFullPlayerMounted = true;
     bhFullIsPlaying = true;
     bhFullIsEnded = false;
     const videoHref = (typeof extractFbVideoHref === 'function') ? extractFbVideoHref(BAAHUBALI_FULL_EPISODE_EMBED_CODE) : '';
     const fsTitle = isBN ? 'ফুলস্ক্রিন' : 'Fullscreen';
     const popTitle = isBN ? 'পপআপ' : 'Popup';
 
-    targetParent.innerHTML = `
+    portal.innerHTML = `
         <div class="bh-full-player-stage" id="bhFullPlayerStage">
             <div id="bhFullVideoSlot" style="width:100%;height:100%;"></div>
-            <div class="bh-full-tap-shield" id="bhFullTapShield" onclick="onBhFullVideoTap()" title="${isBN ? 'কন্ট্রোল দেখতে ট্যাপ করুন' : 'Tap to show controls'}"></div>
+            <div class="bh-full-tap-shield" id="bhFullTapShield" onpointerup="onBhFullShieldPointerUp(event)" title="${isBN ? 'কন্ট্রোল দেখতে ট্যাপ বা স্কিপ করতে ডাবল-ট্যাপ করুন' : 'Tap for controls, double-tap left/right to skip'}"></div>
+            <div class="bh-full-seek-badge" id="bhFullSeekBadge"></div>
             <div class="bh-full-corner-controls" id="bhFullCornerControls">
                 <button type="button" class="bh-full-corner-btn" id="bhFullFsBtn" onclick="event.stopPropagation(); toggleBaahubaliFullFullscreen()" title="${fsTitle}">⛶</button>
-                ${bhFullPopupActive ? '' : `<button type="button" class="bh-full-corner-btn" id="bhFullPopupBtn" onclick="event.stopPropagation(); openBaahubaliFullPopup()" title="${popTitle}">❐</button>`}
+                <button type="button" class="bh-full-corner-btn" id="bhFullPopupBtn" onclick="event.stopPropagation(); openBaahubaliFullPopup()" title="${popTitle}" style="${bhFullPopupActive ? 'display:none;' : ''}">❐</button>
             </div>
         </div>
     `;
@@ -11792,7 +12029,7 @@ function playBaahubaliFullEpisode(isReplay) {
     if (slot) {
         if (window.FB && window.FB.XFBML && videoHref) {
             ensureBhFullFbBinding();
-            const w = targetParent.clientWidth > 200 ? targetParent.clientWidth : 560;
+            const w = targetLayout.clientWidth > 200 ? targetLayout.clientWidth : 560;
             slot.innerHTML = `<div class="fb-video" id="bhFullFbPlayer" data-href="${videoHref}" data-width="${w}" data-autoplay="true" data-allowfullscreen="true" data-show-text="false" data-lazy="false"></div>`;
             try {
                 window.FB.XFBML.parse(slot);
@@ -11803,6 +12040,11 @@ function playBaahubaliFullEpisode(isReplay) {
             slot.innerHTML = prepareFacebookEmbedHtml(BAAHUBALI_FULL_EPISODE_EMBED_CODE);
         }
     }
+
+    if (box) {
+        box.innerHTML = `<div style="width:100%;height:100%;background:#000;"></div>`;
+    }
+    syncBhFullPortalRect();
     startBhFullControlsCycle(true);
 }
 
@@ -11820,44 +12062,68 @@ function toggleBaahubaliFullFullscreen() {
 
 function openBaahubaliFullPopup() {
     const modal = document.getElementById('bhFullPopupModal');
-    const body = document.getElementById('bhFullPopupBody');
-    const stage = document.getElementById('bhFullPlayerStage');
-    if (!modal || !body || !stage) return;
+    if (!modal || !bhFullPlayerMounted) return;
     bhFullPopupActive = true;
     const popBtn = document.getElementById('bhFullPopupBtn');
     if (popBtn) popBtn.style.display = 'none';
-    body.appendChild(stage);
     modal.classList.add('active');
     renderBaahubaliFullEpisodeSection();
+    syncBhFullPortalRect();
     onBhFullVideoTap();
 }
 
 function dockBaahubaliFullPopup() {
     const modal = document.getElementById('bhFullPopupModal');
-    const box = document.getElementById('baahubaliFullEpContainer');
-    const stage = document.getElementById('bhFullPlayerStage');
     if (!modal) return;
     bhFullPopupActive = false;
     modal.classList.remove('active');
+
+    const adm = document.getElementById('heAdminDashboardModal');
+    if (adm && adm.classList.contains('active') && typeof closeHeAdminDashboard === 'function') {
+        closeHeAdminDashboard();
+    }
+    const pin = document.getElementById('hePinModal');
+    if (pin) pin.classList.remove('active');
+    const reels = document.getElementById('baahubaliReelsOverlay');
+    if (reels && reels.classList.contains('active') && typeof closeBaahubaliReels === 'function') {
+        closeBaahubaliReels();
+    }
+    const fullImg = document.getElementById('fullscreenOverlay');
+    if (fullImg && fullImg.style.display === 'flex') {
+        fullImg.style.display = 'none';
+        document.body.classList.remove('fullscreen-active');
+    }
+    const welModal = document.getElementById('welcomeVideoModal');
+    if (welModal && welModal.classList.contains('active') && !welModal.classList.contains('popup-mode') && typeof closeWelcomeVideoModal === 'function') {
+        closeWelcomeVideoModal();
+    }
+
+    const bhPage = document.getElementById('baahubaliPage');
+    if (!bhPage || !bhPage.classList.contains('active')) {
+        if (typeof showBaahubaliPage === 'function') showBaahubaliPage();
+    }
+
     const popBtn = document.getElementById('bhFullPopupBtn');
     if (popBtn) popBtn.style.display = 'flex';
-    if (box && stage) {
-        box.innerHTML = '';
-        box.appendChild(stage);
-        onBhFullVideoTap();
+    renderBaahubaliFullEpisodeSection();
+
+    const box = document.getElementById('baahubaliFullEpContainer');
+    if (box) {
+        setTimeout(() => {
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            syncBhFullPortalRect();
+        }, 60);
     } else {
-        clearBhFullControlTimers();
-        bhFullIsPlaying = false;
-        bhFullIsEnded = false;
-        bhFullFbController = null;
-        renderBaahubaliFullEpisodeSection();
+        syncBhFullPortalRect();
     }
+    onBhFullVideoTap();
 }
 
 function closeBaahubaliFullPopup() {
     const modal = document.getElementById('bhFullPopupModal');
-    const body = document.getElementById('bhFullPopupBody');
+    const portal = document.getElementById('bhFullPortalHost');
     bhFullPopupActive = false;
+    bhFullPlayerMounted = false;
     bhFullIsPlaying = false;
     bhFullIsEnded = false;
     clearBhFullControlTimers();
@@ -11865,44 +12131,148 @@ function closeBaahubaliFullPopup() {
         try { bhFullFbController.pause(); } catch (e) {}
         bhFullFbController = null;
     }
-    if (body) body.innerHTML = '';
+    if (portal) {
+        portal.innerHTML = '';
+        portal.style.display = 'none';
+    }
     if (modal) modal.classList.remove('active');
+    syncBhFullPortalRect();
     renderBaahubaliFullEpisodeSection();
 }
 
-(function initBhFullPopupDrag() {
-    const modal = document.getElementById('bhFullPopupModal');
-    const header = document.getElementById('bhFullPopupHeader');
-    if (!modal || !header) return;
-    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-    header.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
+(function initBhFullPopupAndWatchers() {
+    let dragging = false, resizing = false;
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0, origW = 0, origH = 0;
+
+    function getCoords(e) {
+        if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        return { x: e.clientX, y: e.clientY };
+    }
+
+    function setInteracting(active) {
+        const portal = document.getElementById('bhFullPortalHost');
+        if (portal) portal.classList.toggle('is-interacting', active);
+    }
+
+    function onDragStart(e) {
+        if (!bhFullPopupActive || e.target.closest('button')) return;
+        const modal = document.getElementById('bhFullPopupModal');
+        if (!modal) return;
         dragging = true;
+        setInteracting(true);
+        const pos = getCoords(e);
         const rect = modal.getBoundingClientRect();
         modal.style.left = rect.left + 'px';
         modal.style.top = rect.top + 'px';
         modal.style.right = 'auto';
         modal.style.bottom = 'auto';
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-        header.setPointerCapture(e.pointerId);
-    });
-    header.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const maxX = Math.max(0, window.innerWidth - modal.offsetWidth);
-        const maxY = Math.max(0, window.innerHeight - modal.offsetHeight);
-        const nx = Math.min(maxX, Math.max(0, origLeft + (e.clientX - startX)));
-        const ny = Math.min(maxY, Math.max(0, origTop + (e.clientY - startY)));
-        modal.style.left = nx + 'px';
-        modal.style.top = ny + 'px';
-    });
-    const endDrag = () => { dragging = false; };
-    header.addEventListener('pointerup', endDrag);
-    header.addEventListener('pointercancel', endDrag);
-})();
+        startX = pos.x; startY = pos.y;
+        origLeft = rect.left; origTop = rect.top;
+        if (e.cancelable) e.preventDefault();
+    }
 
+    function onResizeStart(e) {
+        if (!bhFullPopupActive) return;
+        const modal = document.getElementById('bhFullPopupModal');
+        if (!modal) return;
+        resizing = true;
+        setInteracting(true);
+        const pos = getCoords(e);
+        const rect = modal.getBoundingClientRect();
+        modal.style.left = rect.left + 'px';
+        modal.style.top = rect.top + 'px';
+        modal.style.right = 'auto';
+        modal.style.bottom = 'auto';
+        startX = pos.x; startY = pos.y;
+        origW = rect.width; origH = rect.height;
+        origLeft = rect.left; origTop = rect.top;
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+    }
+
+    function onMove(e) {
+        if (!dragging && !resizing) return;
+        const modal = document.getElementById('bhFullPopupModal');
+        if (!modal) return;
+        const pos = getCoords(e);
+        const dx = pos.x - startX;
+        const dy = pos.y - startY;
+
+        if (dragging) {
+            const maxX = Math.max(0, window.innerWidth - modal.offsetWidth);
+            const maxY = Math.max(0, window.innerHeight - modal.offsetHeight);
+            modal.style.left = Math.min(maxX, Math.max(0, origLeft + dx)) + 'px';
+            modal.style.top = Math.min(maxY, Math.max(0, origTop + dy)) + 'px';
+        } else if (resizing) {
+            const minW = 240;
+            const maxW = Math.min(window.innerWidth - origLeft - 6, window.innerWidth * 0.94);
+            let newW = Math.max(minW, Math.min(maxW, origW + dx));
+            let newH = Math.round((newW * 9) / 16) + 34;
+            const maxH = window.innerHeight - origTop - 6;
+            if (newH > maxH) {
+                newH = Math.max(168, maxH);
+                newW = Math.round(((newH - 34) * 16) / 9);
+            }
+            modal.style.width = newW + 'px';
+            modal.style.height = newH + 'px';
+        }
+        syncBhFullPortalRect();
+        if (e.cancelable) e.preventDefault();
+    }
+
+    function onEnd() {
+        if (!dragging && !resizing) return;
+        dragging = false;
+        resizing = false;
+        setInteracting(false);
+        syncBhFullPortalRect();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const header = document.getElementById('bhFullPopupHeader');
+        const resizeHandle = document.getElementById('bhFullPopupResizeHandle');
+        if (header) {
+            header.addEventListener('mousedown', onDragStart);
+            header.addEventListener('touchstart', onDragStart, { passive: false });
+        }
+        if (resizeHandle) {
+            resizeHandle.addEventListener('mousedown', onResizeStart);
+            resizeHandle.addEventListener('touchstart', onResizeStart, { passive: false });
+        }
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('mouseup', onEnd);
+        window.addEventListener('touchend', onEnd);
+        window.addEventListener('scroll', scheduleBhFullRectSync, { passive: true, capture: true });
+        window.addEventListener('resize', scheduleBhFullRectSync, { passive: true });
+        document.addEventListener('fullscreenchange', scheduleBhFullRectSync);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && bhFullIsPlaying) {
+                pauseBhFullVideo();
+            }
+        });
+
+        const box = document.getElementById('baahubaliFullEpContainer');
+        const body = document.getElementById('bhFullPopupBody');
+        if (typeof ResizeObserver !== 'undefined') {
+            bhFullResizeObserver = new ResizeObserver(scheduleBhFullRectSync);
+            if (box) bhFullResizeObserver.observe(box);
+            if (body) bhFullResizeObserver.observe(body);
+        }
+        if (typeof IntersectionObserver !== 'undefined' && box) {
+            bhFullVisibilityObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!bhFullPopupActive && !document.fullscreenElement && bhFullPlayerMounted && bhFullIsPlaying && !entry.isIntersecting) {
+                        pauseBhFullVideo();
+                    }
+                    scheduleBhFullRectSync();
+                });
+            }, { threshold: 0.15 });
+            bhFullVisibilityObserver.observe(box);
+        }
+    });
+})();
 function renderBaahubaliFullEpisodeSection() {
     const box = document.getElementById('baahubaliFullEpContainer');
     const lbl = document.getElementById('baahubaliFullEpLabel');
@@ -11927,8 +12297,13 @@ function renderBaahubaliFullEpisodeSection() {
             `;
             return;
         }
-        if (bhFullIsPlaying && document.getElementById('bhFullPlayerStage')) return;
-
+     if (bhFullPlayerMounted && document.getElementById('bhFullPlayerStage')) {
+            if (!box.firstElementChild) {
+                box.innerHTML = `<div style="width:100%;height:100%;background:#000;"></div>`;
+            }
+            syncBhFullPortalRect();
+            return;
+        }
         const thumbUrl = (BAAHUBALI_FULL_EPISODE_THUMB || "").trim();
         const thumbHtml = thumbUrl
             ? `<img class="bh-full-thumb-img" src="${thumbUrl.replace(/"/g, '&quot;')}" alt="Baahubali Full Episode Thumbnail">`
@@ -12105,16 +12480,11 @@ function hideBaahubaliPage() {
 
     if (baahubaliPage) baahubaliPage.classList.remove('active');
     if (mainContent) mainContent.classList.remove('hidden');
-
-    const box = document.getElementById('baahubaliFullEpContainer');
+const box = document.getElementById('baahubaliFullEpContainer');
     if (box && box.classList.contains('has-video') && !bhFullPopupActive) {
-        clearBhFullControlTimers();
-        bhFullIsPlaying = false;
-        bhFullIsEnded = false;
-        bhFullFbController = null;
-        renderBaahubaliFullEpisodeSection();
+        pauseBhFullVideo();
+        syncBhFullPortalRect();
     }
-
     if (typeof popHeHistoryIfManual === 'function') {
         popHeHistoryIfManual();
     }
@@ -21237,6 +21607,8 @@ function closeHeLogoSpotlight() {
     </div>
     <div class="bh-full-popup-body" id="bhFullPopupBody"></div>
 </div>
+<div id="bhFullPortalHost" aria-hidden="true"></div>
+<div class="bh-full-popup-resize-handle" id="bhFullPopupResizeHandle" title="Drag corner to resize"></div>
 <div id="heLogoFbPlayerHost" style="position:fixed;left:-9999px;bottom:0;width:320px;height:180px;opacity:0.01;pointer-events:none;overflow:hidden;" aria-hidden="true"></div>
 </body>
 </html>
