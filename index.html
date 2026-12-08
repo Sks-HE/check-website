@@ -3471,10 +3471,10 @@ height: 22px !important;
 .he-dual-switch-shell {
     position: relative;
     width: 100%;
-    max-width: 560px;
+    max-width: 720px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
     align-items: stretch;
     padding: 6px;
     border-radius: 999px;
@@ -3594,18 +3594,59 @@ body.honey-mode .he-dual-switch-shell {
 }
 @media (min-width: 990px) {
     .he-dual-switch-shell {
-        max-width: 640px;
+        max-width: 780px;
         padding: 7px;
     }
     .he-dual-switch-half {
-        padding: 12px 18px;
+        padding: 12px 16px;
     }
     .he-switch-sub {
         font-size: 11.5px;
     }
     .he-switch-main-row {
-        font-size: 14.5px;
+        font-size: 14px;
     }
+}
+.rock-song-home-btn-text {
+    font-family: 'Bangers', 'Orbitron', 'Hind Siliguri', cursive, sans-serif;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+.rock-comic-title {
+    font-family: 'Bangers', 'Orbitron', 'Hind Siliguri', cursive, sans-serif;
+    font-size: clamp(32px, 6vw, 56px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 6px 0 18px 0;
+    background: linear-gradient(135deg, #fde047 0%, #fb7185 48%, #a855f7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 14px rgba(244, 63, 94, 0.45));
+    line-height: 1.15;
+}
+body.light-mode .rock-comic-title {
+    background: linear-gradient(135deg, #e11d48 0%, #d97706 50%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(225, 29, 72, 0.25));
+}
+.rock-song-showcase {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto 24px auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 12px;
+}
+.rock-song-showcase .bh-full-ep-wrapper {
+    max-width: 720px;
+    width: 100%;
+}
+.rock-song-showcase .baahubali-full-ep-box {
+    max-width: 720px;
+    width: 100%;
 }
 /* ===== BAAHUBALI 2D BUTTON (MOBILE & LAPTOP FULLSCREEN) ===== */
 .baahubali-2d-btn {
@@ -3953,14 +3994,128 @@ body.light-mode .bh-full-center-btn {
     border-color: rgba(217, 119, 6, 0.7);
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.25);
 }
-
 .bh-full-tap-shield {
     position: absolute;
     inset: 0;
     z-index: 6;
     background: transparent;
     cursor: pointer;
-    display: none;
+    display: block;
+    touch-action: manipulation;
+}
+.bh-full-top-blocker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    z-index: 7;
+    background: transparent;
+    pointer-events: auto;
+}
+.bh-full-poster-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.25s ease;
+}
+.bh-full-poster-overlay.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+.bh-full-loading-spinner {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 4px solid rgba(255, 255, 255, 0.22);
+    border-top-color: var(--accent);
+    animation: heSpin 0.8s linear infinite;
+    z-index: 9;
+}
+@keyframes heSpin {
+    to { transform: rotate(360deg); }
+}
+.bh-full-player-stage:fullscreen,
+.bh-full-player-stage:-webkit-full-screen,
+.bh-full-player-stage.is-fs-active {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #000 !important;
+    z-index: 2147483647 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.bh-full-player-stage:fullscreen #bhFullVideoSlot,
+.bh-full-player-stage:-webkit-full-screen #bhFullVideoSlot,
+.bh-full-player-stage.is-fs-active #bhFullVideoSlot,
+.bh-full-player-stage:fullscreen #rockVideoSlot,
+.bh-full-player-stage:-webkit-full-screen #rockVideoSlot,
+.bh-full-player-stage.is-fs-active #rockVideoSlot,
+.bh-full-player-stage .fb-video,
+.bh-full-player-stage .fb-video > span,
+.bh-full-player-stage .fb-video iframe,
+.bh-full-player-stage iframe {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+}
+.he-single-vid-preview-card {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+body.light-mode .he-single-vid-preview-card {
+    background: rgba(255, 255, 255, 0.78);
+    border-color: rgba(15, 23, 42, 0.14);
+}
+.he-single-vid-preview-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.he-single-vid-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.he-analytics-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+.he-analytics-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.42);
+    color: var(--text-color);
 }
 .bh-full-corner-controls {
     position: absolute;
@@ -5488,6 +5643,7 @@ html[data-he-f-footer="1"] .welcome-video-title,
 html[data-he-f-footer="1"] #baahubaliFullEpContainer,
 html[data-he-f-footer="1"] #baahubaliFullEpContainer * { font-family: var(--he-f-footer) !important; }
 html[data-he-f-baahubali="1"] .baahubali-epic-title { font-family: var(--he-f-baahubali) !important; }
+html[data-he-f-rocksong="1"] .rock-comic-title { font-family: var(--he-f-rocksong) !important; }
 html[data-he-f-toast="1"] #customToast,
 html[data-he-f-toast="1"] .he-admin-feedback { font-family: var(--he-f-toast) !important; }
 html[data-he-f-admin="1"] #hePinModal .he-pin-card,
@@ -7367,6 +7523,38 @@ body.light-mode .he-wizard-photo-card {
     <img id="heCoverImgA" class="he-slide-active" src="" alt="Cover Photo" draggable="false">
     <img id="heCoverImgB" class="he-slide-hidden" src="" alt="Cover Photo" draggable="false">
 </div>
+<!-- ===== ROCK SONG PAGE ===== -->
+<div class="welcome-page" id="rockSongPage">
+    <header class="header-wrapper welcome-header">
+        <button class="back-button active" id="rockSongBackButton" onclick="hideRockSongPage()" aria-label="Back">
+            <svg viewBox="0 0 24 24">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+        </button>
+        <div class="custom-logo-placeholder">
+            <img src="https://i.pinimg.com/736x/bc/38/0b/bc380b8ba3de65f7b3804331c148ce2a.jpg" alt="Logo">
+        </div>
+        <h1 class="text-4xl font-black shimmer-text tracking-tighter leading-tight">HONEY<br>ENTERTAINMENT</h1>
+    </header>
+
+    <div style="width: 100%; max-width: 1200px; text-align: center;">
+        <h2 class="rock-comic-title" id="rockSongStyleHeading">COMIC ROCK SONG</h2>
+    </div>
+
+    <section class="rock-song-showcase">
+        <div class="bh-full-ep-wrapper">
+            <div class="bh-full-ep-label" id="rockSongEpLabel">Rock Song</div>
+            <div class="baahubali-full-ep-box" id="rockSongPlayerContainer"></div>
+        </div>
+    </section>
+
+    <div class="thank-you-bar" onclick="triggerEffect(event); event.stopPropagation()">
+        <div class="thank-you-text" id="rockSongThankYouTxt">Thank You For Visiting!</div>
+    </div>
+    <footer class="opacity-30 text-[10px] font-black uppercase tracking-[0.4em] py-8 text-center">© @Honey_sajeeb</footer>
+</div>
+
+<!-- ===== BAAHUBALI 2D PAGE (FACEBOOK SHORTS DECK & FULL EPISODE VIEW) ===== -->
 <!-- ===== BAAHUBALI 2D PAGE (FACEBOOK SHORTS DECK & FULL EPISODE VIEW) ===== -->
 <div class="welcome-page" id="baahubaliPage">
     <!-- Baahubali Page Header with Back Button & Logo -->
@@ -7570,9 +7758,9 @@ body.light-mode .he-wizard-photo-card {
         <!-- JS এখান থেকে ভিডিও লোড করবে -->
     </div>
 </section>
-<!-- একটি প্রিমিয়াম ডুয়াল-সুইচ কন্ট্রোল (বামে Full Episode সুইচ, ডানে Baahubali সুইচ) -->
-<section class="he-dual-switch-wrap" id="homeDualSwitchWrap" aria-label="Episode and Baahubali Switch">
-    <div class="he-dual-switch-shell" role="group" aria-label="Dual Switch Controls">
+<!-- একটি প্রিমিয়াম ট্রিপল-সুইচ কন্ট্রোল (Full Episode | Baahubali 2D | Rock Song) -->
+<section class="he-dual-switch-wrap" id="homeDualSwitchWrap" aria-label="Episode, Baahubali and Rock Song Switch">
+    <div class="he-dual-switch-shell" role="group" aria-label="Triple Switch Controls">
         <button type="button" class="he-dual-switch-half he-switch-left" id="homeFullEpisodeSwitch" onclick="showWelcomePage()">
             <span class="he-switch-main-row">
                 <span class="he-switch-dot"></span>
@@ -7582,9 +7770,18 @@ body.light-mode .he-wizard-photo-card {
 
         <div class="he-dual-switch-divider" aria-hidden="true"></div>
 
-        <button type="button" class="he-dual-switch-half he-switch-right" id="homeBaahubaliSwitch" onclick="openBaahubaliPageFromHome()">
+        <button type="button" class="he-dual-switch-half he-switch-center" id="homeBaahubaliSwitch" onclick="openBaahubaliPageFromHome()">
             <span class="he-switch-main-row">
-                <span class="baahubali-home-btn-text" id="homeBaahubaliBtnText">BAAHUBALI</span>
+                <span class="baahubali-home-btn-text" id="homeBaahubaliBtnText">BAAHUBALI 2D</span>
+                <span class="he-switch-dot"></span>
+            </span>
+        </button>
+
+        <div class="he-dual-switch-divider" aria-hidden="true"></div>
+
+        <button type="button" class="he-dual-switch-half he-switch-right" id="homeRockSongSwitch" onclick="openRockSongPage()">
+            <span class="he-switch-main-row">
+                <span class="rock-song-home-btn-text" id="homeRockSongBtnText">Rock Song</span>
                 <span class="he-switch-dot"></span>
             </span>
         </button>
@@ -11194,8 +11391,10 @@ function updateAllButtonTooltips() {
 
     // লোগো ও মেইন পেজ বাটনসমূহ
     setTip('.custom-logo-placeholder', 'Honey Entertainment Logo', 'হানি এন্টারটেইনমেন্ট লোগো');
-    setTip('.full-episode-btn', 'Watch Full Episode Videos', 'সম্পূর্ণ পর্বের ভিডিও দেখুন');
+    setTip('.full-episode-btn', 'Watch Full Episode Videos', 'সম্পূর্ণ পর্বের ভিডিও দেখুন')
     setTip('#backButton', 'Back to Main Page', 'মেইন পেজে ফিরে যান');
+    setTip('#homeRockSongSwitch', 'Watch Comic Rock Song', 'কমিক রক সং দেখুন');
+    setTip('#rockSongBackButton', 'Back to Main Page', 'মেইন পেজে ফিরে যান');
     setTip('#backToTopBtn', 'Scroll Back to Top', 'উপরে ফিরে যান');
     setTip('.offline-retry-btn', 'Retry Internet Connection', 'পুনরায় ইন্টারনেট সংযোগ চেষ্টা করুন');
     setTip('.thank-you-bar', 'Click for Magic Celebration!', 'ম্যাজিক ইফেক্ট দেখতে ক্লিক করুন!');
@@ -11635,7 +11834,6 @@ const baahubaliFbShortsList = [
         caption: "Baahubali Part 3"
     }
 ];
-
 // ভবিষ্যতে ১৬:৯ ফুল এপিসোডের ফেসবুক ভিডিওর Embed Code (`<iframe ...></iframe>`) এই দুই ব্যাকটিকের ভেতরে বসাবেন:
 let BAAHUBALI_FULL_EPISODE_EMBED_CODE = ``;
 let BAAHUBALI_FULL_EPISODE_THUMB = "";
@@ -11654,13 +11852,141 @@ let bhFullLastTapSide = '';
 let bhFullSeekStreak = 0;
 let bhFullSeekResetTimer = null;
 let bhFullSeekBadgeTimer = null;
-let bhFullRectSyncRaf = null;
-let bhFullResizeObserver = null;
 let bhFullVisibilityObserver = null;
+let bhFullSavedTime = 0;
+let bhFullTimeTracker = null;
+let bhFullPlaySessionStarted = false;
+
+let ROCK_SONG_EMBED_CODE = ``;
+let ROCK_SONG_THUMB = "";
+let rockPopupActive = false;
+let rockIsPlaying = false;
+let rockIsEnded = false;
+let rockPlayerMounted = false;
+let rockFbController = null;
+let rockFbEventBound = false;
+let rockHideTimer = null;
+let rockReappearTimer = null;
+let rockReappearDelay = 5000;
+let rockSingleTapTimer = null;
+let rockLastTapTime = 0;
+let rockLastTapSide = '';
+let rockSeekStreak = 0;
+let rockSeekResetTimer = null;
+let rockSeekBadgeTimer = null;
+let rockVisibilityObserver = null;
+let rockSavedTime = 0;
+let rockTimeTracker = null;
+let rockPlaySessionStarted = false;
+let rockSourceScrollY = 0;
+
 // কোথা থেকে বাহুবলী ট্যাবে আসা হয়েছে তা মনে রাখার ভেরিয়েবল ('home' অথবা 'photo')
 let baahubaliSourceContext = 'home';
 let savedPhotoIndexBeforeBaahubali = 0;
 let savedHomeScrollY = 0;
+
+// ===== GLOBAL ANALYTICS (ADMIN ONLY, STRICTLY MONOTONIC VIEWS + AVG WATCH TIME) =====
+let heGlobalAnalytics = {
+    bhFull: { views: 0, totalWatchSec: 0 },
+    rockSong: { views: 0, totalWatchSec: 0 }
+};
+const heAnalyticsPendingDelta = { bhFull: { views: 0, sec: 0 }, rockSong: { views: 0, sec: 0 } };
+let heAnalyticsFlushBusy = false;
+
+function formatHeWatchTime(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+}
+
+async function heFetchGlobalAnalytics() {
+    try {
+        if (typeof getHeFirebaseEndpoints !== "function") return heGlobalAnalytics;
+        const eps = getHeFirebaseEndpoints("/honey_analytics.json");
+        for (let i = 0; i < eps.length; i++) {
+            const res = await fetch(eps[i], { cache: "no-store" });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && typeof data === "object") {
+                    ["bhFull", "rockSong"].forEach(k => {
+                        const r = data[k] || {};
+                        heGlobalAnalytics[k].views = Math.max(heGlobalAnalytics[k].views, Number(r.views) || 0);
+                        heGlobalAnalytics[k].totalWatchSec = Math.max(heGlobalAnalytics[k].totalWatchSec, Number(r.totalWatchSec) || 0);
+                    });
+                }
+                break;
+            }
+        }
+    } catch (e) {}
+    if (typeof renderHeAdminAnalyticsBoxes === "function") renderHeAdminAnalyticsBoxes();
+    return heGlobalAnalytics;
+}
+
+async function heFlushAnalyticsToFirebase() {
+    if (heAnalyticsFlushBusy) return;
+    const keys = ["bhFull", "rockSong"].filter(k => heAnalyticsPendingDelta[k].views > 0 || heAnalyticsPendingDelta[k].sec > 0);
+    if (!keys.length || typeof getHeFirebaseEndpoints !== "function") return;
+    heAnalyticsFlushBusy = true;
+    try {
+        const eps = getHeFirebaseEndpoints("/honey_analytics.json");
+        if (!eps.length) return;
+        let remote = { bhFull: { views: 0, totalWatchSec: 0 }, rockSong: { views: 0, totalWatchSec: 0 } };
+        try {
+            const gRes = await fetch(eps[0], { cache: "no-store" });
+            if (gRes.ok) {
+                const d = await gRes.json();
+                if (d && typeof d === "object") {
+                    ["bhFull", "rockSong"].forEach(k => {
+                        if (d[k]) {
+                            remote[k].views = Math.max(0, Number(d[k].views) || 0);
+                            remote[k].totalWatchSec = Math.max(0, Number(d[k].totalWatchSec) || 0);
+                        }
+                    });
+                }
+            }
+        } catch (e) {}
+        const payload = {};
+        keys.forEach(k => {
+            const dv = heAnalyticsPendingDelta[k].views;
+            const ds = heAnalyticsPendingDelta[k].sec;
+            heAnalyticsPendingDelta[k].views = 0;
+            heAnalyticsPendingDelta[k].sec = 0;
+            const nextV = Math.max(heGlobalAnalytics[k].views, remote[k].views) + dv;
+            const nextS = Math.max(heGlobalAnalytics[k].totalWatchSec, remote[k].totalWatchSec) + ds;
+            heGlobalAnalytics[k] = { views: nextV, totalWatchSec: nextS };
+            payload[k] = heGlobalAnalytics[k];
+        });
+        await fetch(eps[0], {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        if (typeof renderHeAdminAnalyticsBoxes === "function") renderHeAdminAnalyticsBoxes();
+    } catch (e) {} finally {
+        heAnalyticsFlushBusy = false;
+    }
+}
+
+function heRecordPlayView(key) {
+    if (!heAnalyticsPendingDelta[key]) return;
+    heAnalyticsPendingDelta[key].views += 1;
+    heGlobalAnalytics[key].views += 1;
+    heFlushAnalyticsToFirebase();
+}
+
+function heAddWatchSeconds(key, sec) {
+    if (!heAnalyticsPendingDelta[key] || sec <= 0) return;
+    heAnalyticsPendingDelta[key].sec += sec;
+    heGlobalAnalytics[key].totalWatchSec += sec;
+}
+
+setInterval(() => {
+    if (heAnalyticsPendingDelta.bhFull.sec >= 4 || heAnalyticsPendingDelta.rockSong.sec >= 4) {
+        heFlushAnalyticsToFirebase();
+    }
+}, 5000);
+window.addEventListener("pagehide", () => { heFlushAnalyticsToFirebase(); });
 
 // Embed Code (`<iframe ...>`) থেকে মূল ফেসবুক রিলস বা ভিডিওর লিংক বের করার ফাংশন
 function extractFbVideoHref(rawCode) {
@@ -11680,10 +12006,11 @@ function extractFbVideoHref(rawCode) {
     return trimmed;
 }
 
-function prepareFacebookEmbedHtml(rawCode) {
+function prepareFacebookEmbedHtml(rawCode, startSec) {
     const videoHref = extractFbVideoHref(rawCode);
     if (!videoHref) return "";
-    const finalPluginUrl = `https://www.facebook.com/plugins/video.php?height=476&width=267&href=${encodeURIComponent(videoHref)}&show_text=false&autoplay=true&autoplay=1&t=0`;
+    const tVal = Math.max(0, Math.floor(Number(startSec) || 0));
+    const finalPluginUrl = `https://www.facebook.com/plugins/video.php?height=476&width=267&href=${encodeURIComponent(videoHref)}&show_text=false&autoplay=true&autoplay=1&t=${tVal}`;
     return `<iframe src="${finalPluginUrl}" width="267" height="476" style="width:100%;height:100%;border:none;overflow:hidden;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowFullScreen="true"></iframe>`;
 }
 
@@ -11713,7 +12040,7 @@ function renderDynamicBaahubaliShortsStack() {
     }
 
     const firstVid = baahubaliFbShortsList[0];
-const badgeText = isBN ? `📚 ${total}টি Reels ভিডিও` : `📚 ${total} Reels Video`;
+    const badgeText = isBN ? `📚 ${total}টি Reels ভিডিও` : `📚 ${total} Reels Video`;
     const firstCaption = firstVid.caption || (isBN ? 'বাহুবলী Reels ভিডিও' : 'Baahubali Reels Video');
     layersHtml += `
         <div class="baahubali-stack-layer layer-1">
@@ -11728,113 +12055,97 @@ const badgeText = isBN ? `📚 ${total}টি Reels ভিডিও` : `📚 ${t
 
     stackContainer.innerHTML = layersHtml;
 }
+
 function clearBhFullControlTimers() {
     if (bhFullHideTimer) { clearTimeout(bhFullHideTimer); bhFullHideTimer = null; }
     if (bhFullReappearTimer) { clearTimeout(bhFullReappearTimer); bhFullReappearTimer = null; }
 }
 
+function startBhFullTimeTracking() {
+    if (bhFullTimeTracker) clearInterval(bhFullTimeTracker);
+    bhFullTimeTracker = setInterval(() => {
+        if (bhFullIsPlaying && !bhFullIsEnded && bhFullFbController) {
+            try {
+                const pos = Number(bhFullFbController.getCurrentPosition());
+                if (!isNaN(pos) && pos >= 0) bhFullSavedTime = pos;
+            } catch (e) {}
+            heAddWatchSeconds("bhFull", 0.5);
+        }
+    }, 500);
+}
+
+function stopBhFullTimeTracking() {
+    if (bhFullTimeTracker) { clearInterval(bhFullTimeTracker); bhFullTimeTracker = null; }
+    heFlushAnalyticsToFirebase();
+}
+
 function pauseBhFullVideo() {
     if (!bhFullPlayerMounted || bhFullIsEnded) return;
+    if (bhFullFbController) {
+        try {
+            const pos = Number(bhFullFbController.getCurrentPosition());
+            if (!isNaN(pos) && pos >= 0) bhFullSavedTime = pos;
+            bhFullFbController.pause();
+        } catch (e) {}
+    }
     bhFullIsPlaying = false;
     clearBhFullControlTimers();
-    if (bhFullFbController) {
-        try { bhFullFbController.pause(); } catch (e) {}
-    }
     setBhFullControlsVisible(true);
+    updateBhFullCenterPauseUI();
+    heFlushAnalyticsToFirebase();
 }
 
-function isBhFullPageBlockingOverlayOpen() {
-    const adm = document.getElementById('heAdminDashboardModal');
-    const pin = document.getElementById('hePinModal');
-    const reels = document.getElementById('baahubaliReelsOverlay');
-    const fullImg = document.getElementById('fullscreenOverlay');
-    const welModal = document.getElementById('welcomeVideoModal');
-    if (adm && adm.classList.contains('active')) return true;
-    if (pin && pin.classList.contains('active')) return true;
-    if (reels && reels.classList.contains('active')) return true;
-    if (fullImg && fullImg.style.display === 'flex') return true;
-    if (welModal && welModal.classList.contains('active') && !welModal.classList.contains('popup-mode')) return true;
-    return false;
+function resumeBhFullVideo() {
+    if (!bhFullPlayerMounted) return;
+    if (bhFullIsEnded) {
+        playBaahubaliFullEpisode(true);
+        return;
+    }
+    bhFullIsPlaying = true;
+    if (bhFullFbController) {
+        try { bhFullFbController.play(); } catch (e) {}
+    }
+    updateBhFullCenterPauseUI();
+    startBhFullControlsCycle(false);
 }
 
-function syncBhFullPortalRect() {
-    const portal = document.getElementById('bhFullPortalHost');
-    const modal = document.getElementById('bhFullPopupModal');
-    const resizeHandle = document.getElementById('bhFullPopupResizeHandle');
-    if (!portal) return;
-
-    if (!bhFullPlayerMounted || !document.getElementById('bhFullPlayerStage')) {
-        portal.style.display = 'none';
-        if (resizeHandle) resizeHandle.classList.remove('active');
+function toggleBhFullPlayPause() {
+    if (!bhFullPlayerMounted) {
+        playBaahubaliFullEpisode(false);
         return;
     }
+    if (bhFullIsPlaying && !bhFullIsEnded) pauseBhFullVideo();
+    else resumeBhFullVideo();
+}
 
-    if (document.fullscreenElement) {
-        if (resizeHandle) resizeHandle.classList.remove('active');
-        return;
-    }
-
-    if (bhFullPopupActive) {
-        const body = document.getElementById('bhFullPopupBody');
-        if (!body || !modal || !modal.classList.contains('active')) {
-            portal.style.display = 'none';
-            if (resizeHandle) resizeHandle.classList.remove('active');
-            return;
+function updateBhFullCenterPauseUI() {
+    const stage = document.getElementById('bhFullPlayerStage');
+    if (!stage) return;
+    let pauseBtn = document.getElementById('bhFullCenterPausePlayBtn');
+    const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
+    if (!bhFullIsPlaying && !bhFullIsEnded && bhFullPlayerMounted) {
+        if (!pauseBtn) {
+            pauseBtn = document.createElement('button');
+            pauseBtn.type = 'button';
+            pauseBtn.id = 'bhFullCenterPausePlayBtn';
+            pauseBtn.className = 'bh-full-center-btn';
+            pauseBtn.style.zIndex = '10';
+            pauseBtn.innerHTML = '▶';
+            pauseBtn.onclick = function(ev) { ev.stopPropagation(); resumeBhFullVideo(); };
+            stage.appendChild(pauseBtn);
         }
-        const rect = body.getBoundingClientRect();
-        const mRect = modal.getBoundingClientRect();
-        portal.classList.add('popup-active');
-        portal.style.display = 'block';
-        portal.style.left = rect.left + 'px';
-        portal.style.top = rect.top + 'px';
-        portal.style.width = Math.max(0, rect.width) + 'px';
-        portal.style.height = Math.max(0, rect.height) + 'px';
-        if (resizeHandle) {
-            resizeHandle.classList.add('active');
-            resizeHandle.style.left = (mRect.right - 24) + 'px';
-            resizeHandle.style.top = (mRect.bottom - 24) + 'px';
-        }
-        return;
+        pauseBtn.title = isBN ? 'আবার চালু করুন' : 'Resume Video';
+        pauseBtn.style.display = 'flex';
+    } else if (pauseBtn) {
+        pauseBtn.style.display = 'none';
     }
-
-    if (resizeHandle) resizeHandle.classList.remove('active');
-    portal.classList.remove('popup-active');
-
-    const bhPage = document.getElementById('baahubaliPage');
-    const box = document.getElementById('baahubaliFullEpContainer');
-    const pageActive = Boolean(bhPage && bhPage.classList.contains('active'));
-    if (!pageActive || !box || isBhFullPageBlockingOverlayOpen()) {
-        portal.style.display = 'none';
-        return;
-    }
-
-    const rect = box.getBoundingClientRect();
-    const outOfView = (rect.bottom < 0 || rect.top > window.innerHeight || rect.width < 10 || rect.height < 10);
-    if (outOfView) {
-        portal.style.display = 'none';
-        return;
-    }
-
-    portal.style.display = 'block';
-    portal.style.left = rect.left + 'px';
-    portal.style.top = rect.top + 'px';
-    portal.style.width = rect.width + 'px';
-    portal.style.height = rect.height + 'px';
-}
-
-function scheduleBhFullRectSync() {
-    if (bhFullRectSyncRaf) return;
-    bhFullRectSyncRaf = requestAnimationFrame(() => {
-        bhFullRectSyncRaf = null;
-        syncBhFullPortalRect();
-    });
 }
 
 function setBhFullControlsVisible(visible) {
     const ctrl = document.getElementById('bhFullCornerControls');
     const shield = document.getElementById('bhFullTapShield');
     if (ctrl) ctrl.classList.toggle('hidden-ctrl', !visible);
-    if (shield) shield.style.display = (!visible && bhFullIsPlaying && !bhFullIsEnded) ? 'block' : 'none';
+    if (shield) shield.style.display = 'block';
 }
 
 function scheduleBhFullReappear() {
@@ -11862,13 +12173,21 @@ function startBhFullControlsCycle(resetDelay) {
 }
 
 function onBhFullVideoTap() {
-    if (!bhFullIsPlaying || bhFullIsEnded) return;
+    if (!bhFullPlayerMounted || bhFullIsEnded) return;
+    const ctrl = document.getElementById('bhFullCornerControls');
+    const isHidden = ctrl && ctrl.classList.contains('hidden-ctrl');
     clearBhFullControlTimers();
-    setBhFullControlsVisible(true);
-    bhFullHideTimer = setTimeout(() => {
-        setBhFullControlsVisible(false);
-        scheduleBhFullReappear();
-    }, 3000);
+    if (isHidden) {
+        setBhFullControlsVisible(true);
+        if (bhFullIsPlaying) {
+            bhFullHideTimer = setTimeout(() => {
+                setBhFullControlsVisible(false);
+                scheduleBhFullReappear();
+            }, 3000);
+        }
+    } else {
+        toggleBhFullPlayPause();
+    }
 }
 
 function showBhFullSeekBadge(side, stepSec) {
@@ -11885,8 +12204,25 @@ function showBhFullSeekBadge(side, stepSec) {
     }, 650);
 }
 
+function seekBhFullBy(deltaSec) {
+    if (!bhFullPlayerMounted) return;
+    const step = Math.abs(deltaSec);
+    const side = deltaSec < 0 ? 'left' : 'right';
+    if (bhFullFbController) {
+        try {
+            const cur = Number(bhFullFbController.getCurrentPosition() || bhFullSavedTime || 0);
+            const target = Math.max(0, cur + deltaSec);
+            bhFullSavedTime = target;
+            bhFullFbController.seek(target);
+        } catch (err) {}
+    } else {
+        bhFullSavedTime = Math.max(0, bhFullSavedTime + deltaSec);
+    }
+    showBhFullSeekBadge(side, step);
+}
+
 function onBhFullShieldPointerUp(e) {
-    if (!bhFullIsPlaying || bhFullIsEnded) return;
+    if (!bhFullPlayerMounted || bhFullIsEnded) return;
     const shield = document.getElementById('bhFullTapShield');
     if (!shield) return;
     const rect = shield.getBoundingClientRect();
@@ -11894,23 +12230,15 @@ function onBhFullShieldPointerUp(e) {
     const side = (clientX - rect.left) < (rect.width / 2) ? 'left' : 'right';
     const now = Date.now();
 
-    if (now - bhFullLastTapTime < 360 && side === bhFullLastTapSide) {
+    if (now - bhFullLastTapTime < 380 && side === bhFullLastTapSide) {
         if (bhFullSingleTapTimer) {
             clearTimeout(bhFullSingleTapTimer);
             bhFullSingleTapTimer = null;
         }
         bhFullLastTapTime = now;
-        const step = bhFullSeekStreak === 0 ? 5 : (bhFullSeekStreak === 1 ? 5 : 5 * Math.pow(2, bhFullSeekStreak - 1));
+        const step = bhFullSeekStreak === 0 ? 5 : (bhFullSeekStreak === 1 ? 10 : 5 * Math.pow(2, bhFullSeekStreak));
         bhFullSeekStreak += 1;
-
-        if (bhFullFbController) {
-            try {
-                const cur = Number(bhFullFbController.getCurrentPosition() || 0);
-                const target = Math.max(0, cur + (side === 'right' ? step : -step));
-                bhFullFbController.seek(target);
-            } catch (err) {}
-        }
-        showBhFullSeekBadge(side, step);
+        seekBhFullBy(side === 'right' ? step : -step);
 
         if (bhFullSeekResetTimer) clearTimeout(bhFullSeekResetTimer);
         bhFullSeekResetTimer = setTimeout(() => {
@@ -11929,6 +12257,11 @@ function onBhFullShieldPointerUp(e) {
     }, 260);
 }
 
+function hideBhFullPosterOverlay() {
+    const ov = document.getElementById('bhFullPosterOverlay');
+    if (ov) ov.classList.add('is-hidden');
+}
+
 function ensureBhFullFbBinding() {
     if (bhFullFbEventBound) return;
     if (window.FB && window.FB.Event) {
@@ -11938,21 +12271,48 @@ function ensureBhFullFbBinding() {
                 bhFullFbController = msg.instance;
                 try { msg.instance.unmute(); } catch (e) {}
                 try { msg.instance.setVolume(1); } catch (e) {}
+                if (bhFullSavedTime > 1) {
+                    try { msg.instance.seek(bhFullSavedTime); } catch (e) {}
+                }
                 try { msg.instance.play(); } catch (e) {}
+                setTimeout(() => {
+                    if (bhFullFbController === msg.instance && bhFullIsPlaying) {
+                        try { msg.instance.play(); } catch (e) {}
+                    }
+                }, 220);
                 try {
                     msg.instance.subscribe('startedPlaying', function() {
                         if (bhFullFbController !== msg.instance) return;
                         bhFullIsPlaying = true;
                         bhFullIsEnded = false;
+                        hideBhFullPosterOverlay();
+                        if (bhFullSavedTime > 1) {
+                            const cur = Number(msg.instance.getCurrentPosition() || 0);
+                            if (Math.abs(cur - bhFullSavedTime) > 2.5) {
+                                try { msg.instance.seek(bhFullSavedTime); } catch (e) {}
+                            }
+                        }
+                        if (!bhFullPlaySessionStarted) {
+                            bhFullPlaySessionStarted = true;
+                            heRecordPlayView("bhFull");
+                        }
+                        startBhFullTimeTracking();
                         const repBtn = document.getElementById('bhFullCenterReplayBtn');
                         if (repBtn) repBtn.style.display = 'none';
+                        updateBhFullCenterPauseUI();
                         startBhFullControlsCycle(false);
                     });
                     msg.instance.subscribe('paused', function() {
                         if (bhFullFbController !== msg.instance) return;
+                        try {
+                            const pos = Number(msg.instance.getCurrentPosition());
+                            if (!isNaN(pos) && pos >= 0) bhFullSavedTime = pos;
+                        } catch (e) {}
                         bhFullIsPlaying = false;
                         clearBhFullControlTimers();
                         setBhFullControlsVisible(true);
+                        updateBhFullCenterPauseUI();
+                        heFlushAnalyticsToFirebase();
                     });
                     msg.instance.subscribe('finishedPlaying', function() {
                         if (bhFullFbController !== msg.instance) return;
@@ -11967,8 +12327,11 @@ function ensureBhFullFbBinding() {
 function onBhFullVideoEnded() {
     bhFullIsPlaying = false;
     bhFullIsEnded = true;
+    bhFullSavedTime = 0;
     clearBhFullControlTimers();
+    stopBhFullTimeTracking();
     setBhFullControlsVisible(true);
+    updateBhFullCenterPauseUI();
     const stage = document.getElementById('bhFullPlayerStage');
     const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
     if (stage) {
@@ -11978,6 +12341,7 @@ function onBhFullVideoEnded() {
             repBtn.type = 'button';
             repBtn.id = 'bhFullCenterReplayBtn';
             repBtn.className = 'bh-full-center-btn';
+            repBtn.style.zIndex = '10';
             repBtn.innerHTML = '↻';
             repBtn.onclick = function(ev) { ev.stopPropagation(); playBaahubaliFullEpisode(true); };
             stage.appendChild(repBtn);
@@ -11987,36 +12351,26 @@ function onBhFullVideoEnded() {
     }
 }
 
-function playBaahubaliFullEpisode(isReplay) {
-    if (!BAAHUBALI_FULL_EPISODE_EMBED_CODE || !BAAHUBALI_FULL_EPISODE_EMBED_CODE.trim()) return;
+function mountBhFullStageIn(targetEl, startSec) {
+    if (!targetEl || !BAAHUBALI_FULL_EPISODE_EMBED_CODE || !BAAHUBALI_FULL_EPISODE_EMBED_CODE.trim()) return;
     const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
-    const portal = document.getElementById('bhFullPortalHost');
-    const box = document.getElementById('baahubaliFullEpContainer');
-    const targetLayout = bhFullPopupActive ? document.getElementById('bhFullPopupBody') : box;
-    if (!portal || !targetLayout) return;
-
-    if (isReplay && bhFullPlayerMounted && bhFullFbController && document.getElementById('bhFullPlayerStage')) {
-        const repBtn = document.getElementById('bhFullCenterReplayBtn');
-        if (repBtn) repBtn.style.display = 'none';
-        bhFullIsPlaying = true;
-        bhFullIsEnded = false;
-        try { bhFullFbController.seek(0); bhFullFbController.play(); } catch (e) {}
-        startBhFullControlsCycle(true);
-        syncBhFullPortalRect();
-        return;
-    }
-
-    bhFullPlayerMounted = true;
-    bhFullIsPlaying = true;
-    bhFullIsEnded = false;
     const videoHref = (typeof extractFbVideoHref === 'function') ? extractFbVideoHref(BAAHUBALI_FULL_EPISODE_EMBED_CODE) : '';
-    const fsTitle = isBN ? 'ফুলস্ক্রিন' : 'Fullscreen';
-    const popTitle = isBN ? 'পপআপ' : 'Popup';
+    const fsTitle = isBN ? 'ফুলস্ক্রিন (F)' : 'Fullscreen (F)';
+    const popTitle = isBN ? 'পপআপ (P)' : 'Popup (P)';
+    const thumbUrl = (BAAHUBALI_FULL_EPISODE_THUMB || "").trim();
+    const posterImgHtml = thumbUrl
+        ? `<img class="bh-full-thumb-img" src="${thumbUrl.replace(/"/g, '&quot;')}" alt="Thumbnail">`
+        : `<div style="width:100%;height:100%;background:#000;"></div>`;
 
-    portal.innerHTML = `
+    targetEl.innerHTML = `
         <div class="bh-full-player-stage" id="bhFullPlayerStage">
             <div id="bhFullVideoSlot" style="width:100%;height:100%;"></div>
-            <div class="bh-full-tap-shield" id="bhFullTapShield" onpointerup="onBhFullShieldPointerUp(event)" title="${isBN ? 'কন্ট্রোল দেখতে ট্যাপ বা স্কিপ করতে ডাবল-ট্যাপ করুন' : 'Tap for controls, double-tap left/right to skip'}"></div>
+            <div class="bh-full-poster-overlay" id="bhFullPosterOverlay">
+                ${posterImgHtml}
+                <div class="bh-full-loading-spinner"></div>
+            </div>
+            <div class="bh-full-top-blocker" onclick="event.stopPropagation()"></div>
+            <div class="bh-full-tap-shield" id="bhFullTapShield" onpointerup="onBhFullShieldPointerUp(event)" title="${isBN ? 'প্লে/পজ বা স্কিপ করতে ডাবল-ট্যাপ করুন' : 'Tap for controls, double-tap left/right to skip'}"></div>
             <div class="bh-full-seek-badge" id="bhFullSeekBadge"></div>
             <div class="bh-full-corner-controls" id="bhFullCornerControls">
                 <button type="button" class="bh-full-corner-btn" id="bhFullFsBtn" onclick="event.stopPropagation(); toggleBaahubaliFullFullscreen()" title="${fsTitle}">⛶</button>
@@ -12029,114 +12383,166 @@ function playBaahubaliFullEpisode(isReplay) {
     if (slot) {
         if (window.FB && window.FB.XFBML && videoHref) {
             ensureBhFullFbBinding();
-            const w = targetLayout.clientWidth > 200 ? targetLayout.clientWidth : 560;
+            const w = targetEl.clientWidth > 200 ? targetEl.clientWidth : 560;
             slot.innerHTML = `<div class="fb-video" id="bhFullFbPlayer" data-href="${videoHref}" data-width="${w}" data-autoplay="true" data-allowfullscreen="true" data-show-text="false" data-lazy="false"></div>`;
             try {
                 window.FB.XFBML.parse(slot);
             } catch (e) {
-                slot.innerHTML = prepareFacebookEmbedHtml(BAAHUBALI_FULL_EPISODE_EMBED_CODE);
+                slot.innerHTML = prepareFacebookEmbedHtml(BAAHUBALI_FULL_EPISODE_EMBED_CODE, startSec);
+                setTimeout(hideBhFullPosterOverlay, 900);
             }
+            setTimeout(hideBhFullPosterOverlay, 3200);
         } else {
-            slot.innerHTML = prepareFacebookEmbedHtml(BAAHUBALI_FULL_EPISODE_EMBED_CODE);
+            slot.innerHTML = prepareFacebookEmbedHtml(BAAHUBALI_FULL_EPISODE_EMBED_CODE, startSec);
+            setTimeout(hideBhFullPosterOverlay, 900);
         }
     }
+}
 
-    if (box) {
-        box.innerHTML = `<div style="width:100%;height:100%;background:#000;"></div>`;
+function playBaahubaliFullEpisode(isReplay) {
+    if (!BAAHUBALI_FULL_EPISODE_EMBED_CODE || !BAAHUBALI_FULL_EPISODE_EMBED_CODE.trim()) return;
+    const box = document.getElementById('baahubaliFullEpContainer');
+    const targetLayout = bhFullPopupActive ? document.getElementById('bhFullPopupBody') : box;
+    if (!targetLayout) return;
+
+    if (isReplay) {
+        bhFullSavedTime = 0;
+        bhFullPlaySessionStarted = false;
     }
-    syncBhFullPortalRect();
+
+    if (isReplay && bhFullPlayerMounted && bhFullFbController && document.getElementById('bhFullPlayerStage')) {
+        const repBtn = document.getElementById('bhFullCenterReplayBtn');
+        if (repBtn) repBtn.style.display = 'none';
+        bhFullIsPlaying = true;
+        bhFullIsEnded = false;
+        bhFullPlaySessionStarted = true;
+        heRecordPlayView("bhFull");
+        try { bhFullFbController.seek(0); bhFullFbController.play(); } catch (e) {}
+        startBhFullTimeTracking();
+        updateBhFullCenterPauseUI();
+        startBhFullControlsCycle(true);
+        return;
+    }
+
+    bhFullPlayerMounted = true;
+    bhFullIsPlaying = true;
+    bhFullIsEnded = false;
+    mountBhFullStageIn(targetLayout, bhFullSavedTime);
     startBhFullControlsCycle(true);
 }
 
 function toggleBaahubaliFullFullscreen() {
     const target = document.getElementById('bhFullPlayerStage') || document.getElementById('baahubaliFullEpContainer');
     if (!target) return;
-    if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        target.classList.remove('is-fs-active');
     } else if (target.requestFullscreen) {
         target.requestFullscreen().catch(() => {});
     } else if (target.webkitRequestFullscreen) {
         target.webkitRequestFullscreen();
+    } else {
+        target.classList.toggle('is-fs-active');
     }
 }
 
 function openBaahubaliFullPopup() {
     const modal = document.getElementById('bhFullPopupModal');
-    if (!modal || !bhFullPlayerMounted) return;
+    const body = document.getElementById('bhFullPopupBody');
+    if (!modal || !body || !bhFullPlayerMounted) return;
+    if (bhFullFbController) {
+        try {
+            const pos = Number(bhFullFbController.getCurrentPosition());
+            if (!isNaN(pos) && pos >= 0) bhFullSavedTime = pos;
+            bhFullFbController.pause();
+        } catch (e) {}
+    }
     bhFullPopupActive = true;
-    const popBtn = document.getElementById('bhFullPopupBtn');
-    if (popBtn) popBtn.style.display = 'none';
     modal.classList.add('active');
     renderBaahubaliFullEpisodeSection();
-    syncBhFullPortalRect();
-    onBhFullVideoTap();
+    mountBhFullStageIn(body, bhFullSavedTime);
+    startBhFullControlsCycle(false);
 }
 
 function dockBaahubaliFullPopup() {
     const modal = document.getElementById('bhFullPopupModal');
+    const body = document.getElementById('bhFullPopupBody');
     if (!modal) return;
+    if (bhFullFbController) {
+        try {
+            const pos = Number(bhFullFbController.getCurrentPosition());
+            if (!isNaN(pos) && pos >= 0) bhFullSavedTime = pos;
+            bhFullFbController.pause();
+        } catch (e) {}
+    }
     bhFullPopupActive = false;
     modal.classList.remove('active');
+    if (body) body.innerHTML = '';
 
-    const adm = document.getElementById('heAdminDashboardModal');
-    if (adm && adm.classList.contains('active') && typeof closeHeAdminDashboard === 'function') {
-        closeHeAdminDashboard();
-    }
-    const pin = document.getElementById('hePinModal');
-    if (pin) pin.classList.remove('active');
-    const reels = document.getElementById('baahubaliReelsOverlay');
-    if (reels && reels.classList.contains('active') && typeof closeBaahubaliReels === 'function') {
-        closeBaahubaliReels();
-    }
-    const fullImg = document.getElementById('fullscreenOverlay');
-    if (fullImg && fullImg.style.display === 'flex') {
-        fullImg.style.display = 'none';
-        document.body.classList.remove('fullscreen-active');
-    }
-    const welModal = document.getElementById('welcomeVideoModal');
-    if (welModal && welModal.classList.contains('active') && !welModal.classList.contains('popup-mode') && typeof closeWelcomeVideoModal === 'function') {
-        closeWelcomeVideoModal();
-    }
+    // কখনোই history.back() ট্রিগার না করে নিরাপদে ওভারলে বন্ধ করা
+    const prevPopFlag = (typeof isClosingFromPopstate !== "undefined") ? isClosingFromPopstate : false;
+    if (typeof isClosingFromPopstate !== "undefined") isClosingFromPopstate = true;
+    try {
+        const adm = document.getElementById('heAdminDashboardModal');
+        if (adm && adm.classList.contains('active')) {
+            adm.classList.remove('active');
+            document.body.classList.remove('admin-panel-open');
+        }
+        const pin = document.getElementById('hePinModal');
+        if (pin) pin.classList.remove('active');
+        const reels = document.getElementById('baahubaliReelsOverlay');
+        if (reels && reels.classList.contains('active') && typeof closeBaahubaliReels === 'function') {
+            closeBaahubaliReels();
+        }
+        const fullImg = document.getElementById('fullscreenOverlay');
+        if (fullImg && fullImg.style.display === 'flex') {
+            fullImg.style.display = 'none';
+            document.body.classList.remove('fullscreen-active');
+        }
+        const welModal = document.getElementById('welcomeVideoModal');
+        if (welModal && welModal.classList.contains('active') && !welModal.classList.contains('popup-mode') && typeof closeWelcomeVideoModal === 'function') {
+            closeWelcomeVideoModal();
+        }
+        const rockPage = document.getElementById('rockSongPage');
+        if (rockPage) rockPage.classList.remove('active');
 
-    const bhPage = document.getElementById('baahubaliPage');
-    if (!bhPage || !bhPage.classList.contains('active')) {
-        if (typeof showBaahubaliPage === 'function') showBaahubaliPage();
+        const bhPage = document.getElementById('baahubaliPage');
+        if (!bhPage || !bhPage.classList.contains('active')) {
+            if (typeof showBaahubaliPage === 'function') showBaahubaliPage();
+        }
+    } finally {
+        if (typeof isClosingFromPopstate !== "undefined") isClosingFromPopstate = prevPopFlag;
     }
-
-    const popBtn = document.getElementById('bhFullPopupBtn');
-    if (popBtn) popBtn.style.display = 'flex';
-    renderBaahubaliFullEpisodeSection();
 
     const box = document.getElementById('baahubaliFullEpContainer');
     if (box) {
+        box.classList.add('has-video');
+        mountBhFullStageIn(box, bhFullSavedTime);
         setTimeout(() => {
             box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            syncBhFullPortalRect();
         }, 60);
-    } else {
-        syncBhFullPortalRect();
     }
-    onBhFullVideoTap();
+    startBhFullControlsCycle(false);
 }
 
 function closeBaahubaliFullPopup() {
     const modal = document.getElementById('bhFullPopupModal');
-    const portal = document.getElementById('bhFullPortalHost');
+    const body = document.getElementById('bhFullPopupBody');
     bhFullPopupActive = false;
     bhFullPlayerMounted = false;
     bhFullIsPlaying = false;
     bhFullIsEnded = false;
+    bhFullSavedTime = 0;
+    bhFullPlaySessionStarted = false;
     clearBhFullControlTimers();
+    stopBhFullTimeTracking();
     if (bhFullFbController) {
         try { bhFullFbController.pause(); } catch (e) {}
         bhFullFbController = null;
     }
-    if (portal) {
-        portal.innerHTML = '';
-        portal.style.display = 'none';
-    }
+    if (body) body.innerHTML = '';
     if (modal) modal.classList.remove('active');
-    syncBhFullPortalRect();
     renderBaahubaliFullEpisodeSection();
 }
 
@@ -12150,8 +12556,8 @@ function closeBaahubaliFullPopup() {
     }
 
     function setInteracting(active) {
-        const portal = document.getElementById('bhFullPortalHost');
-        if (portal) portal.classList.toggle('is-interacting', active);
+        const modal = document.getElementById('bhFullPopupModal');
+        if (modal) modal.classList.toggle('is-interacting', active);
     }
 
     function onDragStart(e) {
@@ -12216,7 +12622,6 @@ function closeBaahubaliFullPopup() {
             modal.style.width = newW + 'px';
             modal.style.height = newH + 'px';
         }
-        syncBhFullPortalRect();
         if (e.cancelable) e.preventDefault();
     }
 
@@ -12225,7 +12630,6 @@ function closeBaahubaliFullPopup() {
         dragging = false;
         resizing = false;
         setInteracting(false);
-        syncBhFullPortalRect();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -12243,36 +12647,26 @@ function closeBaahubaliFullPopup() {
         window.addEventListener('touchmove', onMove, { passive: false });
         window.addEventListener('mouseup', onEnd);
         window.addEventListener('touchend', onEnd);
-        window.addEventListener('scroll', scheduleBhFullRectSync, { passive: true, capture: true });
-        window.addEventListener('resize', scheduleBhFullRectSync, { passive: true });
-        document.addEventListener('fullscreenchange', scheduleBhFullRectSync);
 
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden && bhFullIsPlaying) {
-                pauseBhFullVideo();
-            }
+            if (document.hidden && bhFullIsPlaying) pauseBhFullVideo();
+            if (document.hidden && rockIsPlaying) pauseRockVideo();
         });
 
         const box = document.getElementById('baahubaliFullEpContainer');
-        const body = document.getElementById('bhFullPopupBody');
-        if (typeof ResizeObserver !== 'undefined') {
-            bhFullResizeObserver = new ResizeObserver(scheduleBhFullRectSync);
-            if (box) bhFullResizeObserver.observe(box);
-            if (body) bhFullResizeObserver.observe(body);
-        }
         if (typeof IntersectionObserver !== 'undefined' && box) {
             bhFullVisibilityObserver = new IntersectionObserver((entries) => {
                 entries.forEach((entry) => {
                     if (!bhFullPopupActive && !document.fullscreenElement && bhFullPlayerMounted && bhFullIsPlaying && !entry.isIntersecting) {
                         pauseBhFullVideo();
                     }
-                    scheduleBhFullRectSync();
                 });
             }, { threshold: 0.15 });
             bhFullVisibilityObserver.observe(box);
         }
     });
 })();
+
 function renderBaahubaliFullEpisodeSection() {
     const box = document.getElementById('baahubaliFullEpContainer');
     const lbl = document.getElementById('baahubaliFullEpLabel');
@@ -12297,16 +12691,12 @@ function renderBaahubaliFullEpisodeSection() {
             `;
             return;
         }
-     if (bhFullPlayerMounted && document.getElementById('bhFullPlayerStage')) {
-            if (!box.firstElementChild) {
-                box.innerHTML = `<div style="width:100%;height:100%;background:#000;"></div>`;
-            }
-            syncBhFullPortalRect();
+        if (bhFullPlayerMounted && document.getElementById('bhFullPlayerStage') && box.contains(document.getElementById('bhFullPlayerStage'))) {
             return;
         }
-        const thumbUrl = (BAAHUBALI_FULL_EPISODE_THUMB || "").trim();
+        const thumbUrl = (BAAHUBALI_FULL_EPISODE_THUMB || (typeof heLiveConfig !== "undefined" && heLiveConfig.baahubaliFullThumb) || "").trim();
         const thumbHtml = thumbUrl
-            ? `<img class="bh-full-thumb-img" src="${thumbUrl.replace(/"/g, '&quot;')}" alt="Baahubali Full Episode Thumbnail">`
+            ? `<img class="bh-full-thumb-img" src="${thumbUrl.replace(/"/g, '&quot;')}" alt="Baahubali Full Episode Thumbnail" onerror="this.style.display='none'">`
             : `<div style="width:100%;height:100%;background:radial-gradient(circle at center, rgba(245,158,11,0.22), #050505 75%);"></div>`;
         box.innerHTML = `
             <div class="bh-full-thumb-stage">
@@ -12326,6 +12716,568 @@ function renderBaahubaliFullEpisodeSection() {
         `;
     }
 }
+
+/* =========================================================================
+   ===== ROCK SONG PAGE & PLAYER ENGINE (POPUP & FULLSCREEN OFF DEFAULT) =====
+   ========================================================================= */
+function isRockFsEnabled() { return Boolean(typeof heLiveConfig !== "undefined" && heLiveConfig.rockFullscreenEnabled); }
+function isRockPopupEnabled() { return Boolean(typeof heLiveConfig !== "undefined" && heLiveConfig.rockPopupEnabled); }
+
+function clearRockControlTimers() {
+    if (rockHideTimer) { clearTimeout(rockHideTimer); rockHideTimer = null; }
+    if (rockReappearTimer) { clearTimeout(rockReappearTimer); rockReappearTimer = null; }
+}
+
+function startRockTimeTracking() {
+    if (rockTimeTracker) clearInterval(rockTimeTracker);
+    rockTimeTracker = setInterval(() => {
+        if (rockIsPlaying && !rockIsEnded && rockFbController) {
+            try {
+                const pos = Number(rockFbController.getCurrentPosition());
+                if (!isNaN(pos) && pos >= 0) rockSavedTime = pos;
+            } catch (e) {}
+            heAddWatchSeconds("rockSong", 0.5);
+        }
+    }, 500);
+}
+
+function stopRockTimeTracking() {
+    if (rockTimeTracker) { clearInterval(rockTimeTracker); rockTimeTracker = null; }
+    heFlushAnalyticsToFirebase();
+}
+
+function pauseRockVideo() {
+    if (!rockPlayerMounted || rockIsEnded) return;
+    if (rockFbController) {
+        try {
+            const pos = Number(rockFbController.getCurrentPosition());
+            if (!isNaN(pos) && pos >= 0) rockSavedTime = pos;
+            rockFbController.pause();
+        } catch (e) {}
+    }
+    rockIsPlaying = false;
+    clearRockControlTimers();
+    setRockControlsVisible(true);
+    updateRockCenterPauseUI();
+    heFlushAnalyticsToFirebase();
+}
+
+function resumeRockVideo() {
+    if (!rockPlayerMounted) return;
+    if (rockIsEnded) { playRockSongVideo(true); return; }
+    rockIsPlaying = true;
+    if (rockFbController) { try { rockFbController.play(); } catch (e) {} }
+    updateRockCenterPauseUI();
+    startRockControlsCycle(false);
+}
+
+function toggleRockPlayPause() {
+    if (!rockPlayerMounted) { playRockSongVideo(false); return; }
+    if (rockIsPlaying && !rockIsEnded) pauseRockVideo();
+    else resumeRockVideo();
+}
+
+function updateRockCenterPauseUI() {
+    const stage = document.getElementById('rockPlayerStage');
+    if (!stage) return;
+    let pauseBtn = document.getElementById('rockCenterPausePlayBtn');
+    const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
+    if (!rockIsPlaying && !rockIsEnded && rockPlayerMounted) {
+        if (!pauseBtn) {
+            pauseBtn = document.createElement('button');
+            pauseBtn.type = 'button';
+            pauseBtn.id = 'rockCenterPausePlayBtn';
+            pauseBtn.className = 'bh-full-center-btn';
+            pauseBtn.style.zIndex = '10';
+            pauseBtn.innerHTML = '▶';
+            pauseBtn.onclick = function(ev) { ev.stopPropagation(); resumeRockVideo(); };
+            stage.appendChild(pauseBtn);
+        }
+        pauseBtn.title = isBN ? 'আবার চালু করুন' : 'Resume Video';
+        pauseBtn.style.display = 'flex';
+    } else if (pauseBtn) {
+        pauseBtn.style.display = 'none';
+    }
+}
+
+function setRockControlsVisible(visible) {
+    const ctrl = document.getElementById('rockCornerControls');
+    if (ctrl) ctrl.classList.toggle('hidden-ctrl', !visible);
+}
+
+function scheduleRockReappear() {
+    clearRockControlTimers();
+    if (!rockIsPlaying || rockIsEnded) return;
+    rockReappearTimer = setTimeout(() => {
+        if (!rockIsPlaying || rockIsEnded) return;
+        setRockControlsVisible(true);
+        rockReappearDelay = rockReappearDelay * 2;
+        rockHideTimer = setTimeout(() => {
+            setRockControlsVisible(false);
+            scheduleRockReappear();
+        }, 3000);
+    }, rockReappearDelay);
+}
+
+function startRockControlsCycle(resetDelay) {
+    clearRockControlTimers();
+    if (resetDelay) rockReappearDelay = 5000;
+    setRockControlsVisible(true);
+    rockHideTimer = setTimeout(() => {
+        setRockControlsVisible(false);
+        scheduleRockReappear();
+    }, 3000);
+}
+
+function showRockSeekBadge(side, stepSec) {
+    const badge = document.getElementById('rockSeekBadge');
+    if (!badge) return;
+    badge.classList.remove('left', 'right', 'show');
+    badge.classList.add(side === 'left' ? 'left' : 'right');
+    badge.textContent = side === 'left' ? `⏪ -${stepSec}s` : `⏩ +${stepSec}s`;
+    void badge.offsetWidth;
+    badge.classList.add('show');
+    if (rockSeekBadgeTimer) clearTimeout(rockSeekBadgeTimer);
+    rockSeekBadgeTimer = setTimeout(() => { badge.classList.remove('show'); }, 650);
+}
+
+function seekRockBy(deltaSec) {
+    if (!rockPlayerMounted) return;
+    const step = Math.abs(deltaSec);
+    const side = deltaSec < 0 ? 'left' : 'right';
+    if (rockFbController) {
+        try {
+            const cur = Number(rockFbController.getCurrentPosition() || rockSavedTime || 0);
+            const target = Math.max(0, cur + deltaSec);
+            rockSavedTime = target;
+            rockFbController.seek(target);
+        } catch (err) {}
+    } else {
+        rockSavedTime = Math.max(0, rockSavedTime + deltaSec);
+    }
+    showRockSeekBadge(side, step);
+}
+
+function onRockShieldPointerUp(e) {
+    if (!rockPlayerMounted || rockIsEnded) return;
+    const shield = document.getElementById('rockTapShield');
+    if (!shield) return;
+    const rect = shield.getBoundingClientRect();
+    const clientX = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : e.clientX;
+    const side = (clientX - rect.left) < (rect.width / 2) ? 'left' : 'right';
+    const now = Date.now();
+    if (now - rockLastTapTime < 380 && side === rockLastTapSide) {
+        if (rockSingleTapTimer) { clearTimeout(rockSingleTapTimer); rockSingleTapTimer = null; }
+        rockLastTapTime = now;
+        const step = rockSeekStreak === 0 ? 5 : (rockSeekStreak === 1 ? 10 : 5 * Math.pow(2, rockSeekStreak));
+        rockSeekStreak += 1;
+        seekRockBy(side === 'right' ? step : -step);
+        if (rockSeekResetTimer) clearTimeout(rockSeekResetTimer);
+        rockSeekResetTimer = setTimeout(() => { rockSeekStreak = 0; }, 900);
+        return;
+    }
+    rockLastTapTime = now;
+    rockLastTapSide = side;
+    rockSeekStreak = 0;
+    if (rockSingleTapTimer) clearTimeout(rockSingleTapTimer);
+    rockSingleTapTimer = setTimeout(() => {
+        rockSingleTapTimer = null;
+        const ctrl = document.getElementById('rockCornerControls');
+        const isHidden = ctrl && ctrl.classList.contains('hidden-ctrl');
+        if (isHidden && (isRockFsEnabled() || isRockPopupEnabled())) {
+            startRockControlsCycle(false);
+        } else {
+            toggleRockPlayPause();
+        }
+    }, 260);
+}
+
+function ensureRockFbBinding() {
+    if (rockFbEventBound) return;
+    if (window.FB && window.FB.Event) {
+        rockFbEventBound = true;
+        window.FB.Event.subscribe('xfbml.ready', function(msg) {
+            if (msg && msg.type === 'video' && msg.id === 'rockFbPlayer') {
+                rockFbController = msg.instance;
+                try { msg.instance.unmute(); } catch (e) {}
+                try { msg.instance.setVolume(1); } catch (e) {}
+                if (rockSavedTime > 1) { try { msg.instance.seek(rockSavedTime); } catch (e) {} }
+                try { msg.instance.play(); } catch (e) {}
+                setTimeout(() => {
+                    if (rockFbController === msg.instance && rockIsPlaying) {
+                        try { msg.instance.play(); } catch (e) {}
+                    }
+                }, 220);
+                try {
+                    msg.instance.subscribe('startedPlaying', function() {
+                        if (rockFbController !== msg.instance) return;
+                        rockIsPlaying = true;
+                        rockIsEnded = false;
+                        const ov = document.getElementById('rockPosterOverlay');
+                        if (ov) ov.classList.add('is-hidden');
+                        if (rockSavedTime > 1) {
+                            const cur = Number(msg.instance.getCurrentPosition() || 0);
+                            if (Math.abs(cur - rockSavedTime) > 2.5) {
+                                try { msg.instance.seek(rockSavedTime); } catch (e) {}
+                            }
+                        }
+                        if (!rockPlaySessionStarted) {
+                            rockPlaySessionStarted = true;
+                            heRecordPlayView("rockSong");
+                        }
+                        startRockTimeTracking();
+                        const repBtn = document.getElementById('rockCenterReplayBtn');
+                        if (repBtn) repBtn.style.display = 'none';
+                        updateRockCenterPauseUI();
+                        startRockControlsCycle(false);
+                    });
+                    msg.instance.subscribe('paused', function() {
+                        if (rockFbController !== msg.instance) return;
+                        try {
+                            const pos = Number(msg.instance.getCurrentPosition());
+                            if (!isNaN(pos) && pos >= 0) rockSavedTime = pos;
+                        } catch (e) {}
+                        rockIsPlaying = false;
+                        clearRockControlTimers();
+                        setRockControlsVisible(true);
+                        updateRockCenterPauseUI();
+                        heFlushAnalyticsToFirebase();
+                    });
+                    msg.instance.subscribe('finishedPlaying', function() {
+                        if (rockFbController !== msg.instance) return;
+                        rockIsPlaying = false;
+                        rockIsEnded = true;
+                        rockSavedTime = 0;
+                        clearRockControlTimers();
+                        stopRockTimeTracking();
+                        setRockControlsVisible(true);
+                        updateRockCenterPauseUI();
+                        const stage = document.getElementById('rockPlayerStage');
+                        const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
+                        if (stage) {
+                            let repBtn = document.getElementById('rockCenterReplayBtn');
+                            if (!repBtn) {
+                                repBtn = document.createElement('button');
+                                repBtn.type = 'button';
+                                repBtn.id = 'rockCenterReplayBtn';
+                                repBtn.className = 'bh-full-center-btn';
+                                repBtn.style.zIndex = '10';
+                                repBtn.innerHTML = '↻';
+                                repBtn.onclick = function(ev) { ev.stopPropagation(); playRockSongVideo(true); };
+                                stage.appendChild(repBtn);
+                            }
+                            repBtn.title = isBN ? 'আবার দেখুন' : 'Replay Video';
+                            repBtn.style.display = 'flex';
+                        }
+                    });
+                } catch (e) {}
+            }
+        });
+    }
+}
+
+function mountRockStageIn(targetEl, startSec) {
+    if (!targetEl || !ROCK_SONG_EMBED_CODE || !ROCK_SONG_EMBED_CODE.trim()) return;
+    const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
+    const videoHref = (typeof extractFbVideoHref === 'function') ? extractFbVideoHref(ROCK_SONG_EMBED_CODE) : '';
+    const thumbUrl = (ROCK_SONG_THUMB || "").trim();
+    const posterImgHtml = thumbUrl
+        ? `<img class="bh-full-thumb-img" src="${thumbUrl.replace(/"/g, '&quot;')}" alt="Rock Song Thumbnail">`
+        : `<div style="width:100%;height:100%;background:#000;"></div>`;
+    const fsBtnHtml = isRockFsEnabled()
+        ? `<button type="button" class="bh-full-corner-btn" id="rockFsBtn" onclick="event.stopPropagation(); toggleRockSongFullscreen()" title="${isBN ? 'ফুলস্ক্রিন (F)' : 'Fullscreen (F)'}">⛶</button>` : '';
+    const popBtnHtml = (isRockPopupEnabled() && !rockPopupActive)
+        ? `<button type="button" class="bh-full-corner-btn" id="rockPopupBtn" onclick="event.stopPropagation(); openRockSongPopup()" title="${isBN ? 'পপআপ (P)' : 'Popup (P)'}">❐</button>` : '';
+
+    targetEl.innerHTML = `
+        <div class="bh-full-player-stage" id="rockPlayerStage">
+            <div id="rockVideoSlot" style="width:100%;height:100%;"></div>
+            <div class="bh-full-poster-overlay" id="rockPosterOverlay">
+                ${posterImgHtml}
+                <div class="bh-full-loading-spinner"></div>
+            </div>
+            <div class="bh-full-top-blocker" onclick="event.stopPropagation()"></div>
+            <div class="bh-full-tap-shield" id="rockTapShield" onpointerup="onRockShieldPointerUp(event)" title="${isBN ? 'প্লে/পজ বা স্কিপ করতে ডাবল-ট্যাপ করুন' : 'Tap to Play/Pause, double-tap to skip'}"></div>
+            <div class="bh-full-seek-badge" id="rockSeekBadge"></div>
+            <div class="bh-full-corner-controls" id="rockCornerControls">${fsBtnHtml}${popBtnHtml}</div>
+        </div>
+    `;
+    const slot = document.getElementById('rockVideoSlot');
+    if (slot) {
+        if (window.FB && window.FB.XFBML && videoHref) {
+            ensureRockFbBinding();
+            const w = targetEl.clientWidth > 200 ? targetEl.clientWidth : 560;
+            slot.innerHTML = `<div class="fb-video" id="rockFbPlayer" data-href="${videoHref}" data-width="${w}" data-autoplay="true" data-allowfullscreen="true" data-show-text="false" data-lazy="false"></div>`;
+            try { window.FB.XFBML.parse(slot); } catch (e) { slot.innerHTML = prepareFacebookEmbedHtml(ROCK_SONG_EMBED_CODE, startSec); }
+            setTimeout(() => { const ov = document.getElementById('rockPosterOverlay'); if (ov) ov.classList.add('is-hidden'); }, 3200);
+        } else {
+            slot.innerHTML = prepareFacebookEmbedHtml(ROCK_SONG_EMBED_CODE, startSec);
+            setTimeout(() => { const ov = document.getElementById('rockPosterOverlay'); if (ov) ov.classList.add('is-hidden'); }, 900);
+        }
+    }
+}
+
+function playRockSongVideo(isReplay) {
+    if (!ROCK_SONG_EMBED_CODE || !ROCK_SONG_EMBED_CODE.trim()) return;
+    const box = document.getElementById('rockSongPlayerContainer');
+    const target = rockPopupActive ? document.getElementById('rockPopupBody') : box;
+    if (!target) return;
+    if (isReplay) { rockSavedTime = 0; rockPlaySessionStarted = false; }
+    if (isReplay && rockPlayerMounted && rockFbController && document.getElementById('rockPlayerStage')) {
+        const repBtn = document.getElementById('rockCenterReplayBtn');
+        if (repBtn) repBtn.style.display = 'none';
+        rockIsPlaying = true; rockIsEnded = false;
+        rockPlaySessionStarted = true;
+        heRecordPlayView("rockSong");
+        try { rockFbController.seek(0); rockFbController.play(); } catch (e) {}
+        startRockTimeTracking();
+        updateRockCenterPauseUI();
+        startRockControlsCycle(true);
+        return;
+    }
+    rockPlayerMounted = true; rockIsPlaying = true; rockIsEnded = false;
+    mountRockStageIn(target, rockSavedTime);
+    startRockControlsCycle(true);
+}
+
+function toggleRockSongFullscreen() {
+    if (!isRockFsEnabled()) return;
+    const target = document.getElementById('rockPlayerStage') || document.getElementById('rockSongPlayerContainer');
+    if (!target) return;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        target.classList.remove('is-fs-active');
+    } else if (target.requestFullscreen) target.requestFullscreen().catch(() => {});
+    else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+    else target.classList.toggle('is-fs-active');
+}
+
+function openRockSongPopup() {
+    if (!isRockPopupEnabled() || !rockPlayerMounted) return;
+    const modal = document.getElementById('rockPopupModal');
+    const body = document.getElementById('rockPopupBody');
+    if (!modal || !body) return;
+    if (rockFbController) {
+        try {
+            const pos = Number(rockFbController.getCurrentPosition());
+            if (!isNaN(pos) && pos >= 0) rockSavedTime = pos;
+            rockFbController.pause();
+        } catch (e) {}
+    }
+    rockPopupActive = true;
+    modal.classList.add('active');
+    renderRockSongSection();
+    mountRockStageIn(body, rockSavedTime);
+    startRockControlsCycle(false);
+}
+
+function dockRockSongPopup() {
+    const modal = document.getElementById('rockPopupModal');
+    const body = document.getElementById('rockPopupBody');
+    if (!modal) return;
+    if (rockFbController) {
+        try {
+            const pos = Number(rockFbController.getCurrentPosition());
+            if (!isNaN(pos) && pos >= 0) rockSavedTime = pos;
+            rockFbController.pause();
+        } catch (e) {}
+    }
+    rockPopupActive = false;
+    modal.classList.remove('active');
+    if (body) body.innerHTML = '';
+    const prevPopFlag = (typeof isClosingFromPopstate !== "undefined") ? isClosingFromPopstate : false;
+    if (typeof isClosingFromPopstate !== "undefined") isClosingFromPopstate = true;
+    try {
+        const rockPage = document.getElementById('rockSongPage');
+        if (!rockPage || !rockPage.classList.contains('active')) openRockSongPage();
+    } finally {
+        if (typeof isClosingFromPopstate !== "undefined") isClosingFromPopstate = prevPopFlag;
+    }
+    const box = document.getElementById('rockSongPlayerContainer');
+    if (box) {
+        box.classList.add('has-video');
+        mountRockStageIn(box, rockSavedTime);
+        setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    }
+    startRockControlsCycle(false);
+}
+
+function closeRockSongPopup() {
+    const modal = document.getElementById('rockPopupModal');
+    const body = document.getElementById('rockPopupBody');
+    rockPopupActive = false; rockPlayerMounted = false; rockIsPlaying = false; rockIsEnded = false;
+    rockSavedTime = 0; rockPlaySessionStarted = false;
+    clearRockControlTimers(); stopRockTimeTracking();
+    if (rockFbController) { try { rockFbController.pause(); } catch (e) {} rockFbController = null; }
+    if (body) body.innerHTML = '';
+    if (modal) modal.classList.remove('active');
+    renderRockSongSection();
+}
+
+function renderRockSongSection() {
+    const box = document.getElementById('rockSongPlayerContainer');
+    const lbl = document.getElementById('rockSongEpLabel');
+    if (!box) return;
+    const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
+    const hasVideo = Boolean(ROCK_SONG_EMBED_CODE && ROCK_SONG_EMBED_CODE.trim() !== "");
+    if (lbl) {
+        lbl.style.display = hasVideo ? 'inline-flex' : 'none';
+        lbl.textContent = isBN ? 'রক সং' : 'Rock Song';
+        lbl.title = isBN ? 'কমিক রক সং ভিডিও' : 'Comic Rock Song Video';
+    }
+    if (hasVideo) {
+        box.classList.add('has-video');
+        if (rockPopupActive) {
+            box.innerHTML = `
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;color:#fff;font-family:'Hind Siliguri','Inter',sans-serif;">
+                    <div style="font-weight:800;font-size:15px;">${isBN ? 'পপআপ প্লেয়ারে চলছে...' : 'Playing in Popup...'}</div>
+                    <button type="button" class="he-btn-primary" onclick="dockRockSongPopup()" title="${isBN ? 'এখানে ফিরিয়ে আনুন' : 'Return video here'}">${isBN ? '↙ এখানে ফিরিয়ে আনুন' : '↙ Return Here'}</button>
+                </div>
+            `;
+            return;
+        }
+        if (rockPlayerMounted && document.getElementById('rockPlayerStage') && box.contains(document.getElementById('rockPlayerStage'))) return;
+        const thumbUrl = (ROCK_SONG_THUMB || (typeof heLiveConfig !== "undefined" && heLiveConfig.rockSongThumb) || "").trim();
+        const thumbHtml = thumbUrl
+            ? `<img class="bh-full-thumb-img" src="${thumbUrl.replace(/"/g, '&quot;')}" alt="Rock Song Thumbnail" onerror="this.style.display='none'">`
+            : `<div style="width:100%;height:100%;background:radial-gradient(circle at center, rgba(244,63,94,0.22), #050505 75%);"></div>`;
+        box.innerHTML = `
+            <div class="bh-full-thumb-stage">
+                ${thumbHtml}
+                <button type="button" class="bh-full-center-btn" id="rockCenterPlayBtn" onclick="event.stopPropagation(); playRockSongVideo(false)" title="${isBN ? 'রক সং প্লে করুন' : 'Play Rock Song'}">▶</button>
+            </div>
+        `;
+    } else {
+        box.classList.remove('has-video');
+        const msgHtml = isBN
+            ? `<span>রক সং খুব শীঘ্রই আসছে</span><span class="bh-blinking-dots"><span>.</span><span>.</span><span>.</span><span>.</span></span>`
+            : `<span>Rock Song is Coming Soon</span><span class="bh-blinking-dots"><span>.</span><span>.</span><span>.</span><span>.</span></span>`;
+        box.innerHTML = `<div style="font-family:'Hind Siliguri','Inter',sans-serif;font-size:20px;font-weight:800;color:var(--text-color);letter-spacing:0.5px;line-height:1.5;">${msgHtml}</div>`;
+    }
+}
+
+function openRockSongPage() {
+    rockSourceScrollY = window.scrollY || window.pageYOffset || 0;
+    const mainContent = document.getElementById('mainContent');
+    const welcomePage = document.getElementById('welcomePage');
+    const bhPage = document.getElementById('baahubaliPage');
+    const rockPage = document.getElementById('rockSongPage');
+    if (mainContent) mainContent.classList.add('hidden');
+    if (welcomePage) welcomePage.classList.remove('active');
+    if (bhPage) bhPage.classList.remove('active');
+    if (rockPage) rockPage.classList.add('active');
+    document.body.style.overflow = '';
+    if (typeof updateBaahubaliLanguageUI === 'function') updateBaahubaliLanguageUI();
+    renderRockSongSection();
+    window.scrollTo(0, 0);
+    if (typeof pushHeHistoryLayer === 'function') pushHeHistoryLayer('rockSongPage');
+    if (typeof SOUNDS !== 'undefined' && SOUNDS.imageOpen) SOUNDS.imageOpen();
+}
+
+function hideRockSongPage() {
+    const mainContent = document.getElementById('mainContent');
+    const rockPage = document.getElementById('rockSongPage');
+    if (rockPage) rockPage.classList.remove('active');
+    if (mainContent) mainContent.classList.remove('hidden');
+    if (!rockPopupActive) pauseRockVideo();
+    if (typeof popHeHistoryIfManual === 'function') popHeHistoryIfManual();
+    document.body.style.overflow = '';
+    window.scrollTo({ top: rockSourceScrollY || 0, behavior: 'instant' });
+    if (typeof SOUNDS !== 'undefined' && SOUNDS.imageClose) SOUNDS.imageClose();
+}
+
+(function initRockPopupWatchers() {
+    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    document.addEventListener('DOMContentLoaded', () => {
+        const header = document.getElementById('rockPopupHeader');
+        if (header) {
+            const onStart = (e) => {
+                if (!rockPopupActive || e.target.closest('button')) return;
+                const modal = document.getElementById('rockPopupModal');
+                if (!modal) return;
+                dragging = true;
+                modal.classList.add('is-interacting');
+                const p = (e.touches && e.touches[0]) ? e.touches[0] : e;
+                const r = modal.getBoundingClientRect();
+                modal.style.left = r.left + 'px'; modal.style.top = r.top + 'px';
+                modal.style.right = 'auto'; modal.style.bottom = 'auto';
+                startX = p.clientX; startY = p.clientY; origLeft = r.left; origTop = r.top;
+                if (e.cancelable) e.preventDefault();
+            };
+            header.addEventListener('mousedown', onStart);
+            header.addEventListener('touchstart', onStart, { passive: false });
+        }
+        window.addEventListener('mousemove', (e) => {
+            if (!dragging) return;
+            const modal = document.getElementById('rockPopupModal');
+            if (!modal) return;
+            modal.style.left = Math.min(Math.max(0, window.innerWidth - modal.offsetWidth), Math.max(0, origLeft + e.clientX - startX)) + 'px';
+            modal.style.top = Math.min(Math.max(0, window.innerHeight - modal.offsetHeight), Math.max(0, origTop + e.clientY - startY)) + 'px';
+        });
+        window.addEventListener('mouseup', () => {
+            if (!dragging) return;
+            dragging = false;
+            const modal = document.getElementById('rockPopupModal');
+            if (modal) modal.classList.remove('is-interacting');
+        });
+        const rBox = document.getElementById('rockSongPlayerContainer');
+        if (typeof IntersectionObserver !== 'undefined' && rBox) {
+            rockVisibilityObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!rockPopupActive && !document.fullscreenElement && rockPlayerMounted && rockIsPlaying && !entry.isIntersecting) {
+                        pauseRockVideo();
+                    }
+                });
+            }, { threshold: 0.15 });
+            rockVisibilityObserver.observe(rBox);
+        }
+    });
+})();
+
+// ===== LAPTOP KEYBOARD SHORTCUTS (BAAHUBALI FULL, ROCK SONG, WELCOME FULL EP) =====
+document.addEventListener('keydown', function(e) {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    const key = e.key;
+    const lower = key.toLowerCase();
+    const welModal = document.getElementById('welcomeVideoModal');
+    const welActive = welModal && welModal.classList.contains('active');
+    const bhPage = document.getElementById('baahubaliPage');
+    const bhActive = (bhPage && bhPage.classList.contains('active')) || bhFullPopupActive;
+    const rockPage = document.getElementById('rockSongPage');
+    const rockActive = (rockPage && rockPage.classList.contains('active')) || rockPopupActive;
+
+    if (welActive) {
+        if (lower === 'f') { e.preventDefault(); if (typeof toggleWelcomeVideoFullscreen === 'function') toggleWelcomeVideoFullscreen(); return; }
+        if (lower === 'p') { e.preventDefault(); if (typeof toggleWelcomeVideoPopup === 'function') toggleWelcomeVideoPopup(); return; }
+        if (typeof welcomeFbController !== 'undefined' && welcomeFbController) {
+            if (key === 'ArrowRight' || lower === 'l') { e.preventDefault(); try { welcomeFbController.seek(Math.max(0, Number(welcomeFbController.getCurrentPosition() || 0) + 5)); } catch (err) {} }
+            else if (key === 'ArrowLeft' || lower === 'j') { e.preventDefault(); try { welcomeFbController.seek(Math.max(0, Number(welcomeFbController.getCurrentPosition() || 0) - 5)); } catch (err) {} }
+            else if (key === ' ' || lower === 'k') { e.preventDefault(); try { if (welcomeFbController.isMuted && welcomeFbController.isMuted()) welcomeFbController.unmute(); } catch (err) {} }
+        }
+        return;
+    }
+
+    if (bhActive && BAAHUBALI_FULL_EPISODE_EMBED_CODE) {
+        if (key === 'ArrowRight' || lower === 'l') { e.preventDefault(); seekBhFullBy(5); }
+        else if (key === 'ArrowLeft' || lower === 'j') { e.preventDefault(); seekBhFullBy(-5); }
+        else if (key === ' ' || lower === 'k') { e.preventDefault(); toggleBhFullPlayPause(); }
+        else if (lower === 'f') { e.preventDefault(); toggleBaahubaliFullFullscreen(); }
+        else if (lower === 'p') { e.preventDefault(); if (bhFullPopupActive) dockBaahubaliFullPopup(); else if (bhFullPlayerMounted) openBaahubaliFullPopup(); }
+        return;
+    }
+
+    if (rockActive && ROCK_SONG_EMBED_CODE) {
+        if (key === 'ArrowRight' || lower === 'l') { e.preventDefault(); seekRockBy(5); }
+        else if (key === 'ArrowLeft' || lower === 'j') { e.preventDefault(); seekRockBy(-5); }
+        else if (key === ' ' || lower === 'k') { e.preventDefault(); toggleRockPlayPause(); }
+        else if (lower === 'f' && isRockFsEnabled()) { e.preventDefault(); toggleRockSongFullscreen(); }
+        else if (lower === 'p' && isRockPopupEnabled()) { e.preventDefault(); if (rockPopupActive) dockRockSongPopup(); else if (rockPlayerMounted) openRockSongPopup(); }
+    }
+});
 function updateBaahubali2dButtonVisibility() {
     const btn = document.getElementById('baahubali2dBtn');
     if (!btn) return;
@@ -12388,11 +13340,25 @@ const fullLbl = document.getElementById('baahubaliFullEpLabel');
     if (promptTxt) {
         promptTxt.textContent = 'Scroll';
     }
+const rockHeading = document.getElementById('rockSongStyleHeading');
+    if (rockHeading) rockHeading.textContent = isBN ? 'কমিক রক সং' : 'COMIC ROCK SONG';
+    const rockBack = document.getElementById('rockSongBackButton');
+    if (rockBack) rockBack.setAttribute('title', isBN ? 'ফিরে যান' : 'Go Back');
+    const rockThanks = document.getElementById('rockSongThankYouTxt');
+    if (rockThanks && typeof translations !== 'undefined' && translations[currentLang]) rockThanks.textContent = translations[currentLang].thanks;
+    const rockSwitch = document.getElementById('homeRockSongSwitch');
+    if (rockSwitch) rockSwitch.setAttribute('title', isBN ? 'কমিক রক সং দেখুন' : 'Open Comic Rock Song');
+    const rockBtnTxt = document.getElementById('homeRockSongBtnText');
+    if (rockBtnTxt && (!heLiveConfig || !heLiveConfig.dualBtnStyle || (!heLiveConfig.dualBtnStyle.rockTextEn && !heLiveConfig.dualBtnStyle.rockTextBn))) {
+        rockBtnTxt.textContent = isBN ? 'রক সং' : 'Rock Song';
+    }
+    const rockPopTitle = document.getElementById('rockPopupTitle');
+    if (rockPopTitle) rockPopTitle.textContent = isBN ? '🎸 কমিক রক সং' : '🎸 Comic Rock Song';
 
     renderDynamicBaahubaliShortsStack();
     renderBaahubaliFullEpisodeSection();
+    if (typeof renderRockSongSection === 'function') renderRockSongSection();
 }
-
 (function hookBaahubaliEvents() {
     const _prevOpenFull = window.openFull;
     if (typeof _prevOpenFull === 'function') {
@@ -12965,7 +13931,8 @@ document.addEventListener('DOMContentLoaded', function() {
             <button type="button" class="he-tab-btn active" id="heTabBrand" onclick="switchHeAdminTab('brand', this)" title="Site Name & Wallpaper Settings">🎨 Branding</button>
             <button type="button" class="he-tab-btn" id="heTabLogo" onclick="switchHeAdminTab('logo', this)" title="Website Logo, Spotlight Light & 55 Animations">✨ Logo</button>
             <button type="button" class="he-tab-btn" id="heTabVideos" onclick="switchHeAdminTab('videos', this)">🎬 Videos</button>
-            <button type="button" class="he-tab-btn" id="heTabBaahubali" onclick="switchHeAdminTab('baahubali', this)">⚔️ Baahubali 2D</button>
+        <button type="button" class="he-tab-btn" id="heTabBaahubali" onclick="switchHeAdminTab('baahubali', this)">⚔️ Baahubali 2D</button>
+            <button type="button" class="he-tab-btn" id="heTabRockSong" onclick="switchHeAdminTab('rockSong', this)">🎸 Rock Song</button>
           <button type="button" class="he-tab-btn" id="heTabGallery" onclick="switchHeAdminTab('gallery', this)">🖼️ Gallery</button>
             <button type="button" class="he-tab-btn" id="heTabFilters" onclick="switchHeAdminTab('filters', this)">🎛️ Filter Bar</button>
             <button type="button" class="he-tab-btn" id="heTabDualBtn" onclick="switchHeAdminTab('dualBtn', this)">🔘 Button Style</button>
@@ -13316,7 +14283,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                         <div class="he-draft-preview-box" id="heDraftPreviewBhShort"></div>
                     </div>
-<div class="he-logo-drawer" id="heBhFullDrawer">
+                    <div class="he-logo-drawer" id="heBhFullDrawer">
                         <label class="he-label" id="admLblBhFull">Baahubali 2D Full Episode Facebook Embed Code</label>
                         <textarea id="admBhFullEmbed" class="he-textarea" rows="2" placeholder="Paste 16:9 Facebook <iframe ...></iframe> code"></textarea>
                         <label class="he-label" id="admLblBhFullThumb" style="margin-top:10px;">Baahubali 2D Full Episode Thumbnail URL</label>
@@ -13326,9 +14293,41 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevBhFull" onclick="toggleHeDraftPreview('bhFull')" title="Preview before saving">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
                         </div>
                         <div class="he-draft-preview-box" id="heDraftPreviewBhFull"></div>
-                       <button type="button" class="he-btn-danger" id="admBtnDelBhFull" onclick="admDeleteBaahubaliFullEp()" title="Move to Recycle Bin">♻️ Move Baahubali Full Episode to Recycle Bin</button>
+                        <div id="admBhFullAnalyticsBox" class="he-analytics-bar"></div>
+                        <div id="admBhFullSavedPreview"></div>
                     </div>
+                    
+                    
+                    
                     <div class="he-preview-drawer" id="hePreviewBaahubali"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3.5: ROCK SONG -->
+            <div class="he-tab-pane" id="hePaneRockSong">
+                <div class="he-admin-card">
+                    <div class="he-admin-card-title">
+                        <span id="admTitleRock">🎸 Rock Song Manager</span>
+                    </div>
+                    <label class="he-label" id="admLblRockEmbed">Rock Song Facebook Embed Code (&lt;iframe ...&gt;)</label>
+                    <textarea id="admRockEmbed" class="he-textarea" rows="2" placeholder="Paste 16:9 Facebook <iframe ...></iframe> code"></textarea>
+                    <label class="he-label" id="admLblRockThumb" style="margin-top:10px;">Rock Song Thumbnail URL</label>
+                    <input type="url" id="admRockThumb" class="he-input" placeholder="https://... (Upload or paste thumbnail image link)">
+                    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;">
+                        <label class="he-check-row" style="margin:0;cursor:pointer;" title="Allow Fullscreen button on Rock Song player">
+                            <input type="checkbox" id="admRockFsToggle">
+                            <span id="admLblRockFs">Allow Fullscreen</span>
+                        </label>
+                        <label class="he-check-row" style="margin:0;cursor:pointer;" title="Allow Popup button on Rock Song player">
+                            <input type="checkbox" id="admRockPopupToggle">
+                            <span id="admLblRockPopup">Allow Popup</span>
+                        </label>
+                    </div>
+                    <div class="he-action-btn-row" style="margin-top:12px;">
+                        <button type="button" class="he-btn-primary" id="admBtnSaveRock" onclick="admSaveRockSong()" title="Save Rock Song">Save Rock Song</button>
+                    </div>
+                    <div id="admRockAnalyticsBox" class="he-analytics-bar"></div>
+                    <div id="admRockSavedPreview"></div>
                 </div>
             </div>
 
@@ -13519,8 +14518,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="he-field-grid two-col">
                         <div><label class="he-label">Left Button (EN)</label><input type="text" id="heDualLeftEn" class="he-input" placeholder="Watch Full Episode"></div>
                         <div><label class="he-label">Left Button (BN)</label><input type="text" id="heDualLeftBn" class="he-input" placeholder="সম্পূর্ণ পর্ব দেখুন"></div>
-                        <div><label class="he-label">Right Button (EN)</label><input type="text" id="heDualRightEn" class="he-input" placeholder="BAAHUBALI 2D"></div>
-                        <div><label class="he-label">Right Button (BN)</label><input type="text" id="heDualRightBn" class="he-input" placeholder="বাহুবলী 2D"></div>
+                        <div><label class="he-label">Center Button (EN)</label><input type="text" id="heDualRightEn" class="he-input" placeholder="BAAHUBALI 2D"></div>
+                        <div><label class="he-label">Center Button (BN)</label><input type="text" id="heDualRightBn" class="he-input" placeholder="বাহুবলী 2D"></div>
+                        <div><label class="he-label">Right Button - Rock Song (EN)</label><input type="text" id="heDualRockEn" class="he-input" placeholder="Rock Song"></div>
+                        <div><label class="he-label">Right Button - Rock Song (BN)</label><input type="text" id="heDualRockBn" class="he-input" placeholder="রক সং"></div>
                     </div>
                     <button type="button" class="he-btn-primary" id="heBtnSaveDualText" style="margin-top:12px;" onclick="heSaveDualBtnTexts()" title="Save button labels globally">Save Button Text (OK)</button>
                 </div>
@@ -13846,7 +14847,8 @@ const HE_FONT_CATEGORIES = [
     { key: "search", en: "Search Bar & Results", bn: "সার্চ বার ও ফলাফল" },
     { key: "subtext", en: "Status & Info Subtext", bn: "স্ট্যাটাস ও তথ্য সাব-টেক্সট" },
     { key: "footer", en: "Follow Us, Thank You, Footer, Full Ep Title & Coming Soon", bn: "Follow Us, ধন্যবাদ, ফুটার, ফুল এপিসোড টাইটেল ও Coming Soon" },
-    { key: "baahubali", en: "Baahubali Epic Heading (BAAHUBALI)", bn: "বাহুবলী মূল টাইটেল (BAAHUBALI)", enOnly: true },
+  { key: "baahubali", en: "Baahubali Epic Heading (BAAHUBALI)", bn: "বাহুবলী মূল টাইটেল (BAAHUBALI)", enOnly: true },
+    { key: "rockSong", en: "Rock Song Comic Heading (COMIC ROCK SONG / কমিক রক সং)", bn: "রক সং কমিক টাইটেল (COMIC ROCK SONG / কমিক রক সং)" },
     { key: "toast", en: "Notification & Toast Messages", bn: "নোটিফিকেশন ও মেসেজ (Toast)" },
     { key: "admin", en: "Admin Panel & PIN Box", bn: "অ্যাডমিন প্যানেল ও পিন বক্স" },
     { key: "activityLog", en: "Admin Activity Log", bn: "অ্যাডমিন অ্যাক্টিভিটি লগ" },
@@ -14572,7 +15574,8 @@ function switchHeAdminTab(tabName, btnEl) {
         brand: "hePaneBrand",
         logo: "hePaneLogo",
         videos: "hePaneVideos",
-        baahubali: "hePaneBaahubali",
+       baahubali: "hePaneBaahubali",
+        rockSong: "hePaneRockSong",
         gallery: "hePaneGallery",
         filters: "hePaneFilters",
         dualBtn: "hePaneDualBtn",
@@ -14975,6 +15978,8 @@ function openHeAdminDashboard() {
     closeHeAdmSettingsDrawer();
     applyHeAdminLanguageUI();
     populateAdminControls();
+    if (typeof heFetchGlobalAnalytics === "function") heFetchGlobalAnalytics();
+    if (typeof renderHeSingleVideoAdminPreviews === "function") renderHeSingleVideoAdminPreviews();
     modal.classList.add("active");
     if (!wasActive && typeof pushHeHistoryLayer === "function") {
         pushHeHistoryLayer("heAdminDashboardModal");
@@ -15988,7 +16993,7 @@ if (typeof originalFeedData !== "undefined") {
         baahubaliFbShortsList.push(...rebuiltBh);
         if (typeof renderDynamicBaahubaliShortsStack === "function") renderDynamicBaahubaliShortsStack();
     }
-if (typeof cfg.baahubaliFullThumb === "string") {
+    if (typeof cfg.baahubaliFullThumb === "string") {
         BAAHUBALI_FULL_EPISODE_THUMB = cfg.baahubaliFullThumb;
         const bhThumbEl = document.getElementById("admBhFullThumb");
         if (bhThumbEl) bhThumbEl.value = cfg.baahubaliFullThumb;
@@ -15997,9 +17002,25 @@ if (typeof cfg.baahubaliFullThumb === "string") {
         BAAHUBALI_FULL_EPISODE_EMBED_CODE = cfg.baahubaliFullEmbed;
         const bhEmbEl = document.getElementById("admBhFullEmbed");
         if (bhEmbEl) bhEmbEl.value = cfg.baahubaliFullEmbed;
-        if (typeof renderBaahubaliFullEpisodeSection === "function") renderBaahubaliFullEpisodeSection();
     }
+    if (typeof renderBaahubaliFullEpisodeSection === "function") renderBaahubaliFullEpisodeSection();
 
+    if (typeof cfg.rockSongThumb === "string") {
+        ROCK_SONG_THUMB = cfg.rockSongThumb;
+        const rkThumbEl = document.getElementById("admRockThumb");
+        if (rkThumbEl) rkThumbEl.value = cfg.rockSongThumb;
+    }
+    if (typeof cfg.rockSongEmbed === "string") {
+        ROCK_SONG_EMBED_CODE = cfg.rockSongEmbed;
+        const rkEmbEl = document.getElementById("admRockEmbed");
+        if (rkEmbEl) rkEmbEl.value = cfg.rockSongEmbed;
+    }
+    const rkFsEl = document.getElementById("admRockFsToggle");
+    if (rkFsEl) rkFsEl.checked = Boolean(cfg.rockFullscreenEnabled);
+    const rkPopEl = document.getElementById("admRockPopupToggle");
+    if (rkPopEl) rkPopEl.checked = Boolean(cfg.rockPopupEnabled);
+    if (typeof renderRockSongSection === "function") renderRockSongSection();
+    if (typeof renderHeSingleVideoAdminPreviews === "function") renderHeSingleVideoAdminPreviews();
     if (window.galleryItems) {
         const delPhotos = new Set(cfg.deletedPhotos || []);
         const edPhotos = (cfg.editedPhotos && typeof cfg.editedPhotos === "object") ? cfg.editedPhotos : {};
@@ -16075,8 +17096,12 @@ function normalizeHeConfig(raw) {
         addedBaahubaliShorts: toArr(r.addedBaahubaliShorts),
         deletedBaahubaliShorts: toArr(r.deletedBaahubaliShorts),
         editedBaahubaliShorts: sanitizeHeKeyMap(r.editedBaahubaliShorts),
-        baahubaliFullEmbed: typeof r.baahubaliFullEmbed === "string" ? r.baahubaliFullEmbed : "",
+      baahubaliFullEmbed: typeof r.baahubaliFullEmbed === "string" ? r.baahubaliFullEmbed : "",
         baahubaliFullThumb: typeof r.baahubaliFullThumb === "string" ? r.baahubaliFullThumb : "",
+        rockSongEmbed: typeof r.rockSongEmbed === "string" ? r.rockSongEmbed : "",
+        rockSongThumb: typeof r.rockSongThumb === "string" ? r.rockSongThumb : "",
+        rockFullscreenEnabled: Boolean(r.rockFullscreenEnabled),
+        rockPopupEnabled: Boolean(r.rockPopupEnabled),
         addedPhotos: toArr(r.addedPhotos),
         deletedPhotos: toArr(r.deletedPhotos),
         editedPhotos: sanitizeHeKeyMap(r.editedPhotos),
@@ -16518,11 +17543,80 @@ logHeActivity("Add", "Baahubali 2D", caption || "Baahubali Short", "Added Baahub
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okBhShort : t.syncFail, ok);
 }
+function renderHeAdminAnalyticsBoxes() {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const draw = (boxId, key) => {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        const st = heGlobalAnalytics[key] || { views: 0, totalWatchSec: 0 };
+        const avg = st.views > 0 ? (st.totalWatchSec / st.views) : 0;
+        box.innerHTML = `
+            <span class="he-analytics-pill">👁️ ${isBN ? "ভিউ" : "Views"}: <strong>${st.views}</strong></span>
+            <span class="he-analytics-pill">⏱️ ${isBN ? "গড় দেখার সময়" : "Avg Watch"}: <strong>${formatHeWatchTime(avg)}</strong></span>
+        `;
+    };
+    draw("admBhFullAnalyticsBox", "bhFull");
+    draw("admRockAnalyticsBox", "rockSong");
+}
+
+function renderHeSingleVideoAdminPreviews() {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const renderOne = (boxId, embed, thumb, title, expandFn, delFn) => {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        if (!embed || !embed.trim()) { box.innerHTML = ""; return; }
+        const href = (typeof extractFbVideoHref === "function") ? extractFbVideoHref(embed) : "";
+        const safeThumb = (thumb || "").trim();
+        box.innerHTML = `
+            <div class="he-single-vid-preview-card">
+                <div class="he-single-vid-preview-top">
+                    <span style="font-size:12px;font-weight:800;opacity:0.9;">🎬 ${title}</span>
+                    <div class="he-single-vid-actions">
+                        ${href ? `<button type="button" class="he-mini-btn" onclick="window.open('${href.replace(/'/g, "\\'")}', '_blank')" title="${isBN ? 'ভিডিও লিংক খুলুন' : 'Open Video Link'}">🔗</button>` : ""}
+                        <button type="button" class="he-mini-btn" onclick="${expandFn}" title="${isBN ? 'বড় করে প্রিভিউ দেখুন' : 'Expand / Fullscreen Preview'}">⛶</button>
+                        <button type="button" class="he-mini-btn danger" onclick="${delFn}" title="${isBN ? 'রিসাইকেল বিনে সরান' : 'Move to Recycle Bin'}">♻️</button>
+                    </div>
+                </div>
+                <div style="position:relative;width:100%;max-width:320px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;" onclick="${expandFn}">
+                    ${safeThumb ? `<img src="${safeThumb.replace(/"/g, '&quot;')}" alt="Thumbnail" style="width:100%;height:100%;object-fit:cover;display:block;">` : `<div style="width:100%;height:100%;background:#111;"></div>`}
+                    <div class="bh-full-center-btn" style="width:48px;height:48px;font-size:18px;">▶</div>
+                </div>
+            </div>
+        `;
+    };
+    renderOne("admBhFullSavedPreview", BAAHUBALI_FULL_EPISODE_EMBED_CODE, BAAHUBALI_FULL_EPISODE_THUMB, isBN ? "বাহুবলী 2D ফুল এপিসোড" : "Baahubali 2D Full Episode", "openHeDraftFullscreen('bhFull')", "admDeleteBaahubaliFullEp()");
+    renderOne("admRockSavedPreview", ROCK_SONG_EMBED_CODE, ROCK_SONG_THUMB, isBN ? "কমিক রক সং" : "Comic Rock Song", "openHeAdminRockPreview()", "admDeleteRockSong()");
+    renderHeAdminAnalyticsBoxes();
+}
+
+function openHeAdminRockPreview() {
+    if (!ROCK_SONG_EMBED_CODE) return;
+    const modal = document.getElementById("welcomeVideoModal");
+    const content = document.getElementById("welcomeVideoModalContent");
+    const holder = document.getElementById("welcomeIframeHolder");
+    if (!modal || !content || !holder) return;
+    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+    isWelcomePopupMode = false;
+    modal.classList.remove("popup-mode");
+    modal.classList.add("he-preview-on-top", "active");
+    content.classList.remove("fullscreen-mode");
+    if (typeof resetWelcomePopupInlineStyles === "function") resetWelcomePopupInlineStyles(content);
+    holder.innerHTML = prepareFacebookEmbedHtml(ROCK_SONG_EMBED_CODE, 0);
+    if (typeof showHePreviewBanner === "function") showHePreviewBanner(true);
+}
+
 async function admSaveBaahubaliFullEp() {
     const t = getHeAdminLang();
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const embed = document.getElementById("admBhFullEmbed").value.trim();
     const thumb = (document.getElementById("admBhFullThumb")?.value || "").trim();
     if (!embed) return showHeAdminFeedback(t.errBhFull, false);
+    if (typeof window.hasHePendingImgbbFile === "function" && window.hasHePendingImgbbFile("admBhFullThumb")) {
+        return showHeAdminFeedback(isBN ? "⚠️ আগে থাম্বনেইল ছবির পাশের ✓ (সবুজ টিক) বাটনে চাপ দিয়ে আপলোড কনফার্ম করুন!" : "⚠️ Please click the ✓ button next to the Thumbnail first to confirm upload!", false);
+    }
+    if (!thumb) {
+        return showHeAdminFeedback(isBN ? "⚠️ দয়া করে আগে একটি থাম্বনেইল ছবি আপলোড বা লিংক দিন!" : "⚠️ Please upload or enter a Thumbnail URL before saving!", false);
+    }
     heLiveConfig.baahubaliFullEmbed = embed;
     heLiveConfig.baahubaliFullThumb = thumb;
     if (typeof logHeActivity === "function") {
@@ -16531,6 +17625,51 @@ async function admSaveBaahubaliFullEp() {
     applyHeLiveConfigToSite(heLiveConfig);
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? t.okBhFull : t.syncFail, ok);
+}
+
+async function admSaveRockSong() {
+    const t = getHeAdminLang();
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const embed = (document.getElementById("admRockEmbed")?.value || "").trim();
+    const thumb = (document.getElementById("admRockThumb")?.value || "").trim();
+    const allowFs = Boolean(document.getElementById("admRockFsToggle")?.checked);
+    const allowPop = Boolean(document.getElementById("admRockPopupToggle")?.checked);
+    if (!embed) return showHeAdminFeedback(isBN ? "⚠️ রক সং ভিডিওর Facebook Embed কোড দিন!" : "⚠️ Please paste the Rock Song Facebook Embed code!", false);
+    if (typeof window.hasHePendingImgbbFile === "function" && window.hasHePendingImgbbFile("admRockThumb")) {
+        return showHeAdminFeedback(isBN ? "⚠️ আগে রক সং থাম্বনেইলের ✓ বাটনে চাপ দিয়ে আপলোড কনফার্ম করুন!" : "⚠️ Please click the ✓ button next to the Rock Song Thumbnail first!", false);
+    }
+    if (!thumb) return showHeAdminFeedback(isBN ? "⚠️ দয়া করে রক সং থাম্বনেইল ছবি আপলোড বা লিংক দিন!" : "⚠️ Please upload or enter a Rock Song Thumbnail URL!", false);
+
+    heLiveConfig.rockSongEmbed = embed;
+    heLiveConfig.rockSongThumb = thumb;
+    heLiveConfig.rockFullscreenEnabled = allowFs;
+    heLiveConfig.rockPopupEnabled = allowPop;
+    if (typeof logHeActivity === "function") {
+        logHeActivity("Save", "Rock Song", "Comic Rock Song", "Updated Rock Song video & settings", { videoEmbed: embed, videoType: "facebook", previewImg: thumb });
+    }
+    applyHeLiveConfigToSite(heLiveConfig);
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? (isBN ? "✅ রক সং সেভ ও পাবলিশ হয়েছে!" : "✅ Rock Song saved & published!") : t.syncFail, ok);
+}
+
+function admDeleteRockSong() {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const currentEmbed = (heLiveConfig && heLiveConfig.rockSongEmbed) ? heLiveConfig.rockSongEmbed.trim() : ROCK_SONG_EMBED_CODE.trim();
+    if (!currentEmbed) return showHeAdminFeedback(isBN ? "ℹ️ রিসাইকেল বিনে সরানোর মতো কোনো রক সং নেই।" : "ℹ️ No Rock Song is set.", false);
+    requestHeDeleteWithConfirm(async () => {
+        const currentThumb = (heLiveConfig && heLiveConfig.rockSongThumb) ? heLiveConfig.rockSongThumb.trim() : ROCK_SONG_THUMB.trim();
+        moveItemToHeRecycleBin("rockSong", { title: "Comic Rock Song", embedCode: currentEmbed, thumb: currentThumb });
+        heLiveConfig.rockSongEmbed = "";
+        heLiveConfig.rockSongThumb = "";
+        const ta = document.getElementById("admRockEmbed"); if (ta) ta.value = "";
+        const th = document.getElementById("admRockThumb"); if (th) th.value = "";
+        if (typeof logHeActivity === "function") {
+            logHeActivity("Moved to Recycle Bin", "Rock Song", "Comic Rock Song", "Moved to Recycle Bin", { videoEmbed: currentEmbed, videoType: "facebook" });
+        }
+        applyHeLiveConfigToSite(heLiveConfig);
+        const ok = await saveHeLiveConfig();
+        showHeAdminFeedback(ok ? (isBN ? "✅ রক সং রিসাইকেল বিনে পাঠানো হয়েছে!" : "✅ Rock Song moved to Recycle Bin!") : getHeAdminLang().syncFail, ok);
+    });
 }
 function updateHeGalleryLiveCardPreview() {
     const box = document.getElementById("heGalleryLiveCardPreview");
@@ -18009,7 +19148,8 @@ function getHeBinTypeLabel(type, isBN) {
     if (type === "shorts") return isBN ? "Reels ভিডিও" : "Reels Video";
     if (type === "fullEp") return isBN ? "ফুল এপিসোড" : "Full Episode";
     if (type === "baahubali") return isBN ? "বাহুবলী 2D রিলস" : "Baahubali 2D Reels";
-    if (type === "baahubaliFull") return isBN ? "বাহুবলী 2D ফুল এপিসোড" : "Baahubali 2D Full Episode";
+  if (type === "baahubaliFull") return isBN ? "বাহুবলী 2D ফুল এপিসোড" : "Baahubali 2D Full Episode";
+    if (type === "rockSong") return isBN ? "রক সং" : "Rock Song";
     if (type === "gallery") return isBN ? "গ্যালারি ছবি" : "Gallery Photo";
     return type || "Item";
 }
@@ -18345,6 +19485,13 @@ async function executeHeBinModalAction() {
         if (ta) ta.value = heLiveConfig.baahubaliFullEmbed;
         const th = document.getElementById("admBhFullThumb");
         if (th) th.value = heLiveConfig.baahubaliFullThumb;
+    } else if (entry.type === "rockSong") {
+        heLiveConfig.rockSongEmbed = (item && item.embedCode) ? item.embedCode : "";
+        heLiveConfig.rockSongThumb = (item && item.thumb) ? item.thumb : "";
+        const ta = document.getElementById("admRockEmbed");
+        if (ta) ta.value = heLiveConfig.rockSongEmbed;
+        const th = document.getElementById("admRockThumb");
+        if (th) th.value = heLiveConfig.rockSongThumb;
     } else if (entry.type === "gallery") {
         if (typeof item._addedIdx === "number") {
             const clean = Object.assign({}, item);
@@ -18534,11 +19681,13 @@ document.querySelectorAll("#hePinModal button, #heAdminDashboardModal button, #h
         "admShortThumb",
         "admFullEpThumb",
         "admBhThumb",
-        "admBhFullThumb",
+      "admBhFullThumb",
+        "admRockThumb",
         "admPhotoImg",
         "heEditThumbInput"
     ];
     const pendingStagedFiles = {};
+    window.hasHePendingImgbbFile = (id) => Boolean(pendingStagedFiles[id] && pendingStagedFiles[id].file);
 
     function isHeBn() {
         return (typeof currentLang !== "undefined" && currentLang === "BN");
@@ -19468,7 +20617,6 @@ async function heSavePhotoFilterMeta() {
 
 /* ===== DUAL BUTTON SHAPE TEMPLATES (SELECT -> OK) ===== */
 let hePendingDualTplId = "";
-
 function renderHeDualLivePreview() {
     const stage = document.getElementById("heDualLivePreviewStage");
     if (!stage) return;
@@ -19477,16 +20625,18 @@ function renderHeDualLivePreview() {
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const lTxt = isBN ? (cfg.leftTextBn || "সম্পূর্ণ পর্ব দেখুন") : (cfg.leftTextEn || "Watch Full Episode");
     const rTxt = isBN ? (cfg.rightTextBn || "বাহুবলী 2D") : (cfg.rightTextEn || "BAAHUBALI 2D");
+    const kTxt = isBN ? (cfg.rockTextBn || "রক সং") : (cfg.rockTextEn || "Rock Song");
     const css = tpl ? `border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);border:${tpl.borderStyle} currentColor;box-shadow:${tpl.shadow};${tpl.extra}` : "border-radius:999px;border:1px solid currentColor;";
     stage.innerHTML = `
-        <div style="display:inline-flex;align-items:center;padding:8px 16px;gap:12px;background:rgba(255,255,255,0.12);font-size:12px;font-weight:800;${css}">
+        <div style="display:inline-flex;align-items:center;padding:8px 14px;gap:10px;background:rgba(255,255,255,0.12);font-size:12px;font-weight:800;flex-wrap:wrap;justify-content:center;${css}">
             <span>▶ ${String(lTxt).replace(/</g, "&lt;")}</span>
             <span style="opacity:0.45;">|</span>
             <span>⚔️ ${String(rTxt).replace(/</g, "&lt;")}</span>
+            <span style="opacity:0.45;">|</span>
+            <span>🎸 ${String(kTxt).replace(/</g, "&lt;")}</span>
         </div>
     `;
 }
-
 function renderHeDualBtnPanel() {
     const grid = document.getElementById("heDualBtnTemplatesGrid");
     const okBtn = document.getElementById("heBtnApplyDualOk");
@@ -19516,9 +20666,10 @@ function renderHeDualBtnPanel() {
     setVal("heDualLeftBn", cfg.leftTextBn || "");
     setVal("heDualRightEn", cfg.rightTextEn || "");
     setVal("heDualRightBn", cfg.rightTextBn || "");
+    setVal("heDualRockEn", cfg.rockTextEn || "");
+    setVal("heDualRockBn", cfg.rockTextBn || "");
     renderHeDualLivePreview();
 }
-
 function selectHeDualTemplate(tplId) {
     hePendingDualTplId = tplId;
     renderHeDualBtnPanel();
@@ -19537,33 +20688,36 @@ async function confirmHeDualStyleOk() {
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? "✅ Dual Button shape saved globally!" : getHeAdminLang().syncFail, ok);
 }
-
 async function heSaveDualBtnTexts() {
     const leftTextEn = (document.getElementById("heDualLeftEn")?.value || "").trim();
     const leftTextBn = (document.getElementById("heDualLeftBn")?.value || "").trim();
     const rightTextEn = (document.getElementById("heDualRightEn")?.value || "").trim();
     const rightTextBn = (document.getElementById("heDualRightBn")?.value || "").trim();
-    heLiveConfig.dualBtnStyle = Object.assign({}, heLiveConfig.dualBtnStyle || {}, { leftTextEn, leftTextBn, rightTextEn, rightTextBn });
-    if (typeof logHeActivity === "function") logHeActivity("Edit", "Dual Button Text", "Button Labels", `${leftTextEn || "Default"} | ${rightTextEn || "Default"}`);
+    const rockTextEn = (document.getElementById("heDualRockEn")?.value || "").trim();
+    const rockTextBn = (document.getElementById("heDualRockBn")?.value || "").trim();
+    heLiveConfig.dualBtnStyle = Object.assign({}, heLiveConfig.dualBtnStyle || {}, { leftTextEn, leftTextBn, rightTextEn, rightTextBn, rockTextEn, rockTextBn });
+    if (typeof logHeActivity === "function") logHeActivity("Edit", "Triple Button Text", "Button Labels", `${leftTextEn || "Default"} | ${rightTextEn || "Default"} | ${rockTextEn || "Default"}`);
     applyHeDualButtonStyle();
     renderHeDualBtnPanel();
     const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Dual Button labels saved!" : getHeAdminLang().syncFail, ok);
+    showHeAdminFeedback(ok ? "✅ Button labels saved!" : getHeAdminLang().syncFail, ok);
 }
 
 async function heResetDualBtnStyle() {
     heLiveConfig.dualBtnStyle = { enabled: false };
     hePendingDualTplId = "";
-    if (typeof logHeActivity === "function") logHeActivity("Reset", "Dual Button", "Dual Button Style", "Reset to default");
+    if (typeof logHeActivity === "function") logHeActivity("Reset", "Triple Button", "Button Style", "Reset to default");
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const l = document.getElementById("fullEpisodeBtnText");
     const r = document.getElementById("homeBaahubaliBtnText");
+    const k = document.getElementById("homeRockSongBtnText");
     if (l) l.textContent = isBN ? "সম্পূর্ণ পর্ব দেখুন" : "Watch Full Episode";
     if (r) r.textContent = isBN ? "বাহুবলী 2D" : "BAAHUBALI 2D";
+    if (k) k.textContent = isBN ? "রক সং" : "Rock Song";
     applyHeDualButtonStyle();
     renderHeDualBtnPanel();
     const ok = await saveHeLiveConfig();
-    showHeAdminFeedback(ok ? "✅ Dual Button reset to default!" : getHeAdminLang().syncFail, ok);
+    showHeAdminFeedback(ok ? "✅ Button style reset to default!" : getHeAdminLang().syncFail, ok);
 }
 
 function applyHeDualButtonStyle() {
@@ -19571,11 +20725,12 @@ function applyHeDualButtonStyle() {
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const leftEl = document.getElementById("fullEpisodeBtnText");
     const rightEl = document.getElementById("homeBaahubaliBtnText");
+    const rockEl = document.getElementById("homeRockSongBtnText");
     if (leftEl && (cfg.leftTextEn || cfg.leftTextBn)) leftEl.textContent = isBN ? (cfg.leftTextBn || cfg.leftTextEn) : (cfg.leftTextEn || cfg.leftTextBn);
     if (rightEl && (cfg.rightTextEn || cfg.rightTextBn)) rightEl.textContent = isBN ? (cfg.rightTextBn || cfg.rightTextEn) : (cfg.rightTextEn || cfg.rightTextBn);
+    if (rockEl && (cfg.rockTextEn || cfg.rockTextBn)) rockEl.textContent = isBN ? (cfg.rockTextBn || cfg.rockTextEn) : (cfg.rockTextEn || cfg.rockTextBn);
     renderHeAllDynamicCss();
 }
-
 /* ===== UI STYLES: SEARCH BAR (30), BACK-TO-TOP (50), TOP MENU (24), THANK YOU BAR (24) ===== */
 let heActiveUiTarget = "searchBar";
 let hePendingUiTplId = "";
@@ -21607,8 +22762,18 @@ function closeHeLogoSpotlight() {
     </div>
     <div class="bh-full-popup-body" id="bhFullPopupBody"></div>
 </div>
-<div id="bhFullPortalHost" aria-hidden="true"></div>
 <div class="bh-full-popup-resize-handle" id="bhFullPopupResizeHandle" title="Drag corner to resize"></div>
+<div id="rockPopupModal" aria-label="Rock Song Popup" style="position:fixed;right:20px;bottom:20px;width:340px;height:224px;border-radius:16px;overflow:hidden;display:none;flex-direction:column;z-index:99999;background:#0f172a;border:2px solid rgba(244,63,94,0.75);box-shadow:0 20px 55px rgba(0,0,0,0.65);">
+    <div class="bh-full-popup-header" id="rockPopupHeader" title="Drag to move popup">
+        <span id="rockPopupTitle">🎸 Comic Rock Song</span>
+        <div class="bh-full-popup-actions">
+            <button type="button" class="bh-full-popup-btn" onclick="dockRockSongPopup()" title="Return to page">↙</button>
+            <button type="button" class="bh-full-popup-btn" onclick="closeRockSongPopup()" title="Close popup">×</button>
+        </div>
+    </div>
+    <div class="bh-full-popup-body" id="rockPopupBody"></div>
+</div>
+<style>#rockPopupModal.active { display: flex !important; }</style>
 <div id="heLogoFbPlayerHost" style="position:fixed;left:-9999px;bottom:0;width:320px;height:180px;opacity:0.01;pointer-events:none;overflow:hidden;" aria-hidden="true"></div>
 </body>
 </html>
