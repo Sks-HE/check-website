@@ -3552,9 +3552,9 @@ body.honey-mode .he-dual-switch-shell {
     max-width: 100%;
 }
 .baahubali-home-btn-text {
-    font-family: 'Cinzel Decorative', 'Orbitron', 'Hind Siliguri', serif;
-    font-weight: 900;
-    letter-spacing: 0.5px;
+    font-family: inherit;
+    font-weight: 800;
+    letter-spacing: 0.3px;
 }
 .he-switch-dot {
     width: 7px;
@@ -3615,9 +3615,9 @@ body.honey-mode .he-dual-switch-shell {
     }
 }
 .rock-song-home-btn-text {
-    font-family: 'Bangers', 'Orbitron', 'Hind Siliguri', cursive, sans-serif;
-    font-weight: 900;
-    letter-spacing: 0.6px;
+    font-family: inherit;
+    font-weight: 800;
+    letter-spacing: 0.3px;
 }
 .rock-comic-title {
     font-family: 'Bangers', 'Orbitron', 'Hind Siliguri', cursive, sans-serif;
@@ -3745,7 +3745,7 @@ body.light-mode .rock-comic-title {
     text-align: center;
     letter-spacing: 4px;
     text-transform: uppercase;
-    background: linear-gradient(180deg, #fffbeb 0%, #fde047 32%, #f59e0b 65%, #92400e 100%);
+    background: linear-gradient(180deg, #fffbeb 0%, #fde047 34%, #f59e0b 68%, #b45309 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 5px 18px rgba(245, 158, 11, 0.65));
@@ -3765,7 +3765,26 @@ body.light-mode .rock-comic-title {
     -webkit-text-fill-color: #f59e0b;
     opacity: 0.95;
 }
-
+body.honey-mode .baahubali-epic-title {
+    background: linear-gradient(180deg, #78350f 0%, #b45309 42%, #d97706 72%, #451a03 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 1px rgba(255, 255, 255, 0.72)) drop-shadow(0 5px 14px rgba(146, 64, 14, 0.42));
+}
+body.honey-mode .baahubali-epic-title::after {
+    color: #92400e;
+    -webkit-text-fill-color: #92400e;
+}
+body.light-mode .baahubali-epic-title {
+    background: linear-gradient(180deg, #92400e 0%, #d97706 45%, #b45309 78%, #451a03 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(180, 83, 9, 0.3));
+}
+body.light-mode .baahubali-epic-title::after {
+    color: #b45309;
+    -webkit-text-fill-color: #b45309;
+}
 .baahubali-media-showcase {
     width: 100%;
     max-width: 1020px;
@@ -5741,10 +5760,15 @@ html[data-he-f-brand="1"] .header-wrapper h1 { font-family: var(--he-f-brand) !i
 html[data-he-f-heading="1"] .animated-title,
 html[data-he-f-heading="1"] .animated-title #feedTitleText { font-family: var(--he-f-heading) !important; }
 html[data-he-f-toplabel="1"] .home-dual-action-row .full-episode-title,
-html[data-he-f-toplabel="1"] .home-dual-action-row .baahubali-home-title { font-family: var(--he-f-toplabel) !important; }
+html[data-he-f-toplabel="1"] .home-dual-action-row .baahubali-home-title,
+html[data-he-f-toplabel="1"] #homeDualSwitchWrap .he-switch-sub { font-family: var(--he-f-toplabel) !important; }
 html[data-he-f-button="1"] .btn-premium,
 html[data-he-f-button="1"] .full-episode-btn,
+html[data-he-f-button="1"] #homeDualSwitchWrap .he-dual-switch-half,
+html[data-he-f-button="1"] #homeDualSwitchWrap .he-switch-main-row,
+html[data-he-f-button="1"] #fullEpisodeBtnText,
 html[data-he-f-button="1"] .baahubali-home-btn-text,
+html[data-he-f-button="1"] .rock-song-home-btn-text,
 html[data-he-f-button="1"] .filter-btn,
 html[data-he-f-button="1"] .menu-h-btn,
 html[data-he-f-button="1"] .short-subscribe-btn,
@@ -8450,6 +8474,7 @@ function loadFeedVideo(index) {
     updateVideoCounter();
 }
 function openVideoFeed(indexOrId) {
+    if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('feedReels', true);
     if (typeof indexOrId === 'number') {
         currentFeedIndex = Math.max(0, Math.min(originalFeedData.length - 1, indexOrId));
     } else {
@@ -8498,11 +8523,10 @@ function closeVideoFeed() {
 
     overlay.classList.remove('active');
     document.body.style.overflow = '';
-
-    startFeedAutoScroll();
+startFeedAutoScroll();
+    if (typeof heResumeInterruptedPopup === 'function') heResumeInterruptedPopup('feedReels');
     if (typeof SOUNDS !== 'undefined') SOUNDS.imageClose();
 }
-
 let isFeedNavigating = false;
 function navigateFeedVideo(direction) {
     if (!originalFeedData.length || isFeedNavigating) return;
@@ -9767,6 +9791,11 @@ function welcomeProSeekBy(delta) {
         welcomeProSeekBadgeTimer = setTimeout(() => badge.classList.remove('show'), 650);
     }
 }
+function updateWelcomeProCenterPlayUI() {
+    const btn = document.getElementById('welcomeProCenterPlayBtn');
+    if (!btn) return;
+    btn.style.display = (!welcomeProIsPlaying && !welcomeProIsEnded) ? 'flex' : 'none';
+}
 function welcomeProTogglePlayPause() {
     if (welcomeProIsEnded) {
         welcomeProIsEnded = false;
@@ -9774,34 +9803,46 @@ function welcomeProTogglePlayPause() {
         if (rep) rep.style.display = 'none';
         welcomeProSeekTo(0);
     }
+    const willPlay = !welcomeProIsPlaying;
+    if (willPlay && typeof hePauseOtherPlayersFor === 'function') {
+        hePauseOtherPlayersFor('welcomeModal', false);
+    }
     if (welcomeFbController) {
         try {
-            if (welcomeFbController.isMuted && welcomeFbController.isMuted()) {
-                welcomeFbController.unmute();
-                welcomeFbController.setVolume(1);
-                const pill = document.getElementById('welcomeProUnmutePill');
-                if (pill) pill.style.display = 'none';
+            if (welcomeProIsPlaying) {
+                welcomeFbController.pause();
+                welcomeProIsPlaying = false;
+            } else {
+                welcomeFbController.play();
+                try { welcomeFbController.unmute(); welcomeFbController.setVolume(1); } catch(e) {}
+                welcomeProIsPlaying = true;
             }
-            if (welcomeProIsPlaying) { welcomeFbController.pause(); welcomeProIsPlaying = false; }
-            else { welcomeFbController.play(); welcomeProIsPlaying = true; }
         } catch(e) {}
     } else if (welcomeYtPlayer) {
         try {
-            if (welcomeYtPlayer.isMuted && welcomeYtPlayer.isMuted()) {
-                welcomeYtPlayer.unMute();
-                const pill = document.getElementById('welcomeProUnmutePill');
-                if (pill) pill.style.display = 'none';
+            if (welcomeProIsPlaying) {
+                welcomeYtPlayer.pauseVideo();
+                welcomeProIsPlaying = false;
+            } else {
+                welcomeYtPlayer.playVideo();
+                try { welcomeYtPlayer.unMute(); welcomeYtPlayer.setVolume(100); } catch(e) {}
+                welcomeProIsPlaying = true;
             }
-            if (welcomeProIsPlaying) { welcomeYtPlayer.pauseVideo(); welcomeProIsPlaying = false; }
-            else { welcomeYtPlayer.playVideo(); welcomeProIsPlaying = true; }
         } catch(e) {}
     }
+    updateWelcomeProCenterPlayUI();
     updateWelcomeProBarUI();
 }
 function onWelcomeProShieldPointerUp(e) {
     if (welcomeProIsEnded) return;
     const shield = document.getElementById('welcomeProTapShield');
     if (!shield) return;
+    if (!welcomeProIsPlaying) {
+        if (welcomeProSingleTapTimer) { clearTimeout(welcomeProSingleTapTimer); welcomeProSingleTapTimer = null; }
+        welcomeProTogglePlayPause();
+        wakeWelcomeProBar();
+        return;
+    }
     const rect = shield.getBoundingClientRect();
     const clientX = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : e.clientX;
     const side = (clientX - rect.left) < (rect.width / 2) ? 'left' : 'right';
@@ -9853,7 +9894,117 @@ function updateWelcomeProBarUI() {
     if (timeEl) timeEl.textContent = `${heProFmtTime(cur)} / ${heProFmtTime(dur)}`;
     if (btn) btn.textContent = welcomeProIsPlaying ? '❚❚' : '▶';
 }
+const heInterruptedBySource = {};
+function hePauseOtherPlayersFor(activeSource, saveForResume) {
+    const saved = [];
+    if (activeSource !== 'welcomeModal') {
+        const wModal = document.getElementById('welcomeVideoModal');
+        const isWPopup = !!(wModal && wModal.classList.contains('active') && isWelcomePopupMode);
+        if (wModal && wModal.classList.contains('active') && welcomeProIsPlaying) {
+            if (saveForResume && isWPopup) saved.push('welcomePopup');
+            welcomeProIsPlaying = false;
+            if (welcomeFbController) { try { welcomeFbController.pause(); } catch(e) {} }
+            if (welcomeYtPlayer && welcomeYtPlayer.pauseVideo) { try { welcomeYtPlayer.pauseVideo(); } catch(e) {} }
+            if (typeof updateWelcomeProCenterPlayUI === 'function') updateWelcomeProCenterPlayUI();
+            if (typeof updateWelcomeProBarUI === 'function') updateWelcomeProBarUI();
+        }
+    }
+    if (activeSource !== 'bhFull') {
+        if (typeof bhFullPlayerMounted !== 'undefined' && bhFullPlayerMounted && bhFullIsPlaying) {
+            if (saveForResume && (bhFullPopupActive || activeSource === 'logoSpotlight')) saved.push('bhFull');
+            if (typeof pauseBhFullVideo === 'function') pauseBhFullVideo();
+        }
+    }
+    if (activeSource !== 'rockSong') {
+        if (typeof rockPlayerMounted !== 'undefined' && rockPlayerMounted && rockIsPlaying) {
+            if (saveForResume && (rockPopupActive || activeSource === 'logoSpotlight')) saved.push('rockSong');
+            if (typeof pauseRockVideo === 'function') pauseRockVideo();
+        }
+    }
+    if (activeSource !== 'feedReels') {
+        const vo = document.getElementById('videoOverlay');
+        if (vo && vo.classList.contains('active')) {
+            if (typeof feedFbController !== 'undefined' && feedFbController) { try { feedFbController.pause(); } catch(e) {} }
+            if (typeof feedYtPlayer !== 'undefined' && feedYtPlayer && feedYtPlayer.pauseVideo) { try { feedYtPlayer.pauseVideo(); } catch(e) {} }
+        }
+    }
+    if (activeSource !== 'bhReels') {
+        const bro = document.getElementById('baahubaliReelsOverlay');
+        if (bro && bro.classList.contains('active')) {
+            if (typeof bhActiveFbController !== 'undefined' && bhActiveFbController) { try { bhActiveFbController.pause(); } catch(e) {} }
+        }
+    }
+    if (activeSource !== 'fullPhoto') {
+        const fo = document.getElementById('fullscreenOverlay');
+        if (fo && fo.style.display === 'flex' && typeof ytPlayer !== 'undefined' && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+            try { ytPlayer.pauseVideo(); } catch(e) {}
+            if (typeof isYtPlaying !== 'undefined') isYtPlaying = false;
+            if (typeof updatePlayPauseUI === 'function') updatePlayPauseUI();
+        }
+    }
+    if (activeSource !== 'logoSpotlight') {
+        const ls = document.getElementById('heLogoSpotlightOverlay');
+        if (ls && ls.classList.contains('active') && typeof stopHeLogoSpotlightSong === 'function') {
+            stopHeLogoSpotlightSong();
+        }
+    }
+    if (saveForResume) {
+        heInterruptedBySource[activeSource] = saved;
+    }
+}
+function heResumeInterruptedPopup(closedSource) {
+    const list = heInterruptedBySource[closedSource];
+    delete heInterruptedBySource[closedSource];
+    if (!list || !list.length) return;
+    list.forEach((key) => {
+        if (key === 'welcomePopup') {
+            const wModal = document.getElementById('welcomeVideoModal');
+            if (wModal && wModal.classList.contains('active') && isWelcomePopupMode && !welcomeProIsEnded) {
+                if (welcomeFbController) {
+                    try { welcomeFbController.play(); welcomeFbController.unmute(); welcomeFbController.setVolume(1); welcomeProIsPlaying = true; } catch(e) {}
+                } else if (welcomeYtPlayer && welcomeYtPlayer.playVideo) {
+                    try { welcomeYtPlayer.playVideo(); welcomeYtPlayer.unMute(); welcomeYtPlayer.setVolume(100); welcomeProIsPlaying = true; } catch(e) {}
+                }
+                if (typeof updateWelcomeProCenterPlayUI === 'function') updateWelcomeProCenterPlayUI();
+                if (typeof updateWelcomeProBarUI === 'function') updateWelcomeProBarUI();
+            }
+        } else if (key === 'bhFull') {
+            if (typeof bhFullPlayerMounted !== 'undefined' && bhFullPlayerMounted && !bhFullIsEnded && (bhFullPopupActive || closedSource === 'logoSpotlight')) {
+                if (typeof resumeBhFullVideo === 'function') resumeBhFullVideo();
+            }
+        } else if (key === 'rockSong') {
+            if (typeof rockPlayerMounted !== 'undefined' && rockPlayerMounted && !rockIsEnded && (rockPopupActive || closedSource === 'logoSpotlight')) {
+                if (typeof resumeRockVideo === 'function') resumeRockVideo();
+            }
+        }
+    });
+}
+function heBindFbAutoplayWithSound(instance, startSec, getIsCurrent, onBlockedFallback) {
+    let started = false;
+    if (startSec > 1) { try { instance.seek(startSec); } catch(e) {} }
+    try { instance.play(); } catch(e) {}
+    try { instance.unmute(); instance.setVolume(1); } catch(e) {}
+    const markStarted = () => { started = true; };
+    setTimeout(() => {
+        if (!getIsCurrent() || started) return;
+        try { instance.play(); instance.unmute(); instance.setVolume(1); } catch(e) {}
+    }, 160);
+    setTimeout(() => {
+        if (!getIsCurrent() || started) return;
+        try { instance.play(); instance.unmute(); instance.setVolume(1); } catch(e) {}
+    }, 420);
+    setTimeout(() => {
+        if (!getIsCurrent() || started) return;
+        try { instance.mute(); instance.play(); } catch(e) {}
+    }, 780);
+    setTimeout(() => {
+        if (!getIsCurrent() || started) return;
+        if (typeof onBlockedFallback === 'function') onBlockedFallback();
+    }, 1900);
+    return markStarted;
+}
 
+let welcomeProHasStarted = false;
 function ensureWelcomeFbBinding() {
     if (welcomeFbEventBound) return;
     if (window.FB && window.FB.Event) {
@@ -9861,28 +10012,47 @@ function ensureWelcomeFbBinding() {
         window.FB.Event.subscribe('xfbml.ready', function(msg) {
             if (msg.type === 'video' && msg.id === 'welcomeActiveFbVideoPlayer') {
                 welcomeFbController = msg.instance;
-                try { msg.instance.unmute(); msg.instance.setVolume(1); } catch(e) {}
-                try { msg.instance.play(); } catch(e) {}
+                welcomeProHasStarted = false;
+                const markStarted = heBindFbAutoplayWithSound(
+                    msg.instance,
+                    welcomeProSavedTime,
+                    () => welcomeFbController === msg.instance,
+                    () => {
+                        if (welcomeFbController === msg.instance && !welcomeProHasStarted) {
+                            welcomeProIsPlaying = false;
+                            updateWelcomeProCenterPlayUI();
+                            updateWelcomeProBarUI();
+                        }
+                    }
+                );
                 try {
                     msg.instance.subscribe('startedPlaying', function() {
+                        if (welcomeFbController !== msg.instance) return;
+                        welcomeProHasStarted = true;
+                        markStarted();
                         try { msg.instance.unmute(); msg.instance.setVolume(1); } catch(e) {}
                         welcomeProIsPlaying = true;
                         welcomeProIsEnded = false;
                         const rep = document.getElementById('welcomeProReplayBtn');
                         if (rep) rep.style.display = 'none';
+                        updateWelcomeProCenterPlayUI();
                         updateWelcomeProBarUI();
                         wakeWelcomeProBar();
                     });
                     msg.instance.subscribe('paused', function() {
+                        if (welcomeFbController !== msg.instance) return;
                         welcomeProIsPlaying = false;
+                        updateWelcomeProCenterPlayUI();
                         updateWelcomeProBarUI();
                         wakeWelcomeProBar();
                     });
                     msg.instance.subscribe('finishedPlaying', function() {
+                        if (welcomeFbController !== msg.instance) return;
                         welcomeProIsPlaying = false;
                         welcomeProIsEnded = true;
                         const rep = document.getElementById('welcomeProReplayBtn');
                         if (rep) rep.style.display = 'flex';
+                        updateWelcomeProCenterPlayUI();
                         updateWelcomeProBarUI();
                         wakeWelcomeProBar();
                     });
@@ -9906,6 +10076,8 @@ function openWelcomeVideoModal(index) {
     const holder = document.getElementById('welcomeIframeHolder');
     if (!modal || !content || !holder) return;
 
+    if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('welcomeModal', true);
+
     if (modal.parentElement !== document.body) {
         document.body.appendChild(modal);
     }
@@ -9915,6 +10087,7 @@ function openWelcomeVideoModal(index) {
     if (welcomeYtPlayer && welcomeYtPlayer.destroy) { try { welcomeYtPlayer.destroy(); } catch(e) {} }
     welcomeYtPlayer = null;
     welcomeProIsPlaying = false;
+    welcomeProHasStarted = false;
     welcomeProIsEnded = false;
     welcomeProSavedTime = 0;
     welcomeProDuration = 0;
@@ -9926,16 +10099,17 @@ function openWelcomeVideoModal(index) {
     updateWelcomeModalTooltips();
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
-const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
+    const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
     holder.innerHTML = `
         <div class="bh-full-player-stage" id="welcomeProStage" style="width:100%;height:100%;position:relative;">
             <div id="welcomeProVideoSlot" style="width:100%;height:100%;"></div>
             <div class="bh-full-top-blocker" onclick="event.stopPropagation()"></div>
             <div class="bh-full-tap-shield" id="welcomeProTapShield" onpointerup="onWelcomeProShieldPointerUp(event)" title="${isBN ? 'প্লে/পজ বা স্কিপ করতে ডাবল-ট্যাপ করুন' : 'Tap to Play/Pause, double-tap left/right to skip'}"></div>
             <div class="bh-full-seek-badge" id="welcomeProSeekBadge"></div>
+            <button type="button" class="bh-full-center-btn" id="welcomeProCenterPlayBtn" style="display:none;z-index:13;" onclick="event.stopPropagation(); welcomeProTogglePlayPause()" title="${isBN ? 'চালু করুন' : 'Play'}">▶</button>
             <button type="button" class="bh-full-center-btn" id="welcomeProReplayBtn" style="display:none;z-index:13;" onclick="event.stopPropagation(); welcomeProTogglePlayPause()" title="${isBN ? 'আবার দেখুন' : 'Replay'}">↻</button>
             <div class="he-pro-bottom-bar" id="welcomeProBottomBar" onclick="event.stopPropagation()">
-                <button type="button" class="he-pro-mini-play" id="welcomeProMiniPlayBtn" onclick="welcomeProTogglePlayPause(); wakeWelcomeProBar();">❚❚</button>
+                <button type="button" class="he-pro-mini-play" id="welcomeProMiniPlayBtn" onclick="welcomeProTogglePlayPause(); wakeWelcomeProBar();">▶</button>
                 <div class="he-pro-scrub-track" id="welcomeProScrubTrack">
                     <div class="he-pro-scrub-fill" id="welcomeProScrubFill"><div class="he-pro-scrub-thumb"></div></div>
                 </div>
@@ -9956,17 +10130,24 @@ const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
     wakeWelcomeProBar();
     welcomeProScrubTimer = setInterval(updateWelcomeProBarUI, 450);
     const slot = document.getElementById('welcomeProVideoSlot');
+    const shieldEl = document.getElementById('welcomeProTapShield');
     const isFb = !!(video.fbEmbed || video.type === 'facebook');
     const fbHref = isFb && (typeof extractFbVideoHref === 'function') ? extractFbVideoHref(video.fbEmbed || video.id || '') : '';
     if (isFb && fbHref && window.FB && window.FB.XFBML && slot) {
         ensureWelcomeFbBinding();
-        const modalWidth = holder.clientWidth > 200 ? holder.clientWidth : (content.clientWidth > 200 ? content.clientWidth : 640);
+        const modalWidth = Math.max(260, Math.min(880, holder.clientWidth || content.clientWidth || (window.innerWidth - 24)));
         slot.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><div class="fb-video" id="welcomeActiveFbVideoPlayer" data-href="${fbHref}" data-width="${modalWidth}" data-autoplay="true" data-allowfullscreen="true" data-show-text="false" data-lazy="false"></div></div>`;
-        requestAnimationFrame(() => {
-            try { window.FB.XFBML.parse(slot); } catch(e) {
-                slot.innerHTML = `<iframe src="${embedUrl}" title="Full Episode Video" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; webkit-fullscreen; mozfullscreen" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
+        try {
+            window.FB.XFBML.parse(slot);
+        } catch(e) {
+            if (shieldEl) shieldEl.style.pointerEvents = 'none';
+            slot.innerHTML = `<iframe src="${embedUrl}" title="Full Episode Video" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; webkit-fullscreen; mozfullscreen" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
+        }
+        setTimeout(() => {
+            if (modal.classList.contains('active') && !welcomeProHasStarted && !welcomeProIsPlaying) {
+                updateWelcomeProCenterPlayUI();
             }
-        });
+        }, 2100);
     } else if (!isFb && video.type === 'youtube' && video.id && window.YT && window.YT.Player && slot) {
         slot.innerHTML = `<div id="welcomeYtTarget" style="width:100%;height:100%;"></div>`;
         welcomeYtPlayer = new YT.Player('welcomeYtTarget', {
@@ -9974,19 +10155,34 @@ const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
             playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1 },
             events: {
                 onReady: function(ev) {
-                    try { ev.target.unMute(); ev.target.setVolume(100); ev.target.playVideo(); welcomeProIsPlaying = true; } catch(e) {}
+                    try { ev.target.playVideo(); ev.target.unMute(); ev.target.setVolume(100); } catch(e) {}
+                    setTimeout(() => {
+                        if (modal.classList.contains('active') && !welcomeProIsPlaying) {
+                            updateWelcomeProCenterPlayUI();
+                        }
+                    }, 1600);
                     updateWelcomeProBarUI();
                     wakeWelcomeProBar();
                 },
                 onStateChange: function(ev) {
-                    if (ev.data === 1) { welcomeProIsPlaying = true; welcomeProIsEnded = false; const r = document.getElementById('welcomeProReplayBtn'); if (r) r.style.display = 'none'; wakeWelcomeProBar(); }
-                    else if (ev.data === 2) { welcomeProIsPlaying = false; wakeWelcomeProBar(); }
-                    else if (ev.data === 0) { welcomeProIsPlaying = false; welcomeProIsEnded = true; const r = document.getElementById('welcomeProReplayBtn'); if (r) r.style.display = 'flex'; wakeWelcomeProBar(); }
+                    if (ev.data === 1) {
+                        welcomeProIsPlaying = true; welcomeProHasStarted = true; welcomeProIsEnded = false;
+                        try { ev.target.unMute(); ev.target.setVolume(100); } catch(e) {}
+                        const r = document.getElementById('welcomeProReplayBtn'); if (r) r.style.display = 'none';
+                        updateWelcomeProCenterPlayUI(); wakeWelcomeProBar();
+                    } else if (ev.data === 2) {
+                        welcomeProIsPlaying = false; updateWelcomeProCenterPlayUI(); wakeWelcomeProBar();
+                    } else if (ev.data === 0) {
+                        welcomeProIsPlaying = false; welcomeProIsEnded = true;
+                        const r = document.getElementById('welcomeProReplayBtn'); if (r) r.style.display = 'flex';
+                        updateWelcomeProCenterPlayUI(); wakeWelcomeProBar();
+                    }
                     updateWelcomeProBarUI();
                 }
             }
         });
     } else if (slot) {
+        if (shieldEl) shieldEl.style.pointerEvents = 'none';
         slot.innerHTML = `<iframe src="${embedUrl}" title="Full Episode Video" frameborder="0"
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; webkit-fullscreen; mozfullscreen"
             allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
@@ -10018,12 +10214,14 @@ function closeWelcomeVideoModal() {
     if (holder) holder.innerHTML = '';
     isWelcomePopupMode = false;
     welcomeProIsPlaying = false;
+    welcomeProHasStarted = false;
     welcomeProIsEnded = false;
     modal.classList.remove('active', 'popup-mode', 'is-interacting');
     content.classList.remove('fullscreen-mode');
     resetWelcomePopupInlineStyles(content);
     document.body.style.overflow = '';
 
+    if (typeof heResumeInterruptedPopup === 'function') heResumeInterruptedPopup('welcomeModal');
     if (typeof SOUNDS !== 'undefined' && SOUNDS.imageClose) SOUNDS.imageClose();
 }
 function toggleWelcomeVideoPopup() {
@@ -10723,8 +10921,8 @@ fullImgElement.addEventListener('touchcancel', function(e) {
 }, { passive: true, capture: true });
 
 /* ===== END ZOOM FEATURE ===== */
-
 function openFull(index) {
+if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('fullPhoto', true);
 currentGalleryIndex = index;
 const item = window.galleryItems[index];
 const img = document.getElementById('fullImg');
@@ -10772,6 +10970,7 @@ closePhotoMenu();
 resetZoomLevel();
 resetZoomHintCycle();
 
+if (typeof heResumeInterruptedPopup === 'function') heResumeInterruptedPopup('fullPhoto');
 SOUNDS.imageClose();
 resetSwipeHintTimers();
 }
@@ -12524,19 +12723,22 @@ function pauseBhFullVideo() {
     heFlushAnalyticsToFirebase();
 }
 function resumeBhFullVideo() {
-    if (!bhFullPlayerMounted) return;
+    if (!bhFullPlayerMounted) { playBaahubaliFullEpisode(false); return; }
     if (bhFullIsEnded) {
         playBaahubaliFullEpisode(true);
         return;
     }
+    if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('bhFull', false);
     bhFullIsPlaying = true;
+    hideBhFullPosterOverlay();
     if (bhFullFbController) {
         try { bhFullFbController.play(); } catch (e) {}
+        try { bhFullFbController.unmute(); bhFullFbController.setVolume(1); } catch (e) {}
     }
     updateBhFullCenterPauseUI();
+    updateBhFullScrubUI();
     startBhFullControlsCycle(false);
 }
-
 function toggleBhFullPlayPause() {
     if (!bhFullPlayerMounted) {
         playBaahubaliFullEpisode(false);
@@ -12629,11 +12831,15 @@ function seekBhFullBy(deltaSec) {
     }
     showBhFullSeekBadge(side, step);
 }
-
 function onBhFullShieldPointerUp(e) {
     if (!bhFullPlayerMounted || bhFullIsEnded) return;
     const shield = document.getElementById('bhFullTapShield');
     if (!shield) return;
+    if (!bhFullIsPlaying) {
+        if (bhFullSingleTapTimer) { clearTimeout(bhFullSingleTapTimer); bhFullSingleTapTimer = null; }
+        resumeBhFullVideo();
+        return;
+    }
     const rect = shield.getBoundingClientRect();
     const clientX = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : e.clientX;
     const side = (clientX - rect.left) < (rect.width / 2) ? 'left' : 'right';
@@ -12686,6 +12892,7 @@ function updateBhFullScrubUI() {
     if (timeEl) timeEl.textContent = `${heProFmtTime(cur)} / ${heProFmtTime(dur)}`;
     if (btn) btn.textContent = bhFullIsPlaying ? '❚❚' : '▶';
 }
+let bhFullHasStarted = false;
 function ensureBhFullFbBinding() {
     if (bhFullFbEventBound) return;
     if (window.FB && window.FB.Event) {
@@ -12693,14 +12900,25 @@ function ensureBhFullFbBinding() {
         window.FB.Event.subscribe('xfbml.ready', function(msg) {
             if (msg && msg.type === 'video' && msg.id === 'bhFullFbPlayer') {
                 bhFullFbController = msg.instance;
-                try { msg.instance.unmute(); msg.instance.setVolume(1); } catch (e) {}
-                if (bhFullSavedTime > 1) {
-                    try { msg.instance.seek(bhFullSavedTime); } catch (e) {}
-                }
-                try { msg.instance.play(); } catch (e) {}
+                bhFullHasStarted = false;
+                const markStarted = heBindFbAutoplayWithSound(
+                    msg.instance,
+                    bhFullSavedTime,
+                    () => bhFullFbController === msg.instance,
+                    () => {
+                        if (bhFullFbController === msg.instance && !bhFullHasStarted) {
+                            bhFullIsPlaying = false;
+                            hideBhFullPosterOverlay();
+                            updateBhFullCenterPauseUI();
+                            updateBhFullScrubUI();
+                        }
+                    }
+                );
                 try {
                     msg.instance.subscribe('startedPlaying', function() {
                         if (bhFullFbController !== msg.instance) return;
+                        bhFullHasStarted = true;
+                        markStarted();
                         try { msg.instance.unmute(); msg.instance.setVolume(1); } catch (e) {}
                         bhFullIsPlaying = true;
                         bhFullIsEnded = false;
@@ -12722,7 +12940,6 @@ function ensureBhFullFbBinding() {
                         updateBhFullScrubUI();
                         startBhFullControlsCycle(false);
                     });
-                    
                     msg.instance.subscribe('paused', function() {
                         if (bhFullFbController !== msg.instance) return;
                         try {
@@ -12823,21 +13040,30 @@ function mountBhFullStageIn(targetEl, startSec) {
     });
     if (window._bhFullScrubInt) clearInterval(window._bhFullScrubInt);
     window._bhFullScrubInt = setInterval(updateBhFullScrubUI, 500);
-
-    const slot = document.getElementById('bhFullVideoSlot');
+const slot = document.getElementById('bhFullVideoSlot');
+    const shieldEl = document.getElementById('bhFullTapShield');
     if (slot) {
         if (window.FB && window.FB.XFBML && videoHref) {
             ensureBhFullFbBinding();
-            const w = targetEl.clientWidth > 200 ? targetEl.clientWidth : 560;
+            const w = Math.max(260, Math.min(720, targetEl.clientWidth || (window.innerWidth - 28)));
             slot.innerHTML = `<div class="fb-video" id="bhFullFbPlayer" data-href="${videoHref}" data-width="${w}" data-autoplay="true" data-allowfullscreen="true" data-show-text="false" data-lazy="false"></div>`;
             try {
                 window.FB.XFBML.parse(slot);
             } catch (e) {
+                if (shieldEl) shieldEl.style.pointerEvents = 'none';
                 slot.innerHTML = prepareFacebookEmbedHtml(BAAHUBALI_FULL_EPISODE_EMBED_CODE, startSec);
                 setTimeout(hideBhFullPosterOverlay, 900);
             }
-            setTimeout(hideBhFullPosterOverlay, 2600);
+            setTimeout(() => {
+                hideBhFullPosterOverlay();
+                if (bhFullPlayerMounted && !bhFullHasStarted) {
+                    bhFullIsPlaying = false;
+                    updateBhFullCenterPauseUI();
+                    updateBhFullScrubUI();
+                }
+            }, 2200);
         } else {
+            if (shieldEl) shieldEl.style.pointerEvents = 'none';
             slot.innerHTML = prepareFacebookEmbedHtml(BAAHUBALI_FULL_EPISODE_EMBED_CODE, startSec);
             if (!bhFullPlaySessionStarted) { bhFullPlaySessionStarted = true; heRecordPlayView("bhFull"); }
             setTimeout(hideBhFullPosterOverlay, 900);
@@ -12849,6 +13075,8 @@ function playBaahubaliFullEpisode(isReplay) {
     const box = document.getElementById('baahubaliFullEpContainer');
     const targetLayout = bhFullPopupActive ? document.getElementById('bhFullPopupBody') : box;
     if (!targetLayout) return;
+
+    if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('bhFull', false);
 
     if (isReplay) {
         bhFullSavedTime = 0;
@@ -12862,14 +13090,15 @@ function playBaahubaliFullEpisode(isReplay) {
         bhFullIsEnded = false;
         bhFullPlaySessionStarted = true;
         heRecordPlayView("bhFull");
-        try { bhFullFbController.seek(0); bhFullFbController.play(); } catch (e) {}
+        try { bhFullFbController.seek(0); bhFullFbController.play(); bhFullFbController.unmute(); bhFullFbController.setVolume(1); } catch (e) {}
         startBhFullTimeTracking();
         updateBhFullCenterPauseUI();
         startBhFullControlsCycle(true);
         return;
     }
-bhFullPlayerMounted = true;
-    bhFullIsPlaying = true;
+    bhFullPlayerMounted = true;
+    bhFullHasStarted = false;
+    bhFullIsPlaying = false;
     bhFullIsEnded = false;
     mountBhFullStageIn(targetLayout, bhFullSavedTime);
     startBhFullControlsCycle(true);
@@ -13161,14 +13390,20 @@ function pauseRockVideo() {
     heFlushAnalyticsToFirebase();
 }
 function resumeRockVideo() {
-    if (!rockPlayerMounted) return;
+    if (!rockPlayerMounted) { playRockSongVideo(false); return; }
     if (rockIsEnded) { playRockSongVideo(true); return; }
+    if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('rockSong', false);
     rockIsPlaying = true;
-    if (rockFbController) { try { rockFbController.play(); } catch (e) {} }
+    const ov = document.getElementById('rockPosterOverlay');
+    if (ov) ov.classList.add('is-hidden');
+    if (rockFbController) {
+        try { rockFbController.play(); } catch (e) {}
+        try { rockFbController.unmute(); rockFbController.setVolume(1); } catch (e) {}
+    }
     updateRockCenterPauseUI();
+    updateRockScrubUI();
     startRockControlsCycle(false);
 }
-
 function toggleRockPlayPause() {
     if (!rockPlayerMounted) { playRockSongVideo(false); return; }
     if (rockIsPlaying && !rockIsEnded) pauseRockVideo();
@@ -13242,11 +13477,15 @@ function seekRockBy(deltaSec) {
     }
     showRockSeekBadge(side, step);
 }
-
 function onRockShieldPointerUp(e) {
     if (!rockPlayerMounted || rockIsEnded) return;
     const shield = document.getElementById('rockTapShield');
     if (!shield) return;
+    if (!rockIsPlaying) {
+        if (rockSingleTapTimer) { clearTimeout(rockSingleTapTimer); rockSingleTapTimer = null; }
+        resumeRockVideo();
+        return;
+    }
     const rect = shield.getBoundingClientRect();
     const clientX = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : e.clientX;
     const side = (clientX - rect.left) < (rect.width / 2) ? 'left' : 'right';
@@ -13277,7 +13516,7 @@ function onRockShieldPointerUp(e) {
         }
     }, 260);
 }
-
+let rockHasStarted = false;
 function ensureRockFbBinding() {
     if (rockFbEventBound) return;
     if (window.FB && window.FB.Event) {
@@ -13285,13 +13524,26 @@ function ensureRockFbBinding() {
         window.FB.Event.subscribe('xfbml.ready', function(msg) {
             if (msg && msg.type === 'video' && msg.id === 'rockFbPlayer') {
                 rockFbController = msg.instance;
-                try { msg.instance.unmute(); } catch (e) {}
-                try { msg.instance.setVolume(1); } catch (e) {}
-                if (rockSavedTime > 1) { try { msg.instance.seek(rockSavedTime); } catch (e) {} }
-                try { msg.instance.play(); } catch (e) {}
+                rockHasStarted = false;
+                const markStarted = heBindFbAutoplayWithSound(
+                    msg.instance,
+                    rockSavedTime,
+                    () => rockFbController === msg.instance,
+                    () => {
+                        if (rockFbController === msg.instance && !rockHasStarted) {
+                            rockIsPlaying = false;
+                            const ov = document.getElementById('rockPosterOverlay');
+                            if (ov) ov.classList.add('is-hidden');
+                            updateRockCenterPauseUI();
+                            updateRockScrubUI();
+                        }
+                    }
+                );
                 try {
                     msg.instance.subscribe('startedPlaying', function() {
                         if (rockFbController !== msg.instance) return;
+                        rockHasStarted = true;
+                        markStarted();
                         try { msg.instance.unmute(); msg.instance.setVolume(1); } catch (e) {}
                         rockIsPlaying = true;
                         rockIsEnded = false;
@@ -13421,16 +13673,30 @@ function mountRockStageIn(targetEl, startSec) {
     });
     if (window._rockScrubInt) clearInterval(window._rockScrubInt);
     window._rockScrubInt = setInterval(updateRockScrubUI, 500);
-
-    const slot = document.getElementById('rockVideoSlot');
+const slot = document.getElementById('rockVideoSlot');
+    const shieldEl = document.getElementById('rockTapShield');
     if (slot) {
         if (window.FB && window.FB.XFBML && videoHref) {
             ensureRockFbBinding();
-            const w = targetEl.clientWidth > 200 ? targetEl.clientWidth : 560;
+            const w = Math.max(260, Math.min(720, targetEl.clientWidth || (window.innerWidth - 28)));
             slot.innerHTML = `<div class="fb-video" id="rockFbPlayer" data-href="${videoHref}" data-width="${w}" data-autoplay="true" data-allowfullscreen="true" data-show-text="false" data-lazy="false"></div>`;
-            try { window.FB.XFBML.parse(slot); } catch (e) { slot.innerHTML = prepareFacebookEmbedHtml(ROCK_SONG_EMBED_CODE, startSec); }
-            setTimeout(() => { const ov = document.getElementById('rockPosterOverlay'); if (ov) ov.classList.add('is-hidden'); }, 2600);
+            try {
+                window.FB.XFBML.parse(slot);
+            } catch (e) {
+                if (shieldEl) shieldEl.style.pointerEvents = 'none';
+                slot.innerHTML = prepareFacebookEmbedHtml(ROCK_SONG_EMBED_CODE, startSec);
+            }
+            setTimeout(() => {
+                const ov = document.getElementById('rockPosterOverlay');
+                if (ov) ov.classList.add('is-hidden');
+                if (rockPlayerMounted && !rockHasStarted) {
+                    rockIsPlaying = false;
+                    updateRockCenterPauseUI();
+                    updateRockScrubUI();
+                }
+            }, 2200);
         } else {
+            if (shieldEl) shieldEl.style.pointerEvents = 'none';
             slot.innerHTML = prepareFacebookEmbedHtml(ROCK_SONG_EMBED_CODE, startSec);
             if (!rockPlaySessionStarted) { rockPlaySessionStarted = true; heRecordPlayView("rockSong"); }
             setTimeout(() => { const ov = document.getElementById('rockPosterOverlay'); if (ov) ov.classList.add('is-hidden'); }, 900);
@@ -13442,6 +13708,7 @@ function playRockSongVideo(isReplay) {
     const box = document.getElementById('rockSongPlayerContainer');
     const target = rockPopupActive ? document.getElementById('rockPopupBody') : box;
     if (!target) return;
+    if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('rockSong', false);
     if (isReplay) { rockSavedTime = 0; rockPlaySessionStarted = false; }
     if (isReplay && rockPlayerMounted && rockFbController && document.getElementById('rockPlayerStage')) {
         const repBtn = document.getElementById('rockCenterReplayBtn');
@@ -13449,13 +13716,13 @@ function playRockSongVideo(isReplay) {
         rockIsPlaying = true; rockIsEnded = false;
         rockPlaySessionStarted = true;
         heRecordPlayView("rockSong");
-        try { rockFbController.seek(0); rockFbController.play(); } catch (e) {}
+        try { rockFbController.seek(0); rockFbController.play(); rockFbController.unmute(); rockFbController.setVolume(1); } catch (e) {}
         startRockTimeTracking();
         updateRockCenterPauseUI();
         startRockControlsCycle(true);
         return;
     }
-    rockPlayerMounted = true; rockIsPlaying = true; rockIsEnded = false;
+    rockPlayerMounted = true; rockHasStarted = false; rockIsPlaying = false; rockIsEnded = false;
     mountRockStageIn(target, rockSavedTime);
     startRockControlsCycle(true);
     setTimeout(() => {
@@ -14105,10 +14372,10 @@ function loadBaahubaliReelSlide(index, swipeDirection = 0) {
         }, 280);
     }
 }
-
 function openBaahubaliReels(startIndex = 0) {
     const overlay = document.getElementById('baahubaliReelsOverlay');
     if (!overlay) return;
+    if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('bhReels', true);
     isBhReelsOverlayOpen = true;
     overlay.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -14134,9 +14401,9 @@ function closeBaahubaliReels() {
     if (typeof popHeHistoryIfManual === 'function') {
         popHeHistoryIfManual();
     }
+    if (typeof heResumeInterruptedPopup === 'function') heResumeInterruptedPopup('bhReels');
     if (typeof SOUNDS !== 'undefined' && SOUNDS.imageClose) SOUNDS.imageClose();
 }
-
 function changeBaahubaliReel(direction) {
     if (isBhReelAnimating || baahubaliFbShortsList.length <= 1) return;
     if (typeof SOUNDS !== 'undefined' && SOUNDS.navigate) SOUNDS.navigate();
@@ -14235,7 +14502,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 closeBaahubaliReels();
                 return true;
             }
+          const rockPage = document.getElementById('rockSongPage');
+            if (typeof rockPopupActive !== 'undefined' && rockPopupActive && !(rockPage && rockPage.classList.contains('active'))) {
+                if (typeof closeRockSongPopup === 'function') closeRockSongPopup();
+                return true;
+            }
+            if (rockPage && rockPage.classList.contains('active')) {
+                if (typeof hideRockSongPage === 'function') hideRockSongPage();
+                return true;
+            }
             const bhPage = document.getElementById('baahubaliPage');
+            if (typeof bhFullPopupActive !== 'undefined' && bhFullPopupActive && !(bhPage && bhPage.classList.contains('active'))) {
+                if (typeof closeBaahubaliFullPopup === 'function') closeBaahubaliFullPopup();
+                return true;
+            }
             if (bhPage && bhPage.classList.contains('active')) {
                 hideBaahubaliPage();
                 return true;
@@ -23382,10 +23662,10 @@ function openHeLogoSpotlight(logoEl) {
 
     card.style.transition = `transform ${tpl.dur}ms ${tpl.ease}, opacity 0.42s ease, box-shadow 0.65s ease`;
     beamSvg.style.transition = "";
+    if (typeof hePauseOtherPlayersFor === "function") hePauseOtherPlayersFor("logoSpotlight", true);
 if (typeof SOUNDS !== "undefined" && SOUNDS.imageOpen) SOUNDS.imageOpen();
     if (typeof pushHeHistoryLayer === "function") pushHeHistoryLayer();
     if (typeof startHeLogoSpotlightSong === "function") startHeLogoSpotlightSong(fx);
-
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
             overlay.classList.add("visible");
@@ -23413,12 +23693,12 @@ function ensureHeLogoFbBinding() {
                 heLogoFbController = msg.instance;
                 const sSec = heLogoFbTargetRange.start || 0;
                 const eSec = heLogoFbTargetRange.end || 0;
-                try { msg.instance.unmute(); } catch (e) {}
-                try { msg.instance.setVolume(1); } catch (e) {}
-                if (sSec > 0) {
-                    try { msg.instance.seek(sSec); } catch (e) {}
+                if (typeof heBindFbAutoplayWithSound === "function") {
+                    heBindFbAutoplayWithSound(msg.instance, sSec, () => heLogoFbController === msg.instance);
+                } else {
+                    if (sSec > 0) { try { msg.instance.seek(sSec); } catch (e) {} }
+                    try { msg.instance.play(); msg.instance.unmute(); msg.instance.setVolume(1); } catch (e) {}
                 }
-                try { msg.instance.play(); } catch (e) {}
                 try {
                     msg.instance.subscribe("finishedPlaying", function() {
                         if (heLogoFbController !== msg.instance) return;
@@ -23561,13 +23841,13 @@ function closeHeLogoSpotlight() {
         beamSvg.style.opacity = "0";
     }
     if (originCard) originCard.style.opacity = "0";
-
-    heLogoSpotlightTimer = setTimeout(() => {
+heLogoSpotlightTimer = setTimeout(() => {
         overlay.classList.remove("active");
         unlockHeLogoScroll();
         heLogoSpotlightBusy = false;
         heLogoSpotlightTimer = null;
         if (typeof popHeHistoryIfManual === "function") popHeHistoryIfManual();
+        if (typeof heResumeInterruptedPopup === "function") heResumeInterruptedPopup("logoSpotlight");
     }, 600);
 }
 </script>
