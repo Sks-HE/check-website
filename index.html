@@ -2975,16 +2975,28 @@ bottom: -9px;
 .welcome-video-modal.is-interacting .welcome-iframe-holder iframe {
     pointer-events: none !important;
 }
-
-/* Fullscreen mode */
+/* Fullscreen mode (Mobile + Desktop) */
+.welcome-video-modal:fullscreen,
+.welcome-video-modal:-webkit-full-screen {
+    padding: 0 !important;
+}
 .welcome-video-modal-content.fullscreen-mode {
-    max-width: 100%;
-    max-height: 100%;
-    width: 100vw;
-    height: 100vh;
-    aspect-ratio: auto;
-    border-radius: 0;
-    border: none;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    aspect-ratio: auto !important;
+    border-radius: 0 !important;
+    border: none !important;
+    z-index: 99999 !important;
 }
 
 /* ===== DESKTOP - 3 COLUMN ===== */
@@ -3004,19 +3016,6 @@ bottom: -9px;
        max-width: 800px;
 aspect-ratio: 16/9;
     }
-   .welcome-video-modal-content.fullscreen-mode {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    max-width: 100vw !important;
-    max-height: 100vh !important;
-    aspect-ratio: auto !important;
-    border-radius: 0 !important;
-    border: none !important;
-    z-index: 9999 !important;
-}
 }
 /* ===== WELCOME PAGE (FULL EPISODE VIEW) ===== */
 .welcome-page {
@@ -4406,25 +4405,6 @@ body.light-mode #rockPopupModal { background: #ffffff; border: 2px solid rgba(22
     white-space: nowrap;
     user-select: none;
     flex-shrink: 0;
-}
-.he-pro-unmute-pill {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 13;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.88);
-    color: #fde047;
-    border: 1.5px solid rgba(253, 224, 71, 0.72);
-    font-family: 'Hind Siliguri', 'Inter', sans-serif;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    display: none;
-    align-items: center;
-    gap: 5px;
-    backdrop-filter: blur(8px);
 }
 .he-adm-inline-stage {
     position: relative;
@@ -8891,7 +8871,7 @@ gallery.insertAdjacentHTML('beforeend', html);
 </div>
 <div id="fullscreenCaption" class="caption-overlay"></div>
 <!-- শুধুমাত্র ১ নম্বর ছবির (Baahubali আসছে HE তে) জন্য Baahubali 2D বাটন -->
-<button id="baahubali2dBtn" class="baahubali-2d-btn" title="Watch Baahubali 2D" onclick="event.stopPropagation(); openBaahubaliPageFromPhoto();">
+<button id="baahubali2dBtn" class="baahubali-2d-btn" title="Watch Baahubali 2D" onclick="event.stopPropagation(); handleHePhotoContentBtnClick();">
     <span id="baahubali2dBtnText">Baahubali 2D</span>
     <span class="play-logo-circle">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -9702,8 +9682,7 @@ function heProFmtTime(sec) {
     const r = s % 60;
     return m + ':' + (r < 10 ? '0' : '') + r;
 }
-
-function heBindProScrubber(trackId, getDurFn, seekFn) {
+function heBindProScrubber(trackId, getDurFn, seekFn, onDragStateChange) {
     const track = document.getElementById(trackId);
     if (!track) return;
     let scrubbing = false;
@@ -9716,6 +9695,7 @@ function heBindProScrubber(trackId, getDurFn, seekFn) {
     };
     const start = (e) => {
         scrubbing = true;
+        if (typeof onDragStateChange === 'function') onDragStateChange(true);
         const target = calcPos(e);
         if (target >= 0) seekFn(target);
         if (e.cancelable) e.preventDefault();
@@ -9727,7 +9707,11 @@ function heBindProScrubber(trackId, getDurFn, seekFn) {
         if (target >= 0) seekFn(target);
         if (e.cancelable) e.preventDefault();
     };
-    const end = () => { scrubbing = false; };
+    const end = () => {
+        if (!scrubbing) return;
+        scrubbing = false;
+        if (typeof onDragStateChange === 'function') onDragStateChange(false);
+    };
     track.addEventListener('mousedown', start);
     track.addEventListener('touchstart', start, { passive: false });
     window.addEventListener('mousemove', move);
@@ -9735,7 +9719,6 @@ function heBindProScrubber(trackId, getDurFn, seekFn) {
     window.addEventListener('mouseup', end);
     window.addEventListener('touchend', end);
 }
-
 let welcomeFbController = null;
 let welcomeYtPlayer = null;
 let welcomeFbEventBound = false;
@@ -9842,6 +9825,24 @@ function onWelcomeProShieldPointerUp(e) {
         welcomeProTogglePlayPause();
     }, 250);
 }
+let welcomeProBarHideTimer = null;
+let welcomeProIsScrubbing = false;
+function clearWelcomeProBarTimer() {
+    if (welcomeProBarHideTimer) { clearTimeout(welcomeProBarHideTimer); welcomeProBarHideTimer = null; }
+}
+function wakeWelcomeProBar() {
+    const bar = document.getElementById('welcomeProBottomBar');
+    if (bar) bar.classList.remove('hidden-ctrl');
+    clearWelcomeProBarTimer();
+    if (!welcomeProIsScrubbing) {
+        welcomeProBarHideTimer = setTimeout(() => {
+            if (!welcomeProIsScrubbing) {
+                const b = document.getElementById('welcomeProBottomBar');
+                if (b) b.classList.add('hidden-ctrl');
+            }
+        }, 5000);
+    }
+}
 function updateWelcomeProBarUI() {
     const cur = welcomeProGetCur();
     const dur = welcomeProGetDur();
@@ -9852,12 +9853,6 @@ function updateWelcomeProBarUI() {
     if (timeEl) timeEl.textContent = `${heProFmtTime(cur)} / ${heProFmtTime(dur)}`;
     if (btn) btn.textContent = welcomeProIsPlaying ? '❚❚' : '▶';
 }
-function unmuteWelcomePro() {
-    if (welcomeFbController) { try { welcomeFbController.unmute(); welcomeFbController.setVolume(1); welcomeFbController.play(); } catch(e) {} }
-    if (welcomeYtPlayer && welcomeYtPlayer.unMute) { try { welcomeYtPlayer.unMute(); welcomeYtPlayer.playVideo(); } catch(e) {} }
-    const pill = document.getElementById('welcomeProUnmutePill');
-    if (pill) pill.style.display = 'none';
-}
 
 function ensureWelcomeFbBinding() {
     if (welcomeFbEventBound) return;
@@ -9866,28 +9861,22 @@ function ensureWelcomeFbBinding() {
         window.FB.Event.subscribe('xfbml.ready', function(msg) {
             if (msg.type === 'video' && msg.id === 'welcomeActiveFbVideoPlayer') {
                 welcomeFbController = msg.instance;
-                let started = false;
                 try { msg.instance.unmute(); msg.instance.setVolume(1); } catch(e) {}
                 try { msg.instance.play(); } catch(e) {}
-                setTimeout(() => {
-                    if (!started && welcomeFbController === msg.instance) {
-                        try { msg.instance.mute(); msg.instance.play(); } catch(e) {}
-                        const pill = document.getElementById('welcomeProUnmutePill');
-                        if (pill) pill.style.display = 'inline-flex';
-                    }
-                }, 550);
                 try {
                     msg.instance.subscribe('startedPlaying', function() {
-                        started = true;
+                        try { msg.instance.unmute(); msg.instance.setVolume(1); } catch(e) {}
                         welcomeProIsPlaying = true;
                         welcomeProIsEnded = false;
                         const rep = document.getElementById('welcomeProReplayBtn');
                         if (rep) rep.style.display = 'none';
                         updateWelcomeProBarUI();
+                        wakeWelcomeProBar();
                     });
                     msg.instance.subscribe('paused', function() {
                         welcomeProIsPlaying = false;
                         updateWelcomeProBarUI();
+                        wakeWelcomeProBar();
                     });
                     msg.instance.subscribe('finishedPlaying', function() {
                         welcomeProIsPlaying = false;
@@ -9895,13 +9884,13 @@ function ensureWelcomeFbBinding() {
                         const rep = document.getElementById('welcomeProReplayBtn');
                         if (rep) rep.style.display = 'flex';
                         updateWelcomeProBarUI();
+                        wakeWelcomeProBar();
                     });
                 } catch(e) {}
             }
         });
     }
 }
-
 function openWelcomeVideoModal(index) {
     const video = welcomeVideoData[index];
     if (!video) return;
@@ -9937,18 +9926,16 @@ function openWelcomeVideoModal(index) {
     updateWelcomeModalTooltips();
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
-
-    const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
+const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
     holder.innerHTML = `
         <div class="bh-full-player-stage" id="welcomeProStage" style="width:100%;height:100%;position:relative;">
             <div id="welcomeProVideoSlot" style="width:100%;height:100%;"></div>
             <div class="bh-full-top-blocker" onclick="event.stopPropagation()"></div>
             <div class="bh-full-tap-shield" id="welcomeProTapShield" onpointerup="onWelcomeProShieldPointerUp(event)" title="${isBN ? 'প্লে/পজ বা স্কিপ করতে ডাবল-ট্যাপ করুন' : 'Tap to Play/Pause, double-tap left/right to skip'}"></div>
             <div class="bh-full-seek-badge" id="welcomeProSeekBadge"></div>
-            <button type="button" class="he-pro-unmute-pill" id="welcomeProUnmutePill" onclick="event.stopPropagation(); unmuteWelcomePro()">🔊 ${isBN ? 'সাউন্ড চালু করুন' : 'Tap for Sound'}</button>
             <button type="button" class="bh-full-center-btn" id="welcomeProReplayBtn" style="display:none;z-index:13;" onclick="event.stopPropagation(); welcomeProTogglePlayPause()" title="${isBN ? 'আবার দেখুন' : 'Replay'}">↻</button>
             <div class="he-pro-bottom-bar" id="welcomeProBottomBar" onclick="event.stopPropagation()">
-                <button type="button" class="he-pro-mini-play" id="welcomeProMiniPlayBtn" onclick="welcomeProTogglePlayPause()">❚❚</button>
+                <button type="button" class="he-pro-mini-play" id="welcomeProMiniPlayBtn" onclick="welcomeProTogglePlayPause(); wakeWelcomeProBar();">❚❚</button>
                 <div class="he-pro-scrub-track" id="welcomeProScrubTrack">
                     <div class="he-pro-scrub-fill" id="welcomeProScrubFill"><div class="he-pro-scrub-thumb"></div></div>
                 </div>
@@ -9956,9 +9943,18 @@ function openWelcomeVideoModal(index) {
             </div>
         </div>
     `;
-    heBindProScrubber('welcomeProScrubTrack', welcomeProGetDur, welcomeProSeekTo);
+    const wStage = document.getElementById('welcomeProStage');
+    if (wStage) {
+        wStage.addEventListener('mousemove', wakeWelcomeProBar);
+        wStage.addEventListener('pointerdown', wakeWelcomeProBar);
+    }
+    welcomeProIsScrubbing = false;
+    heBindProScrubber('welcomeProScrubTrack', welcomeProGetDur, welcomeProSeekTo, (isScrub) => {
+        welcomeProIsScrubbing = isScrub;
+        wakeWelcomeProBar();
+    });
+    wakeWelcomeProBar();
     welcomeProScrubTimer = setInterval(updateWelcomeProBarUI, 450);
-
     const slot = document.getElementById('welcomeProVideoSlot');
     const isFb = !!(video.fbEmbed || video.type === 'facebook');
     const fbHref = isFb && (typeof extractFbVideoHref === 'function') ? extractFbVideoHref(video.fbEmbed || video.id || '') : '';
@@ -9978,13 +9974,14 @@ function openWelcomeVideoModal(index) {
             playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1 },
             events: {
                 onReady: function(ev) {
-                    try { ev.target.playVideo(); welcomeProIsPlaying = true; } catch(e) {}
+                    try { ev.target.unMute(); ev.target.setVolume(100); ev.target.playVideo(); welcomeProIsPlaying = true; } catch(e) {}
                     updateWelcomeProBarUI();
+                    wakeWelcomeProBar();
                 },
                 onStateChange: function(ev) {
-                    if (ev.data === 1) { welcomeProIsPlaying = true; welcomeProIsEnded = false; const r = document.getElementById('welcomeProReplayBtn'); if (r) r.style.display = 'none'; }
-                    else if (ev.data === 2) { welcomeProIsPlaying = false; }
-                    else if (ev.data === 0) { welcomeProIsPlaying = false; welcomeProIsEnded = true; const r = document.getElementById('welcomeProReplayBtn'); if (r) r.style.display = 'flex'; }
+                    if (ev.data === 1) { welcomeProIsPlaying = true; welcomeProIsEnded = false; const r = document.getElementById('welcomeProReplayBtn'); if (r) r.style.display = 'none'; wakeWelcomeProBar(); }
+                    else if (ev.data === 2) { welcomeProIsPlaying = false; wakeWelcomeProBar(); }
+                    else if (ev.data === 0) { welcomeProIsPlaying = false; welcomeProIsEnded = true; const r = document.getElementById('welcomeProReplayBtn'); if (r) r.style.display = 'flex'; wakeWelcomeProBar(); }
                     updateWelcomeProBarUI();
                 }
             }
@@ -10075,7 +10072,6 @@ const wIframe = document.querySelector('#welcomeIframeHolder iframe');
     updateWelcomeModalTooltips();
     if (typeof SOUNDS !== 'undefined' && SOUNDS.click) SOUNDS.click();
 }
-
 function toggleWelcomeVideoFullscreen() {
     const modal = document.getElementById('welcomeVideoModal');
     const content = document.getElementById('welcomeVideoModalContent');
@@ -10085,16 +10081,21 @@ function toggleWelcomeVideoFullscreen() {
         toggleWelcomeVideoPopup();
     }
 
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
-        if (document.exitFullscreen) document.exitFullscreen().catch(()=>{});
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    const isAlreadyFs = content.classList.contains('fullscreen-mode') || !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (isAlreadyFs) {
+        if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        }
         content.classList.remove('fullscreen-mode');
     } else {
+        content.classList.add('fullscreen-mode');
         const el = modal;
-        if (el.requestFullscreen) el.requestFullscreen().catch(()=>{ content.classList.add('fullscreen-mode'); });
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-        else content.classList.add('fullscreen-mode');
-       content.classList.add('fullscreen-mode');
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) {
+            try { el.webkitRequestFullscreen(); } catch(e) {}
+        }
     }
     const wIframe = document.querySelector('#welcomeIframeHolder iframe');
     if (wIframe && wIframe.contentWindow) {
@@ -10104,7 +10105,12 @@ function toggleWelcomeVideoFullscreen() {
     }
     if (typeof SOUNDS !== 'undefined' && SOUNDS.click) SOUNDS.click();
 }
-
+document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+        const c = document.getElementById('welcomeVideoModalContent');
+        if (c) c.classList.remove('fullscreen-mode');
+    }
+});
 // ===== POPUP DRAG (এদিক-ওদিক সরানো) & RESIZE (ছোট-বড় করা) =====
 (function initWelcomePopupDragAndResize() {
     let isDragging = false;
@@ -10252,7 +10258,6 @@ function showWelcomePage() {
         SOUNDS.imageOpen();
     }
 }
-
 function showMainPage() {
     const mainContent = document.getElementById('mainContent');
     const welcomePage = document.getElementById('welcomePage');
@@ -10262,8 +10267,19 @@ function showMainPage() {
     if (welcomePage) welcomePage.classList.remove('active');
     if (backButton) backButton.classList.remove('active');
    
-    // উপরে স্ক্রল করুন
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window._heWelcomeSourceContext === 'photo') {
+        window._heWelcomeSourceContext = 'home';
+        const fullOverlay = document.getElementById('fullscreenOverlay');
+        if (fullOverlay) {
+            fullOverlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            document.body.classList.add('fullscreen-active');
+            if (typeof updateBaahubali2dButtonVisibility === 'function') updateBaahubali2dButtonVisibility();
+            if (typeof loadAndPlayYt === 'function') loadAndPlayYt(savedPhotoIndexBeforeBaahubali);
+        }
+    } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
    
     // সাউন্ড প্লে করুন
     if (typeof SOUNDS !== 'undefined' && SOUNDS.imageClose) {
@@ -12338,20 +12354,23 @@ async function heFlushAnalyticsToFirebase() {
         const eps = getHeFirebaseEndpoints("/honey_analytics.json");
         if (!eps.length) return;
         let remote = { bhFull: { views: 0, totalWatchSec: 0 }, rockSong: { views: 0, totalWatchSec: 0 } };
-        try {
-            const gRes = await fetch(eps[0], { cache: "no-store" });
-            if (gRes.ok) {
-                const d = await gRes.json();
-                if (d && typeof d === "object") {
-                    ["bhFull", "rockSong"].forEach(k => {
-                        if (d[k]) {
-                            remote[k].views = Math.max(0, Number(d[k].views) || 0);
-                            remote[k].totalWatchSec = Math.max(0, Number(d[k].totalWatchSec) || 0);
-                        }
-                    });
+        for (let eIdx = 0; eIdx < eps.length; eIdx++) {
+            try {
+                const gRes = await fetch(eps[eIdx], { cache: "no-store" });
+                if (gRes.ok) {
+                    const d = await gRes.json();
+                    if (d && typeof d === "object") {
+                        ["bhFull", "rockSong"].forEach(k => {
+                            if (d[k]) {
+                                remote[k].views = Math.max(0, Number(d[k].views) || 0);
+                                remote[k].totalWatchSec = Math.max(0, Number(d[k].totalWatchSec) || 0);
+                            }
+                        });
+                    }
+                    break;
                 }
-            }
-        } catch (e) {}
+            } catch (e) {}
+        }
         for (let i = 0; i < keys.length; i++) {
             const k = keys[i];
             const dv = heAnalyticsPendingDelta[k].views;
@@ -12362,12 +12381,16 @@ async function heFlushAnalyticsToFirebase() {
             const nextS = Math.max(heGlobalAnalytics[k].totalWatchSec, remote[k].totalWatchSec) + ds;
             heGlobalAnalytics[k] = { views: nextV, totalWatchSec: nextS };
             const keyEps = getHeFirebaseEndpoints(`/honey_analytics/${k}.json`);
-            if (keyEps.length) {
-                await fetch(keyEps[0], {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(heGlobalAnalytics[k])
-                });
+            for (let ke = 0; ke < keyEps.length; ke++) {
+                try {
+                    const pRes = await fetch(keyEps[ke], {
+                        method: "PUT",
+                        keepalive: true,
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(heGlobalAnalytics[k])
+                    });
+                    if (pRes.ok) break;
+                } catch (e) {}
             }
         }
         if (typeof renderHeAdminAnalyticsBoxes === "function") renderHeAdminAnalyticsBoxes();
@@ -12486,7 +12509,6 @@ function stopBhFullTimeTracking() {
     if (bhFullTimeTracker) { clearInterval(bhFullTimeTracker); bhFullTimeTracker = null; }
     heFlushAnalyticsToFirebase();
 }
-
 function pauseBhFullVideo() {
     if (!bhFullPlayerMounted || bhFullIsEnded) return;
     if (bhFullFbController) {
@@ -12497,12 +12519,10 @@ function pauseBhFullVideo() {
         } catch (e) {}
     }
     bhFullIsPlaying = false;
-    clearBhFullControlTimers();
-    setBhFullControlsVisible(true);
+    startBhFullControlsCycle(false);
     updateBhFullCenterPauseUI();
     heFlushAnalyticsToFirebase();
 }
-
 function resumeBhFullVideo() {
     if (!bhFullPlayerMounted) return;
     if (bhFullIsEnded) {
@@ -12548,56 +12568,37 @@ function updateBhFullCenterPauseUI() {
         pauseBtn.style.display = 'none';
     }
 }
-
+let bhFullIsScrubbing = false;
 function setBhFullControlsVisible(visible) {
     const ctrl = document.getElementById('bhFullCornerControls');
+    const bar = document.getElementById('bhFullBottomBar');
     const shield = document.getElementById('bhFullTapShield');
     if (ctrl) ctrl.classList.toggle('hidden-ctrl', !visible);
+    if (bar) bar.classList.toggle('hidden-ctrl', !visible);
     if (shield) shield.style.display = 'block';
-}
-
-function scheduleBhFullReappear() {
-    clearBhFullControlTimers();
-    if (!bhFullIsPlaying || bhFullIsEnded) return;
-    bhFullReappearTimer = setTimeout(() => {
-        if (!bhFullIsPlaying || bhFullIsEnded) return;
-        setBhFullControlsVisible(true);
-        bhFullReappearDelay = bhFullReappearDelay * 2;
-        bhFullHideTimer = setTimeout(() => {
-            setBhFullControlsVisible(false);
-            scheduleBhFullReappear();
-        }, 3000);
-    }, bhFullReappearDelay);
 }
 
 function startBhFullControlsCycle(resetDelay) {
     clearBhFullControlTimers();
-    if (resetDelay) bhFullReappearDelay = 5000;
     setBhFullControlsVisible(true);
-    bhFullHideTimer = setTimeout(() => {
-        setBhFullControlsVisible(false);
-        scheduleBhFullReappear();
-    }, 3000);
+    if (!bhFullIsScrubbing) {
+        bhFullHideTimer = setTimeout(() => {
+            if (!bhFullIsScrubbing) setBhFullControlsVisible(false);
+        }, 5000);
+    }
 }
 
 function onBhFullVideoTap() {
     if (!bhFullPlayerMounted || bhFullIsEnded) return;
+    const bar = document.getElementById('bhFullBottomBar');
     const ctrl = document.getElementById('bhFullCornerControls');
-    const isHidden = ctrl && ctrl.classList.contains('hidden-ctrl');
-    clearBhFullControlTimers();
+    const isHidden = (bar && bar.classList.contains('hidden-ctrl')) || (ctrl && ctrl.classList.contains('hidden-ctrl'));
     if (isHidden) {
-        setBhFullControlsVisible(true);
-        if (bhFullIsPlaying) {
-            bhFullHideTimer = setTimeout(() => {
-                setBhFullControlsVisible(false);
-                scheduleBhFullReappear();
-            }, 3000);
-        }
+        startBhFullControlsCycle(false);
     } else {
         toggleBhFullPlayPause();
     }
 }
-
 function showBhFullSeekBadge(side, stepSec) {
     const badge = document.getElementById('bhFullSeekBadge');
     if (!badge) return;
@@ -12685,12 +12686,6 @@ function updateBhFullScrubUI() {
     if (timeEl) timeEl.textContent = `${heProFmtTime(cur)} / ${heProFmtTime(dur)}`;
     if (btn) btn.textContent = bhFullIsPlaying ? '❚❚' : '▶';
 }
-function unmuteBhFullPlayer() {
-    if (bhFullFbController) { try { bhFullFbController.unmute(); bhFullFbController.setVolume(1); bhFullFbController.play(); } catch (e) {} }
-    const pill = document.getElementById('bhFullUnmutePill');
-    if (pill) pill.style.display = 'none';
-}
-
 function ensureBhFullFbBinding() {
     if (bhFullFbEventBound) return;
     if (window.FB && window.FB.Event) {
@@ -12698,23 +12693,15 @@ function ensureBhFullFbBinding() {
         window.FB.Event.subscribe('xfbml.ready', function(msg) {
             if (msg && msg.type === 'video' && msg.id === 'bhFullFbPlayer') {
                 bhFullFbController = msg.instance;
-                let started = false;
                 try { msg.instance.unmute(); msg.instance.setVolume(1); } catch (e) {}
                 if (bhFullSavedTime > 1) {
                     try { msg.instance.seek(bhFullSavedTime); } catch (e) {}
                 }
                 try { msg.instance.play(); } catch (e) {}
-                setTimeout(() => {
-                    if (!started && bhFullFbController === msg.instance && bhFullIsPlaying) {
-                        try { msg.instance.mute(); msg.instance.play(); } catch (e) {}
-                        const pill = document.getElementById('bhFullUnmutePill');
-                        if (pill) pill.style.display = 'inline-flex';
-                    }
-                }, 550);
                 try {
                     msg.instance.subscribe('startedPlaying', function() {
                         if (bhFullFbController !== msg.instance) return;
-                        started = true;
+                        try { msg.instance.unmute(); msg.instance.setVolume(1); } catch (e) {}
                         bhFullIsPlaying = true;
                         bhFullIsEnded = false;
                         hideBhFullPosterOverlay();
@@ -12735,6 +12722,7 @@ function ensureBhFullFbBinding() {
                         updateBhFullScrubUI();
                         startBhFullControlsCycle(false);
                     });
+                    
                     msg.instance.subscribe('paused', function() {
                         if (bhFullFbController !== msg.instance) return;
                         try {
@@ -12742,8 +12730,7 @@ function ensureBhFullFbBinding() {
                             if (!isNaN(pos) && pos >= 0) bhFullSavedTime = pos;
                         } catch (e) {}
                         bhFullIsPlaying = false;
-                        clearBhFullControlTimers();
-                        setBhFullControlsVisible(true);
+                        startBhFullControlsCycle(false);
                         updateBhFullCenterPauseUI();
                         updateBhFullScrubUI();
                         heFlushAnalyticsToFirebase();
@@ -12810,7 +12797,6 @@ function mountBhFullStageIn(targetEl, startSec) {
             <div class="bh-full-top-blocker" onclick="event.stopPropagation()"></div>
             <div class="bh-full-tap-shield" id="bhFullTapShield" onpointerup="onBhFullShieldPointerUp(event)" title="${isBN ? 'প্লে/পজ বা স্কিপ করতে ডাবল-ট্যাপ করুন' : 'Tap for controls, double-tap left/right to skip'}"></div>
             <div class="bh-full-seek-badge" id="bhFullSeekBadge"></div>
-            <button type="button" class="he-pro-unmute-pill" id="bhFullUnmutePill" onclick="event.stopPropagation(); unmuteBhFullPlayer()">🔊 ${isBN ? 'সাউন্ড চালু করুন' : 'Tap for Sound'}</button>
             <div class="bh-full-corner-controls" id="bhFullCornerControls">${fsBtnHtml}${popBtnHtml}</div>
             <div class="he-pro-bottom-bar" id="bhFullBottomBar" onclick="event.stopPropagation()">
                 <button type="button" class="he-pro-mini-play" id="bhFullMiniPlayBtn" onclick="toggleBhFullPlayPause()">❚❚</button>
@@ -12821,10 +12807,19 @@ function mountBhFullStageIn(targetEl, startSec) {
             </div>
         </div>
     `;
+    const bhStageEl = document.getElementById('bhFullPlayerStage');
+    if (bhStageEl) {
+        bhStageEl.addEventListener('mousemove', () => startBhFullControlsCycle(false));
+        bhStageEl.addEventListener('pointerdown', () => startBhFullControlsCycle(false));
+    }
+    bhFullIsScrubbing = false;
     heBindProScrubber('bhFullScrubTrack', () => { try { return bhFullFbController ? Number(bhFullFbController.getDuration() || 0) : 0; } catch(e) { return 0; } }, (sec) => {
         bhFullSavedTime = sec;
         if (bhFullFbController) { try { bhFullFbController.seek(sec); } catch(e) {} }
         updateBhFullScrubUI();
+    }, (isScrub) => {
+        bhFullIsScrubbing = isScrub;
+        startBhFullControlsCycle(false);
     });
     if (window._bhFullScrubInt) clearInterval(window._bhFullScrubInt);
     window._bhFullScrubInt = setInterval(updateBhFullScrubUI, 500);
@@ -12873,14 +12868,18 @@ function playBaahubaliFullEpisode(isReplay) {
         startBhFullControlsCycle(true);
         return;
     }
-
-    bhFullPlayerMounted = true;
+bhFullPlayerMounted = true;
     bhFullIsPlaying = true;
     bhFullIsEnded = false;
     mountBhFullStageIn(targetLayout, bhFullSavedTime);
     startBhFullControlsCycle(true);
+    setTimeout(() => {
+        if (bhFullPlayerMounted && bhFullIsPlaying && !bhFullPlaySessionStarted) {
+            bhFullPlaySessionStarted = true;
+            heRecordPlayView("bhFull");
+        }
+    }, 2500);
 }
-
 function toggleBaahubaliFullFullscreen() {
     const target = document.getElementById('bhFullPlayerStage') || document.getElementById('baahubaliFullEpContainer');
     if (!target) return;
@@ -13147,7 +13146,6 @@ function stopRockTimeTracking() {
     if (rockTimeTracker) { clearInterval(rockTimeTracker); rockTimeTracker = null; }
     heFlushAnalyticsToFirebase();
 }
-
 function pauseRockVideo() {
     if (!rockPlayerMounted || rockIsEnded) return;
     if (rockFbController) {
@@ -13158,12 +13156,10 @@ function pauseRockVideo() {
         } catch (e) {}
     }
     rockIsPlaying = false;
-    clearRockControlTimers();
-    setRockControlsVisible(true);
+    startRockControlsCycle(false);
     updateRockCenterPauseUI();
     heFlushAnalyticsToFirebase();
 }
-
 function resumeRockVideo() {
     if (!rockPlayerMounted) return;
     if (rockIsEnded) { playRockSongVideo(true); return; }
@@ -13201,36 +13197,23 @@ function updateRockCenterPauseUI() {
         pauseBtn.style.display = 'none';
     }
 }
-
+let rockIsScrubbing = false;
 function setRockControlsVisible(visible) {
     const ctrl = document.getElementById('rockCornerControls');
+    const bar = document.getElementById('rockBottomBar');
     if (ctrl) ctrl.classList.toggle('hidden-ctrl', !visible);
-}
-
-function scheduleRockReappear() {
-    clearRockControlTimers();
-    if (!rockIsPlaying || rockIsEnded) return;
-    rockReappearTimer = setTimeout(() => {
-        if (!rockIsPlaying || rockIsEnded) return;
-        setRockControlsVisible(true);
-        rockReappearDelay = rockReappearDelay * 2;
-        rockHideTimer = setTimeout(() => {
-            setRockControlsVisible(false);
-            scheduleRockReappear();
-        }, 3000);
-    }, rockReappearDelay);
+    if (bar) bar.classList.toggle('hidden-ctrl', !visible);
 }
 
 function startRockControlsCycle(resetDelay) {
     clearRockControlTimers();
-    if (resetDelay) rockReappearDelay = 5000;
     setRockControlsVisible(true);
-    rockHideTimer = setTimeout(() => {
-        setRockControlsVisible(false);
-        scheduleRockReappear();
-    }, 3000);
+    if (!rockIsScrubbing) {
+        rockHideTimer = setTimeout(() => {
+            if (!rockIsScrubbing) setRockControlsVisible(false);
+        }, 5000);
+    }
 }
-
 function showRockSeekBadge(side, stepSec) {
     const badge = document.getElementById('rockSeekBadge');
     if (!badge) return;
@@ -13284,9 +13267,10 @@ function onRockShieldPointerUp(e) {
     if (rockSingleTapTimer) clearTimeout(rockSingleTapTimer);
     rockSingleTapTimer = setTimeout(() => {
         rockSingleTapTimer = null;
+        const bar = document.getElementById('rockBottomBar');
         const ctrl = document.getElementById('rockCornerControls');
-        const isHidden = ctrl && ctrl.classList.contains('hidden-ctrl');
-        if (isHidden && (isRockFsEnabled() || isRockPopupEnabled())) {
+        const isHidden = (bar && bar.classList.contains('hidden-ctrl')) || (ctrl && ctrl.classList.contains('hidden-ctrl'));
+        if (isHidden) {
             startRockControlsCycle(false);
         } else {
             toggleRockPlayPause();
@@ -13301,22 +13285,14 @@ function ensureRockFbBinding() {
         window.FB.Event.subscribe('xfbml.ready', function(msg) {
             if (msg && msg.type === 'video' && msg.id === 'rockFbPlayer') {
                 rockFbController = msg.instance;
-                let started = false;
                 try { msg.instance.unmute(); } catch (e) {}
                 try { msg.instance.setVolume(1); } catch (e) {}
                 if (rockSavedTime > 1) { try { msg.instance.seek(rockSavedTime); } catch (e) {} }
                 try { msg.instance.play(); } catch (e) {}
-                setTimeout(() => {
-                    if (!started && rockFbController === msg.instance && rockIsPlaying) {
-                        try { msg.instance.mute(); msg.instance.play(); } catch (e) {}
-                        const pill = document.getElementById('rockUnmutePill');
-                        if (pill) pill.style.display = 'inline-flex';
-                    }
-                }, 550);
                 try {
                     msg.instance.subscribe('startedPlaying', function() {
                         if (rockFbController !== msg.instance) return;
-                        started = true;
+                        try { msg.instance.unmute(); msg.instance.setVolume(1); } catch (e) {}
                         rockIsPlaying = true;
                         rockIsEnded = false;
                         const ov = document.getElementById('rockPosterOverlay');
@@ -13345,8 +13321,7 @@ function ensureRockFbBinding() {
                             if (!isNaN(pos) && pos >= 0) rockSavedTime = pos;
                         } catch (e) {}
                         rockIsPlaying = false;
-                        clearRockControlTimers();
-                        setRockControlsVisible(true);
+                        startRockControlsCycle(false);
                         updateRockCenterPauseUI();
                         updateRockScrubUI();
                         heFlushAnalyticsToFirebase();
@@ -13396,11 +13371,6 @@ function updateRockScrubUI() {
     if (timeEl) timeEl.textContent = `${heProFmtTime(cur)} / ${heProFmtTime(dur)}`;
     if (btn) btn.textContent = rockIsPlaying ? '❚❚' : '▶';
 }
-function unmuteRockPlayer() {
-    if (rockFbController) { try { rockFbController.unmute(); rockFbController.setVolume(1); rockFbController.play(); } catch (e) {} }
-    const pill = document.getElementById('rockUnmutePill');
-    if (pill) pill.style.display = 'none';
-}
 function mountRockStageIn(targetEl, startSec) {
     if (!targetEl || !ROCK_SONG_EMBED_CODE || !ROCK_SONG_EMBED_CODE.trim()) return;
     rockFbController = null;
@@ -13425,7 +13395,6 @@ function mountRockStageIn(targetEl, startSec) {
             <div class="bh-full-top-blocker" onclick="event.stopPropagation()"></div>
             <div class="bh-full-tap-shield" id="rockTapShield" onpointerup="onRockShieldPointerUp(event)" title="${isBN ? 'প্লে/পজ বা স্কিপ করতে ডাবল-ট্যাপ করুন' : 'Tap to Play/Pause, double-tap to skip'}"></div>
             <div class="bh-full-seek-badge" id="rockSeekBadge"></div>
-            <button type="button" class="he-pro-unmute-pill" id="rockUnmutePill" onclick="event.stopPropagation(); unmuteRockPlayer()">🔊 ${isBN ? 'সাউন্ড চালু করুন' : 'Tap for Sound'}</button>
             <div class="bh-full-corner-controls" id="rockCornerControls">${fsBtnHtml}${popBtnHtml}</div>
             <div class="he-pro-bottom-bar" id="rockBottomBar" onclick="event.stopPropagation()">
                 <button type="button" class="he-pro-mini-play" id="rockMiniPlayBtn" onclick="toggleRockPlayPause()">❚❚</button>
@@ -13436,10 +13405,19 @@ function mountRockStageIn(targetEl, startSec) {
             </div>
         </div>
     `;
+    const rStageEl = document.getElementById('rockPlayerStage');
+    if (rStageEl) {
+        rStageEl.addEventListener('mousemove', () => startRockControlsCycle(false));
+        rStageEl.addEventListener('pointerdown', () => startRockControlsCycle(false));
+    }
+    rockIsScrubbing = false;
     heBindProScrubber('rockScrubTrack', () => { try { return rockFbController ? Number(rockFbController.getDuration() || 0) : 0; } catch(e) { return 0; } }, (sec) => {
         rockSavedTime = sec;
         if (rockFbController) { try { rockFbController.seek(sec); } catch(e) {} }
         updateRockScrubUI();
+    }, (isScrub) => {
+        rockIsScrubbing = isScrub;
+        startRockControlsCycle(false);
     });
     if (window._rockScrubInt) clearInterval(window._rockScrubInt);
     window._rockScrubInt = setInterval(updateRockScrubUI, 500);
@@ -13480,8 +13458,13 @@ function playRockSongVideo(isReplay) {
     rockPlayerMounted = true; rockIsPlaying = true; rockIsEnded = false;
     mountRockStageIn(target, rockSavedTime);
     startRockControlsCycle(true);
+    setTimeout(() => {
+        if (rockPlayerMounted && rockIsPlaying && !rockPlaySessionStarted) {
+            rockPlaySessionStarted = true;
+            heRecordPlayView("rockSong");
+        }
+    }, 2500);
 }
-
 function toggleRockSongFullscreen() {
     if (!isRockFsEnabled()) return;
     const target = document.getElementById('rockPlayerStage') || document.getElementById('rockSongPlayerContainer');
@@ -13617,7 +13600,6 @@ function openRockSongPage() {
     if (typeof pushHeHistoryLayer === 'function') pushHeHistoryLayer('rockSongPage');
     if (typeof SOUNDS !== 'undefined' && SOUNDS.imageOpen) SOUNDS.imageOpen();
 }
-
 function hideRockSongPage() {
     const mainContent = document.getElementById('mainContent');
     const rockPage = document.getElementById('rockSongPage');
@@ -13625,8 +13607,20 @@ function hideRockSongPage() {
     if (mainContent) mainContent.classList.remove('hidden');
     if (!rockPopupActive) pauseRockVideo();
     if (typeof popHeHistoryIfManual === 'function') popHeHistoryIfManual();
-    document.body.style.overflow = '';
-    window.scrollTo({ top: rockSourceScrollY || 0, behavior: 'instant' });
+    if (window._heRockSourceContext === 'photo') {
+        window._heRockSourceContext = 'home';
+        const fullOverlay = document.getElementById('fullscreenOverlay');
+        if (fullOverlay) {
+            fullOverlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            document.body.classList.add('fullscreen-active');
+            if (typeof updateBaahubali2dButtonVisibility === 'function') updateBaahubali2dButtonVisibility();
+            if (typeof loadAndPlayYt === 'function') loadAndPlayYt(savedPhotoIndexBeforeBaahubali);
+        }
+    } else {
+        document.body.style.overflow = '';
+        window.scrollTo({ top: rockSourceScrollY || 0, behavior: 'instant' });
+    }
     if (typeof SOUNDS !== 'undefined' && SOUNDS.imageClose) SOUNDS.imageClose();
 }
 (function initRockPopupWatchers() {
@@ -13694,26 +13688,54 @@ document.addEventListener('keydown', function(e) {
         else if (key === ' ' || lower === 'k') { e.preventDefault(); heAdmInlineTogglePlay(window._heActiveAdmInlineKey); }
     }
 });
+function getHePhotoContentBtnMode(item) {
+    if (!item) return "";
+    if (item.contentBtn) return item.contentBtn;
+    if (typeof heLiveConfig !== "undefined" && heLiveConfig.photoMeta && typeof toHeSafeKey === "function" && typeof getHePhotoKey === "function") {
+        const sk = toHeSafeKey(item._baseKey || getHePhotoKey(item));
+        const meta = heLiveConfig.photoMeta[sk];
+        if (meta && meta.contentBtn) return meta.contentBtn;
+    }
+    return "";
+}
 function updateBaahubali2dButtonVisibility() {
     const btn = document.getElementById('baahubali2dBtn');
+    const btnTxt = document.getElementById('baahubali2dBtnText');
     if (!btn) return;
+    const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
     const item = (window.galleryItems && window.galleryItems[currentGalleryIndex]) ? window.galleryItems[currentGalleryIndex] : null;
-    // শুধুমাত্র যে ছবির ক্যাপশনে 'Baahubali' (যেমন: "Baahubali আসছে HE তে 💖") লেখা আছে শুধু সেই ছবিতেই বাটনটি দেখাবে
-    const isBaahubaliPhoto = Boolean(item && item.cap && item.cap.toLowerCase().includes('baahubali'));
-    if (isBaahubaliPhoto) {
+    const explicitMode = getHePhotoContentBtnMode(item);
+    let activeMode = "";
+    if (explicitMode === "none") {
+        activeMode = "";
+    } else if (explicitMode === "fullEpisode" || explicitMode === "baahubali" || explicitMode === "rockSong") {
+        activeMode = explicitMode;
+    } else if (item && item.cap && item.cap.toLowerCase().includes('baahubali')) {
+        activeMode = "baahubali";
+    }
+    btn.dataset.heContentMode = activeMode;
+    if (activeMode) {
+        if (btnTxt) {
+            if (activeMode === "fullEpisode") btnTxt.textContent = isBN ? "সম্পূর্ণ পর্ব দেখুন" : "Watch Full Episode";
+            else if (activeMode === "rockSong") btnTxt.textContent = isBN ? "রক সং" : "Rock Song";
+            else btnTxt.textContent = isBN ? "বাহুবলী 2D" : "Baahubali 2D";
+        }
+        btn.setAttribute('title', activeMode === "fullEpisode" ? (isBN ? "সম্পূর্ণ পর্ব দেখুন" : "Watch Full Episode") : (activeMode === "rockSong" ? (isBN ? "রক সং দেখুন" : "Watch Rock Song") : (isBN ? "বাহুবলী 2D ভিডিও দেখুন" : "Watch Baahubali 2D Videos")));
         btn.classList.add('active');
     } else {
         btn.classList.remove('active');
     }
 }
+function handleHePhotoContentBtnClick() {
+    const btn = document.getElementById('baahubali2dBtn');
+    const mode = (btn && btn.dataset.heContentMode) ? btn.dataset.heContentMode : "baahubali";
+    if (mode === "fullEpisode") openWelcomePageFromPhoto();
+    else if (mode === "rockSong") openRockSongPageFromPhoto();
+    else openBaahubaliPageFromPhoto();
+}
 function updateBaahubaliLanguageUI() {
     const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
-
-    const btn = document.getElementById('baahubali2dBtn');
-    const btnTxt = document.getElementById('baahubali2dBtnText');
-    if (btnTxt) btnTxt.textContent = isBN ? 'বাহুবলী 2D ' : 'Baahubali 2D';
-    if (btn) btn.setAttribute('title', isBN ? 'বাহুবলী 2D ভিডিও দেখুন' : 'Watch Baahubali 2D Videos');
-
+    updateBaahubali2dButtonVisibility();
     const homeTopTitle = document.getElementById('homeBaahubaliTopTitle');
     const homeBtnText = document.getElementById('homeBaahubaliBtnText');
     const homeMainBtn = document.getElementById('homeBaahubaliMainBtn');
@@ -13807,7 +13829,28 @@ const fullLbl = document.getElementById('baahubaliFullEpLabel');
         };
     }
 })();
-
+function openRockSongPageFromPhoto() {
+    window._heRockSourceContext = 'photo';
+    savedPhotoIndexBeforeBaahubali = currentGalleryIndex;
+    const fullOverlay = document.getElementById('fullscreenOverlay');
+    if (fullOverlay) fullOverlay.style.display = 'none';
+    document.body.classList.remove('fullscreen-active');
+    if (typeof ytPlayer !== 'undefined' && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        try { ytPlayer.pauseVideo(); } catch (e) {}
+    }
+    if (typeof openRockSongPage === 'function') openRockSongPage();
+}
+function openWelcomePageFromPhoto() {
+    window._heWelcomeSourceContext = 'photo';
+    savedPhotoIndexBeforeBaahubali = currentGalleryIndex;
+    const fullOverlay = document.getElementById('fullscreenOverlay');
+    if (fullOverlay) fullOverlay.style.display = 'none';
+    document.body.classList.remove('fullscreen-active');
+    if (typeof ytPlayer !== 'undefined' && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        try { ytPlayer.pauseVideo(); } catch (e) {}
+    }
+    if (typeof showWelcomePage === 'function') showWelcomePage();
+}
 // ১. ছবির ফুলস্ক্রিন থেকে বাহুবলী ট্যাবে যাওয়া
 function openBaahubaliPageFromPhoto() {
     baahubaliSourceContext = 'photo';
@@ -14267,6 +14310,26 @@ document.addEventListener('DOMContentLoaded', function() {
             <label class="he-label" id="heEditKeywordsLabel">হিডেন সার্চ কিওয়ার্ড (ওয়েবসাইটে দেখাবে না)</label>
             <input type="text" id="heEditKeywordsInput" class="he-input" placeholder="e.g. romantic, honey, sad, 2026">
         </div>
+        <div id="heEditContentBtnWrap" style="display:none;margin-top:6px;">
+            <label class="he-label" id="heEditContentBtnLabel">কনটেন্ট বাটন (ঐচ্ছিক)</label>
+            <select id="heEditContentBtnSelect" class="he-select">
+                <option value="">Auto (Default)</option>
+                <option value="none">None (Hide Button)</option>
+                <option value="fullEpisode">Watch Full Episode</option>
+                <option value="baahubali">Baahubali 2D</option>
+                <option value="rockSong">Rock Song</option>
+            </select>
+        </div>
+        <div id="heEditSingleTogglesWrap" style="display:none;gap:14px;flex-wrap:wrap;margin-top:8px;">
+            <label class="he-check-row" style="margin:0;cursor:pointer;">
+                <input type="checkbox" id="heEditFsInput">
+                <span id="heEditFsLabel">Allow Fullscreen</span>
+            </label>
+            <label class="he-check-row" style="margin:0;cursor:pointer;">
+                <input type="checkbox" id="heEditPopupInput">
+                <span id="heEditPopupLabel">Allow Popup</span>
+            </label>
+        </div>
         <label class="he-check-row" id="heEditNewWrap" style="display:none;margin-top:4px;">
             <input type="checkbox" id="heEditNewInput">
             <span id="heEditNewLabel">NEW ব্যাজ দেখান</span>
@@ -14633,9 +14696,25 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
                         <span id="admTitleFullEp">5. Full Episode Videos (Always Added at Top-Left)</span>
-                        <div style="display:flex;gap:8px;align-items:center;">
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                             <button type="button" class="he-logo-toggle-btn" id="admFullEpDrawerBtn" onclick="document.getElementById('heFullEpDrawer').classList.toggle('open')" title="Open Add Full Episode Form">🎥 <span id="admFullEpBtnText">Add Episode</span></button>
+                            <button type="button" class="he-logo-toggle-btn" id="admWelTitlesDrawerBtn" onclick="document.getElementById('heWelTitlesDrawer').classList.toggle('open')" title="Edit Full Episode Titles">✏️ <span id="admWelTitlesBtnText">Titles &amp; Labels</span></button>
                             <button type="button" class="he-preview-toggle-btn" id="admBtnPrevFullEp" onclick="toggleHePreview('fullEp')" title="Preview all full episodes">👁️ <span id="admPrevFullEpTxt">Preview</span></button>
+                        </div>
+                    </div>
+                    <div class="he-logo-drawer" id="heWelTitlesDrawer">
+                        <div class="he-field-grid two-col">
+                            <div>
+                                <label class="he-label" id="admLblTitleWelHeadingEn">Full Episode Videos Title (EN)</label>
+                                <input type="text" id="admTitleWelHeadingEn" class="he-input" placeholder="🎬 Full Episode Videos">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblTitleWelHeadingBn">Full Episode Videos Title (BN)</label>
+                                <input type="text" id="admTitleWelHeadingBn" class="he-input" placeholder="🎬 সম্পূর্ণ পর্বের ভিডিও">
+                            </div>
+                        </div>
+                        <div class="he-action-btn-row" style="margin-top:12px;">
+                            <button type="button" class="he-btn-primary" id="admBtnSaveWelTitles" onclick="admSaveCustomTitles()">Save Titles &amp; Labels</button>
                         </div>
                     </div>
                     <div class="he-logo-drawer" id="heFullEpDrawer">
@@ -14718,53 +14797,27 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                         <div class="he-action-btn-row" id="heRowBhFullBtn">
                             <button type="button" class="he-btn-primary" id="admBtnSaveBhFull" onclick="admSaveBaahubaliFullEp()" title="Save Baahubali full episode">Save Baahubali Full Episode</button>
-                            <button type="button" class="he-draft-preview-btn" id="admBtnDraftPrevBhFull" onclick="toggleHeDraftPreview('bhFull')" title="Preview before saving">👁️ <span class="he-draft-prev-lbl">Preview</span></button>
                         </div>
-                        <div class="he-draft-preview-box" id="heDraftPreviewBhFull"></div>
                         <div id="admBhFullAnalyticsBox" class="he-analytics-bar"></div>
                         <div id="admBhFullSavedPreview"></div>
                     </div>
                     <div class="he-logo-drawer" id="heGlobalTitlesDrawer">
                         <div class="he-field-grid two-col">
                             <div>
-                                <label class="he-label">Baahubali Page Heading (EN)</label>
+                                <label class="he-label" id="admLblTitleBhHeadingEn">Baahubali Page Heading (EN)</label>
                                 <input type="text" id="admTitleBhHeadingEn" class="he-input" placeholder="BAAHUBALI">
                             </div>
                             <div>
-                                <label class="he-label">Baahubali Page Heading (BN)</label>
+                                <label class="he-label" id="admLblTitleBhHeadingBn">Baahubali Page Heading (BN)</label>
                                 <input type="text" id="admTitleBhHeadingBn" class="he-input" placeholder="বাহুবলী / BAAHUBALI">
                             </div>
                             <div>
-                                <label class="he-label">Baahubali Pill Label (EN)</label>
+                                <label class="he-label" id="admLblTitleBhLabelEn">Baahubali Pill Label (EN)</label>
                                 <input type="text" id="admTitleBhLabelEn" class="he-input" placeholder="Full Episode">
                             </div>
                             <div>
-                                <label class="he-label">Baahubali Pill Label (BN)</label>
+                                <label class="he-label" id="admLblTitleBhLabelBn">Baahubali Pill Label (BN)</label>
                                 <input type="text" id="admTitleBhLabelBn" class="he-input" placeholder="ফুল এপিসোড">
-                            </div>
-                            <div>
-                                <label class="he-label">Rock Song Page Heading (EN)</label>
-                                <input type="text" id="admTitleRockHeadingEn" class="he-input" placeholder="COMIC ROCK SONG">
-                            </div>
-                            <div>
-                                <label class="he-label">Rock Song Page Heading (BN)</label>
-                                <input type="text" id="admTitleRockHeadingBn" class="he-input" placeholder="কমিক রক সং">
-                            </div>
-                            <div>
-                                <label class="he-label">Rock Song Pill Label (EN)</label>
-                                <input type="text" id="admTitleRockLabelEn" class="he-input" placeholder="Rock Song">
-                            </div>
-                            <div>
-                                <label class="he-label">Rock Song Pill Label (BN)</label>
-                                <input type="text" id="admTitleRockLabelBn" class="he-input" placeholder="রক সং">
-                            </div>
-                            <div>
-                                <label class="he-label">Full Episode Videos Title (EN)</label>
-                                <input type="text" id="admTitleWelHeadingEn" class="he-input" placeholder="🎬 Full Episode Videos">
-                            </div>
-                            <div>
-                                <label class="he-label">Full Episode Videos Title (BN)</label>
-                                <input type="text" id="admTitleWelHeadingBn" class="he-input" placeholder="🎬 সম্পূর্ণ পর্বের ভিডিও">
                             </div>
                         </div>
                         <div class="he-action-btn-row" style="margin-top:12px;">
@@ -14780,7 +14833,33 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
                         <span id="admTitleRock">🎸 Rock Song Manager</span>
-                        <button type="button" class="he-logo-toggle-btn" id="admRockDrawerBtn" onclick="document.getElementById('heRockSongDrawer').classList.toggle('open')" title="Open Rock Song Form">🎸 <span id="admRockDrawerBtnText">Manage Rock Song</span></button>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <button type="button" class="he-logo-toggle-btn" id="admRockDrawerBtn" onclick="document.getElementById('heRockSongDrawer').classList.toggle('open')" title="Open Rock Song Form">🎸 <span id="admRockDrawerBtnText">Manage Rock Song</span></button>
+                            <button type="button" class="he-logo-toggle-btn" id="admRockTitlesDrawerBtn" onclick="document.getElementById('heRockTitlesDrawer').classList.toggle('open')" title="Edit Rock Song Titles & Labels">✏️ <span id="admRockTitlesBtnText">Titles &amp; Labels</span></button>
+                        </div>
+                    </div>
+                    <div class="he-logo-drawer" id="heRockTitlesDrawer">
+                        <div class="he-field-grid two-col">
+                            <div>
+                                <label class="he-label" id="admLblTitleRockHeadingEn">Rock Song Page Heading (EN)</label>
+                                <input type="text" id="admTitleRockHeadingEn" class="he-input" placeholder="COMIC ROCK SONG">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblTitleRockHeadingBn">Rock Song Page Heading (BN)</label>
+                                <input type="text" id="admTitleRockHeadingBn" class="he-input" placeholder="কমিক রক সং">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblTitleRockLabelEn">Rock Song Pill Label (EN)</label>
+                                <input type="text" id="admTitleRockLabelEn" class="he-input" placeholder="Rock Song">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblTitleRockLabelBn">Rock Song Pill Label (BN)</label>
+                                <input type="text" id="admTitleRockLabelBn" class="he-input" placeholder="রক সং">
+                            </div>
+                        </div>
+                        <div class="he-action-btn-row" style="margin-top:12px;">
+                            <button type="button" class="he-btn-primary" id="admBtnSaveRockTitles" onclick="admSaveCustomTitles()">Save Titles &amp; Labels</button>
+                        </div>
                     </div>
                     <div class="he-logo-drawer" id="heRockSongDrawer">
                         <label class="he-label" id="admLblRockEmbed">Rock Song Facebook Embed Code (&lt;iframe ...&gt;)</label>
@@ -14863,6 +14942,16 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div style="margin-top:12px;">
                             <label class="he-label" id="admLblPhotoKeywords">Hidden Search Keywords (Optional — hidden from site)</label>
                             <input type="text" id="admPhotoKeywords" class="he-input" placeholder="e.g. honey, romantic, cute, 2026">
+                        </div>
+                        <div style="margin-top:12px;">
+                            <label class="he-label" id="admLblPhotoContentBtn">Content Button on Photo (Optional)</label>
+                            <select id="admPhotoContentBtn" class="he-select">
+                                <option value="">Auto (Default)</option>
+                                <option value="none">None (Hide Button)</option>
+                                <option value="fullEpisode">Watch Full Episode</option>
+                                <option value="baahubali">Baahubali 2D</option>
+                                <option value="rockSong">Rock Song</option>
+                            </select>
                         </div>
                         <div class="he-action-btn-row" style="margin-top:16px;justify-content:space-between;">
                             <button type="button" class="he-del-btn-no" id="heGStep2BackBtn" onclick="closeHeGalleryStep2()" title="Go back to Step 1">← Back</button>
@@ -16612,15 +16701,40 @@ function openHeEditModal(type, idx) {
     const newWrap = document.getElementById("heEditNewWrap");
     const newInp = document.getElementById("heEditNewInput");
     const newLbl = document.getElementById("heEditNewLabel");
+    const titleWrap = document.getElementById("heEditTitleWrap");
+    const thumbWrap = document.getElementById("heEditThumbWrap");
+    const codeWrap = document.getElementById("heEditCodeWrap");
+    const contentBtnWrap = document.getElementById("heEditContentBtnWrap");
+    const contentBtnSel = document.getElementById("heEditContentBtnSelect");
+    const contentBtnLbl = document.getElementById("heEditContentBtnLabel");
+    const singleTogglesWrap = document.getElementById("heEditSingleTogglesWrap");
+    const fsInp = document.getElementById("heEditFsInput");
+    const popInp = document.getElementById("heEditPopupInput");
+    const fsLbl = document.getElementById("heEditFsLabel");
+    const popLbl = document.getElementById("heEditPopupLabel");
     const cancelBtn = document.getElementById("heEditCancelBtn");
     const saveBtn = document.getElementById("heEditSaveBtn");
 
     if (newLbl) newLbl.textContent = isBN ? "NEW ব্যাজ দেখান" : "Show 'NEW' Badge";
+    if (contentBtnLbl) contentBtnLbl.textContent = isBN ? "ছবিতে কনটেন্ট বাটন (ঐচ্ছিক)" : "Content Button on Photo (Optional)";
+    if (fsLbl) fsLbl.textContent = isBN ? "ফুলস্ক্রিন অনুমতি দিন" : "Allow Fullscreen";
+    if (popLbl) popLbl.textContent = isBN ? "পপআপ অনুমতি দিন" : "Allow Popup";
     if (cancelBtn) cancelBtn.textContent = isBN ? "বাতিল" : "Cancel";
     if (saveBtn) saveBtn.textContent = isBN ? "সেভ করুন" : "Save";
+    if (titleWrap) titleWrap.style.display = "block";
+    if (thumbWrap) thumbWrap.style.display = "block";
+    if (codeWrap) codeWrap.style.display = "block";
     if (songWrap) songWrap.style.display = "none";
     if (newWrap) newWrap.style.display = "none";
-
+    if (contentBtnWrap) contentBtnWrap.style.display = "none";
+    if (singleTogglesWrap) singleTogglesWrap.style.display = "none";
+    if (contentBtnSel && contentBtnSel.options && contentBtnSel.options.length >= 5) {
+        contentBtnSel.options[0].textContent = isBN ? "অটো (ডিফল্ট)" : "Auto (Default)";
+        contentBtnSel.options[1].textContent = isBN ? "কোনো বাটন নয় (লুকান)" : "None (Hide Button)";
+        contentBtnSel.options[2].textContent = isBN ? "সম্পূর্ণ পর্ব দেখুন" : "Watch Full Episode";
+        contentBtnSel.options[3].textContent = isBN ? "বাহুবলী 2D" : "Baahubali 2D";
+        contentBtnSel.options[4].textContent = isBN ? "রক সং" : "Rock Song";
+    }
     if (type === "shorts") {
         const it = originalFeedData[idx];
         if (!it) return;
@@ -16674,11 +16788,41 @@ function openHeEditModal(type, idx) {
         }
         const kwWrap = document.getElementById("heEditKeywordsWrap");
         const kwInp = document.getElementById("heEditKeywordsInput");
+        const sk = toHeSafeKey(it._baseKey || getHePhotoKey(it));
+        const meta = (heLiveConfig.photoMeta && heLiveConfig.photoMeta[sk]) ? heLiveConfig.photoMeta[sk] : {};
         if (kwWrap && kwInp) {
             kwWrap.style.display = "block";
-            const sk = toHeSafeKey(it._baseKey || getHePhotoKey(it));
-            const meta = (heLiveConfig.photoMeta && heLiveConfig.photoMeta[sk]) ? heLiveConfig.photoMeta[sk] : {};
             kwInp.value = it.keywords || meta.keywords || "";
+        }
+        if (contentBtnWrap && contentBtnSel) {
+            contentBtnWrap.style.display = "block";
+            contentBtnSel.value = it.contentBtn || meta.contentBtn || "";
+        }
+    } else if (type === "bhFull") {
+        if (titleEl) titleEl.textContent = isBN ? "বাহুবলী 2D ফুল এপিসোড এডিট" : "Edit Baahubali 2D Full Episode";
+        if (subEl) subEl.textContent = isBN ? "থাম্বনেল, Embed কোড এবং ফুলস্ক্রিন/পপআপ পরিবর্তন করুন" : "Update thumbnail, Facebook embed code & player toggles";
+        if (titleWrap) titleWrap.style.display = "none";
+        if (thumbLbl) thumbLbl.textContent = isBN ? "থাম্বনেল ছবি লিংক" : "Thumbnail URL";
+        if (codeLbl) codeLbl.textContent = isBN ? "Facebook Embed কোড (<iframe ...>)" : "Facebook Embed Code (<iframe ...>)";
+        if (thumbInp) thumbInp.value = BAAHUBALI_FULL_EPISODE_THUMB || "";
+        if (codeInp) codeInp.value = BAAHUBALI_FULL_EPISODE_EMBED_CODE || "";
+        if (singleTogglesWrap) {
+            singleTogglesWrap.style.display = "flex";
+            if (fsInp) fsInp.checked = heLiveConfig.bhFullFullscreenEnabled !== false;
+            if (popInp) popInp.checked = heLiveConfig.bhFullPopupEnabled !== false;
+        }
+    } else if (type === "rockSong") {
+        if (titleEl) titleEl.textContent = isBN ? "কমিক রক সং এডিট" : "Edit Comic Rock Song";
+        if (subEl) subEl.textContent = isBN ? "থাম্বনেল, Embed কোড এবং ফুলস্ক্রিন/পপআপ পরিবর্তন করুন" : "Update thumbnail, Facebook embed code & player toggles";
+        if (titleWrap) titleWrap.style.display = "none";
+        if (thumbLbl) thumbLbl.textContent = isBN ? "থাম্বনেল ছবি লিংক" : "Thumbnail URL";
+        if (codeLbl) codeLbl.textContent = isBN ? "Facebook Embed কোড (<iframe ...>)" : "Facebook Embed Code (<iframe ...>)";
+        if (thumbInp) thumbInp.value = ROCK_SONG_THUMB || "";
+        if (codeInp) codeInp.value = ROCK_SONG_EMBED_CODE || "";
+        if (singleTogglesWrap) {
+            singleTogglesWrap.style.display = "flex";
+            if (fsInp) fsInp.checked = Boolean(heLiveConfig.rockFullscreenEnabled);
+            if (popInp) popInp.checked = Boolean(heLiveConfig.rockPopupEnabled);
         }
     }
     if (type !== "gallery") {
@@ -16702,8 +16846,10 @@ function submitHeEditModal() {
     const startVal = Number(document.getElementById("heEditSongStart")?.value) || 0;
     const endVal = Number(document.getElementById("heEditSongEnd")?.value) || 0;
     const isNewVal = !!document.getElementById("heEditNewInput")?.checked;
+    const contentBtnVal = (document.getElementById("heEditContentBtnSelect")?.value || "").trim();
+    const fsToggleVal = !!document.getElementById("heEditFsInput")?.checked;
+    const popToggleVal = !!document.getElementById("heEditPopupInput")?.checked;
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
-
     closeHeEditModal();
     requestHeActionWithConfirm(async () => {
         let logCat = "General";
@@ -16864,7 +17010,8 @@ function submitHeEditModal() {
                 ytId: parsedYt,
                 start: startVal,
                 end: endVal,
-                keywords: kwVal
+                keywords: kwVal,
+                contentBtn: contentBtnVal
             };
             if (typeof item._addedIdx === "number" && heLiveConfig.addedPhotos[item._addedIdx]) {
                 Object.assign(heLiveConfig.addedPhotos[item._addedIdx], patch);
@@ -16904,6 +17051,34 @@ function submitHeEditModal() {
                 editDiffs: editDiffs,
                 keywords: kwVal
             };
+        } else if (type === "bhFull") {
+            const nextThumb = thumbVal || BAAHUBALI_FULL_EPISODE_THUMB;
+            const nextEmbed = codeVal || BAAHUBALI_FULL_EPISODE_EMBED_CODE;
+            heLiveConfig.bhFullThumb = nextThumb;
+            heLiveConfig.bhFullEmbed = nextEmbed;
+            heLiveConfig.bhFullFullscreenEnabled = fsToggleVal;
+            heLiveConfig.bhFullPopupEnabled = popToggleVal;
+            BAAHUBALI_FULL_EPISODE_THUMB = nextThumb;
+            BAAHUBALI_FULL_EPISODE_EMBED_CODE = nextEmbed;
+            logCat = "Baahubali Full Episode";
+            logTitle = "Baahubali 2D Full Episode";
+            logDetails = "Updated Baahubali 2D Full Episode via Edit modal";
+            logPreviewImg = nextThumb;
+            logExtra = { previewImg: nextThumb, videoEmbed: nextEmbed, videoType: "facebook" };
+        } else if (type === "rockSong") {
+            const nextThumb = thumbVal || ROCK_SONG_THUMB;
+            const nextEmbed = codeVal || ROCK_SONG_EMBED_CODE;
+            heLiveConfig.rockSongThumb = nextThumb;
+            heLiveConfig.rockSongEmbed = nextEmbed;
+            heLiveConfig.rockFullscreenEnabled = fsToggleVal;
+            heLiveConfig.rockPopupEnabled = popToggleVal;
+            ROCK_SONG_THUMB = nextThumb;
+            ROCK_SONG_EMBED_CODE = nextEmbed;
+            logCat = "Rock Song";
+            logTitle = "Comic Rock Song";
+            logDetails = "Updated Rock Song via Edit modal";
+            logPreviewImg = nextThumb;
+            logExtra = { previewImg: nextThumb, videoEmbed: nextEmbed, videoType: "facebook" };
         }
         if (typeof logHeActivity === "function") {
             logHeActivity("Edit", logCat, logTitle, logDetails, logExtra);
@@ -18052,7 +18227,21 @@ window._heAdmInlineControllers = window._heAdmInlineControllers || {};
 window._heAdmInlinePlaying = window._heAdmInlinePlaying || {};
 window._heAdmInlineBound = false;
 window._heActiveAdmInlineKey = "";
-
+window._heAdmInlineHideTimers = window._heAdmInlineHideTimers || {};
+window._heAdmInlineScrubbing = window._heAdmInlineScrubbing || {};
+function heWakeAdmInlineBar(k) {
+    const bar = document.getElementById('heAdmInlineBottomBar_' + k);
+    if (bar) bar.classList.remove('hidden-ctrl');
+    if (window._heAdmInlineHideTimers[k]) { clearTimeout(window._heAdmInlineHideTimers[k]); window._heAdmInlineHideTimers[k] = null; }
+    if (!window._heAdmInlineScrubbing[k]) {
+        window._heAdmInlineHideTimers[k] = setTimeout(() => {
+            if (!window._heAdmInlineScrubbing[k]) {
+                const b = document.getElementById('heAdmInlineBottomBar_' + k);
+                if (b) b.classList.add('hidden-ctrl');
+            }
+        }, 5000);
+    }
+}
 function heEnsureAdmInlineFbBound() {
     if (window._heAdmInlineBound || !window.FB || !window.FB.Event) return;
     window._heAdmInlineBound = true;
@@ -18061,16 +18250,10 @@ function heEnsureAdmInlineFbBound() {
         ["bhFull", "rockSong"].forEach(k => {
             if (msg.id === 'heAdmInlineFb_' + k) {
                 window._heAdmInlineControllers[k] = msg.instance;
-                let started = false;
                 try { msg.instance.unmute(); msg.instance.setVolume(1); msg.instance.play(); } catch(e) {}
-                setTimeout(() => {
-                    if (!started && window._heAdmInlineControllers[k] === msg.instance) {
-                        try { msg.instance.mute(); msg.instance.play(); } catch(e) {}
-                    }
-                }, 550);
                 try {
-                    msg.instance.subscribe('startedPlaying', () => { started = true; window._heAdmInlinePlaying[k] = true; });
-                    msg.instance.subscribe('paused', () => { window._heAdmInlinePlaying[k] = false; });
+                    msg.instance.subscribe('startedPlaying', () => { try { msg.instance.unmute(); msg.instance.setVolume(1); } catch(e) {} window._heAdmInlinePlaying[k] = true; heWakeAdmInlineBar(k); });
+                    msg.instance.subscribe('paused', () => { window._heAdmInlinePlaying[k] = false; heWakeAdmInlineBar(k); });
                 } catch(e) {}
             }
         });
@@ -18105,18 +18288,21 @@ function heMountAdmInlinePlayer(key, embed) {
         <div id="heAdmInlineSlot_${key}" style="width:100%;height:100%;"></div>
         <div class="bh-full-top-blocker" onclick="event.stopPropagation()"></div>
         <div class="bh-full-tap-shield" id="heAdmInlineShield_${key}" title="Tap to Play/Pause, double-tap left/right to skip"></div>
-        <div class="he-pro-bottom-bar" onclick="event.stopPropagation()">
-            <button type="button" class="he-pro-mini-play" id="heAdmInlinePlayBtn_${key}" onclick="heAdmInlineTogglePlay('${key}')">❚❚</button>
+        <div class="he-pro-bottom-bar" id="heAdmInlineBottomBar_${key}" onclick="event.stopPropagation()">
+            <button type="button" class="he-pro-mini-play" id="heAdmInlinePlayBtn_${key}" onclick="heAdmInlineTogglePlay('${key}'); heWakeAdmInlineBar('${key}');">❚❚</button>
             <div class="he-pro-scrub-track" id="heAdmInlineScrub_${key}">
                 <div class="he-pro-scrub-fill" id="heAdmInlineFill_${key}"><div class="he-pro-scrub-thumb"></div></div>
             </div>
             <span class="he-pro-time-text" id="heAdmInlineTime_${key}">0:00 / 0:00</span>
         </div>
     `;
+    stage.addEventListener('mousemove', () => heWakeAdmInlineBar(key));
+    stage.addEventListener('pointerdown', () => heWakeAdmInlineBar(key));
     let lastTap = 0, lastSide = '', tapTimer = null;
     const shield = document.getElementById('heAdmInlineShield_' + key);
     if (shield) {
         shield.addEventListener('pointerup', (e) => {
+            heWakeAdmInlineBar(key);
             const r = shield.getBoundingClientRect();
             const cx = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : e.clientX;
             const side = (cx - r.left) < (r.width / 2) ? 'left' : 'right';
@@ -18132,13 +18318,18 @@ function heMountAdmInlinePlayer(key, embed) {
             tapTimer = setTimeout(() => { tapTimer = null; heAdmInlineTogglePlay(key); }, 230);
         });
     }
+    window._heAdmInlineScrubbing[key] = false;
     heBindProScrubber('heAdmInlineScrub_' + key, () => {
         const c = window._heAdmInlineControllers[key];
         try { return c ? Number(c.getDuration() || 0) : 0; } catch(e) { return 0; }
     }, (sec) => {
         const c = window._heAdmInlineControllers[key];
         if (c) { try { c.seek(sec); } catch(e) {} }
+    }, (isScrub) => {
+        window._heAdmInlineScrubbing[key] = isScrub;
+        heWakeAdmInlineBar(key);
     });
+    heWakeAdmInlineBar(key);
     if (window['_heAdmInt_' + key]) clearInterval(window['_heAdmInt_' + key]);
     window['_heAdmInt_' + key] = setInterval(() => {
         const c = window._heAdmInlineControllers[key];
@@ -18175,7 +18366,7 @@ function renderHeSingleVideoAdminPreviews() {
                 <div class="he-single-vid-preview-top">
                     <span style="font-size:12px;font-weight:800;opacity:0.9;">🎬 ${title}</span>
                     <div class="he-single-vid-actions">
-                        ${href ? `<button type="button" class="he-mini-btn" onclick="window.open('${href.replace(/'/g, "\\'")}', '_blank')" title="${isBN ? 'ভিডিও লিংক খুলুন' : 'Open Video Link'}">🔗</button>` : ""}
+                        <button type="button" class="he-mini-btn" onclick="openHeEditModal('${key}', 0)" title="${isBN ? 'এডিট করুন' : 'Edit'}">✏️</button>
                         <button type="button" class="he-mini-btn danger" onclick="${delFn}" title="${isBN ? 'রিসাইকেল বিনে সরান' : 'Move to Recycle Bin'}">♻️</button>
                     </div>
                 </div>
@@ -18348,6 +18539,7 @@ async function admAddNewPhoto() {
     let date = document.getElementById("admPhotoDate").value.trim();
     let time = document.getElementById("admPhotoTime").value.trim();
     const keywords = (document.getElementById("admPhotoKeywords")?.value || "").trim();
+    const contentBtn = (document.getElementById("admPhotoContentBtn")?.value || "").trim();
     const assignedFilters = Array.from(document.querySelectorAll(".he-gstep2-filt-cb:checked")).map(cb => cb.value);
     const ytId = extractYtIdSmart(document.getElementById("admPhotoYt").value);
     const start = Number(document.getElementById("admPhotoStart").value) || 0;
@@ -18368,8 +18560,7 @@ async function admAddNewPhoto() {
         h = h % 12 || 12;
         time = `${h}:${min} ${ampm}`;
     }
-
-    heLiveConfig.addedPhotos.unshift({ img, cap, date, time, ytId, start, end, keywords, assignedFilters });
+heLiveConfig.addedPhotos.unshift({ img, cap, date, time, ytId, start, end, keywords, contentBtn, assignedFilters });
     closeHeGalleryStep2();
   logHeActivity("Add", "Gallery", cap, `Added photo (${date} ${time}) | Filters: [${assignedFilters.join(", ") || "All"}]`, { previewImg: img, keywords: keywords });
     applyHeLiveConfigToSite(heLiveConfig);
@@ -18463,15 +18654,12 @@ const sFb = (typeof extractFbVideoHref === "function") ? extractFbVideoHref(docu
     const bhTi = (document.getElementById("admBhTitle")?.value || "").trim();
     const bhEm = (document.getElementById("admBhEmbed")?.value || "").trim();
     check(bhTh && bhTi && bhEm, "admBtnDraftPrevBhShort", "heRowBhShortBtn", "heDraftPreviewBhShort");
-const bhFull = (document.getElementById("admBhFullEmbed")?.value || "").trim();
-    check(!!bhFull, "admBtnDraftPrevBhFull", "heRowBhFullBtn", "heDraftPreviewBhFull");
 }
 function toggleHeDraftPreview(type) {
     const map = {
         short: "heDraftPreviewShort",
         fullEp: "heDraftPreviewFullEp",
         bhShort: "heDraftPreviewBhShort",
-        bhFull: "heDraftPreviewBhFull",
         photo: "heDraftPreviewPhoto"
     };
     const box = document.getElementById(map[type]);
@@ -21984,8 +22172,43 @@ function applyHeNewTabsLangUI() {
     setTxt("admWpBtnText", "Wallpaper", "ওয়ালপেপার");
     setTxt("admShortBtnText", "Add Reels", "রিলস যোগ");
     setTxt("admFullEpBtnText", "Add Episode", "পর্ব যোগ");
-    setTxt("admBhShortBtnText", "Short Video", "শর্ট ভিডিও");
+   setTxt("admBhShortBtnText", "Short Video", "শর্ট ভিডিও");
     setTxt("admBhFullBtnText", "Full Episode", "সম্পূর্ণ পর্ব");
+    setTxt("admGlobalTitlesBtnText", "Titles & Labels", "টাইটেল ও লেবেল");
+    setTxt("admWelTitlesBtnText", "Titles & Labels", "টাইটেল ও লেবেল");
+    setTxt("admRockTitlesBtnText", "Titles & Labels", "টাইটেল ও লেবেল");
+    setTxt("admLblTitleBhHeadingEn", "Baahubali Page Heading (EN)", "বাহুবলী পেজ হেডিং (EN)");
+    setTxt("admLblTitleBhHeadingBn", "Baahubali Page Heading (BN)", "বাহুবলী পেজ হেডিং (BN)");
+    setTxt("admLblTitleBhLabelEn", "Baahubali Pill Label (EN)", "বাহুবলী পিল লেবেল (EN)");
+    setTxt("admLblTitleBhLabelBn", "Baahubali Pill Label (BN)", "বাহুবলী পিল লেবেল (BN)");
+    setTxt("admLblTitleRockHeadingEn", "Rock Song Page Heading (EN)", "রক সং পেজ হেডিং (EN)");
+    setTxt("admLblTitleRockHeadingBn", "Rock Song Page Heading (BN)", "রক সং পেজ হেডিং (BN)");
+    setTxt("admLblTitleRockLabelEn", "Rock Song Pill Label (EN)", "রক সং পিল লেবেল (EN)");
+    setTxt("admLblTitleRockLabelBn", "Rock Song Pill Label (BN)", "রক সং পিল লেবেল (BN)");
+    setTxt("admLblTitleWelHeadingEn", "Full Episode Videos Title (EN)", "সম্পূর্ণ পর্বের ভিডিও টাইটেল (EN)");
+    setTxt("admLblTitleWelHeadingBn", "Full Episode Videos Title (BN)", "সম্পূর্ণ পর্বের ভিডিও টাইটেল (BN)");
+    setTxt("admBtnSaveCustomTitles", "Save Titles & Labels", "টাইটেল ও লেবেল সেভ করুন");
+    setTxt("admBtnSaveWelTitles", "Save Titles & Labels", "টাইটেল ও লেবেল সেভ করুন");
+    setTxt("admBtnSaveRockTitles", "Save Titles & Labels", "টাইটেল ও লেবেল সেভ করুন");
+    setTxt("admTitleRock", "🎸 Rock Song Manager", "🎸 রক সং ম্যানেজার");
+    setTxt("admRockDrawerBtnText", "Manage Rock Song", "রক সং ম্যানেজ");
+    setTxt("admLblRockEmbed", "Rock Song Facebook Embed Code (<iframe ...>)", "রক সং Facebook Embed কোড (<iframe ...>)");
+    setTxt("admLblRockThumb", "Rock Song Thumbnail URL", "রক সং থাম্বনেইল লিংক (URL)");
+    setTxt("admLblRockFs", "Allow Fullscreen", "ফুলস্ক্রিন অনুমতি দিন");
+    setTxt("admLblRockPopup", "Allow Popup", "পপআপ অনুমতি দিন");
+    setTxt("admBtnSaveRock", "Save Rock Song", "রক সং সেভ করুন");
+    setTxt("admLblBhFullFs", "Allow Fullscreen", "ফুলস্ক্রিন অনুমতি দিন");
+    setTxt("admLblBhFullPopup", "Allow Popup", "পপআপ অনুমতি দিন");
+    setTxt("admLblPhotoContentBtn", "Content Button on Photo (Optional)", "ছবিতে কনটেন্ট বাটন (ঐচ্ছিক)");
+    const gStep2Sel = document.getElementById("admPhotoContentBtn");
+    if (gStep2Sel && gStep2Sel.options && gStep2Sel.options.length >= 5) {
+        gStep2Sel.options[0].textContent = isBN ? "অটো (ডিফল্ট)" : "Auto (Default)";
+        gStep2Sel.options[1].textContent = isBN ? "কোনো বাটন নয় (লুকান)" : "None (Hide Button)";
+        gStep2Sel.options[2].textContent = isBN ? "সম্পূর্ণ পর্ব দেখুন" : "Watch Full Episode";
+        gStep2Sel.options[3].textContent = isBN ? "বাহুবলী 2D" : "Baahubali 2D";
+        gStep2Sel.options[4].textContent = isBN ? "রক সং" : "Rock Song";
+    }
+    if (typeof heFetchGlobalAnalytics === "function") heFetchGlobalAnalytics();;
     setTxt("admTagOptDate", "(Optional)", "(ঐচ্ছিক)");
     setTxt("admTagOptTime", "(Optional)", "(ঐচ্ছিক)");
     setTxt("admLblPhotoKeywords", "Hidden Search Keywords (Optional — hidden from site)", "হিডেন সার্চ কিওয়ার্ড (ঐচ্ছিক — সাইটে দেখাবে না)");
