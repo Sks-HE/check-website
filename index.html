@@ -10,7 +10,10 @@
 <script defer src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://i.pinimg.com">
+<link rel="preconnect" href="https://i.pinimg.com" crossorigin>
+<link rel="dns-prefetch" href="https://i.pinimg.com">
+<link rel="preconnect" href="https://i.ibb.co" crossorigin>
+<link rel="dns-prefetch" href="https://i.ibb.co">
 <link rel="preconnect" href="https://honey-65aad-default-rtdb.asia-southeast1.firebasedatabase.app">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://www.youtube.com/iframe_api" defer></script>
@@ -8182,8 +8185,8 @@ function renderVideoFeed() {
         container.innerHTML = `<div class="he-shorts-empty-marquee"><span id="shortsEmptyComingSoon" class="he-empty-coming-soon he-marquee-text">${msg}</span></div>`;
         return;
     }
-    const totalOrig = originalFeedData.length || 1;
-    container.innerHTML = videoFeedData.map((item, idx) => `<div class="feed-item" data-orig-idx="${idx % totalOrig}" data-title="${(item.title || '').replace(/"/g, '&quot;')}"><img src="${item.thumb}" alt="${item.title || ''}" loading="lazy">${item.isNew ? '<div class="new-badge">NEW</div>' : ''}<div class="feed-item-title">${item.title || ''}</div></div>`).join('');
+ const totalOrig = originalFeedData.length || 1;
+    container.innerHTML = videoFeedData.map((item, idx) => `<div class="feed-item" data-orig-idx="${idx % totalOrig}" data-title="${(item.title || '').replace(/"/g, '&quot;')}"><img src="${item.thumb}" alt="${item.title || ''}" loading="${idx < 6 ? 'eager' : 'lazy'}" ${idx < 6 ? 'fetchpriority="high"' : ''} decoding="async">${item.isNew ? '<div class="new-badge">NEW</div>' : ''}<div class="feed-item-title">${item.title || ''}</div></div>`).join('');
     container.querySelectorAll('.feed-item').forEach(item => {
         item.addEventListener('click', () => {
             openVideoFeed(Number(item.dataset.origIdx) || 0);
@@ -8997,7 +9000,7 @@ const html = `
 ${datetimeHtml}
 <div class="collection-card" onclick="openFull(${index}); event.stopPropagation()">
 <div class="inner-img">
-<img src="${item.img}" alt="Coll" loading="lazy" onerror="this.src='https://i.pinimg.com/736x/96/5f/f8/965ff82713b7a1ef6e3ffb782fcdc412.jpg'">
+<img src="${item.img}" alt="Coll" loading="${index < 6 ? 'eager' : 'lazy'}" ${index < 6 ? 'fetchpriority="high"' : ''} decoding="async" onerror="this.src='https://i.pinimg.com/736x/96/5f/f8/965ff82713b7a1ef6e3ffb782fcdc412.jpg'">
 </div>
 </div>
 </div>
@@ -11198,8 +11201,22 @@ fullImgElement.addEventListener('touchcancel', function(e) {
     zoomMovementStarted = false;
     fullImgElement.classList.remove('zoom-dragging');
 }, { passive: true, capture: true });
-
 /* ===== END ZOOM FEATURE ===== */
+const _hePreloadedImgCache = {};
+function hePreloadAdjacentGalleryImages(idx) {
+    const list = window.galleryItems || [];
+    if (!list.length) return;
+    [-1, 1, 2].forEach(offset => {
+        const targetIdx = (idx + offset + list.length) % list.length;
+        const url = list[targetIdx] && list[targetIdx].img;
+        if (url && !_hePreloadedImgCache[url]) {
+            const pre = new Image();
+            pre.decoding = 'async';
+            pre.src = url;
+            _hePreloadedImgCache[url] = pre;
+        }
+    });
+}
 function openFull(index) {
 if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('fullPhoto', true);
 currentGalleryIndex = index;
@@ -11225,6 +11242,7 @@ updateSwipeHintPosition();
 animateCaption(item.cap);
 updatePhotoDetails(item);
 document.getElementById('fullscreenOverlay').style.display = 'flex';
+hePreloadAdjacentGalleryImages(index);
 loadAndPlayYt(index);
 document.body.style.overflow = 'hidden';
 document.body.classList.add('fullscreen-active');
@@ -11285,6 +11303,7 @@ updateSwipeHintPosition();
 img.onerror = function() { document.getElementById('detailSize').textContent = t.loadFailed; };
 img.src = item.img;
 updateSwipeHintPosition();
+hePreloadAdjacentGalleryImages(currentGalleryIndex);
 loadAndPlayYt(currentGalleryIndex);
 animateCaption(item.cap);
 updatePhotoDetails(item);
@@ -15800,11 +15819,15 @@ document.addEventListener('DOMContentLoaded', function() {
                         <button type="button" class="he-wp-mode-tab" id="heUiTabBtt" onclick="selectHeUiTarget('backToTop', this)" title="Customize Back-to-Top Button">⬆️ Back-to-Top (50)</button>
                         <button type="button" class="he-wp-mode-tab" id="heUiTabMenu" onclick="selectHeUiTarget('topMenu', this)" title="Customize Top Menu Icon &amp; Bar">☰ Top Menu Bar (50)</button>
                         <button type="button" class="he-wp-mode-tab" id="heUiTabThank" onclick="selectHeUiTarget('thankYouBar', this)" title="Customize Thank You Bar">💖 Thank You Bar (24)</button>
-                        <button type="button" class="he-wp-mode-tab" id="heUiTabPlayBtn" onclick="selectHeUiTarget('playBtn', this)" title="Customize Video Play Buttons">▶️ Play Buttons (54)</button>
-                        <button type="button" class="he-wp-mode-tab" id="heUiTabPopup" onclick="selectHeUiTarget('popupPlayer', this)" title="Customize Popup Player Frame">❐ Popup Player (54)</button>
-                        <button type="button" class="he-wp-mode-tab" id="heUiTabPhotoCtrl" onclick="selectHeUiTarget('photoTopCtrl', this)" title="Customize Photo Fullscreen Controls &amp; Swipe">🖼️ Photo Controls (54)</button>
-                        <button type="button" class="he-wp-mode-tab" id="heUiTabBackBtn" onclick="selectHeUiTarget('backBtn', this)" title="Customize Back Button">⬅️ Back Button (54)</button>
-                        <button type="button" class="he-wp-mode-tab" id="heUiTabHeadings" onclick="selectHeUiTarget('homeHeadings', this)" title="Customize Home Section Headings &amp; Arrows">🏷️ Home Headings (54)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabPlayBtn" onclick="selectHeUiTarget('playBtn', this)" title="Customize Video Play Buttons (60 Unique Designs)">▶️ Play Buttons (60)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabPopup" onclick="selectHeUiTarget('popupPlayer', this)" title="Customize Popup Player Frame (60 Designs)">❐ Popup Player (60)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabBackBtn" onclick="selectHeUiTarget('backBtn', this)" title="Customize Back Button SVG &amp; Style (60 Designs)">⬅️ Back Button (60)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabCloseBtn" onclick="selectHeUiTarget('closeBtn', this)" title="Customize All Close (×) Buttons (60 Designs)">✕ Close (×) Buttons (60)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabNavArrow" onclick="selectHeUiTarget('navArrow', this)" title="Customize Photo Prev/Next Arrows (60 Designs)">❮❯ Photo Arrows (60)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabPhotoMenu" onclick="selectHeUiTarget('photoMenuBtn', this)" title="Customize Photo Three-Dot Menu &amp; Box (60 Designs)">⋮ Photo Menu (60)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabPhotoCaption" onclick="selectHeUiTarget('photoCaption', this)" title="Customize Photo Fullscreen Caption (60 Styles)">💬 Photo Caption (60)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabSwipeAnim" onclick="selectHeUiTarget('swipeAnim', this)" title="Customize Swipe Hint Animation (60 Animations)">👆 Swipe Animation (60)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabHeadings" onclick="selectHeUiTarget('homeHeadingIcon', this)" title="Customize Home Heading Animated Indicator Icon (60 Designs)">▶ Heading Icon (60)</button>
                     </div>
                     <div class="he-live-preview-box" style="margin-top:10px;">
                         <div class="he-live-preview-head">
@@ -17321,9 +17344,9 @@ function rerenderMainGalleryDom() {
             <div class="flex flex-col gap-2 scroll-reveal gallery-item-wrapper" data-year="${year}" data-emoji-only="${emojiOnly}" data-fifa="${fifa}" data-honey-sticker="${hasHoneySticker}" data-keywords="${hiddenKw}" data-custom-filters="${customFilts}">
                 <p class="post-caption" onclick="toggleCaption(this, event)">${item.cap}</p>
                 ${datetimeHtml}
-                <div class="collection-card" onclick="openFull(${index}); event.stopPropagation()">
+               <div class="collection-card" onclick="openFull(${index}); event.stopPropagation()">
                     <div class="inner-img">
-                        <img src="${item.img}" alt="Coll" loading="lazy" onerror="this.src='https://i.pinimg.com/736x/96/5f/f8/965ff82713b7a1ef6e3ffb782fcdc412.jpg'">
+                        <img src="${item.img}" alt="Coll" loading="${index < 6 ? 'eager' : 'lazy'}" ${index < 6 ? 'fetchpriority="high"' : ''} decoding="async" onerror="this.src='https://i.pinimg.com/736x/96/5f/f8/965ff82713b7a1ef6e3ffb782fcdc412.jpg'">
                     </div>
                 </div>
             </div>
@@ -22637,32 +22660,64 @@ async function saveHeSearchPlaceholderDone() {
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? (isBN ? "✅ সার্চ প্লেসহোল্ডার লেখা গ্লোবালি সেভ হয়েছে!" : "✅ Search placeholder saved globally!") : getHeAdminLang().syncFail, ok);
 }
-function buildHe54Templates(prefix, enBase, bnBase, configFn) {
+function buildHe60Templates(prefix, enBase, bnBase, configFn) {
     const out = [];
-    for (let i = 0; i < 54; i++) {
+    for (let i = 0; i < 60; i++) {
         out.push(Object.assign({ id: `${prefix}_${i + 1}`, nameEn: `${enBase} #${i + 1}`, nameBn: `${bnBase} #${i + 1}` }, configFn(i)));
     }
     return out;
 }
-const HE_PLAY_BTN_TEMPLATES = buildHe54Templates("play_tpl", "Play Glass", "প্লে গ্লাস", (i) => {
-    const radii = ["50%", "22px", "16px", "28% 72% 70% 30% / 30% 30% 70% 70%", "14px 4px 14px 4px", "10px"];
-    const borders = ["2px solid rgba(255,255,255,0.88)", "2.5px dashed rgba(255,255,255,0.82)", "3px double rgba(255,255,255,0.88)", "1.5px solid rgba(255,255,255,0.72)"];
-    const blurs = [8, 12, 16, 20];
-    const glows = ["rgba(255,255,255,0.35)", "rgba(253,224,71,0.45)", "rgba(56,189,248,0.45)", "rgba(244,114,182,0.45)", "rgba(52,211,153,0.45)"];
-    const anims = ["none", "heSoftFloatPulse 2.8s ease-in-out infinite", "none"];
+
+// ===== 1. PLAY BUTTONS: 20 DISTINCT SVG ICONS x 3 GLASS FRAMES = 60 UNIQUE DESIGNS (FROSTED WHITE GLASS) =====
+const HE_PLAY_BTN_SVGS = [
+    { label: "Classic Play", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>' },
+    { label: "Rounded Soft", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M7.5 5.65c0-1.15 1.26-1.86 2.25-1.26l9.65 5.85c.94.57.94 1.95 0 2.52L9.75 18.61c-.99.6-2.25-.11-2.25-1.26V5.65z"/></svg>' },
+    { label: "Hollow Stroke", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><polygon points="7,4 20,12 7,20"/></svg>' },
+    { label: "Double Ring", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><polygon points="10,8 17,12 10,16" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Cinema Bevel", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 4.5l14 7.5-14 7.5V4.5zm2 3.3v8.4l7.8-4.2L8 7.8z"/></svg>' },
+    { label: "Split Beam", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14"/><polygon points="10,6 20,12 10,18" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Fast Chevron", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 5 15 12 7 19"/><polyline points="13 7 19 12 13 17"/></svg>' },
+    { label: "Sparkle Core", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5l11 7-11 7V5z"/><circle cx="5" cy="6" r="1.4"/><circle cx="5" cy="18" r="1.4"/></svg>' },
+    { label: "Diamond Play", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12,2 22,12 12,22 2,12"/><polygon points="10,8.5 16,12 10,15.5" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Hexagon Play", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2"/><polygon points="10,8.5 16.5,12 10,15.5" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Shield Play", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 3v6c0 5-3.4 8.5-8 9.8C7.4 20.5 4 17 4 12V6l8-3z"/><polygon points="10,8.5 16,12 10,15.5" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Film Reel", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><polygon points="10,8.5 16.5,12 10,15.5" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Waveform Play", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="9" x2="4" y2="15"/><line x1="7" y1="6" x2="7" y2="18"/><polygon points="11,6.5 20,12 11,17.5" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Capsule Play", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="6"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Star Halo", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><polygon points="9,6 18,12 9,18"/><path d="M5 4l.8 1.8L7.5 6.5l-1.7.7L5 9l-.8-1.8L2.5 6.5l1.7-.7z"/></svg>' },
+    { label: "Pulse Arcs", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="7,7.5 15,12 7,16.5" fill="currentColor" stroke="none"/><path d="M17.5 8.5a5 5 0 0 1 0 7"/><path d="M20 6a8.5 8.5 0 0 1 0 12"/></svg>' },
+    { label: "Glass Prism", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="6,4 19,12 6,20"/><line x1="6" y1="4" x2="12" y2="12"/><line x1="6" y1="20" x2="12" y2="12"/><line x1="12" y1="12" x2="19" y2="12"/></svg>' },
+    { label: "Thin Sleek", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><polygon points="8,5 19,12 8,19"/></svg>' },
+    { label: "Orbit Play", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 2.5"><circle cx="12" cy="12" r="9.5"/><polygon points="9.5,8 16.5,12 9.5,16" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Twin Arrow", svg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><polygon points="5,6 13,12 5,18"/><polygon points="12,6 20,12 12,18"/></svg>' }
+];
+const HE_PLAY_BTN_TEMPLATES = buildHe60Templates("play_tpl", "Play Glass", "প্লে গ্লাস", (i) => {
+    const svgObj = HE_PLAY_BTN_SVGS[i % HE_PLAY_BTN_SVGS.length];
+    const mode = Math.floor(i / HE_PLAY_BTN_SVGS.length);
+    const radii = ["50%", "20px", "28% 72% 70% 30% / 30% 30% 70% 70%"];
+    const borders = [
+        "2px solid rgba(255,255,255,0.88)",
+        "2.5px double rgba(255,255,255,0.92)",
+        "2px solid rgba(255,255,255,0.78)"
+    ];
+    const anims = ["none", "none", "heSoftFloatPulse 2.8s ease-in-out infinite"];
     return {
-        radius: radii[i % radii.length],
-        borderStyle: borders[i % borders.length].split(" ").slice(0, 2).join(" "),
-        borderFull: borders[i % borders.length],
-        blur: blurs[i % blurs.length],
-        shadow: `0 8px 28px ${glows[i % glows.length]}, inset 0 1px 0 rgba(255,255,255,0.6)`,
-        anim: anims[i % anims.length],
-        icon: i % 3 === 0 ? "▶" : (i % 3 === 1 ? "►" : "▸")
+        nameEn: `${svgObj.label} #${i + 1}`,
+        nameBn: `${svgObj.label} #${i + 1}`,
+        svg: svgObj.svg,
+        radius: radii[mode % radii.length],
+        borderFull: borders[mode % borders.length],
+        borderStyle: "2px solid",
+        blur: 10 + (mode * 4),
+        shadow: "0 8px 28px rgba(255,255,255,0.34), inset 0 1px 0 rgba(255,255,255,0.65)",
+        anim: anims[mode % anims.length]
     };
 });
-const HE_POPUP_TEMPLATES = buildHe54Templates("pop_tpl", "Popup Frame", "পপআপ ফ্রেম", (i) => {
+
+// ===== 2. POPUP PLAYER FRAMES (60 DESIGNS) =====
+const HE_POPUP_TEMPLATES = buildHe60Templates("pop_tpl", "Popup Frame", "পপআপ ফ্রেম", (i) => {
     const radii = ["18px", "24px", "10px", "28px", "24px 6px 24px 6px", "14px"];
-    const borders = ["1.5px solid", "2px solid", "1.5px dashed", "3px double"];
+    const borders = ["1.5px solid", "2px solid", "1.5px dashed", "3px double", "2px dotted"];
     const glows = ["rgba(245,158,11,0.38)", "rgba(56,189,248,0.38)", "rgba(236,72,153,0.38)", "rgba(16,185,129,0.36)", "rgba(255,255,255,0.28)"];
     return {
         radius: radii[i % radii.length],
@@ -22671,41 +22726,263 @@ const HE_POPUP_TEMPLATES = buildHe54Templates("pop_tpl", "Popup Frame", "পপ�
         shadow: `0 18px 46px ${glows[i % glows.length]}, inset 0 1px 0 rgba(255,255,255,0.28)`
     };
 });
-const HE_PHOTO_CTRL_TEMPLATES = buildHe54Templates("pctrl_tpl", "Photo Control", "ফটো কন্ট্রোল", (i) => {
-    const radii = ["50%", "14px", "10px", "22px", "16px 4px 16px 4px", "8px"];
-    const borders = ["1.5px solid", "2px solid", "1.5px dashed", "2px dotted"];
-    const glows = ["rgba(255,255,255,0.25)", "rgba(245,158,11,0.38)", "rgba(56,189,248,0.38)", "rgba(236,72,153,0.38)"];
-    const swipeStyles = ["slide-left", "bounce-hint", "pulse-glow", "float-wave"];
+
+// ===== 3. BACK BUTTON: 20 DISTINCT SVG ARROWS x 3 FRAMES = 60 UNIQUE DESIGNS =====
+const HE_BACK_BTN_SVGS = [
+    { label: "Classic Stem", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>' },
+    { label: "Sleek Chevron", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' },
+    { label: "Double Chevron", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="12 17 7 12 12 7"/><polyline points="18 17 13 12 18 7"/></svg>' },
+    { label: "Curved Return", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>' },
+    { label: "Circle Arrow", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 8 8 12 12 16"/><line x1="16" y1="12" x2="8" y2="12"/></svg>' },
+    { label: "Triangle Back", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="16,5 6,12 16,19"/></svg>' },
+    { label: "Long Tail", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="12" x2="3" y2="12"/><polyline points="8 7 3 12 8 17"/></svg>' },
+    { label: "Step Back", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="6" x2="5" y2="18"/><polygon points="18,6 9,12 18,18" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Bracket Arrow", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5"/><polyline points="14 8 10 12 14 16"/><line x1="10" y1="12" x2="20" y2="12"/></svg>' },
+    { label: "Dotted Tail", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 7 6 12 11 17"/><line x1="6" y1="12" x2="14" y2="12"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Split Wing", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-6 6 6 6"/><path d="M12 6l-6 6 6 6"/></svg>' },
+    { label: "Boxed Back", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><polyline points="14 8 9 12 14 16"/></svg>' },
+    { label: "Loop U-Turn", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10L4 15l5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>' },
+    { label: "Spear Back", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l7-6v4h9v4h-9v4z"/></svg>' },
+    { label: "Thin Minimal", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>' },
+    { label: "Corner Exit", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="12 16 7 12 12 8"/><line x1="7" y1="12" x2="21" y2="12"/></svg>' },
+    { label: "Hollow Arrow", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="19,9 11,9 11,5 4,12 11,19 11,15 19,15"/></svg>' },
+    { label: "Ribbon Back", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H8.83l4.58-4.59L12 5l-7 7 7 7 1.41-1.41L8.83 13H20v-2z"/></svg>' },
+    { label: "Capsule Chevron", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="7"/><polyline points="13.5 8.5 9.5 12 13.5 15.5"/></svg>' },
+    { label: "Arc Glide", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 18C18 12 14 9 6 9"/><polyline points="10 5 6 9 10 13"/></svg>' }
+];
+const HE_BACK_BTN_TEMPLATES = buildHe60Templates("back_tpl", "Back Button", "ব্যাক বাটন", (i) => {
+    const svgObj = HE_BACK_BTN_SVGS[i % HE_BACK_BTN_SVGS.length];
+    const mode = Math.floor(i / HE_BACK_BTN_SVGS.length);
+    const radii = ["50%", "14px", "20px 6px 20px 6px"];
+    const borders = ["2px solid", "2px solid", "2.5px double"];
     return {
-        radius: radii[i % radii.length],
-        borderStyle: borders[i % borders.length],
-        blur: 10 + (i % 4) * 4,
-        shadow: `0 6px 20px ${glows[i % glows.length]}`,
-        swipeMode: swipeStyles[i % swipeStyles.length]
+        nameEn: `${svgObj.label} #${i + 1}`,
+        nameBn: `${svgObj.label} #${i + 1}`,
+        svg: svgObj.svg,
+        radius: radii[mode % radii.length],
+        borderStyle: borders[mode % borders.length],
+        blur: 12 + mode * 3,
+        shadow: mode === 2 ? "0 8px 24px var(--glow-color)" : "0 4px 20px rgba(0,0,0,0.22)"
     };
 });
-const HE_BACK_BTN_TEMPLATES = buildHe54Templates("back_tpl", "Back Button", "ব্যাক বাটন", (i) => {
-    const radii = ["50%", "14px", "10px", "20px 6px 20px 6px", "6px 20px 6px 20px", "24px"];
-    const borders = ["1.5px solid", "2px solid", "1.5px dashed", "2.5px double"];
-    const glows = ["rgba(245,158,11,0.35)", "rgba(56,189,248,0.35)", "rgba(236,72,153,0.35)", "rgba(255,255,255,0.25)"];
+
+// ===== 4. CLOSE (×) BUTTONS: 20 DISTINCT CROSS SVGs x 3 FRAMES = 60 UNIQUE DESIGNS =====
+const HE_CLOSE_BTN_SVGS = [
+    { label: "Thin Cross", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' },
+    { label: "Bold Rounded", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="17" y1="7" x2="7" y2="17"/><line x1="7" y1="7" x2="17" y2="17"/></svg>' },
+    { label: "Circle X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>' },
+    { label: "Square X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>' },
+    { label: "Diamond X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="12,2 22,12 12,22 2,12"/><line x1="14.5" y1="9.5" x2="9.5" y2="14.5"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/></svg>' },
+    { label: "Double X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Broken Cross", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="5" y1="5" x2="9.5" y2="9.5"/><line x1="14.5" y1="14.5" x2="19" y2="19"/><line x1="19" y1="5" x2="14.5" y2="9.5"/><line x1="9.5" y1="14.5" x2="5" y2="19"/></svg>' },
+    { label: "Bracket X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M7 4H4v16h3M17 4h3v16h-3"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>' },
+    { label: "Hexagon X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>' },
+    { label: "Sparkle X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/><circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Pinwheel X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l6 6-6 6"/><path d="M18 6l-6 6 6 6"/></svg>' },
+    { label: "Orbit X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" stroke-dasharray="4 3"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>' },
+    { label: "Shield X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/><line x1="14.5" y1="9.5" x2="9.5" y2="14.5"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/></svg>' },
+    { label: "Slash Cross", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="19" x2="19" y2="5"/><line x1="7" y1="7" x2="17" y2="17"/></svg>' },
+    { label: "4-Dot X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/><circle cx="12" cy="5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Corner X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>' },
+    { label: "Petal X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 0 0 5.7 7.11L10.59 12 5.7 16.89a1 1 0 1 0 1.41 1.41L12 13.41l4.89 4.89a1 1 0 0 0 1.41-1.41L13.41 12l4.89-4.89a1 1 0 0 0 0-1.4z"/></svg>' },
+    { label: "Minimal Hairline", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="19" y1="5" x2="5" y2="19"/><line x1="5" y1="5" x2="19" y2="19"/></svg>' },
+    { label: "Octagon X", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="8,3 16,3 21,8 21,16 16,21 8,21 3,16 3,8"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>' },
+    { label: "Twin Blade", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/><circle cx="12" cy="12" r="4"/></svg>' }
+];
+const HE_CLOSE_BTN_TEMPLATES = buildHe60Templates("close_tpl", "Close Button", "ক্লোজ বাটন", (i) => {
+    const svgObj = HE_CLOSE_BTN_SVGS[i % HE_CLOSE_BTN_SVGS.length];
+    const mode = Math.floor(i / HE_CLOSE_BTN_SVGS.length);
+    const radii = ["50%", "14px", "18px 4px 18px 4px"];
+    const borders = ["2px solid", "2px solid", "2.5px double"];
     return {
-        radius: radii[i % radii.length],
-        borderStyle: borders[i % borders.length],
-        blur: 10 + (i % 4) * 3,
-        shadow: `0 6px 18px ${glows[i % glows.length]}`
+        nameEn: `${svgObj.label} #${i + 1}`,
+        nameBn: `${svgObj.label} #${i + 1}`,
+        svg: svgObj.svg,
+        radius: radii[mode % radii.length],
+        borderStyle: borders[mode % borders.length],
+        blur: 12 + mode * 3,
+        shadow: mode === 2 ? "0 0 24px var(--accent)" : "0 4px 18px rgba(0,0,0,0.28)"
     };
 });
-const HE_HOME_HEADING_TEMPLATES = buildHe54Templates("head_tpl", "Heading Style", "হেডিং স্টাইল", (i) => {
-    const radii = ["999px", "14px", "8px", "20px 4px 20px 4px", "4px 20px 4px 20px"];
-    const borders = ["1px solid", "1.5px dashed", "2px solid", "0px solid"];
-    const arrows = ["▶", "➤", "➜", "▸", "⚡", "✦"];
-    const glows = ["rgba(245,158,11,0.28)", "rgba(56,189,248,0.28)", "rgba(236,72,153,0.28)", "rgba(16,185,129,0.25)"];
+
+// ===== 5. PHOTO NAV ARROWS: 20 DISTINCT PREV/NEXT SVG PAIRS x 3 FRAMES = 60 UNIQUE DESIGNS =====
+const HE_NAV_ARROW_SVGS = [
+    { label: "Sleek Chevron", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' },
+    { label: "Thin Hairline", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 20 8 12 16 4"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 20 16 12 8 4"/></svg>' },
+    { label: "Double Chevron", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="12 17 7 12 12 7"/><polyline points="18 17 13 12 18 7"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 17 11 12 6 7"/><polyline points="12 17 17 12 12 7"/></svg>' },
+    { label: "Classic Stem", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' },
+    { label: "Circle Arrow", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="14 8 10 12 14 16"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="10 8 14 12 10 16"/></svg>' },
+    { label: "Solid Triangle", prev: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><polygon points="16,5 6,12 16,19"/></svg>', next: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><polygon points="8,5 18,12 8,19"/></svg>' },
+    { label: "Hollow Triangle", prev: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="16,5 6,12 16,19"/></svg>', next: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="8,5 18,12 8,19"/></svg>' },
+    { label: "Bracket Arrow", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5H5v14h4"/><polyline points="15 8 10 12 15 16"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5h4v14h-4"/><polyline points="9 8 14 12 9 16"/></svg>' },
+    { label: "Long Glide", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="12" x2="3" y2="12"/><polyline points="8 7 3 12 8 17"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="16 7 21 12 16 17"/></svg>' },
+    { label: "Dotted Trail", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="11 7 6 12 11 17"/><line x1="6" y1="12" x2="14" y2="12"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="13 7 18 12 13 17"/><line x1="18" y1="12" x2="10" y2="12"/><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Capsule Nav", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="7"/><polyline points="14 8.5 10 12 14 15.5"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="7"/><polyline points="10 8.5 14 12 10 15.5"/></svg>' },
+    { label: "Diamond Nav", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="12,2 22,12 12,22 2,12"/><polyline points="14 8.5 10 12 14 15.5"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="12,2 22,12 12,22 2,12"/><polyline points="10 8.5 14 12 10 15.5"/></svg>' },
+    { label: "Spear Head", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="4,12 12,6 10,12 12,18"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="20,12 12,6 14,12 12,18"/></svg>' },
+    { label: "Step Skip", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="6" y2="18"/><polygon points="18,6 10,12 18,18" fill="currentColor" stroke="none"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="18" y2="18"/><polygon points="6,6 14,12 6,18" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Arc Wing", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M16 4C11 7 8 9.5 8 12s3 5 8 8"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M8 4c5 3 8 5.5 8 8s-3 5-8 8"/></svg>' },
+    { label: "Hexagon Nav", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2"/><polyline points="14 8.5 10 12 14 15.5"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2"/><polyline points="10 8.5 14 12 10 15.5"/></svg>' },
+    { label: "Feather Tip", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 4L7 12l10 8M17 9l-5 3 5 3"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 4l10 8-10 8M7 9l5 3-5 3"/></svg>' },
+    { label: "Boxed Chevron", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><polyline points="14 8 9 12 14 16"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><polyline points="10 8 15 12 10 16"/></svg>' },
+    { label: "Twin Bar", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="7" x2="18" y2="17"/><polyline points="13 7 7 12 13 17"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="6" y1="7" x2="6" y2="17"/><polyline points="11 7 17 12 11 17"/></svg>' },
+    { label: "Bold Block", prev: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>', next: '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>' }
+];
+const HE_NAV_ARROW_TEMPLATES = buildHe60Templates("nav_tpl", "Nav Arrow", "নেভ অ্যারো", (i) => {
+    const svgObj = HE_NAV_ARROW_SVGS[i % HE_NAV_ARROW_SVGS.length];
+    const mode = Math.floor(i / HE_NAV_ARROW_SVGS.length);
+    const finishes = ["floating", "glass-circle", "glass-pill"];
     return {
-        radius: radii[i % radii.length],
-        borderStyle: borders[i % borders.length],
-        blur: 10 + (i % 3) * 4,
-        arrow: arrows[i % arrows.length],
-        shadow: `0 4px 16px ${glows[i % glows.length]}`
+        nameEn: `${svgObj.label} #${i + 1}`,
+        nameBn: `${svgObj.label} #${i + 1}`,
+        prevSvg: svgObj.prev,
+        nextSvg: svgObj.next,
+        finish: finishes[mode % finishes.length],
+        radius: mode === 1 ? "50%" : (mode === 2 ? "14px" : "10px")
+    };
+});
+
+// ===== 6. PHOTO THREE-DOT MENU & BOX: 20 TRIGGER SVGs x 3 MENU BOX STYLES = 60 UNIQUE DESIGNS =====
+const HE_PHOTO_MENU_SVGS = [
+    { label: "3-Dot Vertical", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg>' },
+    { label: "3-Dot Horizontal", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>' },
+    { label: "Info Circle", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="11"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg>' },
+    { label: "3-Bar Menu", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>' },
+    { label: "Bento 4-Grid", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>' },
+    { label: "Diamond Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="4.5" r="2"/><circle cx="19.5" cy="12" r="2"/><circle cx="12" cy="19.5" r="2"/><circle cx="4.5" cy="12" r="2"/></svg>' },
+    { label: "Vertical Pills", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="10" y="3.5" width="4" height="4.5" rx="2"/><rect x="10" y="9.8" width="4" height="4.5" rx="2"/><rect x="10" y="16" width="4" height="4.5" rx="2"/></svg>' },
+    { label: "Sliders", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="currentColor"/></svg>' },
+    { label: "Ring 3-Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.5"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="16" cy="12" r="1.4" fill="currentColor"/></svg>' },
+    { label: "Sparkle Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>' },
+    { label: "9-Dot Matrix", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5.5" cy="5.5" r="1.7"/><circle cx="12" cy="5.5" r="1.7"/><circle cx="18.5" cy="5.5" r="1.7"/><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/><circle cx="5.5" cy="18.5" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/><circle cx="18.5" cy="18.5" r="1.7"/></svg>' },
+    { label: "Square 3-Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="8" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="16" r="1.4" fill="currentColor"/></svg>' },
+    { label: "Eye Details", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>' },
+    { label: "Layers", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12,3 21,8 12,13 3,8"/><polyline points="3 12 12 17 21 12"/><polyline points="3 16 12 21 21 16"/></svg>' },
+    { label: "Music Info", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' },
+    { label: "Hexa Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="4.5" r="1.8"/><circle cx="18.5" cy="8.2" r="1.8"/><circle cx="18.5" cy="15.8" r="1.8"/><circle cx="12" cy="19.5" r="1.8"/><circle cx="5.5" cy="15.8" r="1.8"/><circle cx="5.5" cy="8.2" r="1.8"/></svg>' },
+    { label: "Wave Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="14" r="2.1"/><circle cx="12" cy="9.5" r="2.1"/><circle cx="19" cy="14" r="2.1"/></svg>' },
+    { label: "Plus Details", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' },
+    { label: "Bookmark", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>' },
+    { label: "Crown Dots", svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="10" r="1.8"/><circle cx="12" cy="6" r="2.2"/><circle cx="19" cy="10" r="1.8"/><rect x="5" y="15" width="14" height="3" rx="1.5"/></svg>' }
+];
+const HE_PHOTO_MENU_TEMPLATES = buildHe60Templates("pmenu_tpl", "Photo Menu", "ফটো মেনু", (i) => {
+    const svgObj = HE_PHOTO_MENU_SVGS[i % HE_PHOTO_MENU_SVGS.length];
+    const mode = Math.floor(i / HE_PHOTO_MENU_SVGS.length);
+    const btnRadii = ["50%", "14px", "18px 4px 18px 4px"];
+    const boxRadii = ["0 16px 0 0", "18px", "22px 22px 0 0"];
+    return {
+        nameEn: `${svgObj.label} #${i + 1}`,
+        nameBn: `${svgObj.label} #${i + 1}`,
+        svg: svgObj.svg,
+        radius: btnRadii[mode % btnRadii.length],
+        boxRadius: boxRadii[mode % boxRadii.length],
+        blur: 14 + mode * 4,
+        borderStyle: mode === 2 ? "2px double" : "2px solid"
+    };
+});
+
+// ===== 7. PHOTO CAPTION: 60 DISTINCT CAPTION DISPLAY STYLES =====
+const HE_CAPTION_STYLE_VARIANTS = [
+    { label: "Frosted Pill", bg: "rgba(255,255,255,0.14)", border: "1.5px solid rgba(255,255,255,0.45)", radius: "999px", shadow: "0 6px 20px rgba(0,0,0,0.35)" },
+    { label: "Neon Edge", bg: "rgba(15,23,42,0.55)", border: "1.5px solid var(--accent)", radius: "14px", shadow: "0 0 18px var(--accent)" },
+    { label: "Quote Accent", bg: "rgba(255,255,255,0.1)", border: "none", borderLeft: "4px solid var(--accent)", radius: "6px 16px 16px 6px", shadow: "0 4px 16px rgba(0,0,0,0.3)" },
+    { label: "Crystal Glass", bg: "rgba(255,255,255,0.2)", border: "1px solid rgba(255,255,255,0.65)", radius: "18px 4px 18px 4px", shadow: "0 8px 26px rgba(255,255,255,0.18)" },
+    { label: "Minimal Shadow", bg: "transparent", border: "none", radius: "0px", shadow: "none", textShadow: "0 2px 12px rgba(0,0,0,0.9)" },
+    { label: "Double Rim", bg: "rgba(15,23,42,0.48)", border: "3px double rgba(255,255,255,0.6)", radius: "16px", shadow: "0 6px 22px rgba(0,0,0,0.4)" },
+    { label: "Gradient Badge", bg: "linear-gradient(135deg, rgba(244,114,182,0.28), rgba(251,146,60,0.28))", border: "1.5px solid rgba(255,255,255,0.5)", radius: "22px", shadow: "0 6px 20px rgba(244,114,182,0.3)" },
+    { label: "Underline Glow", bg: "rgba(0,0,0,0.35)", border: "none", borderBottom: "2.5px solid var(--accent)", radius: "10px 10px 4px 4px", shadow: "0 4px 14px rgba(0,0,0,0.35)" },
+    { label: "Dashed Frame", bg: "rgba(255,255,255,0.12)", border: "1.5px dashed rgba(255,255,255,0.65)", radius: "12px", shadow: "0 4px 16px rgba(0,0,0,0.28)" },
+    { label: "Royal Halo", bg: "rgba(15,23,42,0.62)", border: "1.5px solid #fde047", radius: "999px", shadow: "0 0 20px rgba(253,224,71,0.35)" }
+];
+const HE_PHOTO_CAPTION_TEMPLATES = buildHe60Templates("pcap_tpl", "Photo Caption", "ফটো ক্যাপশন", (i) => {
+    const v = HE_CAPTION_STYLE_VARIANTS[i % HE_CAPTION_STYLE_VARIANTS.length];
+    const tier = Math.floor(i / HE_CAPTION_STYLE_VARIANTS.length);
+    const letterSpacings = ["0px", "0.5px", "1px", "0.3px", "0.8px", "1.2px"];
+    const blurs = [8, 12, 16, 20, 10, 14];
+    return {
+        nameEn: `${v.label} #${i + 1}`,
+        nameBn: `${v.label} #${i + 1}`,
+        bg: v.bg,
+        border: v.border,
+        borderLeft: v.borderLeft || "",
+        borderBottom: v.borderBottom || "",
+        radius: v.radius,
+        shadow: v.shadow,
+        textShadow: v.textShadow || "0 1px 4px rgba(0,0,0,0.5)",
+        letterSpacing: letterSpacings[tier % letterSpacings.length],
+        blur: blurs[tier % blurs.length]
+    };
+});
+
+// ===== 8. SWIPE ANIMATION: 15 DISTINCT ANIMATED HINT DESIGNS x 4 SPEEDS/STYLES = 60 UNIQUE ANIMATIONS =====
+const HE_SWIPE_ANIM_VARIANTS = [
+    { label: "Hand Slide", animName: "heSwipeGlide", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8l-1.5-1.5a2 2 0 0 0-2.8 2.8l4.8 4.8A4 4 0 0 0 9.3 21H15a4 4 0 0 0 4-4v-4a2 2 0 0 0-2-2h-1z"/></svg>' },
+    { label: "Arrow Glide", animName: "heSwipeGlide", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' },
+    { label: "Twin Chevron", animName: "heSwipeFlow", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 7 11 12 6 17"/><polyline points="13 7 18 12 13 17"/></svg>' },
+    { label: "Bidirectional", animName: "heSwipeBounce", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 3 12 7 16"/><line x1="3" y1="12" x2="21" y2="12"/><polyline points="17 8 21 12 17 16"/></svg>' },
+    { label: "Wave Trail", animName: "heSwipeWave", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 12c2.5-3 4.5 3 7 0s4.5-3 7 0"/><polyline points="15 8 20 12 15 16"/></svg>' },
+    { label: "Pulse Ripple", animName: "heSwipePulse", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3"/></svg>' },
+    { label: "Dot Trail", animName: "heSwipeGlide", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="12" r="1.5" fill="currentColor"/><polyline points="14 7 19 12 14 17"/></svg>' },
+    { label: "Elastic Pull", animName: "heSwipeElastic", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12h12"/><polygon points="15,7 21,12 15,17" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Sparkle Sweep", animName: "heSwipeFloat", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>' },
+    { label: "Pendulum", animName: "heSwipePendulum", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 16a8 8 0 0 1 12 0"/><polyline points="15 13 18 16 14 18"/></svg>' },
+    { label: "Capsule Glide", animName: "heSwipeFlow", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="6"/><polyline points="10 9 14 12 10 15"/></svg>' },
+    { label: "Zigzag Slide", animName: "heSwipeBounce", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 8 10 12 14 16 10 20 14"/></svg>' },
+    { label: "Infinity Glide", animName: "heSwipeWave", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18.18 8c5.1 0 5.1 8 0 8-5.1 0-7.13-8-12.74-8-4.58 0-4.58 8 0 8 5.61 0 7.64-8 12.74-8z"/></svg>' },
+    { label: "Orbit Slide", animName: "heSwipePulse", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M9 12h6M13 9l3 3-3 3"/></svg>' },
+    { label: "Neon Streak", animName: "heSwipeElastic", svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="9" x2="15" y2="9"/><line x1="6" y1="15" x2="19" y2="15"/><polyline points="15 11 19 15 15 19"/></svg>' }
+];
+const HE_SWIPE_ANIM_TEMPLATES = buildHe60Templates("swipe_tpl", "Swipe Anim", "সোয়াইপ অ্যানিমেশন", (i) => {
+    const v = HE_SWIPE_ANIM_VARIANTS[i % HE_SWIPE_ANIM_VARIANTS.length];
+    const tier = Math.floor(i / HE_SWIPE_ANIM_VARIANTS.length);
+    const durations = ["1.2s", "1.6s", "2.1s", "0.95s"];
+    const pillRadii = ["999px", "14px", "18px 4px 18px 4px", "10px"];
+    return {
+        nameEn: `${v.label} #${i + 1}`,
+        nameBn: `${v.label} #${i + 1}`,
+        svg: v.svg,
+        animName: v.animName,
+        duration: durations[tier % durations.length],
+        radius: pillRadii[tier % pillRadii.length]
+    };
+});
+
+// ===== 9. HOME HEADING INDICATOR ICON: 20 DISTINCT SVGs x 3 ANIMATIONS = 60 UNIQUE DESIGNS (ONLY THE INDICATOR SPAN!) =====
+const HE_HEADING_ICON_SVGS = [
+    { label: "Classic Play", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>' },
+    { label: "Sleek Chevron", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 16 12 9 18"/></svg>' },
+    { label: "Double Chevron", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 7 11 12 6 17"/><polyline points="13 7 18 12 13 17"/></svg>' },
+    { label: "Lightning Bolt", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10"/></svg>' },
+    { label: "4-Pt Sparkle", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>' },
+    { label: "Diamond Gem", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="12,2 21,12 12,22 3,12"/></svg>' },
+    { label: "Star Pulse", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="12,2 15.1,8.5 22,9.3 17,14.1 18.2,21 12,17.7 5.8,21 7,14.1 2,9.3 8.9,8.5"/></svg>' },
+    { label: "Flame Tip", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2c1.5 4 5 6 5 10.5A5.5 5.5 0 0 1 6.5 18C6.5 13 10 9.5 12 2z"/></svg>' },
+    { label: "Arrow Pointer", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>' },
+    { label: "Orbit Dot", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>' },
+    { label: "Hexagon Play", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2"/><polygon points="10,8.5 16,12 10,15.5" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Rocket Tip", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 12l16-7-4 7 4 7-16-7z"/></svg>' },
+    { label: "Prism Triangle", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><polygon points="6,4 20,12 6,20"/></svg>' },
+    { label: "Wave Arrow", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 12c2.5-3 4.5 3 7 0s4.5-3 7 0"/><polyline points="15 8 20 12 15 16"/></svg>' },
+    { label: "Target Ring", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>' },
+    { label: "Crown Tip", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>' },
+    { label: "Infinity", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18.18 8c5.1 0 5.1 8 0 8-5.1 0-7.13-8-12.74-8-4.58 0-4.58 8 0 8 5.61 0 7.64-8 12.74-8z"/></svg>' },
+    { label: "Equalizer", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="6" y1="19" x2="6" y2="10"/><line x1="12" y1="19" x2="12" y2="4"/><line x1="18" y1="19" x2="18" y2="13"/></svg>' },
+    { label: "Ring Play", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><polygon points="10,8 16.5,12 10,16" fill="currentColor" stroke="none"/></svg>' },
+    { label: "Ribbon Pointer", svg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 6h10l6 6-6 6H4l5-6-5-6z"/></svg>' }
+];
+const HE_HOME_HEADING_ICON_TEMPLATES = buildHe60Templates("hicon_tpl", "Heading Icon", "হেডিং আইকন", (i) => {
+    const svgObj = HE_HEADING_ICON_SVGS[i % HE_HEADING_ICON_SVGS.length];
+    const mode = Math.floor(i / HE_HEADING_ICON_SVGS.length);
+    const anims = [
+        "heSwipeGlide 1.6s ease-in-out infinite",
+        "heSoftFloatPulse 1.8s ease-in-out infinite",
+        "heSwipeBounce 1.4s ease-in-out infinite"
+    ];
+    return {
+        nameEn: `${svgObj.label} #${i + 1}`,
+        nameBn: `${svgObj.label} #${i + 1}`,
+        svg: svgObj.svg,
+        anim: anims[mode % anims.length]
     };
 });
 
@@ -22715,9 +22992,13 @@ function getHeUiTemplateListForTarget(target) {
     if (target === "topMenu") return HE_TOP_MENU_TEMPLATES;
     if (target === "playBtn") return HE_PLAY_BTN_TEMPLATES;
     if (target === "popupPlayer") return HE_POPUP_TEMPLATES;
-    if (target === "photoTopCtrl") return HE_PHOTO_CTRL_TEMPLATES;
     if (target === "backBtn") return HE_BACK_BTN_TEMPLATES;
-    if (target === "homeHeadings") return HE_HOME_HEADING_TEMPLATES;
+    if (target === "closeBtn") return HE_CLOSE_BTN_TEMPLATES;
+    if (target === "navArrow") return HE_NAV_ARROW_TEMPLATES;
+    if (target === "photoMenuBtn") return HE_PHOTO_MENU_TEMPLATES;
+    if (target === "photoCaption") return HE_PHOTO_CAPTION_TEMPLATES;
+    if (target === "swipeAnim") return HE_SWIPE_ANIM_TEMPLATES;
+    if (target === "homeHeadingIcon" || target === "homeHeadings") return HE_HOME_HEADING_ICON_TEMPLATES;
     return HE_MENU_THANK_TEMPLATES;
 }
 const HE_MENU_ICON_SVGS = [
@@ -22851,7 +23132,7 @@ function renderHeUiLivePreview() {
         const tpl = HE_PLAY_BTN_TEMPLATES.find(x => x.id === activeId) || HE_PLAY_BTN_TEMPLATES[0];
         stage.innerHTML = `
             <div style="position:relative;width:190px;height:106px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#0f172a,#7c2d12,#be185d);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.22);">
-                <div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.22);border:${tpl.borderFull || "2px solid rgba(255,255,255,0.85)"};border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);color:#fff;font-size:20px;box-shadow:${tpl.shadow};animation:${tpl.anim || "none"};">${tpl.icon || "▶"}</div>
+                <div style="width:54px;height:54px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.22);border:${tpl.borderFull || "2px solid rgba(255,255,255,0.85)"};border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);color:#fff;box-shadow:${tpl.shadow};animation:${tpl.anim || "none"};">${tpl.svg}</div>
             </div>
             ${statusBadge}
         `;
@@ -22867,35 +23148,66 @@ function renderHeUiLivePreview() {
             </div>
             ${statusBadge}
         `;
-    } else if (heActiveUiTarget === "photoTopCtrl") {
-        const tpl = HE_PHOTO_CTRL_TEMPLATES.find(x => x.id === activeId) || HE_PHOTO_CTRL_TEMPLATES[0];
+    } else if (heActiveUiTarget === "backBtn") {
+        const tpl = HE_BACK_BTN_TEMPLATES.find(x => x.id === activeId) || HE_BACK_BTN_TEMPLATES[0];
         stage.innerHTML = `
-            <div style="position:relative;width:100%;max-width:300px;height:112px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#312e81);border:1px solid rgba(255,255,255,0.22);padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                    <span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} rgba(255,255,255,0.65);border-radius:${tpl.radius};font-size:13px;">⋮</span>
-                    <span style="padding:3px 10px;font-size:10px;font-weight:700;background:rgba(255,255,255,0.15);border:${tpl.borderStyle} rgba(255,255,255,0.45);border-radius:${tpl.radius};">${isBN ? "ক্যাপশন বার" : "Caption Pill"}</span>
-                    <span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} rgba(255,255,255,0.65);border-radius:${tpl.radius};font-size:14px;">×</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px;">
-                    <span style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} rgba(255,255,255,0.55);border-radius:${tpl.radius};font-size:11px;">❮</span>
-                    <span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.14);animation:heSoftFloatPulse 1.8s ease-in-out infinite;">👆 ${isBN ? "স্লাইড অ্যানিমেশন" : "Swipe Animation"} ⇄</span>
-                    <span style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} rgba(255,255,255,0.55);border-radius:${tpl.radius};font-size:11px;">❯</span>
+            <div style="width:50px;height:50px;display:inline-flex;align-items:center;justify-content:center;background:var(--card-bg, rgba(255,255,255,0.16));border:${tpl.borderStyle} var(--accent, currentColor);color:var(--accent, #f59e0b);border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);box-shadow:${tpl.shadow};">${tpl.svg}</div>
+            ${statusBadge}
+        `;
+    } else if (heActiveUiTarget === "closeBtn") {
+        const tpl = HE_CLOSE_BTN_TEMPLATES.find(x => x.id === activeId) || HE_CLOSE_BTN_TEMPLATES[0];
+        stage.innerHTML = `
+            <div style="width:50px;height:50px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg, rgba(244,114,182,0.3), rgba(251,146,60,0.3));border:${tpl.borderStyle} var(--accent, #fff);color:#fff;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);box-shadow:${tpl.shadow};">${tpl.svg}</div>
+            ${statusBadge}
+        `;
+    } else if (heActiveUiTarget === "navArrow") {
+        const tpl = HE_NAV_ARROW_TEMPLATES.find(x => x.id === activeId) || HE_NAV_ARROW_TEMPLATES[0];
+        const boxCss = tpl.finish === "floating"
+            ? "padding:8px;color:#fff;"
+            : `width:44px;height:44px;background:rgba(255,255,255,0.16);border:1.5px solid rgba(255,255,255,0.55);border-radius:${tpl.radius};backdrop-filter:blur(10px);color:#fff;`;
+        stage.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;width:220px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#312e81);">
+                <span style="display:inline-flex;align-items:center;justify-content:center;${boxCss}">${tpl.prevSvg}</span>
+                <span style="font-size:11px;opacity:0.75;color:#fff;">${isBN ? "ছবি প্রিভিউ" : "Photo"}</span>
+                <span style="display:inline-flex;align-items:center;justify-content:center;${boxCss}">${tpl.nextSvg}</span>
+            </div>
+            ${statusBadge}
+        `;
+    } else if (heActiveUiTarget === "photoMenuBtn") {
+        const tpl = HE_PHOTO_MENU_TEMPLATES.find(x => x.id === activeId) || HE_PHOTO_MENU_TEMPLATES[0];
+        stage.innerHTML = `
+            <div style="display:flex;align-items:center;gap:14px;">
+                <div style="width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg, rgba(244,114,182,0.3), rgba(251,146,60,0.3));border:${tpl.borderStyle} var(--accent, #fff);color:#fff;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);">${tpl.svg}</div>
+                <div style="width:130px;padding:8px 10px;background:var(--bg-color, rgba(15,23,42,0.8));border:2px solid var(--accent, #f59e0b);border-radius:${tpl.boxRadius};backdrop-filter:blur(${tpl.blur}px);font-size:11px;font-weight:700;">
+                    <div>${isBN ? "মেনু বক্স" : "Menu Box"}</div>
+                    <div style="font-size:9px;opacity:0.7;margin-top:2px;">Date · Audio · Save</div>
                 </div>
             </div>
             ${statusBadge}
         `;
-    } else if (heActiveUiTarget === "backBtn") {
-        const tpl = HE_BACK_BTN_TEMPLATES.find(x => x.id === activeId) || HE_BACK_BTN_TEMPLATES[0];
+    } else if (heActiveUiTarget === "photoCaption") {
+        const tpl = HE_PHOTO_CAPTION_TEMPLATES.find(x => x.id === activeId) || HE_PHOTO_CAPTION_TEMPLATES[0];
         stage.innerHTML = `
-            <div style="width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);box-shadow:${tpl.shadow};font-size:18px;font-weight:900;">←</div>
+            <div style="padding:7px 16px;font-size:12px;font-weight:700;color:#fff;background:${tpl.bg};border:${tpl.border};${tpl.borderLeft ? "border-left:" + tpl.borderLeft + ";" : ""}${tpl.borderBottom ? "border-bottom:" + tpl.borderBottom + ";" : ""}border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);box-shadow:${tpl.shadow};text-shadow:${tpl.textShadow};letter-spacing:${tpl.letterSpacing};">
+                ${isBN ? "হানি এন্টারটেইনমেন্ট — ক্যাপশন" : "Honey Entertainment — Caption"}
+            </div>
             ${statusBadge}
         `;
-    } else if (heActiveUiTarget === "homeHeadings") {
-        const tpl = HE_HOME_HEADING_TEMPLATES.find(x => x.id === activeId) || HE_HOME_HEADING_TEMPLATES[0];
+    } else if (heActiveUiTarget === "swipeAnim") {
+        const tpl = HE_SWIPE_ANIM_TEMPLATES.find(x => x.id === activeId) || HE_SWIPE_ANIM_TEMPLATES[0];
         stage.innerHTML = `
-            <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;font-size:13px;font-weight:800;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);box-shadow:${tpl.shadow};">
-                <span>${tpl.arrow || "▶"}</span>
-                <span>${isBN ? "রিলস ভিডিও / কালেকশন" : "Reels Video / Collections"}</span>
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:${tpl.radius};background:rgba(15,23,42,0.55);border:1.5px solid rgba(255,255,255,0.45);color:#fff;font-size:12px;font-weight:700;">
+                <span>${isBN ? "সোয়াইপ" : "Swipe"}</span>
+                <span style="display:inline-flex;align-items:center;animation:${tpl.animName} ${tpl.duration} ease-in-out infinite;">${tpl.svg}</span>
+            </div>
+            ${statusBadge}
+        `;
+    } else if (heActiveUiTarget === "homeHeadingIcon" || heActiveUiTarget === "homeHeadings") {
+        const tpl = HE_HOME_HEADING_ICON_TEMPLATES.find(x => x.id === activeId) || HE_HOME_HEADING_ICON_TEMPLATES[0];
+        stage.innerHTML = `
+            <div style="display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:900;">
+                <span style="display:inline-flex;align-items:center;color:var(--accent, #f59e0b);animation:${tpl.anim};">${tpl.svg}</span>
+                <span>${isBN ? "রিলস ভিডিও :-" : "Reels Video :-"}</span>
             </div>
             ${statusBadge}
         `;
@@ -22924,10 +23236,20 @@ function renderHeUiStylesPanel() {
             const isApp = cur.templateId === p.id;
             let iconHtml = `<span class="he-tpl-shape-mini" style="border-radius:${p.radius || "16px"};border:${p.borderStyle || "1px solid"} currentColor;${p.clip ? "clip-path:" + p.clip + ";" : ""}"></span>`;
             if (heActiveUiTarget === "searchBar" && p.icon) iconHtml = `<span class="he-tpl-mini-icon">${HE_SEARCH_ICON_SVGS[p.icon] || ""}</span>`;
-            if (heActiveUiTarget === "backToTop" && p.icon) iconHtml = `<span class="he-tpl-mini-icon" style="animation:${p.anim || "none"};">${HE_BTT_ICON_SVGS[p.icon] || ""}</span>`;
-            if (heActiveUiTarget === "topMenu") {
+            else if (heActiveUiTarget === "backToTop" && p.icon) iconHtml = `<span class="he-tpl-mini-icon" style="animation:${p.anim || "none"};">${HE_BTT_ICON_SVGS[p.icon] || ""}</span>`;
+            else if (heActiveUiTarget === "topMenu") {
                 const mIcon = getHeMenuIconForTplIdx(idx);
                 iconHtml = `<span class="he-tpl-mini-icon">${mIcon.svg}</span>`;
+            } else if (heActiveUiTarget === "playBtn" || heActiveUiTarget === "backBtn" || heActiveUiTarget === "closeBtn" || heActiveUiTarget === "photoMenuBtn") {
+                iconHtml = `<span class="he-tpl-mini-icon">${p.svg || ""}</span>`;
+            } else if (heActiveUiTarget === "navArrow") {
+                iconHtml = `<span class="he-tpl-mini-icon" style="gap:2px;">${p.prevSvg || ""}${p.nextSvg || ""}</span>`;
+            } else if (heActiveUiTarget === "swipeAnim") {
+                iconHtml = `<span class="he-tpl-mini-icon" style="animation:${p.animName} ${p.duration} ease-in-out infinite;">${p.svg || ""}</span>`;
+            } else if (heActiveUiTarget === "homeHeadingIcon" || heActiveUiTarget === "homeHeadings") {
+                iconHtml = `<span class="he-tpl-mini-icon" style="animation:${p.anim};">${p.svg || ""}</span>`;
+            } else if (heActiveUiTarget === "photoCaption") {
+                iconHtml = `<span style="display:inline-block;padding:2px 8px;font-size:10px;background:${p.bg};border:${p.border};border-radius:${p.radius};">Aa</span>`;
             }
             return `
                 <button type="button" class="he-tpl-chip ${isSel ? "selected" : ""} ${isApp ? "applied" : ""}" onclick="selectHeUiTemplate('${p.id}')" style="border-radius:${p.radius || "16px"};${p.clip ? "clip-path:" + p.clip + ";" : ""}" title="${isBN ? p.nameBn : p.nameEn}">
@@ -23145,7 +23467,16 @@ function ensureHeCustomStyleTag() {
 
 function renderHeAllDynamicCss() {
     const tag = ensureHeCustomStyleTag();
-    let css = "";
+    let css = `
+    @keyframes heSwipeGlide { 0%,100%{transform:translateX(0);opacity:0.75} 50%{transform:translateX(10px);opacity:1} }
+    @keyframes heSwipeFlow { 0%{transform:translateX(-6px);opacity:0.4} 50%{transform:translateX(6px);opacity:1} 100%{transform:translateX(12px);opacity:0.4} }
+    @keyframes heSwipeBounce { 0%,100%{transform:translateX(-5px)} 50%{transform:translateX(7px)} }
+    @keyframes heSwipeWave { 0%,100%{transform:translate(0,0)} 25%{transform:translate(5px,-3px)} 75%{transform:translate(-4px,3px)} }
+    @keyframes heSwipePulse { 0%,100%{transform:scale(0.92);opacity:0.7} 50%{transform:scale(1.14);opacity:1} }
+    @keyframes heSwipeElastic { 0%,100%{transform:translateX(0) scaleX(1)} 45%{transform:translateX(10px) scaleX(1.12)} }
+    @keyframes heSwipeFloat { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-4px) rotate(10deg)} }
+    @keyframes heSwipePendulum { 0%,100%{transform:rotate(-10deg)} 50%{transform:rotate(10deg)} }
+    `;
     const dual = (typeof heLiveConfig !== "undefined" && heLiveConfig.dualBtnStyle) ? heLiveConfig.dualBtnStyle : null;
     if (dual && dual.enabled && dual.templateId) {
         const t = HE_DUAL_TEMPLATES.find(x => x.id === dual.templateId);
@@ -23231,7 +23562,7 @@ function renderHeAllDynamicCss() {
             }`;
         }
     }
-   if (ui.thankYouBar && ui.thankYouBar.enabled && ui.thankYouBar.templateId) {
+    if (ui.thankYouBar && ui.thankYouBar.enabled && ui.thankYouBar.templateId) {
         const t = HE_MENU_THANK_TEMPLATES.find(x => x.id === ui.thankYouBar.templateId);
         if (t) {
             css += `
@@ -23262,24 +23593,11 @@ function renderHeAllDynamicCss() {
         const t = HE_POPUP_TEMPLATES.find(x => x.id === ui.popupPlayer.templateId);
         if (t) {
             css += `
-            body .bh-popup-card, body #welcomeVideoModal.popup-mode .welcome-video-content {
+            body .bh-popup-card, body #welcomeVideoModal.popup-mode .welcome-video-content, body #bhFullPopupModal, body #rockPopupModal {
                 border-radius: ${t.radius} !important;
                 border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
                 backdrop-filter: blur(${t.blur}px) saturate(160%) !important;
                 -webkit-backdrop-filter: blur(${t.blur}px) saturate(160%) !important;
-                box-shadow: ${t.shadow} !important;
-            }`;
-        }
-    }
-    if (ui.photoTopCtrl && ui.photoTopCtrl.enabled && ui.photoTopCtrl.templateId) {
-        const t = HE_PHOTO_CTRL_TEMPLATES.find(x => x.id === ui.photoTopCtrl.templateId);
-        if (t) {
-            css += `
-            body #fullscreenOverlay .close-btn, body #photoDetailsBtn, body #fullscreenOverlay .nav-btn, body #fullscreenCaption, body .top-decorative-bar, body #swipeHint, body #zoomHintIcon {
-                border-radius: ${t.radius} !important;
-                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
-                backdrop-filter: blur(${t.blur}px) !important;
-                -webkit-backdrop-filter: blur(${t.blur}px) !important;
                 box-shadow: ${t.shadow} !important;
             }`;
         }
@@ -23297,22 +23615,190 @@ function renderHeAllDynamicCss() {
             }`;
         }
     }
-    if (ui.homeHeadings && ui.homeHeadings.enabled && ui.homeHeadings.templateId) {
-        const t = HE_HOME_HEADING_TEMPLATES.find(x => x.id === ui.homeHeadings.templateId);
+    if (ui.closeBtn && ui.closeBtn.enabled && ui.closeBtn.templateId) {
+        const t = HE_CLOSE_BTN_TEMPLATES.find(x => x.id === ui.closeBtn.templateId);
         if (t) {
             css += `
-            body #reelsHeading, body #collTxt, body #fbGroupTxt, body #watchTxt, body #ownerProfileTxt {
+            body #fullscreenOverlay .close-btn,
+            body .close-video-btn,
+            body .welcome-video-modal-close,
+            body #bhFullPopupCloseBtn,
+            body #rockPopupCloseBtn,
+            body #popupMiniCloseBtn {
                 border-radius: ${t.radius} !important;
                 border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
                 backdrop-filter: blur(${t.blur}px) !important;
                 -webkit-backdrop-filter: blur(${t.blur}px) !important;
                 box-shadow: ${t.shadow} !important;
-                padding: 6px 14px !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }`;
+        }
+    }
+    if (ui.navArrow && ui.navArrow.enabled && ui.navArrow.templateId) {
+        const t = HE_NAV_ARROW_TEMPLATES.find(x => x.id === ui.navArrow.templateId);
+        if (t) {
+            css += `
+            body #fullscreenOverlay .nav-btn {
+                transform: translateY(-50%) scaleX(1) !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                border-radius: ${t.radius} !important;
+                ${t.finish !== "floating" ? "width:46px !important;height:46px !important;padding:0 !important;background:rgba(255,255,255,0.16) !important;border:1.5px solid rgba(255,255,255,0.5) !important;backdrop-filter:blur(10px) !important;-webkit-backdrop-filter:blur(10px) !important;" : ""}
+            }
+            body #fullscreenOverlay .nav-btn:hover {
+                transform: translateY(-50%) scale(1.12) !important;
+            }`;
+        }
+    }
+    if (ui.photoMenuBtn && ui.photoMenuBtn.enabled && ui.photoMenuBtn.templateId) {
+        const t = HE_PHOTO_MENU_TEMPLATES.find(x => x.id === ui.photoMenuBtn.templateId);
+        if (t) {
+            css += `
+            body #fullscreenOverlay .three-dot-btn {
+                border-radius: ${t.radius} !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                backdrop-filter: blur(${t.blur}px) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) !important;
+                color: var(--text-color) !important;
+            }
+            body #photoDetailsMenu {
+                border-top-right-radius: ${t.boxRadius.split(" ")[1] || "16px"} !important;
+                border-radius: ${t.boxRadius} !important;
+                backdrop-filter: blur(${t.blur}px) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) !important;
+            }`;
+        }
+    }
+    if (ui.photoCaption && ui.photoCaption.enabled && ui.photoCaption.templateId) {
+        const t = HE_PHOTO_CAPTION_TEMPLATES.find(x => x.id === ui.photoCaption.templateId);
+        if (t) {
+            css += `
+            body #fullscreenOverlay #fullscreenCaption {
+                background: ${t.bg} !important;
+                border: ${t.border} !important;
+                ${t.borderLeft ? "border-left: " + t.borderLeft + " !important;" : ""}
+                ${t.borderBottom ? "border-bottom: " + t.borderBottom + " !important;" : ""}
+                border-radius: ${t.radius} !important;
+                backdrop-filter: blur(${t.blur}px) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) !important;
+                box-shadow: ${t.shadow} !important;
+                text-shadow: ${t.textShadow} !important;
+                letter-spacing: ${t.letterSpacing} !important;
+            }`;
+        }
+    }
+    if (ui.swipeAnim && ui.swipeAnim.enabled && ui.swipeAnim.templateId) {
+        const t = HE_SWIPE_ANIM_TEMPLATES.find(x => x.id === ui.swipeAnim.templateId);
+        if (t) {
+            css += `
+            body #swipeHint {
+                border-radius: ${t.radius} !important;
+            }
+            body #swipeHint .arrow-wrapper {
+                animation: ${t.animName} ${t.duration} ease-in-out infinite !important;
+                display: inline-flex !important;
+                align-items: center !important;
+            }`;
+        }
+    }
+    const hCfg = ui.homeHeadingIcon || ui.homeHeadings;
+    if (hCfg && hCfg.enabled && hCfg.templateId) {
+        const t = HE_HOME_HEADING_ICON_TEMPLATES.find(x => x.id === hCfg.templateId);
+        if (t) {
+            css += `
+            body .animated-title > span:first-child {
+                animation: ${t.anim} !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
             }`;
         }
     }
     tag.textContent = css;
 }
+
+function applyHeSvgIconsToSite() {
+    const ui = (typeof heLiveConfig !== "undefined" && heLiveConfig.uiStyles) ? heLiveConfig.uiStyles : {};
+
+    // 1. Back buttons
+    const bCfg = ui.backBtn || {};
+    const bTpl = (bCfg.enabled && bCfg.templateId) ? HE_BACK_BTN_TEMPLATES.find(x => x.id === bCfg.templateId) : null;
+    const defaultBackSvg = '<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+    document.querySelectorAll(".back-button").forEach(btn => {
+        btn.innerHTML = bTpl ? bTpl.svg : defaultBackSvg;
+    });
+
+    // 2. Close (×) buttons across the site
+    const cCfg = ui.closeBtn || {};
+    const cTpl = (cCfg.enabled && cCfg.templateId) ? HE_CLOSE_BTN_TEMPLATES.find(x => x.id === cCfg.templateId) : null;
+    const closeSel = "#fullscreenOverlay .close-btn, .close-video-btn, .welcome-video-modal-close, #bhFullPopupCloseBtn, #rockPopupCloseBtn, #popupMiniCloseBtn";
+    document.querySelectorAll(closeSel).forEach(btn => {
+        if (cTpl) {
+            btn.innerHTML = cTpl.svg;
+        } else {
+            btn.textContent = (btn.id === "popupMiniCloseBtn") ? "✕" : "×";
+        }
+    });
+
+    // 3. Photo Nav Arrows
+    const nCfg = ui.navArrow || {};
+    const nTpl = (nCfg.enabled && nCfg.templateId) ? HE_NAV_ARROW_TEMPLATES.find(x => x.id === nCfg.templateId) : null;
+    document.querySelectorAll("#fullscreenOverlay .nav-btn.prev").forEach(btn => {
+        btn.innerHTML = nTpl ? nTpl.prevSvg : "❮";
+    });
+    document.querySelectorAll("#fullscreenOverlay .nav-btn.next").forEach(btn => {
+        btn.innerHTML = nTpl ? nTpl.nextSvg : "❯";
+    });
+
+    // 4. Photo Three-Dot Menu button
+    const pmCfg = ui.photoMenuBtn || {};
+    const pmTpl = (pmCfg.enabled && pmCfg.templateId) ? HE_PHOTO_MENU_TEMPLATES.find(x => x.id === pmCfg.templateId) : null;
+    document.querySelectorAll("#fullscreenOverlay .three-dot-btn").forEach(btn => {
+        btn.innerHTML = pmTpl ? pmTpl.svg : '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+    });
+
+    // 5. Swipe Hint SVG
+    const swCfg = ui.swipeAnim || {};
+    const swTpl = (swCfg.enabled && swCfg.templateId) ? HE_SWIPE_ANIM_TEMPLATES.find(x => x.id === swCfg.templateId) : null;
+    const swWrap = document.querySelector("#swipeHint .arrow-wrapper");
+    if (swWrap) {
+        swWrap.innerHTML = swTpl ? swTpl.svg : '<svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+
+    // 6. Home Heading Indicator Span ONLY (.animated-title > span:first-child)
+    const hCfg = ui.homeHeadingIcon || ui.homeHeadings || {};
+    const hTpl = (hCfg.enabled && hCfg.templateId) ? HE_HOME_HEADING_ICON_TEMPLATES.find(x => x.id === hCfg.templateId) : null;
+    document.querySelectorAll(".animated-title > span:first-child").forEach(sp => {
+        sp.innerHTML = hTpl ? hTpl.svg : "▶";
+    });
+
+    // 7. Play Buttons (.bh-full-center-btn excluding replay/pause)
+    const pCfg = ui.playBtn || {};
+    const pTpl = (pCfg.enabled && pCfg.templateId) ? HE_PLAY_BTN_TEMPLATES.find(x => x.id === pCfg.templateId) : null;
+    document.querySelectorAll(".bh-full-center-btn").forEach(btn => {
+        if (btn.id === "welcomeProReplayBtn" || btn.textContent.indexOf("↻") !== -1) return;
+        if (btn.textContent.indexOf("❚") !== -1 || btn.textContent.indexOf("⏸") !== -1) return;
+        btn.innerHTML = pTpl ? pTpl.svg : "▶";
+    });
+    if (!window._hePlayBtnObs && document.body && typeof MutationObserver !== "undefined") {
+        window._hePlayBtnObs = new MutationObserver(() => {
+            const curP = (heLiveConfig && heLiveConfig.uiStyles && heLiveConfig.uiStyles.playBtn) || {};
+            if (!curP.enabled || !curP.templateId) return;
+            const curTpl = HE_PLAY_BTN_TEMPLATES.find(x => x.id === curP.templateId);
+            if (!curTpl) return;
+            document.querySelectorAll(".bh-full-center-btn").forEach(btn => {
+                if (btn.id === "welcomeProReplayBtn" || btn.textContent.indexOf("↻") !== -1) return;
+                if (btn.textContent.indexOf("❚") !== -1 || btn.textContent.indexOf("⏸") !== -1) return;
+                if (!btn.querySelector("svg")) btn.innerHTML = curTpl.svg;
+            });
+        });
+        window._hePlayBtnObs.observe(document.body, { childList: true, subtree: true });
+    }
+}
+
 function applyHeTopMenuIconEnhancement() {
     const btn = document.getElementById("menuBtn");
     if (!btn) return;
@@ -23336,6 +23822,7 @@ function applyHeUiStylesToSite() {
     applyHeSearchBarEnhancements();
     applyHeBackToTopEnhancements();
     applyHeTopMenuIconEnhancement();
+    applyHeSvgIconsToSite();
 }
 function applyHeNewTabsLangUI() {
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
@@ -23343,11 +23830,15 @@ function applyHeNewTabsLangUI() {
     setTxt("heTabFilters", "🎛️ Filter Bar", "🎛️ ফিল্টার বার");
     setTxt("heTabDualBtn", "🔘 Button Style", "🔘 বাটন স্টাইল");
     setTxt("heTabUiStyles", "✨ UI Styles", "✨ ইউআই স্টাইল");
-    setTxt("heUiTabPlayBtn", "▶️ Play Buttons (54)", "▶️ প্লে বাটন (৫৪)");
-    setTxt("heUiTabPopup", "❐ Popup Player (54)", "❐ পপআপ প্লেয়ার (৫৪)");
-    setTxt("heUiTabPhotoCtrl", "🖼️ Photo Controls (54)", "🖼️ ফটো কন্ট্রোল (৫৪)");
-    setTxt("heUiTabBackBtn", "⬅️ Back Button (54)", "⬅️ ব্যাক বাটন (৫৪)");
-    setTxt("heUiTabHeadings", "🏷️ Home Headings (54)", "🏷️ হোম হেডিং (৫৪)");
+    setTxt("heUiTabPlayBtn", "▶️ Play Buttons (60)", "▶️ প্লে বাটন (৬০)");
+    setTxt("heUiTabPopup", "❐ Popup Player (60)", "❐ পপআপ প্লেয়ার (৬০)");
+    setTxt("heUiTabBackBtn", "⬅️ Back Button (60)", "⬅️ ব্যাক বাটন (৬০)");
+    setTxt("heUiTabCloseBtn", "✕ Close (×) Buttons (60)", "✕ ক্লোজ (×) বাটন (৬০)");
+    setTxt("heUiTabNavArrow", "❮❯ Photo Arrows (60)", "❮❯ ফটো অ্যারো (৬০)");
+    setTxt("heUiTabPhotoMenu", "⋮ Photo Menu (60)", "⋮ ফটো মেনু (৬০)");
+    setTxt("heUiTabPhotoCaption", "💬 Photo Caption (60)", "💬 ফটো ক্যাপশন (৬০)");
+    setTxt("heUiTabSwipeAnim", "👆 Swipe Animation (60)", "👆 সোয়াইপ অ্যানিমেশন (৬০)");
+    setTxt("heUiTabHeadings", "▶ Heading Icon (60)", "▶ হেডিং আইকন (৬০)");
     setTxt("admTitleDualBtn", "🔘 54 Home Triple-Switch Glass & Shape Templates", "🔘 ৫৪টি হোম ট্রিপল-সুইচ গ্লাস ও শেপ টেমপ্লেট");
     setTxt("admRockAddBtnText", "Add New Video", "নতুন ভিডিও যোগ");
     setTxt("admRockAddFormTitle", "➕ Add New Rock Song Video", "➕ নতুন রক সং ভিডিও যোগ করুন");
