@@ -4008,23 +4008,185 @@ body.light-mode .bh-full-ep-label {
     backdrop-filter: blur(10px);
 }
 .bh-full-center-btn:hover { transform: translate(-50%, -50%) scale(1.1); }
-body.honey-mode .bh-full-center-btn {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(236, 72, 153, 0.9));
-    color: #fff;
-    box-shadow: 0 8px 28px rgba(245, 158, 11, 0.55);
+body.honey-mode .bh-full-center-btn,
+body.dark-mode .bh-full-center-btn,
+body.light-mode .bh-full-center-btn,
+.bh-full-center-btn {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
-body.dark-mode .bh-full-center-btn {
-    background: rgba(15, 23, 42, 0.88);
-    color: #38bdf8;
-    border-color: rgba(56, 189, 248, 0.7);
-    box-shadow: 0 8px 28px rgba(56, 189, 248, 0.35);
+.bh-full-center-btn:hover {
+    background: rgba(255, 255, 255, 0.34);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
-body.light-mode .bh-full-center-btn {
-    background: rgba(255, 255, 255, 0.92);
-    color: #d97706;
-    border-color: rgba(217, 119, 6, 0.7);
-    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.25);
+
+/* ===== HIGH-CONTRAST COLOR GRADING FOR FOLLOW, THANK YOU & FOOTER ===== */
+#followTxt {
+    opacity: 1 !important;
+    background: linear-gradient(180deg, #fffbeb 0%, #fde047 40%, #f59e0b 85%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.45));
 }
+body.honey-mode #followTxt {
+    background: linear-gradient(180deg, #78350f 0%, #b45309 50%, #451a03 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.75)) drop-shadow(0 3px 8px rgba(146, 64, 14, 0.28));
+}
+body.light-mode #followTxt {
+    background: linear-gradient(180deg, #92400e 0%, #d97706 50%, #78350f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(180, 83, 9, 0.22));
+}
+body.dark-mode #followTxt {
+    background: linear-gradient(180deg, #f8fafc 0%, #7dd3fc 52%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.4));
+}
+
+.thank-you-text {
+    background: linear-gradient(90deg, #fffbeb, #fde047, #f59e0b, #fffbeb);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(245, 158, 11, 0.42));
+}
+body.honey-mode .thank-you-text {
+    background: linear-gradient(90deg, #78350f, #b45309, #d97706, #451a03, #78350f);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.72));
+}
+body.light-mode .thank-you-text {
+    background: linear-gradient(90deg, #92400e, #d97706, #b45309, #78350f, #92400e);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(180, 83, 9, 0.2));
+}
+body.dark-mode .thank-you-text {
+    background: linear-gradient(90deg, #fffbeb, #fde047, #38bdf8, #fffbeb);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 12px rgba(56, 189, 248, 0.38));
+}
+
+footer, .welcome-page footer {
+    opacity: 1 !important;
+    color: #fde68a !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+body.honey-mode footer, body.honey-mode .welcome-page footer {
+    color: #78350f !important;
+    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.75);
+}
+body.light-mode footer, body.light-mode .welcome-page footer {
+    color: #475569 !important;
+    text-shadow: none;
+}
+body.dark-mode footer, body.dark-mode .welcome-page footer {
+    color: #bae6fd !important;
+    text-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+}
+
+/* ===== ROCK SONG SPARKLING CORNER STAR NEW BADGE & MULTI-VIDEO STACK ===== */
+.rock-song-showcase {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 24px !important;
+}
+.rock-song-new-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px 7px 16px;
+    border-bottom-left-radius: 16px;
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #ec4899 100%);
+    background-size: 200% 200%;
+    color: #ffffff;
+    font-family: 'Inter', 'Hind Siliguri', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    box-shadow: -3px 4px 16px rgba(236, 72, 153, 0.55), inset 0 1px 0 rgba(255,255,255,0.5);
+    pointer-events: none;
+    overflow: hidden;
+    animation: heRockNewSparkle 2.4s ease-in-out infinite;
+}
+.rock-song-new-badge::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 45%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent);
+    transform: rotate(25deg);
+    animation: heRockNewShine 2.2s linear infinite;
+}
+.rock-song-new-star {
+    display: inline-block;
+    color: #fef08a;
+    filter: drop-shadow(0 0 6px #fde047);
+    animation: heRockStarTwinkle 1.4s ease-in-out infinite;
+}
+@keyframes heRockNewSparkle {
+    0%, 100% { background-position: 0% 50%; box-shadow: -3px 4px 16px rgba(236, 72, 153, 0.55); }
+    50% { background-position: 100% 50%; box-shadow: -3px 4px 22px rgba(245, 158, 11, 0.82); }
+}
+@keyframes heRockNewShine {
+    0% { left: -70%; }
+    100% { left: 140%; }
+}
+@keyframes heRockStarTwinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    50% { transform: scale(1.28) rotate(22deg); opacity: 0.85; }
+}
+.he-rock-admin-preview-wrap {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 23, 42, 0.18);
+    backdrop-filter: blur(12px);
+}
+.he-rock-admin-card {
+    position: relative;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    margin-bottom: 12px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.he-rock-admin-card.is-dragging { opacity: 0.45; }
+.he-rock-admin-card.drag-over { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45); }
+.he-rock-drag-handle {
+    cursor: grab;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    user-select: none;
+    touch-action: none;
+}
+.he-rock-drag-handle:active { cursor: grabbing; }
 .bh-full-tap-shield {
     position: absolute;
     inset: 0;
@@ -8947,6 +9109,7 @@ gallery.insertAdjacentHTML('beforeend', html);
     <div class="yt-mini-player-container" id="ytMiniPlayerContainer">
     <!-- YouTube iframe এখানে জাভাস্ক্রিপ্ট দিয়ে লোড হবে -->
 </div>
+<div id="fbGalleryAudioHost" style="position:fixed;left:-9999px;top:-9999px;width:320px;height:180px;opacity:0.01;pointer-events:none;overflow:hidden;"></div>
 <div class="detail-item play-pause-item" onclick="toggleYtPlayPause(); event.stopPropagation();">
     <span class="detail-label" id="playPauseLabel">Audio Control</span>
     <span class="play-pause-value" id="playPauseValue">⏸ Pause</span>
@@ -9026,9 +9189,93 @@ setInterval(() => {
         }
     }
 }, 500);
+let heGalleryFbController = null;
+let heGalleryFbPoll = null;
+let heGalleryFbBound = false;
+let heGalleryFbTargetRange = { start: 0, end: 0 };
+let heGalleryActiveSongType = 'yt';
+
+function stopGalleryFbSong() {
+    if (heGalleryFbPoll) { clearInterval(heGalleryFbPoll); heGalleryFbPoll = null; }
+    if (heGalleryFbController) {
+        try { heGalleryFbController.pause(); } catch (e) {}
+        heGalleryFbController = null;
+    }
+    const host = document.getElementById('fbGalleryAudioHost');
+    if (host) host.innerHTML = '';
+}
+
+function ensureGalleryFbBinding() {
+    if (heGalleryFbBound) return;
+    if (window.FB && window.FB.Event) {
+        heGalleryFbBound = true;
+        window.FB.Event.subscribe('xfbml.ready', function(msg) {
+            if (msg && msg.type === 'video' && msg.id === 'heGalleryFbAudioPlayer') {
+                heGalleryFbController = msg.instance;
+                const sSec = heGalleryFbTargetRange.start || 0;
+                const eSec = heGalleryFbTargetRange.end || 0;
+                if (typeof heBindFbAutoplayWithSound === 'function') {
+                    heBindFbAutoplayWithSound(msg.instance, sSec, () => heGalleryFbController === msg.instance);
+                } else {
+                    if (sSec > 0) { try { msg.instance.seek(sSec); } catch (e) {} }
+                    try { msg.instance.play(); msg.instance.unmute(); msg.instance.setVolume(1); } catch (e) {}
+                }
+                try {
+                    msg.instance.subscribe('finishedPlaying', function() {
+                        if (heGalleryFbController !== msg.instance) return;
+                        try { msg.instance.seek(sSec); msg.instance.play(); } catch (e) {}
+                    });
+                } catch (e) {}
+                if (heGalleryFbPoll) clearInterval(heGalleryFbPoll);
+                if (eSec > sSec) {
+                    heGalleryFbPoll = setInterval(() => {
+                        if (heGalleryFbController !== msg.instance || !isYtPlaying) return;
+                        try {
+                            const pos = msg.instance.getCurrentPosition();
+                            if (typeof pos === 'number' && pos >= eSec) {
+                                msg.instance.seek(sSec);
+                                msg.instance.play();
+                            }
+                        } catch (e) {}
+                    }, 350);
+                }
+            }
+        });
+    }
+}
 
 function loadAndPlayYt(index) {
     const item = window.galleryItems[index];
+    stopGalleryFbSong();
+    const useFb = !!(item && ((item.songSource === 'fb' && item.fbEmbed) || (!item.ytId && item.fbEmbed)));
+    if (useFb) {
+        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+            try { ytPlayer.stopVideo(); } catch (e) {}
+        }
+        heGalleryActiveSongType = 'fb';
+        const sSec = Math.max(0, parseInt(item.start, 10) || 0);
+        const eSec = Math.max(0, parseInt(item.end, 10) || 0);
+        heGalleryFbTargetRange = { start: sSec, end: eSec };
+        const videoHref = (typeof extractFbVideoHref === 'function') ? extractFbVideoHref(item.fbEmbed) : '';
+        const host = document.getElementById('fbGalleryAudioHost');
+        if (host && videoHref && window.FB && window.FB.XFBML) {
+            ensureGalleryFbBinding();
+            host.innerHTML = `<div class="fb-video" id="heGalleryFbAudioPlayer" data-href="${videoHref}" data-width="320" data-autoplay="true" data-allowfullscreen="false" data-show-text="false" data-lazy="false"></div>`;
+            try { window.FB.XFBML.parse(host); } catch (e) {
+                host.innerHTML = (typeof prepareFacebookEmbedHtml === 'function') ? prepareFacebookEmbedHtml(item.fbEmbed, sSec) : '';
+            }
+            isYtPlaying = true;
+        } else if (host && item.fbEmbed) {
+            host.innerHTML = (typeof prepareFacebookEmbedHtml === 'function') ? prepareFacebookEmbedHtml(item.fbEmbed, sSec) : '';
+            isYtPlaying = true;
+        } else {
+            isYtPlaying = false;
+        }
+        updatePlayPauseUI();
+        return;
+    }
+
+    heGalleryActiveSongType = 'yt';
     if (!item || !item.ytId) {
         if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
             ytPlayer.stopVideo();
@@ -9037,10 +9284,10 @@ function loadAndPlayYt(index) {
         updatePlayPauseUI();
         return;
     }
-   
+
     currentYtStart = item.start || 0;
     currentYtEnd = item.end || 10000;
-   
+
     if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
         ytPlayer.loadVideoById({
             videoId: item.ytId,
@@ -9053,8 +9300,24 @@ function loadAndPlayYt(index) {
 }
 
 function toggleYtPlayPause() {
+    if (heGalleryActiveSongType === 'fb') {
+        if (!heGalleryFbController) return;
+        try {
+            if (isYtPlaying) {
+                heGalleryFbController.pause();
+                isYtPlaying = false;
+            } else {
+                heGalleryFbController.play();
+                try { heGalleryFbController.unmute(); heGalleryFbController.setVolume(1); } catch (e) {}
+                isYtPlaying = true;
+            }
+        } catch (e) {}
+        updatePlayPauseUI();
+        if (typeof SOUNDS !== 'undefined') SOUNDS.click();
+        return;
+    }
     if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
-   
+
     if (isYtPlaying) {
         ytPlayer.pauseVideo();
         isYtPlaying = false;
@@ -9065,8 +9328,6 @@ function toggleYtPlayPause() {
     updatePlayPauseUI();
     if (typeof SOUNDS !== 'undefined') SOUNDS.click();
 }
-
-
 function updatePlayPauseUI() {
     const label = document.getElementById('playPauseValue');
     const t = translations[currentLang]; // এই লাইনটি ভাষা অনুযায়ী শব্দ ঠিক করবে
@@ -9796,26 +10057,43 @@ function updateWelcomeProCenterPlayUI() {
     if (!btn) return;
     btn.style.display = (!welcomeProIsPlaying && !welcomeProIsEnded) ? 'flex' : 'none';
 }
+let welcomeProIgnorePausedUntil = 0;
 function welcomeProTogglePlayPause() {
-    if (welcomeProIsEnded) {
+    const wasEnded = !!welcomeProIsEnded;
+    if (wasEnded) {
         welcomeProIsEnded = false;
         const rep = document.getElementById('welcomeProReplayBtn');
         if (rep) rep.style.display = 'none';
-        welcomeProSeekTo(0);
     }
-    const willPlay = !welcomeProIsPlaying;
+    const willPlay = !welcomeProIsPlaying || wasEnded;
     if (willPlay && typeof hePauseOtherPlayersFor === 'function') {
         hePauseOtherPlayersFor('welcomeModal', false);
     }
     if (welcomeFbController) {
         try {
-            if (welcomeProIsPlaying) {
+            if (welcomeProIsPlaying && !wasEnded) {
                 welcomeFbController.pause();
                 welcomeProIsPlaying = false;
             } else {
+                welcomeProIgnorePausedUntil = Date.now() + (wasEnded ? 1300 : 900);
+                if (wasEnded) {
+                    try { welcomeFbController.seek(0); } catch(e) {}
+                }
                 welcomeFbController.play();
                 try { welcomeFbController.unmute(); welcomeFbController.setVolume(1); } catch(e) {}
                 welcomeProIsPlaying = true;
+                if (wasEnded) {
+                    setTimeout(() => {
+                        try {
+                            if (welcomeProIsPlaying && welcomeFbController) {
+                                welcomeFbController.seek(0);
+                                welcomeFbController.play();
+                                welcomeFbController.unmute();
+                                welcomeFbController.setVolume(1);
+                            }
+                        } catch(e) {}
+                    }, 120);
+                }
             }
         } catch(e) {}
     } else if (welcomeYtPlayer) {
@@ -10039,8 +10317,9 @@ function ensureWelcomeFbBinding() {
                         updateWelcomeProBarUI();
                         wakeWelcomeProBar();
                     });
-                    msg.instance.subscribe('paused', function() {
+                   msg.instance.subscribe('paused', function() {
                         if (welcomeFbController !== msg.instance) return;
+                        if (Date.now() < welcomeProIgnorePausedUntil) return;
                         welcomeProIsPlaying = false;
                         updateWelcomeProCenterPlayUI();
                         updateWelcomeProBarUI();
@@ -10962,10 +11241,10 @@ document.body.classList.remove('fullscreen-active');
 if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
     ytPlayer.stopVideo();
 }
+if (typeof stopGalleryFbSong === 'function') stopGalleryFbSong();
 isYtPlaying = false;
 updatePlayPauseUI();
 closePhotoMenu();
-
 // Reset zoom state
 resetZoomLevel();
 resetZoomHintCycle();
@@ -12708,6 +12987,7 @@ function stopBhFullTimeTracking() {
     if (bhFullTimeTracker) { clearInterval(bhFullTimeTracker); bhFullTimeTracker = null; }
     heFlushAnalyticsToFirebase();
 }
+let bhFullIgnorePausedUntil = 0;
 function pauseBhFullVideo() {
     if (!bhFullPlayerMounted || bhFullIsEnded) return;
     if (bhFullFbController) {
@@ -12720,24 +13000,58 @@ function pauseBhFullVideo() {
     bhFullIsPlaying = false;
     startBhFullControlsCycle(false);
     updateBhFullCenterPauseUI();
+    updateBhFullScrubUI();
     heFlushAnalyticsToFirebase();
 }
 function resumeBhFullVideo() {
     if (!bhFullPlayerMounted) { playBaahubaliFullEpisode(false); return; }
     if (bhFullIsEnded) {
-        playBaahubaliFullEpisode(true);
+        replayBhFullVideoInPlace();
         return;
     }
     if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('bhFull', false);
+    bhFullIgnorePausedUntil = Date.now() + 950;
     bhFullIsPlaying = true;
     hideBhFullPosterOverlay();
     if (bhFullFbController) {
         try { bhFullFbController.play(); } catch (e) {}
         try { bhFullFbController.unmute(); bhFullFbController.setVolume(1); } catch (e) {}
+        setTimeout(() => {
+            try { if (bhFullIsPlaying && bhFullFbController) { bhFullFbController.play(); bhFullFbController.unmute(); } } catch(e) {}
+        }, 120);
     }
     updateBhFullCenterPauseUI();
     updateBhFullScrubUI();
     startBhFullControlsCycle(false);
+}
+function replayBhFullVideoInPlace() {
+    if (bhFullFbController && bhFullPlayerMounted && document.getElementById('bhFullPlayerStage')) {
+        if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('bhFull', false);
+        bhFullIsEnded = false;
+        bhFullSavedTime = 0;
+        bhFullIgnorePausedUntil = Date.now() + 1300;
+        bhFullIsPlaying = true;
+        const repBtn = document.getElementById('bhFullCenterReplayBtn');
+        if (repBtn) repBtn.style.display = 'none';
+        hideBhFullPosterOverlay();
+        try { bhFullFbController.seek(0); bhFullFbController.play(); bhFullFbController.unmute(); bhFullFbController.setVolume(1); } catch(e) {}
+        setTimeout(() => {
+            try {
+                if (bhFullIsPlaying && bhFullFbController) {
+                    bhFullFbController.seek(0);
+                    bhFullFbController.play();
+                    bhFullFbController.unmute();
+                    bhFullFbController.setVolume(1);
+                }
+            } catch(e) {}
+        }, 140);
+        startBhFullTimeTracking();
+        updateBhFullCenterPauseUI();
+        updateBhFullScrubUI();
+        startBhFullControlsCycle(false);
+        return;
+    }
+    playBaahubaliFullEpisode(true);
 }
 function toggleBhFullPlayPause() {
     if (!bhFullPlayerMounted) {
@@ -12942,6 +13256,7 @@ function ensureBhFullFbBinding() {
                     });
                     msg.instance.subscribe('paused', function() {
                         if (bhFullFbController !== msg.instance) return;
+                        if (Date.now() < bhFullIgnorePausedUntil) return;
                         try {
                             const pos = Number(msg.instance.getCurrentPosition());
                             if (!isNaN(pos) && pos >= 0) bhFullSavedTime = pos;
@@ -12980,8 +13295,8 @@ function onBhFullVideoEnded() {
             repBtn.id = 'bhFullCenterReplayBtn';
             repBtn.className = 'bh-full-center-btn';
             repBtn.style.zIndex = '10';
-            repBtn.innerHTML = '↻';
-            repBtn.onclick = function(ev) { ev.stopPropagation(); playBaahubaliFullEpisode(true); };
+           repBtn.innerHTML = '↻';
+            repBtn.onclick = function(ev) { ev.stopPropagation(); replayBhFullVideoInPlace(); };
             stage.appendChild(repBtn);
         }
         repBtn.title = isBN ? 'আবার দেখুন' : 'Replay Video';
@@ -13375,6 +13690,26 @@ function stopRockTimeTracking() {
     if (rockTimeTracker) { clearInterval(rockTimeTracker); rockTimeTracker = null; }
     heFlushAnalyticsToFirebase();
 }
+let rockIgnorePausedUntil = 0;
+let rockActiveIdx = 0;
+function getHeRockVideosList() {
+    if (typeof heLiveConfig !== 'undefined' && Array.isArray(heLiveConfig.rockVideos) && heLiveConfig.rockVideos.length) {
+        return heLiveConfig.rockVideos;
+    }
+    const emb = (typeof ROCK_SONG_EMBED_CODE === 'string' && ROCK_SONG_EMBED_CODE.trim()) ? ROCK_SONG_EMBED_CODE.trim() : ((typeof heLiveConfig !== 'undefined' && heLiveConfig.rockSongEmbed) ? heLiveConfig.rockSongEmbed.trim() : '');
+    if (!emb) return [];
+    const ct = (typeof heLiveConfig !== 'undefined' && heLiveConfig.customTitles) ? heLiveConfig.customTitles : {};
+    return [{
+        id: 'rock_0',
+        embed: emb,
+        thumb: (typeof ROCK_SONG_THUMB === 'string' && ROCK_SONG_THUMB.trim()) ? ROCK_SONG_THUMB.trim() : ((typeof heLiveConfig !== 'undefined' && heLiveConfig.rockSongThumb) ? heLiveConfig.rockSongThumb.trim() : ''),
+        labelEn: ct.rockLabelEn || 'Rock Song',
+        labelBn: ct.rockLabelBn || 'রক সং',
+        allowFs: !(typeof heLiveConfig !== 'undefined' && heLiveConfig.rockFullscreenEnabled === false),
+        allowPopup: !(typeof heLiveConfig !== 'undefined' && heLiveConfig.rockPopupEnabled === false),
+        isNew: Boolean(typeof heLiveConfig !== 'undefined' && heLiveConfig.rockIsNew)
+    }];
+}
 function pauseRockVideo() {
     if (!rockPlayerMounted || rockIsEnded) return;
     if (rockFbController) {
@@ -13387,18 +13722,23 @@ function pauseRockVideo() {
     rockIsPlaying = false;
     startRockControlsCycle(false);
     updateRockCenterPauseUI();
+    updateRockScrubUI();
     heFlushAnalyticsToFirebase();
 }
 function resumeRockVideo() {
-    if (!rockPlayerMounted) { playRockSongVideo(false); return; }
-    if (rockIsEnded) { playRockSongVideo(true); return; }
+    if (!rockPlayerMounted) { playRockSongVideo(false, rockActiveIdx); return; }
+    if (rockIsEnded) { playRockSongVideo(true, rockActiveIdx); return; }
     if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('rockSong', false);
+    rockIgnorePausedUntil = Date.now() + 950;
     rockIsPlaying = true;
     const ov = document.getElementById('rockPosterOverlay');
     if (ov) ov.classList.add('is-hidden');
     if (rockFbController) {
         try { rockFbController.play(); } catch (e) {}
         try { rockFbController.unmute(); rockFbController.setVolume(1); } catch (e) {}
+        setTimeout(() => {
+            try { if (rockIsPlaying && rockFbController) { rockFbController.play(); rockFbController.unmute(); } } catch(e) {}
+        }, 120);
     }
     updateRockCenterPauseUI();
     updateRockScrubUI();
@@ -13568,6 +13908,7 @@ function ensureRockFbBinding() {
                     });
                     msg.instance.subscribe('paused', function() {
                         if (rockFbController !== msg.instance) return;
+                        if (Date.now() < rockIgnorePausedUntil) return;
                         try {
                             const pos = Number(msg.instance.getCurrentPosition());
                             if (!isNaN(pos) && pos >= 0) rockSavedTime = pos;
@@ -13598,7 +13939,7 @@ function ensureRockFbBinding() {
                                 repBtn.className = 'bh-full-center-btn';
                                 repBtn.style.zIndex = '10';
                                 repBtn.innerHTML = '↻';
-                                repBtn.onclick = function(ev) { ev.stopPropagation(); playRockSongVideo(true); };
+                              repBtn.onclick = function(ev) { ev.stopPropagation(); playRockSongVideo(true, rockActiveIdx); };
                                 stage.appendChild(repBtn);
                             }
                             repBtn.title = isBN ? 'আবার দেখুন' : 'Replay Video';
@@ -13623,20 +13964,24 @@ function updateRockScrubUI() {
     if (timeEl) timeEl.textContent = `${heProFmtTime(cur)} / ${heProFmtTime(dur)}`;
     if (btn) btn.textContent = rockIsPlaying ? '❚❚' : '▶';
 }
-function mountRockStageIn(targetEl, startSec) {
-    if (!targetEl || !ROCK_SONG_EMBED_CODE || !ROCK_SONG_EMBED_CODE.trim()) return;
+function mountRockStageIn(targetEl, startSec, videoObj) {
+    const vList = getHeRockVideosList();
+    const item = videoObj || vList[rockActiveIdx] || vList[0] || { embed: ROCK_SONG_EMBED_CODE, thumb: ROCK_SONG_THUMB, allowFs: isRockFsEnabled(), allowPopup: isRockPopupEnabled() };
+    const embedCode = (item && item.embed) ? item.embed : ROCK_SONG_EMBED_CODE;
+    if (!targetEl || !embedCode || !embedCode.trim()) return;
     rockFbController = null;
     const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
-    const videoHref = (typeof extractFbVideoHref === 'function') ? extractFbVideoHref(ROCK_SONG_EMBED_CODE) : '';
-    const thumbUrl = (ROCK_SONG_THUMB || "").trim();
+    const videoHref = (typeof extractFbVideoHref === 'function') ? extractFbVideoHref(embedCode) : '';
+    const thumbUrl = ((item && item.thumb) || ROCK_SONG_THUMB || "").trim();
     const posterImgHtml = thumbUrl
         ? `<img class="bh-full-thumb-img" src="${thumbUrl.replace(/"/g, '&quot;')}" alt="Rock Song Thumbnail">`
         : `<div style="width:100%;height:100%;background:#000;"></div>`;
-    const fsBtnHtml = isRockFsEnabled()
+    const allowFs = (item && typeof item.allowFs === 'boolean') ? item.allowFs : isRockFsEnabled();
+    const allowPop = (item && typeof item.allowPopup === 'boolean') ? item.allowPopup : isRockPopupEnabled();
+    const fsBtnHtml = allowFs
         ? `<button type="button" class="bh-full-corner-btn" id="rockFsBtn" onclick="event.stopPropagation(); toggleRockSongFullscreen()" title="${isBN ? 'ফুলস্ক্রিন (F)' : 'Fullscreen (F)'}">⛶</button>` : '';
-    const popBtnHtml = (isRockPopupEnabled() && !rockPopupActive)
+    const popBtnHtml = (allowPop && !rockPopupActive)
         ? `<button type="button" class="bh-full-corner-btn" id="rockPopupBtn" onclick="event.stopPropagation(); openRockSongPopup()" title="${isBN ? 'পপআপ (P)' : 'Popup (P)'}">❐</button>` : '';
-
     targetEl.innerHTML = `
         <div class="bh-full-player-stage" id="rockPlayerStage">
             <div id="rockVideoSlot" style="width:100%;height:100%;"></div>
@@ -13703,9 +14048,23 @@ const slot = document.getElementById('rockVideoSlot');
         }
     }
 }
-function playRockSongVideo(isReplay) {
-    if (!ROCK_SONG_EMBED_CODE || !ROCK_SONG_EMBED_CODE.trim()) return;
-    const box = document.getElementById('rockSongPlayerContainer');
+function playRockSongVideo(isReplay, idx) {
+    const vList = getHeRockVideosList();
+    if (!vList.length) return;
+    const nextIdx = (typeof idx === 'number' && idx >= 0 && idx < vList.length) ? idx : (rockActiveIdx < vList.length ? rockActiveIdx : 0);
+    const switching = (nextIdx !== rockActiveIdx);
+    if (switching && rockPlayerMounted) {
+        rockPlayerMounted = false;
+        rockSavedTime = 0;
+        if (rockFbController) { try { rockFbController.pause(); } catch(e){} rockFbController = null; }
+        renderRockSongSection();
+    }
+    rockActiveIdx = nextIdx;
+    const item = vList[rockActiveIdx];
+    if (!item || !item.embed || !item.embed.trim()) return;
+    const newBadgeEl = document.getElementById('rockNewBadge_' + rockActiveIdx);
+    if (newBadgeEl) newBadgeEl.style.display = 'none';
+    const box = document.getElementById('rockSongPlayerContainer_' + rockActiveIdx) || document.getElementById('rockSongPlayerContainer');
     const target = rockPopupActive ? document.getElementById('rockPopupBody') : box;
     if (!target) return;
     if (typeof hePauseOtherPlayersFor === 'function') hePauseOtherPlayersFor('rockSong', false);
@@ -13713,17 +14072,21 @@ function playRockSongVideo(isReplay) {
     if (isReplay && rockPlayerMounted && rockFbController && document.getElementById('rockPlayerStage')) {
         const repBtn = document.getElementById('rockCenterReplayBtn');
         if (repBtn) repBtn.style.display = 'none';
+        rockIgnorePausedUntil = Date.now() + 1300;
         rockIsPlaying = true; rockIsEnded = false;
         rockPlaySessionStarted = true;
         heRecordPlayView("rockSong");
         try { rockFbController.seek(0); rockFbController.play(); rockFbController.unmute(); rockFbController.setVolume(1); } catch (e) {}
+        setTimeout(() => {
+            try { if (rockIsPlaying && rockFbController) { rockFbController.seek(0); rockFbController.play(); rockFbController.unmute(); rockFbController.setVolume(1); } } catch(e) {}
+        }, 140);
         startRockTimeTracking();
         updateRockCenterPauseUI();
         startRockControlsCycle(true);
         return;
     }
     rockPlayerMounted = true; rockHasStarted = false; rockIsPlaying = false; rockIsEnded = false;
-    mountRockStageIn(target, rockSavedTime);
+    mountRockStageIn(target, rockSavedTime, item);
     startRockControlsCycle(true);
     setTimeout(() => {
         if (rockPlayerMounted && rockIsPlaying && !rockPlaySessionStarted) {
@@ -13806,50 +14169,51 @@ function closeRockSongPopup() {
     if (modal) modal.classList.remove('active');
     renderRockSongSection();
 }
-
 function renderRockSongSection() {
-    const box = document.getElementById('rockSongPlayerContainer');
-    const lbl = document.getElementById('rockSongEpLabel');
-    if (!box) return;
+    const showcase = document.querySelector('#rockSongPage .rock-song-showcase');
+    if (!showcase) return;
     const isBN = (typeof currentLang !== 'undefined' && currentLang === 'BN');
-    const hasVideo = Boolean(ROCK_SONG_EMBED_CODE && ROCK_SONG_EMBED_CODE.trim() !== "");
-    if (lbl) {
-        const ct = (typeof heLiveConfig !== 'undefined' && heLiveConfig.customTitles) ? heLiveConfig.customTitles : {};
-        lbl.style.display = hasVideo ? 'inline-flex' : 'none';
-        lbl.textContent = isBN ? (ct.rockLabelBn || ct.rockLabelEn || 'রক সং') : (ct.rockLabelEn || ct.rockLabelBn || 'Rock Song');
-        lbl.title = isBN ? 'কমিক রক সং ভিডিও' : 'Comic Rock Song Video';
-    }
-    if (hasVideo) {
-        box.classList.add('has-video');
-        if (rockPopupActive) {
-            box.innerHTML = `
-                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;color:#fff;font-family:'Hind Siliguri','Inter',sans-serif;">
-                    <div style="font-weight:800;font-size:15px;">${isBN ? 'পপআপ প্লেয়ারে চলছে...' : 'Playing in Popup...'}</div>
-                    <button type="button" class="he-btn-primary" onclick="dockRockSongPopup()" title="${isBN ? 'এখানে ফিরিয়ে আনুন' : 'Return video here'}">${isBN ? '↙ এখানে ফিরিয়ে আনুন' : '↙ Return Here'}</button>
+    const vList = getHeRockVideosList();
+    if (!vList.length) {
+        showcase.innerHTML = `
+            <div class="bh-full-ep-wrapper">
+                <div class="baahubali-full-ep-box" id="rockSongPlayerContainer">
+                    <div class="he-empty-coming-soon">${isBN ? 'কমিক রক সং খুব শীঘ্রই আসছে!' : 'Comic Rock Song Coming Soon!'}</div>
                 </div>
-            `;
-            return;
-        }
-        if (rockPlayerMounted && document.getElementById('rockPlayerStage') && box.contains(document.getElementById('rockPlayerStage'))) return;
-        const thumbUrl = (ROCK_SONG_THUMB || (typeof heLiveConfig !== "undefined" && heLiveConfig.rockSongThumb) || "").trim();
+            </div>
+        `;
+        return;
+    }
+    if (rockPlayerMounted && document.getElementById('rockPlayerStage') && showcase.contains(document.getElementById('rockPlayerStage')) && !rockPopupActive) {
+        return;
+    }
+    showcase.innerHTML = vList.map((item, i) => {
+        const pillTxt = isBN ? (item.labelBn || item.labelEn || 'রক সং') : (item.labelEn || item.labelBn || 'Rock Song');
+        const thumbUrl = (item.thumb || '').trim();
         const thumbHtml = thumbUrl
             ? `<img class="bh-full-thumb-img" src="${thumbUrl.replace(/"/g, '&quot;')}" alt="Rock Song Thumbnail" onerror="this.style.display='none'">`
             : `<div style="width:100%;height:100%;background:radial-gradient(circle at center, rgba(244,63,94,0.22), #050505 75%);"></div>`;
-        box.innerHTML = `
-            <div class="bh-full-thumb-stage">
-                ${thumbHtml}
-                <button type="button" class="bh-full-center-btn" id="rockCenterPlayBtn" onclick="event.stopPropagation(); playRockSongVideo(false)" title="${isBN ? 'রক সং প্লে করুন' : 'Play Rock Song'}">▶</button>
+        const newBadgeHtml = item.isNew
+            ? `<div class="rock-song-new-badge" id="rockNewBadge_${i}"><span class="rock-song-new-star">✦</span><span>${isBN ? 'নতুন' : 'NEW'}</span></div>`
+            : '';
+        const boxContent = (rockPopupActive && i === rockActiveIdx)
+            ? `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;color:#fff;font-family:'Hind Siliguri','Inter',sans-serif;">
+                    <div style="font-weight:800;font-size:15px;">${isBN ? 'পপআপ প্লেয়ারে চলছে...' : 'Playing in Popup...'}</div>
+                    <button type="button" class="he-btn-primary" onclick="dockRockSongPopup()" title="${isBN ? 'এখানে ফিরিয়ে আনুন' : 'Return video here'}">${isBN ? '↙ এখানে ফিরিয়ে আনুন' : '↙ Return Here'}</button>
+               </div>`
+            : `<div class="bh-full-thumb-stage">
+                    ${thumbHtml}
+                    ${newBadgeHtml}
+                    <button type="button" class="bh-full-center-btn" id="rockCenterPlayBtn_${i}" onclick="event.stopPropagation(); playRockSongVideo(false, ${i})" title="${isBN ? 'রক সং প্লে করুন' : 'Play Rock Song'}">▶</button>
+               </div>`;
+        return `
+            <div class="bh-full-ep-wrapper">
+                <div class="bh-full-ep-label">${String(pillTxt).replace(/</g, '&lt;')}</div>
+                <div class="baahubali-full-ep-box has-video" id="rockSongPlayerContainer_${i}">${boxContent}</div>
             </div>
         `;
-    } else {
-        box.classList.remove('has-video');
-        const msgHtml = isBN
-            ? `<span>রক সং খুব শীঘ্রই আসছে</span><span class="bh-blinking-dots"><span>.</span><span>.</span><span>.</span><span>.</span></span>`
-            : `<span>Rock Song is Coming Soon</span><span class="bh-blinking-dots"><span>.</span><span>.</span><span>.</span><span>.</span></span>`;
-        box.innerHTML = `<div style="font-family:'Hind Siliguri','Inter',sans-serif;font-size:20px;font-weight:800;color:var(--text-color);letter-spacing:0.5px;line-height:1.5;">${msgHtml}</div>`;
-    }
+    }).join('');
 }
-
 function openRockSongPage() {
     rockSourceScrollY = window.scrollY || window.pageYOffset || 0;
     const mainContent = document.getElementById('mainContent');
@@ -14572,6 +14936,10 @@ document.addEventListener('DOMContentLoaded', function() {
             <label class="he-label" id="heEditTitleLabel">ক্যাপশন / টাইটেল</label>
             <input type="text" id="heEditTitleInput" class="he-input" placeholder="Title or Caption">
         </div>
+        <div id="heEditGallerySongSourceTabs" class="he-wp-mode-tabs" style="display:none;margin-bottom:8px;">
+            <button type="button" class="he-wp-mode-tab active" id="heEditGalSrcYtBtn" onclick="selectHeEditGallerySongSource('yt')" title="Use YouTube song link or ID">▶️ YouTube</button>
+            <button type="button" class="he-wp-mode-tab" id="heEditGalSrcFbBtn" onclick="selectHeEditGallerySongSource('fb')" title="Use Facebook embed code">📘 Facebook</button>
+        </div>
         <div id="heEditCodeWrap">
             <label class="he-label" id="heEditCodeLabel">Facebook Embed কোড / গানের YouTube ID</label>
             <textarea id="heEditCodeInput" class="he-textarea" rows="3" placeholder="Embed code or YouTube link/ID"></textarea>
@@ -15107,14 +15475,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="he-preview-drawer" id="hePreviewBaahubali"></div>
                 </div>
             </div>
-
-            <!-- TAB 3.5: ROCK SONG -->
+<!-- TAB 3.5: ROCK SONG -->
             <div class="he-tab-pane" id="hePaneRockSong">
                 <div class="he-admin-card">
                     <div class="he-admin-card-title">
                         <span id="admTitleRock">🎸 Rock Song Manager</span>
                         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                            <button type="button" class="he-logo-toggle-btn" id="admRockDrawerBtn" onclick="document.getElementById('heRockSongDrawer').classList.toggle('open')" title="Open Rock Song Form">🎸 <span id="admRockDrawerBtnText">Manage Rock Song</span></button>
+                            <button type="button" class="he-logo-toggle-btn" id="admRockAddBtn" onclick="document.getElementById('heRockAddVideoDrawer').classList.toggle('open')" title="Add a new Rock Song video">➕ <span id="admRockAddBtnText">Add New Video</span></button>
+                            <button type="button" class="he-logo-toggle-btn" id="admRockDrawerBtn" onclick="document.getElementById('heRockSongDrawer').classList.toggle('open')" title="Edit main Rock Song">🎸 <span id="admRockDrawerBtnText">Manage Main</span></button>
                             <button type="button" class="he-logo-toggle-btn" id="admRockTitlesDrawerBtn" onclick="document.getElementById('heRockTitlesDrawer').classList.toggle('open')" title="Edit Rock Song Titles & Labels">✏️ <span id="admRockTitlesBtnText">Titles &amp; Labels</span></button>
                         </div>
                     </div>
@@ -15122,23 +15490,59 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="he-field-grid two-col">
                             <div>
                                 <label class="he-label" id="admLblTitleRockHeadingEn">Rock Song Page Heading (EN)</label>
-                                <input type="text" id="admTitleRockHeadingEn" class="he-input" placeholder="COMIC ROCK SONG">
+                                <input type="text" id="admTitleRockHeadingEn" class="he-input" placeholder="COMIC ROCK SONG" oninput="renderHeRockAdminLivePreview()">
                             </div>
                             <div>
                                 <label class="he-label" id="admLblTitleRockHeadingBn">Rock Song Page Heading (BN)</label>
-                                <input type="text" id="admTitleRockHeadingBn" class="he-input" placeholder="কমিক রক সং">
+                                <input type="text" id="admTitleRockHeadingBn" class="he-input" placeholder="কমিক রক সং" oninput="renderHeRockAdminLivePreview()">
                             </div>
                             <div>
                                 <label class="he-label" id="admLblTitleRockLabelEn">Rock Song Pill Label (EN)</label>
-                                <input type="text" id="admTitleRockLabelEn" class="he-input" placeholder="Rock Song">
+                                <input type="text" id="admTitleRockLabelEn" class="he-input" placeholder="Rock Song" oninput="renderHeRockAdminLivePreview()">
                             </div>
                             <div>
                                 <label class="he-label" id="admLblTitleRockLabelBn">Rock Song Pill Label (BN)</label>
-                                <input type="text" id="admTitleRockLabelBn" class="he-input" placeholder="রক সং">
+                                <input type="text" id="admTitleRockLabelBn" class="he-input" placeholder="রক সং" oninput="renderHeRockAdminLivePreview()">
                             </div>
                         </div>
                         <div class="he-action-btn-row" style="margin-top:12px;">
                             <button type="button" class="he-btn-primary" id="admBtnSaveRockTitles" onclick="admSaveCustomTitles()">Save Titles &amp; Labels</button>
+                        </div>
+                    </div>
+                    <div class="he-logo-drawer" id="heRockAddVideoDrawer">
+                        <div class="he-admin-card-title" style="margin-bottom:8px;">
+                            <span id="admRockAddFormTitle">➕ Add New Rock Song Video</span>
+                        </div>
+                        <div class="he-field-grid two-col">
+                            <div>
+                                <label class="he-label" id="admLblRockNewLabelEn">Top-Left Pill Title (EN)</label>
+                                <input type="text" id="admRockNewLabelEn" class="he-input" placeholder="Rock Song Part 2">
+                            </div>
+                            <div>
+                                <label class="he-label" id="admLblRockNewLabelBn">Top-Left Pill Title (BN)</label>
+                                <input type="text" id="admRockNewLabelBn" class="he-input" placeholder="রক সং পার্ট ২">
+                            </div>
+                        </div>
+                        <label class="he-label" id="admLblRockNewEmbed" style="margin-top:8px;">Facebook Embed Code (&lt;iframe ...&gt;)</label>
+                        <textarea id="admRockNewEmbed" class="he-textarea" rows="2" placeholder="Paste 16:9 Facebook <iframe ...></iframe> code"></textarea>
+                        <label class="he-label" id="admLblRockNewThumb" style="margin-top:8px;">Thumbnail URL</label>
+                        <input type="url" id="admRockNewThumb" class="he-input" placeholder="https://... (Paste thumbnail image link)">
+                        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;">
+                            <label class="he-check-row" style="margin:0;cursor:pointer;">
+                                <input type="checkbox" id="admRockNewFsToggle" checked>
+                                <span id="admLblRockNewFs">Allow Fullscreen</span>
+                            </label>
+                            <label class="he-check-row" style="margin:0;cursor:pointer;">
+                                <input type="checkbox" id="admRockNewPopupToggle" checked>
+                                <span id="admLblRockNewPopup">Allow Popup</span>
+                            </label>
+                            <label class="he-check-row" style="margin:0;cursor:pointer;">
+                                <input type="checkbox" id="admRockNewBadgeToggle" checked>
+                                <span id="admLblRockNewBadge">Show NEW Badge</span>
+                            </label>
+                        </div>
+                        <div class="he-action-btn-row" style="margin-top:12px;">
+                            <button type="button" class="he-btn-primary" id="admBtnAddRockVideo" onclick="admAddNewRockVideo()">Publish Rock Song Video</button>
                         </div>
                     </div>
                     <div class="he-logo-drawer" id="heRockSongDrawer">
@@ -15155,13 +15559,16 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <input type="checkbox" id="admRockPopupToggle">
                                 <span id="admLblRockPopup">Allow Popup</span>
                             </label>
+                            <label class="he-check-row" style="margin:0;cursor:pointer;" title="Show sparkling corner NEW badge">
+                                <input type="checkbox" id="admRockIsNewToggle">
+                                <span id="admLblRockIsNew">Show NEW Badge</span>
+                            </label>
                         </div>
                         <div class="he-action-btn-row" style="margin-top:12px;">
                             <button type="button" class="he-btn-primary" id="admBtnSaveRock" onclick="admSaveRockSong()" title="Save Rock Song">Save Rock Song</button>
                         </div>
-                        <div id="admRockAnalyticsBox" class="he-analytics-bar"></div>
-                        <div id="admRockSavedPreview"></div>
                     </div>
+                    <div id="heRockAdminLivePreview" class="he-rock-admin-preview-wrap"></div>
                 </div>
             </div>
             <!-- TAB 4: GALLERY -->
@@ -15189,8 +15596,19 @@ document.addEventListener('DOMContentLoaded', function() {
                             <input type="text" id="admPhotoTime" class="he-input" placeholder="6:30 PM" oninput="updateHeGalleryLiveCardPreview()">
                         </div>
                         <div>
-                            <label class="he-label" id="admLblPhotoYt">Song YouTube ID or Link</label>
-                            <input type="text" id="admPhotoYt" class="he-input" placeholder="e.g. ebZj_nrmH-c">
+                            <label class="he-label" id="admLblPhotoSongSource">Photo Song Source (YouTube or Facebook)</label>
+                            <div class="he-wp-mode-tabs" style="margin-bottom:8px;">
+                                <button type="button" class="he-wp-mode-tab active" id="heGallerySongSrcYtBtn" onclick="selectHeGallerySongSource('yt')" title="Use YouTube song link or ID">▶️ YouTube</button>
+                                <button type="button" class="he-wp-mode-tab" id="heGallerySongSrcFbBtn" onclick="selectHeGallerySongSource('fb')" title="Use Facebook embed code">📘 Facebook</button>
+                            </div>
+                            <div id="heGallerySongYtWrap">
+                                <label class="he-label" id="admLblPhotoYt">Song YouTube ID or Link</label>
+                                <input type="text" id="admPhotoYt" class="he-input" placeholder="e.g. ebZj_nrmH-c">
+                            </div>
+                            <div id="heGallerySongFbWrap" style="display:none;">
+                                <label class="he-label" id="admLblPhotoFb">Facebook Song Embed Code (&lt;iframe ...&gt;)</label>
+                                <textarea id="admPhotoFbEmbed" class="he-textarea" rows="2" placeholder="Paste Facebook <iframe ...></iframe> code"></textarea>
+                            </div>
                         </div>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                             <div>
@@ -15346,8 +15764,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                         <div class="he-live-preview-stage" id="heDualLivePreviewStage"></div>
                     </div>
-                    <div class="he-admin-card-title">
-                        <span id="admTitleDualBtn">🔘 24 Dual Button Glass &amp; Shape Templates</span>
+                   <div class="he-admin-card-title">
+                        <span id="admTitleDualBtn">🔘 54 Home Triple-Switch Glass &amp; Shape Templates</span>
                         <button type="button" class="he-font-reset-btn" id="heBtnResetDual" onclick="heResetDualBtnStyle()" title="Reset Dual Button to default">Reset Default</button>
                     </div>
                     <div class="he-tpl-grid" id="heDualBtnTemplatesGrid"></div>
@@ -15381,10 +15799,13 @@ document.addEventListener('DOMContentLoaded', function() {
                         <button type="button" class="he-wp-mode-tab active" id="heUiTabSearch" onclick="selectHeUiTarget('searchBar', this)" title="Customize Search Bar">🔍 Search Bar (30)</button>
                         <button type="button" class="he-wp-mode-tab" id="heUiTabBtt" onclick="selectHeUiTarget('backToTop', this)" title="Customize Back-to-Top Button">⬆️ Back-to-Top (50)</button>
                         <button type="button" class="he-wp-mode-tab" id="heUiTabMenu" onclick="selectHeUiTarget('topMenu', this)" title="Customize Top Menu Icon &amp; Bar">☰ Top Menu Bar (50)</button>
-
                         <button type="button" class="he-wp-mode-tab" id="heUiTabThank" onclick="selectHeUiTarget('thankYouBar', this)" title="Customize Thank You Bar">💖 Thank You Bar (24)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabPlayBtn" onclick="selectHeUiTarget('playBtn', this)" title="Customize Video Play Buttons">▶️ Play Buttons (54)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabPopup" onclick="selectHeUiTarget('popupPlayer', this)" title="Customize Popup Player Frame">❐ Popup Player (54)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabPhotoCtrl" onclick="selectHeUiTarget('photoTopCtrl', this)" title="Customize Photo Fullscreen Controls &amp; Swipe">🖼️ Photo Controls (54)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabBackBtn" onclick="selectHeUiTarget('backBtn', this)" title="Customize Back Button">⬅️ Back Button (54)</button>
+                        <button type="button" class="he-wp-mode-tab" id="heUiTabHeadings" onclick="selectHeUiTarget('homeHeadings', this)" title="Customize Home Section Headings &amp; Arrows">🏷️ Home Headings (54)</button>
                     </div>
-
                     <div class="he-live-preview-box" style="margin-top:10px;">
                         <div class="he-live-preview-head">
                             <span class="he-live-preview-title" id="heUiLivePreviewTitle">👁️ Live Preview on Website</span>
@@ -17057,10 +17478,13 @@ function openHeEditModal(type, idx) {
         if (subEl) subEl.textContent = isBN ? "ছবি, ক্যাপশন, গানের লিংক ও সময় পরিবর্তন করুন" : "Update photo, caption, song link & time range";
         if (thumbLbl) thumbLbl.textContent = isBN ? "ছবির লিংক" : "Photo URL";
         if (titleLbl) titleLbl.textContent = isBN ? "ক্যাপশন" : "Caption";
-        if (codeLbl) codeLbl.textContent = isBN ? "গানের YouTube লিংক / ID" : "Song YouTube Link / ID";
+        const galTabs = document.getElementById("heEditGallerySongSourceTabs");
+        if (galTabs) galTabs.style.display = "flex";
+        const isGalFb = (it.songSource === "fb" && it.fbEmbed) || (!it.ytId && !!it.fbEmbed);
+        selectHeEditGallerySongSource(isGalFb ? "fb" : "yt");
         if (thumbInp) thumbInp.value = it.img || "";
         if (titleInp) titleInp.value = it.cap || "";
-        if (codeInp) codeInp.value = it.ytId || "";
+        if (codeInp) codeInp.value = isGalFb ? (it.fbEmbed || "") : (it.ytId || "");
         if (songWrap && startInp && endInp) {
             songWrap.style.display = "grid";
             startInp.value = Number(it.start) || 0;
@@ -17092,20 +17516,31 @@ function openHeEditModal(type, idx) {
             if (popInp) popInp.checked = heLiveConfig.bhFullPopupEnabled !== false;
         }
     } else if (type === "rockSong") {
+        const vList = getHeRockVideosList();
+        const rIdx = (typeof idx === "number" && idx >= 0 && idx < vList.length) ? idx : 0;
+        const rItem = vList[rIdx] || { thumb: ROCK_SONG_THUMB, embed: ROCK_SONG_EMBED_CODE, labelEn: "Rock Song", labelBn: "রক সং", allowFs: Boolean(heLiveConfig.rockFullscreenEnabled), allowPopup: Boolean(heLiveConfig.rockPopupEnabled), isNew: Boolean(heLiveConfig.rockIsNew) };
         if (titleEl) titleEl.textContent = isBN ? "কমিক রক সং এডিট" : "Edit Comic Rock Song";
-        if (subEl) subEl.textContent = isBN ? "থাম্বনেল, Embed কোড এবং ফুলস্ক্রিন/পপআপ পরিবর্তন করুন" : "Update thumbnail, Facebook embed code & player toggles";
-        if (titleWrap) titleWrap.style.display = "none";
+        if (subEl) subEl.textContent = isBN ? "টাইটেল, থাম্বনেল, Embed কোড ও ব্যাজ পরিবর্তন করুন" : "Update label, thumbnail, Facebook embed & badges";
+        if (titleWrap) titleWrap.style.display = "block";
+        if (titleLbl) titleLbl.textContent = isBN ? "পিল লেবেল (উপরের বাম কোণা)" : "Top-Left Pill Label";
         if (thumbLbl) thumbLbl.textContent = isBN ? "থাম্বনেল ছবি লিংক" : "Thumbnail URL";
         if (codeLbl) codeLbl.textContent = isBN ? "Facebook Embed কোড (<iframe ...>)" : "Facebook Embed Code (<iframe ...>)";
-        if (thumbInp) thumbInp.value = ROCK_SONG_THUMB || "";
-        if (codeInp) codeInp.value = ROCK_SONG_EMBED_CODE || "";
+        if (titleInp) titleInp.value = isBN ? (rItem.labelBn || rItem.labelEn || "রক সং") : (rItem.labelEn || rItem.labelBn || "Rock Song");
+        if (thumbInp) thumbInp.value = rItem.thumb || "";
+        if (codeInp) codeInp.value = rItem.embed || "";
         if (singleTogglesWrap) {
             singleTogglesWrap.style.display = "flex";
-            if (fsInp) fsInp.checked = Boolean(heLiveConfig.rockFullscreenEnabled);
-            if (popInp) popInp.checked = Boolean(heLiveConfig.rockPopupEnabled);
+            if (fsInp) fsInp.checked = Boolean(rItem.allowFs);
+            if (popInp) popInp.checked = Boolean(rItem.allowPopup);
+        }
+        if (newWrap && newInp) {
+            newWrap.style.display = "flex";
+            newInp.checked = Boolean(rItem.isNew);
         }
     }
     if (type !== "gallery") {
+        const galTabs = document.getElementById("heEditGallerySongSourceTabs");
+        if (galTabs) galTabs.style.display = "none";
         const kwWrap = document.getElementById("heEditKeywordsWrap");
         if (kwWrap) kwWrap.style.display = "none";
     }
@@ -17282,12 +17717,16 @@ function submitHeEditModal() {
         } else if (type === "gallery") {
             const item = window.galleryItems[idx];
             if (!item) return;
-            const parsedYt = (typeof extractYtIdSmart === "function" && codeVal) ? (extractYtIdSmart(codeVal) || codeVal) : codeVal;
+            const isGalFbEdit = (heEditGallerySongSource === "fb");
+            const parsedYt = (!isGalFbEdit && codeVal) ? ((typeof extractYtIdSmart === "function") ? (extractYtIdSmart(codeVal) || codeVal) : codeVal) : "";
+            const parsedFb = (isGalFbEdit && codeVal) ? codeVal : "";
             const kwVal = (document.getElementById("heEditKeywordsInput")?.value || "").trim();
             const patch = {
                 img: thumbVal || item.img,
                 cap: titleVal,
+                songSource: isGalFbEdit ? "fb" : "yt",
                 ytId: parsedYt,
+                fbEmbed: parsedFb,
                 start: startVal,
                 end: endVal,
                 keywords: kwVal,
@@ -17346,16 +17785,34 @@ function submitHeEditModal() {
             logPreviewImg = nextThumb;
             logExtra = { previewImg: nextThumb, videoEmbed: nextEmbed, videoType: "facebook" };
         } else if (type === "rockSong") {
-            const nextThumb = thumbVal || ROCK_SONG_THUMB;
-            const nextEmbed = codeVal || ROCK_SONG_EMBED_CODE;
-            heLiveConfig.rockSongThumb = nextThumb;
-            heLiveConfig.rockSongEmbed = nextEmbed;
-            heLiveConfig.rockFullscreenEnabled = fsToggleVal;
-            heLiveConfig.rockPopupEnabled = popToggleVal;
-            ROCK_SONG_THUMB = nextThumb;
-            ROCK_SONG_EMBED_CODE = nextEmbed;
+            const vList = getHeRockVideosList().map(x => Object.assign({}, x));
+            const rIdx = (typeof idx === "number" && idx >= 0 && idx < vList.length) ? idx : 0;
+            const cur = vList[rIdx] || { id: 'rock_' + Date.now() };
+            const nextThumb = thumbVal || cur.thumb || ROCK_SONG_THUMB;
+            const nextEmbed = codeVal || cur.embed || ROCK_SONG_EMBED_CODE;
+            const nextLblEn = !isBN ? (titleVal || cur.labelEn || "Rock Song") : (cur.labelEn || titleVal || "Rock Song");
+            const nextLblBn = isBN ? (titleVal || cur.labelBn || "রক সং") : (cur.labelBn || titleVal || "রক সং");
+            vList[rIdx] = Object.assign({}, cur, {
+                thumb: nextThumb,
+                embed: nextEmbed,
+                labelEn: nextLblEn,
+                labelBn: nextLblBn,
+                allowFs: fsToggleVal,
+                allowPopup: popToggleVal,
+                isNew: isNewVal
+            });
+            heLiveConfig.rockVideos = vList;
+            if (rIdx === 0) {
+                heLiveConfig.rockSongThumb = nextThumb;
+                heLiveConfig.rockSongEmbed = nextEmbed;
+                heLiveConfig.rockFullscreenEnabled = fsToggleVal;
+                heLiveConfig.rockPopupEnabled = popToggleVal;
+                heLiveConfig.rockIsNew = isNewVal;
+                ROCK_SONG_THUMB = nextThumb;
+                ROCK_SONG_EMBED_CODE = nextEmbed;
+            }
             logCat = "Rock Song";
-            logTitle = "Comic Rock Song";
+            logTitle = nextLblEn || "Comic Rock Song";
             logDetails = "Updated Rock Song via Edit modal";
             logPreviewImg = nextThumb;
             logExtra = { previewImg: nextThumb, videoEmbed: nextEmbed, videoType: "facebook" };
@@ -17959,7 +18416,10 @@ if (typeof originalFeedData !== "undefined") {
     if (rkFsEl) rkFsEl.checked = Boolean(cfg.rockFullscreenEnabled);
     const rkPopEl = document.getElementById("admRockPopupToggle");
     if (rkPopEl) rkPopEl.checked = Boolean(cfg.rockPopupEnabled);
+    const rkNewEl = document.getElementById("admRockIsNewToggle");
+    if (rkNewEl) rkNewEl.checked = Boolean(cfg.rockIsNew);
     if (typeof renderRockSongSection === "function") renderRockSongSection();
+    if (typeof renderHeRockAdminLivePreview === "function") renderHeRockAdminLivePreview();
     if (typeof renderHeSingleVideoAdminPreviews === "function") renderHeSingleVideoAdminPreviews();
     if (window.galleryItems) {
         const delPhotos = new Set(cfg.deletedPhotos || []);
@@ -18501,7 +18961,6 @@ function renderHeAdminAnalyticsBoxes() {
         `;
     };
     draw("admBhFullAnalyticsBox", "bhFull");
-    draw("admRockAnalyticsBox", "rockSong");
 }
 window._heAdmInlineControllers = window._heAdmInlineControllers || {};
 window._heAdmInlinePlaying = window._heAdmInlinePlaying || {};
@@ -18729,6 +19188,7 @@ async function admSaveRockSong() {
     const thumb = (document.getElementById("admRockThumb")?.value || "").trim();
     const allowFs = Boolean(document.getElementById("admRockFsToggle")?.checked);
     const allowPop = Boolean(document.getElementById("admRockPopupToggle")?.checked);
+    const isNew = Boolean(document.getElementById("admRockIsNewToggle")?.checked);
     if (!embed) return showHeAdminFeedback(isBN ? "⚠️ রক সং ভিডিওর Facebook Embed কোড দিন!" : "⚠️ Please paste the Rock Song Facebook Embed code!", false);
     if (typeof window.hasHePendingImgbbFile === "function" && window.hasHePendingImgbbFile("admRockThumb")) {
         return showHeAdminFeedback(isBN ? "⚠️ আগে রক সং থাম্বনেইলের ✓ বাটনে চাপ দিয়ে আপলোড কনফার্ম করুন!" : "⚠️ Please click the ✓ button next to the Rock Song Thumbnail first!", false);
@@ -18739,6 +19199,15 @@ async function admSaveRockSong() {
     heLiveConfig.rockSongThumb = thumb;
     heLiveConfig.rockFullscreenEnabled = allowFs;
     heLiveConfig.rockPopupEnabled = allowPop;
+    heLiveConfig.rockIsNew = isNew;
+    const vList = getHeRockVideosList().map(x => Object.assign({}, x));
+    const ct = heLiveConfig.customTitles || {};
+    if (vList.length) {
+        vList[0] = Object.assign({}, vList[0], { embed, thumb, allowFs, allowPopup, isNew });
+    } else {
+        vList.push({ id: "rock_0", embed, thumb, labelEn: ct.rockLabelEn || "Rock Song", labelBn: ct.rockLabelBn || "রক সং", allowFs, allowPopup, isNew });
+    }
+    heLiveConfig.rockVideos = vList;
     if (typeof logHeActivity === "function") {
         logHeActivity("Save", "Rock Song", "Comic Rock Song", "Updated Rock Song video & settings", { videoEmbed: embed, videoType: "facebook", previewImg: thumb });
     }
@@ -18747,6 +19216,178 @@ async function admSaveRockSong() {
     showHeAdminFeedback(ok ? (isBN ? "✅ রক সং সেভ ও পাবলিশ হয়েছে!" : "✅ Rock Song saved & published!") : t.syncFail, ok);
 }
 
+async function admAddNewRockVideo() {
+    const t = getHeAdminLang();
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const labelEn = (document.getElementById("admRockNewLabelEn")?.value || "").trim() || "Rock Song";
+    const labelBn = (document.getElementById("admRockNewLabelBn")?.value || "").trim() || "রক সং";
+    const embed = (document.getElementById("admRockNewEmbed")?.value || "").trim();
+    const thumb = (document.getElementById("admRockNewThumb")?.value || "").trim();
+    const allowFs = Boolean(document.getElementById("admRockNewFsToggle")?.checked);
+    const allowPop = Boolean(document.getElementById("admRockNewPopupToggle")?.checked);
+    const isNew = Boolean(document.getElementById("admRockNewBadgeToggle")?.checked);
+    if (!embed) return showHeAdminFeedback(isBN ? "⚠️ নতুন ভিডিওর Facebook Embed কোড দিন!" : "⚠️ Please paste the Facebook Embed code!", false);
+    if (!thumb) return showHeAdminFeedback(isBN ? "⚠️ নতুন ভিডিওর থাম্বনেইল লিংক দিন!" : "⚠️ Please enter a Thumbnail URL!", false);
+
+    const vList = getHeRockVideosList().map(x => Object.assign({}, x));
+    vList.push({ id: "rock_" + Date.now(), embed, thumb, labelEn, labelBn, allowFs, allowPopup, isNew });
+    heLiveConfig.rockVideos = vList;
+    if (vList.length === 1) {
+        heLiveConfig.rockSongEmbed = embed;
+        heLiveConfig.rockSongThumb = thumb;
+        heLiveConfig.rockFullscreenEnabled = allowFs;
+        heLiveConfig.rockPopupEnabled = allowPop;
+        heLiveConfig.rockIsNew = isNew;
+    }
+    ["admRockNewLabelEn", "admRockNewLabelBn", "admRockNewEmbed", "admRockNewThumb"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = "";
+    });
+    const drawer = document.getElementById("heRockAddVideoDrawer");
+    if (drawer) drawer.classList.remove("open");
+    if (typeof logHeActivity === "function") {
+        logHeActivity("Add", "Rock Song", labelEn, "Added new Rock Song video", { videoEmbed: embed, videoType: "facebook", previewImg: thumb });
+    }
+    applyHeLiveConfigToSite(heLiveConfig);
+    const ok = await saveHeLiveConfig();
+    showHeAdminFeedback(ok ? (isBN ? "✅ নতুন রক সং ভিডিও যোগ হয়েছে!" : "✅ New Rock Song video published!") : t.syncFail, ok);
+}
+
+function admDeleteRockVideoAt(idx) {
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const vList = getHeRockVideosList().map(x => Object.assign({}, x));
+    if (idx < 0 || idx >= vList.length) return;
+    requestHeDeleteWithConfirm(async () => {
+        const removed = vList.splice(idx, 1)[0];
+        heLiveConfig.rockVideos = vList;
+        if (vList.length) {
+            heLiveConfig.rockSongEmbed = vList[0].embed || "";
+            heLiveConfig.rockSongThumb = vList[0].thumb || "";
+            heLiveConfig.rockFullscreenEnabled = Boolean(vList[0].allowFs);
+            heLiveConfig.rockPopupEnabled = Boolean(vList[0].allowPopup);
+            heLiveConfig.rockIsNew = Boolean(vList[0].isNew);
+        } else {
+            heLiveConfig.rockSongEmbed = "";
+            heLiveConfig.rockSongThumb = "";
+        }
+        ROCK_SONG_EMBED_CODE = heLiveConfig.rockSongEmbed;
+        ROCK_SONG_THUMB = heLiveConfig.rockSongThumb;
+        if (typeof logHeActivity === "function") {
+            logHeActivity("Delete", "Rock Song", (removed && removed.labelEn) || "Rock Song", "Removed Rock Song video", { previewImg: removed && removed.thumb });
+        }
+        applyHeLiveConfigToSite(heLiveConfig);
+        const ok = await saveHeLiveConfig();
+        showHeAdminFeedback(ok ? (isBN ? "✅ রক সং ভিডিও মুছে ফেলা হয়েছে!" : "✅ Rock Song video removed!") : getHeAdminLang().syncFail, ok);
+    });
+}
+
+function renderHeRockAdminLivePreview() {
+    const box = document.getElementById("heRockAdminLivePreview");
+    if (!box) return;
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const ct = (typeof heLiveConfig !== "undefined" && heLiveConfig.customTitles) ? heLiveConfig.customTitles : {};
+    const liveH = isBN
+        ? ((document.getElementById("admTitleRockHeadingBn")?.value || "").trim() || ct.rockHeadingBn || ct.rockHeadingEn || "কমিক রক সং")
+        : ((document.getElementById("admTitleRockHeadingEn")?.value || "").trim() || ct.rockHeadingEn || ct.rockHeadingBn || "COMIC ROCK SONG");
+    const vList = getHeRockVideosList();
+    const cardsHtml = vList.length ? vList.map((item, i) => {
+        const pill = isBN ? (item.labelBn || item.labelEn || "রক সং") : (item.labelEn || item.labelBn || "Rock Song");
+        const safeThumb = (item.thumb || "").replace(/"/g, "&quot;");
+        const newBadge = item.isNew ? `<div class="rock-song-new-badge" style="transform:scale(0.85);transform-origin:top right;"><span class="rock-song-new-star">✦</span><span>${isBN ? "নতুন" : "NEW"}</span></div>` : "";
+        return `
+            <div class="he-rock-admin-card" data-rock-idx="${i}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="he-rock-drag-handle" title="${isBN ? "উপরে-নিচে টেনে ক্রম পরিবর্তন করুন" : "Drag up/down to reorder"}">⠿</span>
+                        <div class="bh-full-ep-label" style="margin:0;">${String(pill).replace(/</g, "&lt;")}</div>
+                        <button type="button" class="he-icon-action-btn" onclick="openHeEditModal('rockSong', ${i})" title="${isBN ? "এই ভিডিও এডিট করুন" : "Edit this video"}">✏️</button>
+                    </div>
+                    <button type="button" class="he-mini-btn danger" onclick="admDeleteRockVideoAt(${i})" title="${isBN ? "মুছে ফেলুন" : "Delete"}">🗑️</button>
+                </div>
+                <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#050505;">
+                    ${safeThumb ? `<img src="${safeThumb}" style="width:100%;height:100%;object-fit:cover;display:block;">` : ""}
+                    ${newBadge}
+                    <div class="bh-full-center-btn" style="width:46px;height:46px;font-size:18px;pointer-events:none;">▶</div>
+                </div>
+            </div>
+        `;
+    }).join("") : `<div style="text-align:center;padding:18px;opacity:0.75;font-size:13px;">${isBN ? "এখনো কোনো রক সং ভিডিও যোগ করা হয়নি" : "No Rock Song videos added yet"}</div>`;
+
+    box.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:800;opacity:0.8;text-transform:uppercase;letter-spacing:0.8px;">👁️ ${isBN ? "ওয়েবসাইট লাইভ প্রিভিউ (টেনে ক্রম সাজান)" : "Website Live Preview (Drag to Reorder)"}</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
+            <div class="rock-comic-title" style="font-size:20px;margin:0;width:auto;">${String(liveH).replace(/</g, "&lt;")}</div>
+            <button type="button" class="he-icon-action-btn" onclick="document.getElementById('heRockTitlesDrawer').classList.add('open');document.getElementById('${isBN ? "admTitleRockHeadingBn" : "admTitleRockHeadingEn"}')?.focus();" title="${isBN ? "হেডিং এডিট করুন" : "Edit heading"}">✏️</button>
+        </div>
+        <div id="heRockPreviewList">${cardsHtml}</div>
+    `;
+    bindHeRockDragDrop();
+}
+
+function bindHeRockDragDrop() {
+    const listEl = document.getElementById("heRockPreviewList");
+    if (!listEl || listEl.dataset.heRockDragBound === "1") return;
+    listEl.dataset.heRockDragBound = "1";
+    let dragState = null;
+
+    const cleanup = () => {
+        if (!dragState) return;
+        if (dragState.src) dragState.src.classList.remove("is-dragging");
+        if (dragState.over) dragState.over.classList.remove("drag-over");
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        dragState = null;
+    };
+    const onMove = (e) => {
+        if (!dragState || e.pointerId !== dragState.pid) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const card = el ? el.closest(".he-rock-admin-card") : null;
+        if (dragState.over && dragState.over !== card) dragState.over.classList.remove("drag-over");
+        if (card && card !== dragState.src) {
+            dragState.over = card;
+            card.classList.add("drag-over");
+        } else {
+            dragState.over = null;
+        }
+    };
+    const onUp = async () => {
+        if (!dragState) return;
+        const fromIdx = Number(dragState.src?.dataset?.rockIdx);
+        const toIdx = dragState.over ? Number(dragState.over.dataset.rockIdx) : -1;
+        cleanup();
+        if (!isNaN(fromIdx) && !isNaN(toIdx) && toIdx >= 0 && fromIdx !== toIdx) {
+            const vList = getHeRockVideosList().map(x => Object.assign({}, x));
+            const [moved] = vList.splice(fromIdx, 1);
+            vList.splice(toIdx, 0, moved);
+            heLiveConfig.rockVideos = vList;
+            if (vList[0]) {
+                heLiveConfig.rockSongEmbed = vList[0].embed || "";
+                heLiveConfig.rockSongThumb = vList[0].thumb || "";
+                heLiveConfig.rockFullscreenEnabled = Boolean(vList[0].allowFs);
+                heLiveConfig.rockPopupEnabled = Boolean(vList[0].allowPopup);
+                heLiveConfig.rockIsNew = Boolean(vList[0].isNew);
+                ROCK_SONG_EMBED_CODE = heLiveConfig.rockSongEmbed;
+                ROCK_SONG_THUMB = heLiveConfig.rockSongThumb;
+            }
+            applyHeLiveConfigToSite(heLiveConfig);
+            await saveHeLiveConfig();
+        }
+    };
+    listEl.addEventListener("pointerdown", (e) => {
+        const handle = e.target.closest(".he-rock-drag-handle");
+        if (!handle) return;
+        const card = handle.closest(".he-rock-admin-card");
+        if (!card) return;
+        e.preventDefault();
+        dragState = { pid: e.pointerId, src: card, over: null };
+        card.classList.add("is-dragging");
+        window.addEventListener("pointermove", onMove, { passive: false });
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+    });
+}
 function admDeleteRockSong() {
     const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
     const currentEmbed = (heLiveConfig && heLiveConfig.rockSongEmbed) ? heLiveConfig.rockSongEmbed.trim() : ROCK_SONG_EMBED_CODE.trim();
@@ -18812,6 +19453,41 @@ function closeHeGalleryStep2() {
     if (modal) modal.classList.remove("active");
 }
 
+let heGallerySongSource = "yt";
+function selectHeGallerySongSource(src) {
+    heGallerySongSource = (src === "fb") ? "fb" : "yt";
+    const ytBtn = document.getElementById("heGallerySongSrcYtBtn");
+    const fbBtn = document.getElementById("heGallerySongSrcFbBtn");
+    const ytWrap = document.getElementById("heGallerySongYtWrap");
+    const fbWrap = document.getElementById("heGallerySongFbWrap");
+    if (ytBtn) ytBtn.classList.toggle("active", heGallerySongSource === "yt");
+    if (fbBtn) fbBtn.classList.toggle("active", heGallerySongSource === "fb");
+    if (ytWrap) ytWrap.style.display = (heGallerySongSource === "yt") ? "block" : "none";
+    if (fbWrap) fbWrap.style.display = (heGallerySongSource === "fb") ? "block" : "none";
+}
+
+let heEditGallerySongSource = "yt";
+function selectHeEditGallerySongSource(src) {
+    heEditGallerySongSource = (src === "fb") ? "fb" : "yt";
+    const isBN = (typeof currentLang !== "undefined" && currentLang === "BN");
+    const ytBtn = document.getElementById("heEditGalSrcYtBtn");
+    const fbBtn = document.getElementById("heEditGalSrcFbBtn");
+    const codeLbl = document.getElementById("heEditCodeLabel");
+    const codeInp = document.getElementById("heEditCodeInput");
+    if (ytBtn) ytBtn.classList.toggle("active", heEditGallerySongSource === "yt");
+    if (fbBtn) fbBtn.classList.toggle("active", heEditGallerySongSource === "fb");
+    if (codeLbl) {
+        codeLbl.textContent = (heEditGallerySongSource === "fb")
+            ? (isBN ? "Facebook গানের Embed কোড (<iframe ...>)" : "Facebook Song Embed Code (<iframe ...>)")
+            : (isBN ? "গানের YouTube ID / লিংক" : "Song YouTube ID or Link");
+    }
+    if (codeInp) {
+        codeInp.placeholder = (heEditGallerySongSource === "fb")
+            ? "Paste Facebook <iframe ...></iframe> code"
+            : "e.g. ebZj_nrmH-c";
+    }
+}
+
 async function admAddNewPhoto() {
     const t = getHeAdminLang();
     const img = document.getElementById("admPhotoImg").value.trim();
@@ -18821,11 +19497,12 @@ async function admAddNewPhoto() {
     const keywords = (document.getElementById("admPhotoKeywords")?.value || "").trim();
     const contentBtn = (document.getElementById("admPhotoContentBtn")?.value || "").trim();
     const assignedFilters = Array.from(document.querySelectorAll(".he-gstep2-filt-cb:checked")).map(cb => cb.value);
-    const ytId = extractYtIdSmart(document.getElementById("admPhotoYt").value);
+    const isFbSong = (heGallerySongSource === "fb");
+    const ytId = !isFbSong ? extractYtIdSmart(document.getElementById("admPhotoYt").value) : "";
+    const fbEmbed = isFbSong ? (document.getElementById("admPhotoFbEmbed")?.value || "").trim() : "";
     const start = Number(document.getElementById("admPhotoStart").value) || 0;
     const end = Number(document.getElementById("admPhotoEnd").value) || 30;
     if (!img || !cap) return showHeAdminFeedback(t.errPhoto, false);
-
     const now = new Date();
     if (!date) {
         const y = now.getFullYear();
@@ -18840,7 +19517,7 @@ async function admAddNewPhoto() {
         h = h % 12 || 12;
         time = `${h}:${min} ${ampm}`;
     }
-heLiveConfig.addedPhotos.unshift({ img, cap, date, time, ytId, start, end, keywords, contentBtn, assignedFilters });
+    heLiveConfig.addedPhotos.unshift({ img, cap, date, time, songSource: isFbSong ? "fb" : "yt", ytId, fbEmbed, start, end, keywords, contentBtn, assignedFilters });
     closeHeGalleryStep2();
   logHeActivity("Add", "Gallery", cap, `Added photo (${date} ${time}) | Filters: [${assignedFilters.join(", ") || "All"}]`, { previewImg: img, keywords: keywords });
     applyHeLiveConfigToSite(heLiveConfig);
@@ -21298,6 +21975,27 @@ const HE_BTT_TEMPLATES = (function() {
     return out;
 })();
 const HE_DUAL_TEMPLATES = HE_FILTER_SHAPE_TEMPLATES.slice(0, 24);
+(function expandHeDualTemplates() {
+    const radii = ["4px", "10px", "16px", "22px", "999px", "24px 6px 24px 6px", "6px 24px 6px 24px", "18px 18px 4px 4px", "4px 4px 18px 18px", "30px"];
+    const borders = ["1px solid", "2px solid", "1.5px dashed", "2px double", "1.5px dotted"];
+    const blurs = [8, 14, 18, 22, 26];
+    const accents = ["rgba(245,158,11,0.34)", "rgba(56,189,248,0.34)", "rgba(236,72,153,0.34)", "rgba(16,185,129,0.32)", "rgba(168,85,247,0.34)", "rgba(255,255,255,0.24)"];
+    let n = HE_DUAL_TEMPLATES.length + 1;
+    while (HE_DUAL_TEMPLATES.length < 54) {
+        const i = HE_DUAL_TEMPLATES.length;
+        HE_DUAL_TEMPLATES.push({
+            id: "dual_pro_" + n,
+            nameEn: "Pro Glass #" + n,
+            nameBn: "প্রো গ্লাস #" + n,
+            radius: radii[i % radii.length],
+            blur: blurs[i % blurs.length],
+            borderStyle: borders[i % borders.length],
+            shadow: `0 10px 28px ${accents[i % accents.length]}, inset 0 1px 0 rgba(255,255,255,0.35)`,
+            extra: i % 3 === 0 ? "letter-spacing:0.6px;" : ""
+        });
+        n++;
+    }
+})();
 const HE_MENU_THANK_TEMPLATES = HE_FILTER_SHAPE_TEMPLATES.slice(0, 24);
 const HE_TOP_MENU_TEMPLATES = (function() {
     const shapes = [
@@ -21939,10 +22637,87 @@ async function saveHeSearchPlaceholderDone() {
     const ok = await saveHeLiveConfig();
     showHeAdminFeedback(ok ? (isBN ? "✅ সার্চ প্লেসহোল্ডার লেখা গ্লোবালি সেভ হয়েছে!" : "✅ Search placeholder saved globally!") : getHeAdminLang().syncFail, ok);
 }
+function buildHe54Templates(prefix, enBase, bnBase, configFn) {
+    const out = [];
+    for (let i = 0; i < 54; i++) {
+        out.push(Object.assign({ id: `${prefix}_${i + 1}`, nameEn: `${enBase} #${i + 1}`, nameBn: `${bnBase} #${i + 1}` }, configFn(i)));
+    }
+    return out;
+}
+const HE_PLAY_BTN_TEMPLATES = buildHe54Templates("play_tpl", "Play Glass", "প্লে গ্লাস", (i) => {
+    const radii = ["50%", "22px", "16px", "28% 72% 70% 30% / 30% 30% 70% 70%", "14px 4px 14px 4px", "10px"];
+    const borders = ["2px solid rgba(255,255,255,0.88)", "2.5px dashed rgba(255,255,255,0.82)", "3px double rgba(255,255,255,0.88)", "1.5px solid rgba(255,255,255,0.72)"];
+    const blurs = [8, 12, 16, 20];
+    const glows = ["rgba(255,255,255,0.35)", "rgba(253,224,71,0.45)", "rgba(56,189,248,0.45)", "rgba(244,114,182,0.45)", "rgba(52,211,153,0.45)"];
+    const anims = ["none", "heSoftFloatPulse 2.8s ease-in-out infinite", "none"];
+    return {
+        radius: radii[i % radii.length],
+        borderStyle: borders[i % borders.length].split(" ").slice(0, 2).join(" "),
+        borderFull: borders[i % borders.length],
+        blur: blurs[i % blurs.length],
+        shadow: `0 8px 28px ${glows[i % glows.length]}, inset 0 1px 0 rgba(255,255,255,0.6)`,
+        anim: anims[i % anims.length],
+        icon: i % 3 === 0 ? "▶" : (i % 3 === 1 ? "►" : "▸")
+    };
+});
+const HE_POPUP_TEMPLATES = buildHe54Templates("pop_tpl", "Popup Frame", "পপআপ ফ্রেম", (i) => {
+    const radii = ["18px", "24px", "10px", "28px", "24px 6px 24px 6px", "14px"];
+    const borders = ["1.5px solid", "2px solid", "1.5px dashed", "3px double"];
+    const glows = ["rgba(245,158,11,0.38)", "rgba(56,189,248,0.38)", "rgba(236,72,153,0.38)", "rgba(16,185,129,0.36)", "rgba(255,255,255,0.28)"];
+    return {
+        radius: radii[i % radii.length],
+        borderStyle: borders[i % borders.length],
+        blur: 14 + (i % 4) * 3,
+        shadow: `0 18px 46px ${glows[i % glows.length]}, inset 0 1px 0 rgba(255,255,255,0.28)`
+    };
+});
+const HE_PHOTO_CTRL_TEMPLATES = buildHe54Templates("pctrl_tpl", "Photo Control", "ফটো কন্ট্রোল", (i) => {
+    const radii = ["50%", "14px", "10px", "22px", "16px 4px 16px 4px", "8px"];
+    const borders = ["1.5px solid", "2px solid", "1.5px dashed", "2px dotted"];
+    const glows = ["rgba(255,255,255,0.25)", "rgba(245,158,11,0.38)", "rgba(56,189,248,0.38)", "rgba(236,72,153,0.38)"];
+    const swipeStyles = ["slide-left", "bounce-hint", "pulse-glow", "float-wave"];
+    return {
+        radius: radii[i % radii.length],
+        borderStyle: borders[i % borders.length],
+        blur: 10 + (i % 4) * 4,
+        shadow: `0 6px 20px ${glows[i % glows.length]}`,
+        swipeMode: swipeStyles[i % swipeStyles.length]
+    };
+});
+const HE_BACK_BTN_TEMPLATES = buildHe54Templates("back_tpl", "Back Button", "ব্যাক বাটন", (i) => {
+    const radii = ["50%", "14px", "10px", "20px 6px 20px 6px", "6px 20px 6px 20px", "24px"];
+    const borders = ["1.5px solid", "2px solid", "1.5px dashed", "2.5px double"];
+    const glows = ["rgba(245,158,11,0.35)", "rgba(56,189,248,0.35)", "rgba(236,72,153,0.35)", "rgba(255,255,255,0.25)"];
+    return {
+        radius: radii[i % radii.length],
+        borderStyle: borders[i % borders.length],
+        blur: 10 + (i % 4) * 3,
+        shadow: `0 6px 18px ${glows[i % glows.length]}`
+    };
+});
+const HE_HOME_HEADING_TEMPLATES = buildHe54Templates("head_tpl", "Heading Style", "হেডিং স্টাইল", (i) => {
+    const radii = ["999px", "14px", "8px", "20px 4px 20px 4px", "4px 20px 4px 20px"];
+    const borders = ["1px solid", "1.5px dashed", "2px solid", "0px solid"];
+    const arrows = ["▶", "➤", "➜", "▸", "⚡", "✦"];
+    const glows = ["rgba(245,158,11,0.28)", "rgba(56,189,248,0.28)", "rgba(236,72,153,0.28)", "rgba(16,185,129,0.25)"];
+    return {
+        radius: radii[i % radii.length],
+        borderStyle: borders[i % borders.length],
+        blur: 10 + (i % 3) * 4,
+        arrow: arrows[i % arrows.length],
+        shadow: `0 4px 16px ${glows[i % glows.length]}`
+    };
+});
+
 function getHeUiTemplateListForTarget(target) {
     if (target === "searchBar") return HE_SEARCH_TEMPLATES;
     if (target === "backToTop") return HE_BTT_TEMPLATES;
     if (target === "topMenu") return HE_TOP_MENU_TEMPLATES;
+    if (target === "playBtn") return HE_PLAY_BTN_TEMPLATES;
+    if (target === "popupPlayer") return HE_POPUP_TEMPLATES;
+    if (target === "photoTopCtrl") return HE_PHOTO_CTRL_TEMPLATES;
+    if (target === "backBtn") return HE_BACK_BTN_TEMPLATES;
+    if (target === "homeHeadings") return HE_HOME_HEADING_TEMPLATES;
     return HE_MENU_THANK_TEMPLATES;
 }
 const HE_MENU_ICON_SVGS = [
@@ -22069,6 +22844,58 @@ function renderHeUiLivePreview() {
             <div style="display:inline-flex;align-items:center;gap:10px;padding:9px 16px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);${tpl.extra || ""}">
                 <span class="he-tpl-mini-icon">${mIcon.svg}</span>
                 <span>${isBN ? `টপ মেনু (${mIcon.label})` : `Top Menu (${mIcon.label})`}</span>
+            </div>
+            ${statusBadge}
+        `;
+    } else if (heActiveUiTarget === "playBtn") {
+        const tpl = HE_PLAY_BTN_TEMPLATES.find(x => x.id === activeId) || HE_PLAY_BTN_TEMPLATES[0];
+        stage.innerHTML = `
+            <div style="position:relative;width:190px;height:106px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#0f172a,#7c2d12,#be185d);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.22);">
+                <div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.22);border:${tpl.borderFull || "2px solid rgba(255,255,255,0.85)"};border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);color:#fff;font-size:20px;box-shadow:${tpl.shadow};animation:${tpl.anim || "none"};">${tpl.icon || "▶"}</div>
+            </div>
+            ${statusBadge}
+        `;
+    } else if (heActiveUiTarget === "popupPlayer") {
+        const tpl = HE_POPUP_TEMPLATES.find(x => x.id === activeId) || HE_POPUP_TEMPLATES[0];
+        stage.innerHTML = `
+            <div style="width:220px;padding:8px;background:rgba(15,23,42,0.55);border:${tpl.borderStyle} rgba(255,255,255,0.45);border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);box-shadow:${tpl.shadow};">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;margin-bottom:6px;padding:0 4px;">
+                    <span>❐ ${isBN ? "পপআপ প্লেয়ার" : "Popup Player"}</span>
+                    <span>✕</span>
+                </div>
+                <div style="width:100%;height:68px;border-radius:8px;background:linear-gradient(135deg,#1e293b,#f59e0b);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;">▶</div>
+            </div>
+            ${statusBadge}
+        `;
+    } else if (heActiveUiTarget === "photoTopCtrl") {
+        const tpl = HE_PHOTO_CTRL_TEMPLATES.find(x => x.id === activeId) || HE_PHOTO_CTRL_TEMPLATES[0];
+        stage.innerHTML = `
+            <div style="position:relative;width:100%;max-width:300px;height:112px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#312e81);border:1px solid rgba(255,255,255,0.22);padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} rgba(255,255,255,0.65);border-radius:${tpl.radius};font-size:13px;">⋮</span>
+                    <span style="padding:3px 10px;font-size:10px;font-weight:700;background:rgba(255,255,255,0.15);border:${tpl.borderStyle} rgba(255,255,255,0.45);border-radius:${tpl.radius};">${isBN ? "ক্যাপশন বার" : "Caption Pill"}</span>
+                    <span style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} rgba(255,255,255,0.65);border-radius:${tpl.radius};font-size:14px;">×</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px;">
+                    <span style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} rgba(255,255,255,0.55);border-radius:${tpl.radius};font-size:11px;">❮</span>
+                    <span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.14);animation:heSoftFloatPulse 1.8s ease-in-out infinite;">👆 ${isBN ? "স্লাইড অ্যানিমেশন" : "Swipe Animation"} ⇄</span>
+                    <span style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} rgba(255,255,255,0.55);border-radius:${tpl.radius};font-size:11px;">❯</span>
+                </div>
+            </div>
+            ${statusBadge}
+        `;
+    } else if (heActiveUiTarget === "backBtn") {
+        const tpl = HE_BACK_BTN_TEMPLATES.find(x => x.id === activeId) || HE_BACK_BTN_TEMPLATES[0];
+        stage.innerHTML = `
+            <div style="width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.16);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);box-shadow:${tpl.shadow};font-size:18px;font-weight:900;">←</div>
+            ${statusBadge}
+        `;
+    } else if (heActiveUiTarget === "homeHeadings") {
+        const tpl = HE_HOME_HEADING_TEMPLATES.find(x => x.id === activeId) || HE_HOME_HEADING_TEMPLATES[0];
+        stage.innerHTML = `
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;font-size:13px;font-weight:800;background:rgba(255,255,255,0.12);border:${tpl.borderStyle} currentColor;border-radius:${tpl.radius};backdrop-filter:blur(${tpl.blur}px);box-shadow:${tpl.shadow};">
+                <span>${tpl.arrow || "▶"}</span>
+                <span>${isBN ? "রিলস ভিডিও / কালেকশন" : "Reels Video / Collections"}</span>
             </div>
             ${statusBadge}
         `;
@@ -22404,7 +23231,7 @@ function renderHeAllDynamicCss() {
             }`;
         }
     }
-    if (ui.thankYouBar && ui.thankYouBar.enabled && ui.thankYouBar.templateId) {
+   if (ui.thankYouBar && ui.thankYouBar.enabled && ui.thankYouBar.templateId) {
         const t = HE_MENU_THANK_TEMPLATES.find(x => x.id === ui.thankYouBar.templateId);
         if (t) {
             css += `
@@ -22414,6 +23241,73 @@ function renderHeAllDynamicCss() {
                 -webkit-backdrop-filter: blur(${t.blur}px) saturate(165%) !important;
                 border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
                 box-shadow: ${t.shadow} !important;
+            }`;
+        }
+    }
+    if (ui.playBtn && ui.playBtn.enabled && ui.playBtn.templateId) {
+        const t = HE_PLAY_BTN_TEMPLATES.find(x => x.id === ui.playBtn.templateId);
+        if (t) {
+            css += `
+            body .bh-full-center-btn {
+                border-radius: ${t.radius} !important;
+                border: ${t.borderFull || "2px solid rgba(255,255,255,0.85)"} !important;
+                backdrop-filter: blur(${t.blur}px) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) !important;
+                box-shadow: ${t.shadow} !important;
+                animation: ${t.anim || "none"} !important;
+            }`;
+        }
+    }
+    if (ui.popupPlayer && ui.popupPlayer.enabled && ui.popupPlayer.templateId) {
+        const t = HE_POPUP_TEMPLATES.find(x => x.id === ui.popupPlayer.templateId);
+        if (t) {
+            css += `
+            body .bh-popup-card, body #welcomeVideoModal.popup-mode .welcome-video-content {
+                border-radius: ${t.radius} !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                backdrop-filter: blur(${t.blur}px) saturate(160%) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) saturate(160%) !important;
+                box-shadow: ${t.shadow} !important;
+            }`;
+        }
+    }
+    if (ui.photoTopCtrl && ui.photoTopCtrl.enabled && ui.photoTopCtrl.templateId) {
+        const t = HE_PHOTO_CTRL_TEMPLATES.find(x => x.id === ui.photoTopCtrl.templateId);
+        if (t) {
+            css += `
+            body #fullscreenOverlay .close-btn, body #photoDetailsBtn, body #fullscreenOverlay .nav-btn, body #fullscreenCaption, body .top-decorative-bar, body #swipeHint, body #zoomHintIcon {
+                border-radius: ${t.radius} !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                backdrop-filter: blur(${t.blur}px) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) !important;
+                box-shadow: ${t.shadow} !important;
+            }`;
+        }
+    }
+    if (ui.backBtn && ui.backBtn.enabled && ui.backBtn.templateId) {
+        const t = HE_BACK_BTN_TEMPLATES.find(x => x.id === ui.backBtn.templateId);
+        if (t) {
+            css += `
+            body .back-button {
+                border-radius: ${t.radius} !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                backdrop-filter: blur(${t.blur}px) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) !important;
+                box-shadow: ${t.shadow} !important;
+            }`;
+        }
+    }
+    if (ui.homeHeadings && ui.homeHeadings.enabled && ui.homeHeadings.templateId) {
+        const t = HE_HOME_HEADING_TEMPLATES.find(x => x.id === ui.homeHeadings.templateId);
+        if (t) {
+            css += `
+            body #reelsHeading, body #collTxt, body #fbGroupTxt, body #watchTxt, body #ownerProfileTxt {
+                border-radius: ${t.radius} !important;
+                border-style: ${t.borderStyle.replace(/^[0-9.]+px\s*/, "")} !important;
+                backdrop-filter: blur(${t.blur}px) !important;
+                -webkit-backdrop-filter: blur(${t.blur}px) !important;
+                box-shadow: ${t.shadow} !important;
+                padding: 6px 14px !important;
             }`;
         }
     }
@@ -22449,6 +23343,25 @@ function applyHeNewTabsLangUI() {
     setTxt("heTabFilters", "🎛️ Filter Bar", "🎛️ ফিল্টার বার");
     setTxt("heTabDualBtn", "🔘 Button Style", "🔘 বাটন স্টাইল");
     setTxt("heTabUiStyles", "✨ UI Styles", "✨ ইউআই স্টাইল");
+    setTxt("heUiTabPlayBtn", "▶️ Play Buttons (54)", "▶️ প্লে বাটন (৫৪)");
+    setTxt("heUiTabPopup", "❐ Popup Player (54)", "❐ পপআপ প্লেয়ার (৫৪)");
+    setTxt("heUiTabPhotoCtrl", "🖼️ Photo Controls (54)", "🖼️ ফটো কন্ট্রোল (৫৪)");
+    setTxt("heUiTabBackBtn", "⬅️ Back Button (54)", "⬅️ ব্যাক বাটন (৫৪)");
+    setTxt("heUiTabHeadings", "🏷️ Home Headings (54)", "🏷️ হোম হেডিং (৫৪)");
+    setTxt("admTitleDualBtn", "🔘 54 Home Triple-Switch Glass & Shape Templates", "🔘 ৫৪টি হোম ট্রিপল-সুইচ গ্লাস ও শেপ টেমপ্লেট");
+    setTxt("admRockAddBtnText", "Add New Video", "নতুন ভিডিও যোগ");
+    setTxt("admRockAddFormTitle", "➕ Add New Rock Song Video", "➕ নতুন রক সং ভিডিও যোগ করুন");
+    setTxt("admLblRockNewLabelEn", "Top-Left Pill Title (EN)", "উপরের বাম পিল টাইটেল (EN)");
+    setTxt("admLblRockNewLabelBn", "Top-Left Pill Title (BN)", "উপরের বাম পিল টাইটেল (BN)");
+    setTxt("admLblRockNewEmbed", "Facebook Embed Code (<iframe ...>)", "Facebook Embed কোড (<iframe ...>)");
+    setTxt("admLblRockNewThumb", "Thumbnail URL", "থাম্বনেইল লিংক");
+    setTxt("admLblRockNewFs", "Allow Fullscreen", "ফুলস্ক্রিন অনুমতি দিন");
+    setTxt("admLblRockNewPopup", "Allow Popup", "পপআপ অনুমতি দিন");
+    setTxt("admLblRockNewBadge", "Show NEW Badge", "NEW ব্যাজ দেখান");
+    setTxt("admLblRockIsNew", "Show NEW Badge", "NEW ব্যাজ দেখান");
+    setTxt("admBtnAddRockVideo", "Publish Rock Song Video", "রক সং ভিডিও পাবলিশ করুন");
+    setTxt("admLblPhotoSongSource", "Photo Song Source (YouTube or Facebook)", "ছবির গানের সোর্স (YouTube বা Facebook)");
+    setTxt("admLblPhotoFb", "Facebook Song Embed Code (<iframe ...>)", "Facebook গানের Embed কোড (<iframe ...>)");
     setTxt("admWpBtnText", "Wallpaper", "ওয়ালপেপার");
     setTxt("admShortBtnText", "Add Reels", "রিলস যোগ");
     setTxt("admFullEpBtnText", "Add Episode", "পর্ব যোগ");
