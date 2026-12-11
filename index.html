@@ -276,6 +276,37 @@ header .logo .wordmark small{display:none;}
 .stk-grid button{font-size:31px;width:54px;height:54px;background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 10px rgba(0,0,0,.18);}
 .stk-grid button:hover{transform:scale(1.1);background:var(--accent-soft);}
 @media (min-width:721px){ .mobile-nav{display:none;} }
+
+/* Cover Photo & Profile Info */
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;}
+.cover-actions{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:6px;}
+.cover-btn{background:rgba(15,15,24,.72);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:0 12px;min-height:36px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;}
+.profile-bio-card{padding:0 18px 18px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;}
+.profile-bio-text{font-size:14.5px;line-height:1.55;margin:0 0 10px;white-space:pre-wrap;}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;}
+.info-item{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;}
+.info-item b{color:var(--muted);font-weight:600;}
+
+/* Notifications Drawer & Badge */
+.notif-badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--bg2);}
+.notif-item{display:flex;gap:11px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin-bottom:9px;cursor:pointer;transition:transform .12s,border-color .12s;}
+.notif-item:hover{border-color:var(--accent);transform:translateY(-1px);}
+.notif-item.unread{background:var(--accent-soft);border-color:rgba(124,58,237,.45);}
+.notif-ic{width:40px;height:40px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 40px;}
+.notif-dot{width:9px;height:9px;border-radius:50%;background:var(--accent2);flex:0 0 9px;margin-top:6px;}
+
+/* Professional Settings Cards */
+.set-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 13px;margin-bottom:12px;}
+.set-card-title{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:var(--accent2);margin:14px 2px 6px;}
+.set-card .set-row:last-child{border-bottom:none;}
+.drawer-head-card{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,var(--accent-soft),rgba(192,38,211,.12));border:1px solid rgba(124,58,237,.35);border-radius:14px;padding:12px;margin-bottom:14px;cursor:pointer;}
+
+/* AI Avatar Generator (2D + 3D) */
+.av-gen-box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0 14px;}
+.av-gen-row{display:flex;gap:8px;align-items:center;}
+.av-gen-preview{display:none;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
+.av-sec-title{font-size:13px;font-weight:800;margin:14px 0 6px;display:flex;align-items:center;gap:6px;color:var(--text);}
+.av-3d-tag{background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:800;}
 </style>
 </head>
 <body>
@@ -339,9 +370,10 @@ header .logo .wordmark small{display:none;}
       <button class="active" title="Home" data-act="goHome">🏠</button>
       <button title="Friends" data-act="openFriends">👥</button>
       <button title="Watch" data-act="toastKey" data-a1="watchSoon">🎬</button>
-      <button title="Notifications" data-act="toastKey" data-a1="notifSoon">🔔</button>
+      <button title="Notifications" data-act="openNotifDrawer" style="position:relative">🔔<span id="notifBadge" class="notif-badge hidden">0</span></button>
     </nav>
     <div class="hactions">
+      <button class="icon-btn" title="Notifications" data-act="openNotifDrawer" style="position:relative">🔔<span id="notifBadgeTop" class="notif-badge hidden">0</span></button>
       <button class="icon-btn" id="meAvatarBtn" title="Profile" data-act="openMyProfile"></button>
       <button class="icon-btn" title="Settings" data-act="openDrawer">⚙️</button>
     </div>
@@ -393,10 +425,9 @@ header .logo .wordmark small{display:none;}
       <div id="friendsView" class="hidden"></div>
       <div id="searchView" class="hidden"></div>
     </main>
-
-    <!-- Right -->
+<!-- Right -->
     <aside class="side rail">
-      <div class="card">
+      <div class="card hidden" aria-hidden="true">
         <h3 data-i18n="peopleTitle">People on Adda</h3>
         <div id="peopleList"></div>
       </div>
@@ -406,94 +437,155 @@ header .logo .wordmark small{display:none;}
       </div>
     </aside>
   </div>
-
-  <nav class="mobile-nav">
+<nav class="mobile-nav">
     <button class="active" data-act="goHome">🏠</button>
     <button data-act="openFriends">👥</button>
+    <button data-act="openNotifDrawer" style="position:relative">🔔<span id="notifBadgeMob" class="notif-badge hidden">0</span></button>
     <button data-act="openMyProfile">👤</button>
     <button data-act="openDrawer">⚙️</button>
   </nav>
 </div>
-
 <!-- Settings drawer -->
 <div class="overlay" id="overlay" data-act="closeAll"></div>
 <aside class="drawer" id="drawer" aria-label="Settings">
   <button class="x" data-act="closeAll">✕</button>
   <h2 data-i18n="settingsTitle">Settings</h2>
   <button class="mini-btn" data-act="goBack" style="margin-bottom:12px">← <span data-i18n="backBtn">Back</span></button>
-  <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+  <div class="drawer-head-card" data-act="openMyProfile">
     <span id="drawerAvatar"></span>
-    <div><div style="font-weight:700;font-size:17px" id="drawerName"></div><div class="small muted" data-i18n="viewProfile">Tap to view your profile</div></div>
+    <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:17px" id="drawerName"></div><div class="small muted" data-i18n="viewProfile">Tap to view your profile</div></div>
+    <span style="font-size:18px;color:var(--muted)">›</span>
   </div>
 
-  <div class="set-row">
-    <div><div class="t" data-i18n="profileMode">Profile mode</div><div class="d" data-i18n="profileModeD">Private keeps posts to friends. Professional is public.</div></div>
-    <div class="seg"><button id="modePrivate" data-act="setMode" data-a1="private" data-i18n="private">Private</button><button id="modePro" data-act="setMode" data-a1="professional" data-i18n="professional">Professional</button></div>
+  <div class="set-card-title" data-i18n="secProfile">Profile &amp; Customization</div>
+  <div class="set-card">
+    <div class="set-row">
+      <div><div class="t" data-i18n="editProfileBtn">Edit Profile, Bio &amp; Info</div><div class="d" data-i18n="editProfileD">Update your name, bio, cover photo and custom details.</div></div>
+      <button class="mini-btn" data-act="openEditProfile" data-i18n="openStudio">Open</button>
+    </div>
+    <div class="set-row">
+      <div><div class="t" data-i18n="profilePhoto">Profile photo</div><div class="d" data-i18n="profilePhotoD">Upload a photo from your gallery. It is saved in Firebase, so it shows on every device, everywhere.</div></div>
+      <span style="display:flex;gap:6px;flex:0 0 auto"><button class="mini-btn" data-act="pickProfilePhoto" data-i18n="uploadBtn">Upload</button><button class="mini-btn danger hidden" id="removePhotoBtn" data-act="removeProfilePhoto" data-i18n="removePhoto">Remove</button></span>
+    </div>
+    <div class="set-row">
+      <div><div class="t" data-i18n="avatarTitle">AI Avatar Generator</div><div class="d" data-i18n="avatarD">Generate a 2D cartoon avatar or unlock Pro 3D styles (৳150).</div></div>
+      <button class="mini-btn" data-act="openAvatarStudio" data-i18n="openStudio">Open</button>
+    </div>
   </div>
 
-  <div class="set-row">
-    <div><div class="t" data-i18n="lockFollowingT">Following list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div>
-    <div class="seg"><button id="lockFollowingOff" data-act="setListLock" data-a1="Following" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFollowingOn" data-act="setListLock" data-a1="Following" data-a2="true" data-i18n="locked">Locked</button></div>
-  </div>
-  <div class="set-row">
-    <div><div class="t" data-i18n="lockFollowersT">Followers list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div>
-    <div class="seg"><button id="lockFollowersOff" data-act="setListLock" data-a1="Followers" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFollowersOn" data-act="setListLock" data-a1="Followers" data-a2="true" data-i18n="locked">Locked</button></div>
-  </div>
-  <div class="set-row">
-    <div><div class="t" data-i18n="lockFriendsT">Friend list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div>
-    <div class="seg"><button id="lockFriendsOff" data-act="setListLock" data-a1="Friends" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFriendsOn" data-act="setListLock" data-a1="Friends" data-a2="true" data-i18n="locked">Locked</button></div>
-  </div>
-
-  <div class="set-row">
-    <div><div class="t" data-i18n="language">Language</div><div class="d" data-i18n="languageD">Switch the whole app language.</div></div>
-    <div class="seg"><button id="langEn" data-act="setLang" data-a1="en">English</button><button id="langBn" data-act="setLang" data-a1="bn">বাংলা</button></div>
-  </div>
-
-  <div class="set-row">
-    <div><div class="t" data-i18n="profilePhoto">Profile photo</div><div class="d" data-i18n="profilePhotoD">Upload a photo from your gallery. It is saved in Firebase, so it shows on every device, everywhere.</div></div>
-    <span style="display:flex;gap:6px;flex:0 0 auto"><button class="mini-btn" data-act="pickProfilePhoto" data-i18n="uploadBtn">Upload from gallery</button><button class="mini-btn danger hidden" id="removePhotoBtn" data-act="removeProfilePhoto" data-i18n="removePhoto">Remove</button></span>
+  <div class="set-card-title" data-i18n="secPrivacy">Privacy &amp; Locks</div>
+  <div class="set-card">
+    <div class="set-row">
+      <div><div class="t" data-i18n="profileMode">Profile mode</div><div class="d" data-i18n="profileModeD">Private keeps posts to friends. Professional is public.</div></div>
+      <div class="seg"><button id="modePrivate" data-act="setMode" data-a1="private" data-i18n="private">Private</button><button id="modePro" data-act="setMode" data-a1="professional" data-i18n="professional">Professional</button></div>
+    </div>
+    <div class="set-row">
+      <div><div class="t" data-i18n="lockFollowingT">Following list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div>
+      <div class="seg"><button id="lockFollowingOff" data-act="setListLock" data-a1="Following" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFollowingOn" data-act="setListLock" data-a1="Following" data-a2="true" data-i18n="locked">Locked</button></div>
+    </div>
+    <div class="set-row">
+      <div><div class="t" data-i18n="lockFollowersT">Followers list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div>
+      <div class="seg"><button id="lockFollowersOff" data-act="setListLock" data-a1="Followers" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFollowersOn" data-act="setListLock" data-a1="Followers" data-a2="true" data-i18n="locked">Locked</button></div>
+    </div>
+    <div class="set-row">
+      <div><div class="t" data-i18n="lockFriendsT">Friend list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div>
+      <div class="seg"><button id="lockFriendsOff" data-act="setListLock" data-a1="Friends" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFriendsOn" data-act="setListLock" data-a1="Friends" data-a2="true" data-i18n="locked">Locked</button></div>
+    </div>
   </div>
 
-  <div class="set-row">
-    <div><div class="t" data-i18n="avatarTitle">AI Avatar Generator</div><div class="d" data-i18n="avatarD">Generate an AI avatar. Pro styles cost ৳150.</div></div>
-    <button class="mini-btn" data-act="openAvatarStudio" data-i18n="openStudio">Open</button>
+  <div class="set-card-title" data-i18n="secApp">Language &amp; Security</div>
+  <div class="set-card">
+    <div class="set-row">
+      <div><div class="t" data-i18n="language">Language</div><div class="d" data-i18n="languageD">Switch the whole app language.</div></div>
+      <div class="seg"><button id="langEn" data-act="setLang" data-a1="en">English</button><button id="langBn" data-act="setLang" data-a1="bn">বাংলা</button></div>
+    </div>
+    <div class="set-row">
+      <div><div class="t" data-i18n="changePass">Change password</div><div class="d" data-i18n="changePassD">Your password is bound to your email and saved as a protected hash.</div></div>
+      <button class="mini-btn" data-act="openChangePass" data-i18n="openStudio">Open</button>
+    </div>
   </div>
 
-  <div class="set-row">
-    <div><div class="t" data-i18n="changePass">Change password</div><div class="d" data-i18n="changePassD">Your password is bound to your email and saved as a protected hash.</div></div>
-    <button class="mini-btn" data-act="openChangePass" data-i18n="openStudio">Open</button>
+  <div class="set-card-title" data-i18n="activityTitle">Activity Log</div>
+  <div class="set-card" style="padding:10px 13px">
+    <p class="small muted" style="margin:0 0 6px" data-i18n="activityD">Everything you did on Adda, with times.</p>
+    <div id="activityLog"></div>
   </div>
 
-  <h3 style="margin:22px 0 4px" data-i18n="activityTitle">Activity Log</h3>
-  <p class="small muted" style="margin:0 0 6px" data-i18n="activityD">Everything you did on Adda, with times.</p>
-  <div id="activityLog"></div>
-
-  <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">
+  <div class="set-card" style="padding:14px">
     <div style="font-weight:700;font-size:15px" data-i18n="adminBtn">Admin panel</div>
     <div style="font-size:12.5px;color:var(--muted);margin:4px 0 12px;line-height:1.5" data-i18n="adminD">Moderate posts and people.</div>
     <button class="btn btn-primary" data-act="openAdminLogin" id="drawerAdminBtn">🛡️ <span data-i18n="adminBtn">Admin</span></button>
   </div>
 
-  <button class="btn btn-ghost" style="margin-top:14px" data-act="logout">🚪 <span data-i18n="navLogout">Log out</span></button>
+  <button class="btn btn-ghost" style="margin-top:8px" data-act="logout">🚪 <span data-i18n="navLogout">Log out</span></button>
 </aside>
 
+<!-- Notifications drawer -->
+<aside class="drawer" id="notifDrawer" aria-label="Notifications">
+  <button class="x" data-act="closeAll">✕</button>
+  <h2>🔔 <span data-i18n="notifTitle">Notifications</span></h2>
+  <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
+    <button class="mini-btn" data-act="goBack">← <span data-i18n="backBtn">Back</span></button>
+    <button class="mini-btn" style="margin-left:auto" data-act="markAllNotifRead" data-i18n="markAllRead">Mark all read</button>
+  </div>
+  <div id="notifList"></div>
+</aside>
 <!-- Template info modal -->
 <div class="modal" id="tplModal"><div class="modal-box">
   <button class="x" data-act="closeModal" data-a1="tplModal">✕</button>
   <h2 id="tplTitle"></h2><p id="tplDesc" style="line-height:1.65"></p>
   <p class="small muted" id="tplUse"></p>
 </div></div>
-
 <!-- Avatar studio modal -->
-<div class="modal" id="avatarModal"><div class="modal-box">
+<div class="modal" id="avatarModal"><div class="modal-box" style="max-width:520px">
   <button class="x" data-act="closeModal" data-a1="avatarModal">✕</button>
   <h2 data-i18n="avatarTitle">AI Avatar Generator</h2>
-  <p class="small muted" data-i18n="avatarD">Generate an AI avatar. Pro styles cost ৳150.</p>
-  <p class="small muted" id="avatarOnlyNote" style="margin-top:2px"></p>
+  <p class="small muted" data-i18n="avatarD">Generate a 2D cartoon head-to-chest avatar or unlock Pro 3D styles (৳150).</p>
   <button class="mini-btn" data-act="goBack" style="margin-bottom:8px">← <span data-i18n="backBtn">Back</span></button>
-  <div class="av-grid" id="avGrid"></div>
+
+  <div class="av-gen-box">
+    <label class="small muted" style="display:block;font-weight:700;margin-bottom:6px" data-i18n="avPromptLabel">Describe your 2D cartoon avatar (head to chest)</label>
+    <div class="av-gen-row">
+      <input id="avPromptInput" type="text" data-i18n-ph="avPromptPh" placeholder="e.g. smiling boy with glasses, hijab girl in blue...">
+      <button class="btn btn-primary" style="width:auto;padding:0 16px;min-height:44px;white-space:nowrap" data-act="generatePromptAvatar" data-i18n="avGenBtn">✨ Generate</button>
+    </div>
+    <div class="av-gen-preview" id="avGenPreview">
+      <img id="avGenImg" alt="Generated AI Avatar" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--accent)">
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px" data-i18n="avReady">2D Cartoon Avatar Ready</div>
+        <div class="small muted" data-i18n="avReadyD">Head-to-chest portrait · Free</div>
+      </div>
+      <button class="btn btn-primary" style="width:auto;padding:0 14px;min-height:40px" data-act="applyGeneratedAvatar" data-i18n="avUseBtn">Use Avatar</button>
+    </div>
+  </div>
+
+  <div class="av-sec-title">🎨 <span data-i18n="av2dTitle">10 Free 2D Cartoon Templates</span></div>
+  <div class="av-grid" id="avGrid2d"></div>
+
+  <div class="av-sec-title" style="margin-top:18px">👑 <span data-i18n="av3dTitle">Professional 3D Templates</span> <span class="av-3d-tag">3D · ৳150</span></div>
+  <div class="av-grid" id="avGrid3d"></div>
 </div></div>
 
+<!-- Edit Profile Modal -->
+<div class="modal" id="editProfileModal"><div class="modal-box" style="max-width:480px">
+  <button class="x" data-act="closeModal" data-a1="editProfileModal">✕</button>
+  <h2>✏️ <span data-i18n="editProfileTitle">Edit Profile</span></h2>
+  <div class="field"><label data-i18n="nameLabel2">Full name</label><input id="epName" type="text"></div>
+  <div class="field"><label data-i18n="bioLabel">Bio</label><textarea id="epBio" rows="3" data-i18n-ph="bioPh" placeholder="Write something about yourself..."></textarea></div>
+  <div class="field"><label data-i18n="workLabel">Work / Profession</label><input id="epWork" type="text" placeholder="e.g. Designer at Adda"></div>
+  <div class="field"><label data-i18n="cityLabel">Lives in</label><input id="epCity" type="text" placeholder="e.g. Dhaka, Bangladesh"></div>
+  <div class="field"><label data-i18n="eduLabel">Education</label><input id="epEdu" type="text" placeholder="e.g. Dhaka University"></div>
+  <div class="field"><label data-i18n="relLabel">Relationship / Status</label><input id="epRel" type="text" placeholder="e.g. Single / Creative"></div>
+  <div class="field"><label data-i18n="webLabel">Website / Social link</label><input id="epWeb" type="text" placeholder="https://..."></div>
+  <div class="field">
+    <label style="display:flex;justify-content:space-between;align-items:center">
+      <span data-i18n="customInfoLabel">Custom Information</span>
+      <button type="button" class="mini-btn" data-act="addCustomInfoRow">＋ <span data-i18n="addFieldBtn">Add field</span></button>
+    </label>
+    <div id="epCustomRows" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+  </div>
+  <button class="btn btn-primary" data-act="saveProfileDetails" data-i18n="saveBtn">Save</button>
+</div></div>
 <!-- Buy Pro avatar modal -->
 <div class="modal" id="avatarBuyModal"><div class="modal-box" style="max-width:420px">
   <button class="x" data-act="closeModal" data-a1="avatarBuyModal">✕</button>
@@ -638,10 +730,9 @@ header .logo .wordmark small{display:none;}
   <textarea id="editPostText" rows="5"></textarea>
   <button class="btn btn-primary" style="margin-top:14px" data-act="saveEditPost" data-i18n="saveBtn">Save</button>
 </div></div>
-
 <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" data-act-change="onProfilePhoto">
+<input type="file" id="coverPhotoInput" accept="image/*" class="hidden" data-act-change="onCoverPhoto">
 <div id="toast"></div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
@@ -675,18 +766,59 @@ function applyLang(){
   updateFbStatus();
 }
 function setLang(l){ lang=l; applyLang(); renderFeed(); renderPeople(); logActivity(l==='bn'?'ভাষা বাংলায় বদলালেন':'Changed language to English'); }
+Object.assign(I18N.en,{secProfile:"Profile & Customization",secPrivacy:"Privacy & Locks",secApp:"Language & Security",editProfileBtn:"Edit Profile, Bio & Info",editProfileD:"Update your name, bio, cover photo and custom details.",editProfileTitle:"Edit Profile",bioLabel:"Bio",bioPh:"Write something about yourself...",workLabel:"Work / Profession",cityLabel:"Lives in",eduLabel:"Education",relLabel:"Relationship / Status",webLabel:"Website / Social link",customInfoLabel:"Custom Information",addFieldBtn:"Add field",profileSaved:"Profile updated ✓ — synced to all devices",coverBtn:"Cover photo",removeCover:"Remove cover",coverUpdated:"Cover photo updated 🖼️ — saved to Firebase",coverRemoved:"Cover photo removed",notifTitle:"Notifications",markAllRead:"Mark all read",noNotifs:"No notifications yet. Likes, friend requests, follows & admin updates appear here.",avPromptLabel:"Describe your 2D cartoon avatar (head to chest)",avPromptPh:"e.g. smiling boy with glasses, hijab girl in blue...",avGenBtn:"✨ Generate",avReady:"2D Cartoon Avatar Ready",avReadyD:"Head-to-chest portrait · Free",avUseBtn:"Use Avatar",av2dTitle:"10 Free 2D Cartoon Templates",av3dTitle:"Professional 3D Templates",av3dTag:"3D · ৳150"});
+Object.assign(I18N.bn,{secProfile:"প্রোফাইল ও কাস্টমাইজেশন",secPrivacy:"প্রাইভেসি ও লক",secApp:"ভাষা ও নিরাপত্তা",editProfileBtn:"প্রোফাইল, বায়ো ও তথ্য এডিট",editProfileD:"আপনার নাম, বায়ো, কভার ফটো ও কাস্টম তথ্য পরিবর্তন করুন।",editProfileTitle:"প্রোফাইল এডিট করুন",bioLabel:"বায়ো",bioPh:"নিজের সম্পর্কে কিছু লিখুন...",workLabel:"পেশা / কাজ",cityLabel:"বসবাস",eduLabel:"পড়াশোনা",relLabel:"সম্পর্ক / স্ট্যাটাস",webLabel:"ওয়েবসাইট / লিংক",customInfoLabel:"কাস্টম তথ্য (নিজের মতো যোগ করুন)",addFieldBtn:"নতুন তথ্য",profileSaved:"প্রোফাইল আপডেট হয়েছে ✓ — সব ডিভাইসে সেভ হয়েছে",coverBtn:"কভার ফটো",removeCover:"কভার সরান",coverUpdated:"কভার ফটো আপডেট হয়েছে 🖼️ — Firebase-এ সেভ হয়েছে",coverRemoved:"কভার ফটো সরানো হয়েছে",notifTitle:"নোটিফিকেশন",markAllRead:"সব পড়া হয়েছে",noNotifs:"এখনো কোনো নোটিফিকেশন নেই। লাইক, ফ্রেন্ড রিকোয়েস্ট, ফলো ও অ্যাডমিন আপডেট এখানে আসবে।",avPromptLabel:"কেমন ২ডি কার্টুন অ্যাভাটার চান লিখুন (মুখ থেকে বুক পর্যন্ত)",avPromptPh:"যেমন: চশমা পরা হাসিখুশি ছেলে, নীল হিজাব পরা মেয়ে...",avGenBtn:"✨ জেনারেট",avReady:"২ডি কার্টুন অ্যাভাটার তৈরি",avReadyD:"মুখ থেকে বুক পর্যন্ত পোর্ট্রেট · ফ্রি",avUseBtn:"প্রোফাইলে দিন",av2dTitle:"১০টি ফ্রি 2D কার্টুন টেমপ্লেট",av3dTitle:"প্রফেশনাল 3D টেমপ্লেট",av3dTag:"3D · ৳150"});
+
+/* ================= 2D & 3D Head-to-Chest Avatar Generator ================= */
+function buildCartoonAvatarDataUrl(opts){
+  opts = opts || {};
+  var skin = opts.skin || '#f4c7a1', hair = opts.hair || '#1e1b2e', shirt = opts.shirt || '#7c3aed';
+  var bg1 = opts.bg1 || '#312e81', bg2 = opts.bg2 || '#a855f7';
+  var is3d = !!opts.is3d, glasses = !!opts.glasses, hijab = !!opts.hijab, beard = !!opts.beard, cap = !!opts.cap, smile = opts.smile !== false;
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">'
+    + '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+bg1+'"/><stop offset="100%" stop-color="'+bg2+'"/></linearGradient>'
+    + (is3d ? '<radialGradient id="sk" cx="42%" cy="35%" r="60%"><stop offset="0%" stop-color="#ffe0c4"/><stop offset="65%" stop-color="'+skin+'"/><stop offset="100%" stop-color="#c68b59"/></radialGradient><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+shirt+'"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>' : '')
+    + '</defs>'
+    + '<rect width="200" height="200" rx="100" fill="url(#bg)"/>'
+    + (is3d ? '<circle cx="100" cy="100" r="92" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="4"/>' : '')
+    + '<path d="M35 200 C40 152 65 140 100 140 C135 140 160 152 165 200 Z" fill="'+(is3d?'url(#sh)':shirt)+'"/>'
+    + '<rect x="86" y="122" width="28" height="26" rx="10" fill="'+skin+'"/>'
+    + (hijab ? '<ellipse cx="100" cy="96" rx="50" ry="56" fill="'+hair+'"/>' : '<path d="M56 88 C56 46 144 46 144 88 L142 74 C130 56 70 56 58 74 Z" fill="'+hair+'"/>')
+    + '<circle cx="58" cy="94" r="9" fill="'+skin+'"/><circle cx="142" cy="94" r="9" fill="'+skin+'"/>'
+    + '<ellipse cx="100" cy="92" rx="40" ry="44" fill="'+(is3d?'url(#sk)':skin)+'"/>'
+    + (!hijab ? '<path d="M58 84 C62 50 138 50 142 84 C128 66 74 66 58 84 Z" fill="'+hair+'"/>' : '')
+    + (cap ? '<path d="M56 72 C62 42 138 42 144 72 Z" fill="'+shirt+'"/><rect x="52" y="68" width="98" height="10" rx="5" fill="#111827"/>' : '')
+    + '<circle cx="84" cy="90" r="5" fill="#111827"/><circle cx="116" cy="90" r="5" fill="#111827"/>'
+    + '<circle cx="85.5" cy="88.5" r="1.7" fill="#fff"/><circle cx="117.5" cy="88.5" r="1.7" fill="#fff"/>'
+    + '<path d="M74 79 Q84 74 92 79" stroke="#111827" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + '<path d="M108 79 Q116 74 126 79" stroke="#111827" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + (glasses ? '<rect x="70" y="81" width="26" height="18" rx="6" fill="rgba(255,255,255,0.18)" stroke="#111827" stroke-width="3"/><rect x="104" y="81" width="26" height="18" rx="6" fill="rgba(255,255,255,0.18)" stroke="#111827" stroke-width="3"/><line x1="96" y1="89" x2="104" y2="89" stroke="#111827" stroke-width="3"/>' : '')
+    + (beard ? '<path d="M64 102 C66 132 134 132 136 102 C126 116 74 116 64 102 Z" fill="'+hair+'" opacity="0.85"/>' : '')
+    + (smile ? '<path d="M86 112 Q100 124 114 112" stroke="#991b1b" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : '<line x1="88" y1="114" x2="112" y2="114" stroke="#991b1b" stroke-width="3.5" stroke-linecap="round"/>')
+    + '</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
 
 /* ================= Data (in-memory session store) ================= */
 var AV_STYLES = [
- {id:0,name:'Violet',g:'linear-gradient(135deg,#7c3aed,#a855f7)',free:true},
- {id:1,name:'Ocean',g:'linear-gradient(135deg,#0369a1,#38bdf8)',free:true},
- {id:2,name:'Sunset',g:'linear-gradient(135deg,#ea580c,#f59e0b)',free:true},
- {id:3,name:'Forest',g:'linear-gradient(135deg,#15803d,#4ade80)',free:true},
- {id:4,name:'Royal Gold',g:'linear-gradient(135deg,#92400e,#fbbf24,#b45309)',free:false},
- {id:5,name:'Neon Pro',g:'linear-gradient(135deg,#db2777,#7c3aed)',free:false},
- {id:6,name:'Galaxy Pro',g:'linear-gradient(135deg,#1e1b4b,#6d28d9,#0ea5e9)',free:false},
- {id:7,name:'Diamond Pro',g:'linear-gradient(135deg,#0f766e,#5eead4,#a5f3fc)',free:false}
+ {id:0,name:'Classic 2D',type:'2d',g:'linear-gradient(135deg,#7c3aed,#a855f7)',free:true,opts:{bg1:'#4c1d95',bg2:'#a855f7',shirt:'#7c3aed',hair:'#1e1b2e'}},
+ {id:1,name:'Ocean Glass',type:'2d',g:'linear-gradient(135deg,#0369a1,#38bdf8)',free:true,opts:{bg1:'#0369a1',bg2:'#38bdf8',shirt:'#0284c7',glasses:true}},
+ {id:2,name:'Sunny Smile',type:'2d',g:'linear-gradient(135deg,#ea580c,#f59e0b)',free:true,opts:{bg1:'#ea580c',bg2:'#fbbf24',shirt:'#f97316',cap:true}},
+ {id:3,name:'Hijab Rose',type:'2d',g:'linear-gradient(135deg,#be185d,#f472b6)',free:true,opts:{bg1:'#9d174d',bg2:'#f472b6',shirt:'#db2777',hair:'#fbcfe8',hijab:true}},
+ {id:4,name:'Forest Cool',type:'2d',g:'linear-gradient(135deg,#15803d,#4ade80)',free:true,opts:{bg1:'#14532d',bg2:'#4ade80',shirt:'#16a34a',beard:true}},
+ {id:5,name:'Hijab Sky',type:'2d',g:'linear-gradient(135deg,#0f766e,#22d3ee)',free:true,opts:{bg1:'#0f766e',bg2:'#22d3ee',shirt:'#0d9488',hair:'#99f6e4',hijab:true,glasses:true}},
+ {id:6,name:'Scholar 2D',type:'2d',g:'linear-gradient(135deg,#334155,#64748b)',free:true,opts:{bg1:'#1e293b',bg2:'#64748b',shirt:'#475569',glasses:true,beard:true}},
+ {id:7,name:'Coral Joy',type:'2d',g:'linear-gradient(135deg,#e11d48,#fb7185)',free:true,opts:{bg1:'#be123c',bg2:'#fb7185',shirt:'#f43f5e',hair:'#451a03'}},
+ {id:8,name:'Midnight Cap',type:'2d',g:'linear-gradient(135deg,#1e1b4b,#4338ca)',free:true,opts:{bg1:'#1e1b4b',bg2:'#4338ca',shirt:'#3730a3',cap:true,glasses:true}},
+ {id:9,name:'Golden Youth',type:'2d',g:'linear-gradient(135deg,#b45309,#facc15)',free:true,opts:{bg1:'#92400e',bg2:'#facc15',shirt:'#d97706',hair:'#292524'}},
+ {id:10,name:'Royal Gold 3D',type:'3d',g:'linear-gradient(135deg,#92400e,#fbbf24,#b45309)',free:false,opts:{is3d:true,bg1:'#78350f',bg2:'#fbbf24',shirt:'#d97706',glasses:true}},
+ {id:11,name:'Neon Cyber 3D',type:'3d',g:'linear-gradient(135deg,#db2777,#7c3aed)',free:false,opts:{is3d:true,bg1:'#7c3aed',bg2:'#ec4899',shirt:'#db2777',cap:true}},
+ {id:12,name:'Galaxy 3D',type:'3d',g:'linear-gradient(135deg,#1e1b4b,#6d28d9,#0ea5e9)',free:false,opts:{is3d:true,bg1:'#1e1b4b',bg2:'#0ea5e9',shirt:'#6d28d9',beard:true}},
+ {id:13,name:'Diamond 3D',type:'3d',g:'linear-gradient(135deg,#0f766e,#5eead4,#a5f3fc)',free:false,opts:{is3d:true,bg1:'#0f766e',bg2:'#5eead4',shirt:'#0d9488',hijab:true,hair:'#ccfbf1'}},
+ {id:14,name:'Crimson 3D',type:'3d',g:'linear-gradient(135deg,#7f1d1d,#ef4444)',free:false,opts:{is3d:true,bg1:'#7f1d1d',bg2:'#ef4444',shirt:'#dc2626',glasses:true,beard:true}},
+ {id:15,name:'Emerald VIP 3D',type:'3d',g:'linear-gradient(135deg,#064e3b,#10b981)',free:false,opts:{is3d:true,bg1:'#064e3b',bg2:'#10b981',shirt:'#059669'}}
 ];
+AV_STYLES.forEach(function(s){ s.previewUrl = buildCartoonAvatarDataUrl(s.opts); });
 var TEMPLATES = {
  Celebration:{desc:"The Celebration template is for happy milestones — birthdays, Eid, exam results, weddings, new jobs. It adds a golden, festive frame feel to the post.",use:"Best for: announcements and good news."},
  Sunset:{desc:"The Sunset template is for warm, calm moments — evening walks, sky photos, tea on the roof, end-of-day thoughts. Warm orange tones.",use:"Best for: nature, travel and reflective posts."},
@@ -708,9 +840,9 @@ var nagadNumber = '01328410152'; /* default Nagad number; admin can change it in
 var avatarPrices = {}; /* per-avatar price overrides set by admin (Firebase adda/settings/avatarPrices) */
 function avPrice(s){ var p=avatarPrices ? avatarPrices[s.id] : null; p=Number(p); return (p && p>0) ? p : (s.price || 150); }
 var state = { me:null, template:'Celebration', photoData:null, profileOf:null, following:{}, blocked:{}, fbSession:false };
-
 function mkAccount(email,name,styleId){
   return { email:email, name:name, style:styleId||0, mode:'private', followersBase:0, friendsBase:0, friendsList:[], followingList:[], followersList:[], reqIn:[], reqOut:[], bio:'',
+    coverPhoto:null, work:'', city:'', education:'', relationship:'', website:'', customInfo:[],
     salt:Math.random().toString(36).slice(2)+Date.now().toString(36), passHash:null,
     verified:false, badge:null, banned:false, phone:'', lockFollowing:false, lockFollowers:false, lockFriends:false, photo:null, unlockedAvatars:[] };
 }
@@ -881,6 +1013,7 @@ function enterApp(email){
   $('drawerAvatar').innerHTML = avatarHTML(email,'av-48');
   $('drawerName').innerHTML = esc(a.name)+badgesHTML(email);
   refreshMyAvatars();
+  startNotifListener();
   syncModeSeg(); syncListLocks(); applyLang(); renderStories(); renderFeed(); renderPeople(); goHome();
   logActivity('Logged in as '+a.name);
 }
@@ -1077,18 +1210,25 @@ function afterReaction(p){
   rerenderPostContext(p.id);
 }
 function reactMain(id){
-  if(window._reactLP && Date.now()-window._reactLP<700) return; /* click right after a long-press: ignore */
+  if(window._reactLP && Date.now()-window._reactLP<700) return;
   var p=findPost(id); if(!p) return;
   var rs=ensureReactions(p);
   if(rs[state.me]) delete rs[state.me];
-  else { rs[state.me]='like'; logActivity('Reacted to a post by '+(accounts[p.author]?accounts[p.author].name:'')); }
+  else {
+    rs[state.me]='like';
+    logActivity('Reacted to a post by '+(accounts[p.author]?accounts[p.author].name:''));
+    var tot=Object.keys(rs).length;
+    pushNotification(p.author, {type:'like', icon:'👍', fromEmail:state.me, fromName:accounts[state.me].name, postId:p.id, count:tot, text:accounts[state.me].name+' reacted to your post (Total: '+tot+')'});
+  }
   afterReaction(p);
 }
 function setReaction(id, k){
   var p=findPost(id); if(!p) return;
-  ensureReactions(p)[state.me]=k;
+  var rs=ensureReactions(p); rs[state.me]=k;
   var pop=$('reactpop-'+id); if(pop) pop.classList.remove('open');
   logActivity('Reacted '+reactionEmoji(k)+' to a post');
+  var tot=Object.keys(rs).length;
+  pushNotification(p.author, {type:'like', icon:reactionEmoji(k), fromEmail:state.me, fromName:accounts[state.me].name, postId:p.id, count:tot, text:accounts[state.me].name+' reacted '+reactionEmoji(k)+' to your post (Total: '+tot+')'});
   afterReaction(p);
 }
 function toggleLike(id){ reactMain(id); }
@@ -1125,8 +1265,9 @@ function sharePost(id){ logActivity('Shared a post'); toast('↗️ '+t('share')
 function sendComment(id){
   var inp=$('cmt-input-'+id); var text=inp.value.trim(); if(!text) return;
   var p=findPost(id); p.comments.push({author:state.me,text:text,time:Date.now(),likes:0});
+  pushNotification(p.author, {type:'comment', icon:'💬', fromEmail:state.me, fromName:accounts[state.me].name, postId:p.id, text:accounts[state.me].name+' commented: "'+text.slice(0,45)+'"'});
   logActivity('Commented on a post by '+accounts[p.author].name); toast(t('commentPosted'));
-  var wasOpen=true; refreshComments(p);
+  refreshComments(p);
 }
 function insertCommentEmoji(id, e){
   var inp=$('cmt-input-'+id); if(!inp) return;
@@ -1134,10 +1275,12 @@ function insertCommentEmoji(id, e){
 }
 function sendSticker(id, s){
   var p=findPost(id); p.comments.push({author:state.me,text:'',sticker:s,time:Date.now(),likes:0});
+  pushNotification(p.author, {type:'comment', icon:s, fromEmail:state.me, fromName:accounts[state.me].name, postId:p.id, text:accounts[state.me].name+' sent a sticker on your post'});
   logActivity('Sent a sticker'); refreshComments(p);
 }
 function sendGif(id, gi){
   var p=findPost(id); p.comments.push({author:state.me,text:'',gif:gi,time:Date.now(),likes:0});
+  pushNotification(p.author, {type:'comment', icon:'🎞️', fromEmail:state.me, fromName:accounts[state.me].name, postId:p.id, text:accounts[state.me].name+' sent a GIF on your post'});
   logActivity('Sent a GIF'); refreshComments(p);
 }
 
@@ -1243,15 +1386,26 @@ function openProfile(email){
     else friendBtn='<button class="btn btn-ghost" style="width:auto;padding:0 16px" data-act="sendFriendRequest" data-a1="'+email+'">＋ '+t('addFriendBtn')+'</button>';
   }
   var myPosts = posts.filter(function(p){ return p.author===email && !p.hidden; });
+  var infoRows = [];
+  if(a.work) infoRows.push('<div class="info-item">💼 <span><b>'+esc(t('workLabel'))+':</b> '+esc(a.work)+'</span></div>');
+  if(a.city) infoRows.push('<div class="info-item">📍 <span><b>'+esc(t('cityLabel'))+':</b> '+esc(a.city)+'</span></div>');
+  if(a.education) infoRows.push('<div class="info-item">🎓 <span><b>'+esc(t('eduLabel'))+':</b> '+esc(a.education)+'</span></div>');
+  if(a.relationship) infoRows.push('<div class="info-item">💜 <span><b>'+esc(t('relLabel'))+':</b> '+esc(a.relationship)+'</span></div>');
+  if(a.website) infoRows.push('<div class="info-item">🔗 <span><b>'+esc(t('webLabel'))+':</b> '+esc(a.website)+'</span></div>');
+  (a.customInfo||[]).forEach(function(ci){ if(ci && ci.label && ci.value) infoRows.push('<div class="info-item">✨ <span><b>'+esc(ci.label)+':</b> '+esc(ci.value)+'</span></div>'); });
+  var bioSection = (a.bio || infoRows.length) ? '<div class="profile-bio-card">'+(a.bio?'<p class="profile-bio-text">'+esc(a.bio)+'</p>':'')+(infoRows.length?'<div class="info-grid">'+infoRows.join('')+'</div>':'')+'</div>' : '<div style="height:16px"></div>';
+
   $('profileView').innerHTML =
     '<button class="mini-btn" data-act="goBack" style="margin-bottom:10px">← '+t('backBtn')+'</button>'
-    + '<div class="card" style="padding:0;overflow:hidden"><div class="cover"></div>'
+    + '<div class="card" style="padding:0;overflow:hidden"><div class="cover">'+(a.coverPhoto?'<img src="'+a.coverPhoto+'" alt="Cover photo">':'')
+    + (isMe ? '<div class="cover-actions"><button class="cover-btn" data-act="pickCoverPhoto">📷 '+esc(t('coverBtn'))+'</button>'+(a.coverPhoto?'<button class="cover-btn" data-act="removeCoverPhoto">✕</button>':'')+'</div>' : '')
+    + '</div>'
     + '<div class="profile-head">'+avatarHTML(email,'av-88')+'<div style="flex:1;min-width:180px"><div style="font-size:24px;font-weight:800">'+esc(a.name)+badgesHTML(email)+'</div>'
     + '<div class="small muted">'+(a.mode==='professional'?'🌐 Professional profile':'🔒 Private profile')+'</div>'
     + '<div class="profile-stats"><div data-act="openUserList" data-a1="'+email+'" data-a2="Followers" style="cursor:pointer"><b>'+fc(a).toLocaleString()+(a.lockFollowers?' 🔒':'')+'</b><span>'+t('followers')+'</span></div><div data-act="openUserList" data-a1="'+email+'" data-a2="Friends" style="cursor:pointer"><b>'+frc(a).toLocaleString()+(a.lockFriends?' 🔒':'')+'</b><span>'+t('friends')+'</span></div><div data-act="openUserList" data-a1="'+email+'" data-a2="Following" style="cursor:pointer"><b>'+a.followingList.length+(a.lockFollowing?' 🔒':'')+'</b><span>'+t('following')+'</span></div></div></div>'
-    + (isMe ? '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini-btn" data-act="pickProfilePhoto">📷 '+t('changePhoto')+'</button><button class="mini-btn" data-act="openAvatarStudio">✨ AI Avatar</button></span>'
+    + (isMe ? '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini-btn" data-act="openEditProfile">✏️ '+esc(t('editBtn'))+'</button><button class="mini-btn" data-act="pickProfilePhoto">📷 '+t('changePhoto')+'</button><button class="mini-btn" data-act="openAvatarStudio">✨ AI Avatar</button></span>'
             : '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn '+(following?'btn-ghost':'btn-primary')+'" style="width:auto;padding:0 20px" data-act="toggleFollow" data-a1="'+email+'">'+(following?t('following'):t('follow'))+'</button>'+friendBtn+'</span>')
-    + '</div><div style="height:16px"></div></div>'
+    + '</div>'+bioSection+'</div>'
     + myPosts.map(function(p){
         return '<article class="card"><div class="post-head">'+avatarHTML(p.author,'av-48')+'<div><div class="nm">'+esc(a.name)+'</div><div class="tm">'+timeAgo(p.time)+'</div></div><span class="tpl tpl-'+p.template+'" data-act="showTemplate" data-a1="'+p.template+'">'+p.template+'</span></div>'
         + '<p class="caption">'+esc(p.caption)+'</p>'
@@ -1267,7 +1421,11 @@ function toggleFollow(email){
   var me=accounts[state.me], a=accounts[email]; if(!me||!a) return;
   var i=me.followingList.indexOf(email);
   if(i>=0){ me.followingList.splice(i,1); var j=a.followersList.indexOf(state.me); if(j>=0) a.followersList.splice(j,1); }
-  else { me.followingList.push(email); if(a.followersList.indexOf(state.me)<0) a.followersList.push(state.me); logActivity('Followed '+a.name); }
+  else {
+    me.followingList.push(email); if(a.followersList.indexOf(state.me)<0) a.followersList.push(state.me);
+    logActivity('Followed '+a.name);
+    pushNotification(email, {type:'follow', icon:'✨', fromEmail:state.me, fromName:me.name, text:me.name+' started following you'});
+  }
   state.following[email]= me.followingList.indexOf(email)>=0;
   refreshSocial();
 }
@@ -1280,6 +1438,7 @@ function sendFriendRequest(email){
   var me=accounts[state.me], a=accounts[email]; if(!me||!a) return;
   if(a.reqIn.indexOf(state.me)<0) a.reqIn.push(state.me);
   if(me.reqOut.indexOf(email)<0) me.reqOut.push(email);
+  pushNotification(email, {type:'friend_req', icon:'👥', fromEmail:state.me, fromName:me.name, text:me.name+' sent you a friend request'});
   logActivity('Sent a friend request to '+a.name); toast('📨 '+t('reqSentToast')); openProfile(email);
 }
 function cancelFriendRequest(email){
@@ -1294,6 +1453,7 @@ function acceptFriendRequest(email){
   a.reqOut=a.reqOut.filter(function(x){return x!==state.me;});
   if(me.friendsList.indexOf(email)<0) me.friendsList.push(email);
   if(a.friendsList.indexOf(state.me)<0) a.friendsList.push(state.me);
+  pushNotification(email, {type:'friend_acc', icon:'🤝', fromEmail:state.me, fromName:me.name, text:me.name+' accepted your friend request'});
   logActivity('Became friends with '+a.name); toast('👥 '+t('nowFriends')); refreshSocial();
 }
 function declineFriendRequest(email){
@@ -1438,30 +1598,63 @@ function isUnlocked(s){
 function pendingRequestFor(styleId){
   return avatarRequests.filter(function(r){ return r.email===state.me && r.styleId===styleId && r.status==='pending'; })[0] || null;
 }
+function avCellHTML(s){
+  var label, cls='';
+  if(s.free) label=t('freeTag');
+  else if(isUnlocked(s)) label=t('buyUnlocked');
+  else if(pendingRequestFor(s.id)) label=t('buyPending');
+  else { label='3D · ৳'+avPrice(s); cls='price'; }
+  return '<div class="av-cell" data-act="pickAvatar" data-a1="'+s.id+'"><span class="avatar" style="background:'+s.g+';width:64px;height:64px"><img src="'+s.previewUrl+'" alt="'+esc(s.name)+'"></span><p>'+esc(s.name)+(s.free?'':' 👑')+'</p><p class="'+cls+'">'+label+'</p></div>';
+}
 function renderAvatarGrid(){
-  var grid=$('avGrid'); if(!grid || !accounts[state.me]) return;
-  grid.innerHTML = AV_STYLES.map(function(s){
-    var label, cls='';
-    if(s.free) label=t('freeTag');
-    else if(isUnlocked(s)) label=t('buyUnlocked');
-    else if(pendingRequestFor(s.id)) label=t('buyPending');
-    else { label='Pro · ৳'+avPrice(s); cls='price'; }
-    return '<div class="av-cell" data-act="pickAvatar" data-a1="'+s.id+'"><span class="avatar" style="background:'+s.g+';width:62px;height:62px;font-size:24px">'+esc(initials(accounts[state.me].name))+'</span><p>'+s.name+(s.free?'':' 👑')+'</p><p class="'+cls+'">'+label+'</p></div>';
-  }).join('');
+  if(!accounts[state.me]) return;
+  var g2=$('avGrid2d'), g3=$('avGrid3d');
+  if(g2) g2.innerHTML = AV_STYLES.filter(function(s){ return s.free; }).map(avCellHTML).join('');
+  if(g3) g3.innerHTML = AV_STYLES.filter(function(s){ return !s.free; }).map(avCellHTML).join('');
 }
 function openAvatarStudio(){
   closeAll();
   renderAvatarGrid();
-  var note=$('avatarOnlyNote'); if(note) note.textContent=t('avatarOnlyNote');
+  var gp=$('avGenPreview'); if(gp) gp.style.display='none';
   $('avatarModal').classList.add('open'); $('overlay').classList.add('open');
+}
+var lastGeneratedAvatarUrl = null;
+function generatePromptAvatar(){
+  var q=($('avPromptInput')?.value || '').trim().toLowerCase();
+  var palettes=[['#4c1d95','#a855f7','#7c3aed'],['#0369a1','#38bdf8','#0284c7'],['#be185d','#f472b6','#db2777'],['#15803d','#4ade80','#16a34a'],['#ea580c','#fbbf24','#d97706']];
+  var h=0; for(var i=0;i<q.length;i++) h=(h*31+q.charCodeAt(i))>>>0;
+  var pal=palettes[h%palettes.length];
+  if(q.indexOf('blue')>=0 || q.indexOf('নীল')>=0) pal=palettes[1];
+  else if(q.indexOf('pink')>=0 || q.indexOf('গোলাপি')>=0) pal=palettes[2];
+  else if(q.indexOf('green')>=0 || q.indexOf('সবুজ')>=0) pal=palettes[3];
+  else if(q.indexOf('gold')>=0 || q.indexOf('সোনালি')>=0) pal=palettes[4];
+  lastGeneratedAvatarUrl = buildCartoonAvatarDataUrl({
+    bg1:pal[0], bg2:pal[1], shirt:pal[2],
+    glasses: q.indexOf('glass')>=0 || q.indexOf('চশমা')>=0,
+    hijab: q.indexOf('hijab')>=0 || q.indexOf('হিজাব')>=0 || q.indexOf('girl')>=0 || q.indexOf('মেয়ে')>=0,
+    beard: q.indexOf('beard')>=0 || q.indexOf('দাড়ি')>=0,
+    cap: q.indexOf('cap')>=0 || q.indexOf('hat')>=0 || q.indexOf('টুপি')>=0,
+    smile: q.indexOf('serious')>=0 ? false : true
+  });
+  $('avGenImg').src = lastGeneratedAvatarUrl;
+  $('avGenPreview').style.display='flex';
+}
+function applyGeneratedAvatar(){
+  if(!lastGeneratedAvatarUrl || !state.me || !accounts[state.me]) return;
+  accounts[state.me].photo = lastGeneratedAvatarUrl;
+  saveAccountField({photo:lastGeneratedAvatarUrl});
+  refreshMyAvatars();
+  logActivity('Generated & applied a custom 2D AI avatar'); toast(t('avatarApplied'));
+  closeModal('avatarModal'); renderFeed(); renderPeople(); renderStories();
+  if(!$('profileView').classList.contains('hidden') && state.profileOf===state.me) openProfile(state.me);
 }
 function applyAvatarStyle(id){
   var s=AV_STYLES[id]; if(!s) return;
   accounts[state.me].style=id;
-  accounts[state.me].photo=null; /* the generated AI avatar replaces any uploaded photo */
-  saveAccountField({style:id, photo:null});
+  accounts[state.me].photo=s.previewUrl;
+  saveAccountField({style:id, photo:s.previewUrl});
   refreshMyAvatars();
-  logActivity('Generated a new AI avatar ('+s.name+')'); toast(t('avatarApplied'));
+  logActivity('Applied AI avatar ('+s.name+')'); toast(t('avatarApplied'));
   closeModal('avatarModal'); renderFeed(); renderPeople(); renderStories();
   if(!$('profileView').classList.contains('hidden') && state.profileOf===state.me) openProfile(state.me);
 }
@@ -1533,7 +1726,64 @@ function removeProfilePhoto(){
   if(!$('profileView').classList.contains('hidden') && state.profileOf===state.me) openProfile(state.me);
   logActivity('Removed profile photo'); toast(t('photoRemoved'));
 }
-
+function pickCoverPhoto(){ if($('coverPhotoInput')) $('coverPhotoInput').click(); }
+function onCoverPhoto(ev){
+  var f=ev.target.files && ev.target.files[0]; ev.target.value=''; if(!f || !state.me || !accounts[state.me]) return;
+  compressPhotoFile(f, 1280, false, function(data){
+    if(!data) return;
+    accounts[state.me].coverPhoto=data;
+    saveAccountField({coverPhoto:data});
+    if(!$('profileView').classList.contains('hidden') && state.profileOf===state.me) openProfile(state.me);
+    logActivity('Updated cover photo'); toast(t('coverUpdated'));
+  });
+}
+function removeCoverPhoto(){
+  if(!state.me || !accounts[state.me]) return;
+  accounts[state.me].coverPhoto=null;
+  saveAccountField({coverPhoto:null});
+  if(!$('profileView').classList.contains('hidden') && state.profileOf===state.me) openProfile(state.me);
+  logActivity('Removed cover photo'); toast(t('coverRemoved'));
+}
+function addCustomInfoRow(lbl, val){
+  var box=$('epCustomRows'); if(!box) return;
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:6px;align-items:center';
+  row.innerHTML='<input class="ep-ci-l" type="text" placeholder="Label (e.g. Hobby)" value="'+esc(lbl||'')+'" style="flex:1">'
+    + '<input class="ep-ci-v" type="text" placeholder="Value (e.g. Photography)" value="'+esc(val||'')+'" style="flex:1.4">'
+    + '<button type="button" class="mini-btn danger" onclick="this.parentNode.remove()">✕</button>';
+  box.appendChild(row);
+}
+function openEditProfile(){
+  var a=accounts[state.me]; if(!a) return;
+  closeAll();
+  $('epName').value=a.name||''; $('epBio').value=a.bio||'';
+  $('epWork').value=a.work||''; $('epCity').value=a.city||'';
+  $('epEdu').value=a.education||''; $('epRel').value=a.relationship||'';
+  $('epWeb').value=a.website||'';
+  $('epCustomRows').innerHTML='';
+  (a.customInfo||[]).forEach(function(ci){ addCustomInfoRow(ci.label, ci.value); });
+  $('editProfileModal').classList.add('open'); $('overlay').classList.add('open');
+}
+function saveProfileDetails(){
+  var a=accounts[state.me]; if(!a) return;
+  var nm=$('epName').value.trim();
+  if(!nm){ toast(t('errName')); return; }
+  var ciList=[];
+  document.querySelectorAll('#epCustomRows > div').forEach(function(r){
+    var l=(r.querySelector('.ep-ci-l')?.value||'').trim();
+    var v=(r.querySelector('.ep-ci-v')?.value||'').trim();
+    if(l && v) ciList.push({label:l, value:v});
+  });
+  a.name=nm; a.bio=$('epBio').value.trim();
+  a.work=$('epWork').value.trim(); a.city=$('epCity').value.trim();
+  a.education=$('epEdu').value.trim(); a.relationship=$('epRel').value.trim();
+  a.website=$('epWeb').value.trim(); a.customInfo=ciList;
+  saveAccountField({name:a.name, bio:a.bio, work:a.work, city:a.city, education:a.education, relationship:a.relationship, website:a.website, customInfo:a.customInfo});
+  $('sideName').textContent=a.name; $('drawerName').innerHTML=esc(a.name)+badgesHTML(state.me);
+  closeModal('editProfileModal');
+  logActivity('Updated profile info & bio'); toast(t('profileSaved'));
+  renderFeed(); if(!$('profileView').classList.contains('hidden')) openProfile(state.me);
+}
 /* ================= Stories ================= */
 var svIndex=0, svTimer=null, svElapsed=null;
 var storyScene='📸', storyMusicIdx=-1;
@@ -1804,6 +2054,7 @@ function adminApproveAvatarReq(id){
     if(fbReady && fbDb){ try{ fbDb.ref('adda/accounts/'+fbKey(r.email)).update({unlockedAvatars:a.unlockedAvatars}); }catch(e){} }
   }
   if(fbReady && fbDb){ try{ fbDb.ref('adda/avatarRequests/'+id).update({status:'approved'}); }catch(e){} }
+  pushNotification(r.email, {type:'avatar_ok', icon:'👑', fromEmail:state.me||'admin', fromName:'Admin', text:'Admin unlocked your Pro 3D Avatar ('+r.styleName+')! Tap to use it.'});
   scheduleSync();
   logActivity('Approved avatar unlock for '+(a?a.name:r.email));
   renderAdmin(); renderAvatarGrid(); toast(t('reqApproved'));
@@ -1812,6 +2063,7 @@ function adminRejectAvatarReq(id){
   var r=avatarRequests.filter(function(x){ return x.id===id; })[0]; if(!r) return;
   r.status='rejected';
   if(fbReady && fbDb){ try{ fbDb.ref('adda/avatarRequests/'+id).update({status:'rejected'}); }catch(e){} }
+  pushNotification(r.email, {type:'avatar_no', icon:'⚠️', fromEmail:state.me||'admin', fromName:'Admin', text:'Your Pro 3D Avatar unlock request ('+r.styleName+') was declined.'});
   logActivity('Rejected an avatar unlock request');
   renderAdmin(); toast(t('reqRejected'));
 }
@@ -1904,7 +2156,9 @@ function normAccount(raw){
   a.friendsList=normList(a.friendsList); a.followingList=normList(a.followingList);
   a.followersList=normList(a.followersList); a.reqIn=normList(a.reqIn); a.reqOut=normList(a.reqOut);
   a.unlockedAvatars=normList(a.unlockedAvatars).map(function(x){ return Number(x); });
+  a.customInfo=normList(a.customInfo);
   if(a.photo===undefined) a.photo=null;
+  if(a.coverPhoto===undefined) a.coverPhoto=null;
   return a;
 }
 function normPost(raw){
@@ -2112,6 +2366,70 @@ window.addEventListener('popstate', function(){ if(state.me) goBack(); });
 function openMyProfile(){ openProfile(state.me); }
 function toastKey(k){ toast(t(k)); }
 function toastMsg(m){ toast(m); }
+var notifications = [], notifRef = null;
+function pushNotification(toEmail, data){
+  if(!toEmail || toEmail===state.me) return;
+  var id = 'n-'+Date.now()+'-'+Math.floor(Math.random()*9999);
+  var item = Object.assign({id:id, time:Date.now(), read:false}, data);
+  if(fbReady && fbDb){
+    try{ fbDb.ref('adda/notifications/'+fbKey(toEmail)+'/'+id).set(item); }catch(e){}
+  }
+}
+function startNotifListener(){
+  if(!fbReady || !fbDb || !state.me) return;
+  if(notifRef) try{ notifRef.off(); }catch(e){}
+  notifRef = fbDb.ref('adda/notifications/'+fbKey(state.me));
+  notifRef.on('value', function(snap){
+    var val = snap.val();
+    notifications = val ? Object.keys(val).map(function(k){ return val[k]; }).filter(Boolean) : [];
+    notifications.sort(function(a,b){ return (b.time||0)-(a.time||0); });
+    updateNotifBadges();
+    if($('notifDrawer').classList.contains('open')) renderNotifDrawer();
+  });
+}
+function updateNotifBadges(){
+  var unread = notifications.filter(function(n){ return !n.read; }).length;
+  ['notifBadge','notifBadgeTop','notifBadgeMob'].forEach(function(id){
+    var el=$(id); if(!el) return;
+    el.textContent = unread>99 ? '99+' : String(unread);
+    el.classList.toggle('hidden', unread===0);
+  });
+}
+function renderNotifDrawer(){
+  var box=$('notifList'); if(!box) return;
+  box.innerHTML = notifications.length ? notifications.map(function(n){
+    return '<div class="notif-item'+(n.read?'':' unread')+'" data-act="openNotifItem" data-a1="'+esc(n.id)+'">'
+      + '<span class="notif-ic">'+(n.icon||'🔔')+'</span>'
+      + '<div style="flex:1;min-width:0"><div style="font-size:13.5px;line-height:1.45">'+esc(n.text)+'</div>'
+      + '<div class="small muted" style="margin-top:3px">'+timeAgo(n.time)+'</div></div>'
+      + (!n.read ? '<span class="notif-dot"></span>' : '')
+      + '</div>';
+  }).join('') : '<p class="small muted" style="text-align:center;padding:24px 8px">'+esc(t('noNotifs'))+'</p>';
+}
+function openNotifDrawer(){
+  closeAll();
+  renderNotifDrawer();
+  $('notifDrawer').classList.add('open'); $('overlay').classList.add('open');
+}
+function markAllNotifRead(){
+  if(!state.me) return;
+  notifications.forEach(function(n){
+    n.read=true;
+    if(fbReady && fbDb){ try{ fbDb.ref('adda/notifications/'+fbKey(state.me)+'/'+n.id).update({read:true}); }catch(e){} }
+  });
+  updateNotifBadges(); renderNotifDrawer();
+}
+function openNotifItem(id){
+  var n=notifications.filter(function(x){ return x.id===id; })[0]; if(!n) return;
+  n.read=true;
+  if(fbReady && fbDb && state.me){ try{ fbDb.ref('adda/notifications/'+fbKey(state.me)+'/'+id).update({read:true}); }catch(e){} }
+  updateNotifBadges(); closeAll();
+  if(n.type==='like' || n.type==='comment') openPostView(n.postId);
+  else if(n.type==='friend_req') openFriends();
+  else if(n.type==='friend_acc' || n.type==='follow') openProfile(n.fromEmail);
+  else if(n.type==='avatar_ok' || n.type==='avatar_no') openAvatarStudio();
+}
+
 var ACT = {
   showAuth:showAuth, googleLogin:googleLogin, createAccount:createAccount,
   goHome:goHome, openFriends:openFriends, openDrawer:openDrawer,
@@ -2147,7 +2465,11 @@ var ACT = {
   editPost:editPost, saveEditPost:saveEditPost, deletePost:deletePost,
   onMusic:onMusic, clearMusic:clearMusic, togglePostAudio:togglePostAudio,
   onStoryMusic:onStoryMusic, pickUploadedMusic:pickUploadedMusic, toggleStoryAudio:toggleStoryAudio,
-  insertCommentEmoji:insertCommentEmoji
+  insertCommentEmoji:insertCommentEmoji,
+  openNotifDrawer:openNotifDrawer, markAllNotifRead:markAllNotifRead, openNotifItem:openNotifItem,
+  generatePromptAvatar:generatePromptAvatar, applyGeneratedAvatar:applyGeneratedAvatar,
+  openEditProfile:openEditProfile, saveProfileDetails:saveProfileDetails, addCustomInfoRow:addCustomInfoRow,
+  pickCoverPhoto:pickCoverPhoto, onCoverPhoto:onCoverPhoto, removeCoverPhoto:removeCoverPhoto
 };
 function actArg(v){
   if(v==='true') return true;
