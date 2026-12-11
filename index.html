@@ -304,26 +304,112 @@ header .logo .wordmark small{display:none;}
 .av-gen-preview{display:none;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
 .av-sec-title{font-size:13px;font-weight:800;margin:14px 0 6px;display:flex;align-items:center;gap:6px;color:var(--text);}
 .av-3d-tag{background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:800;}
-/* Real-Time 3D Ocean Under Frosted Glass Background */
+/* Real-Time 3D Ocean + Ocean Glass Pro UI */
 #waterBgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;}
 #loginScreen,#app{position:relative;z-index:1;background:transparent !important;}
+
 header,.card,.drawer,.modal-box,.login-card,.float-chip{
-  background:rgba(12,18,30,0.58) !important;
-  backdrop-filter:blur(12px) saturate(145%);
-  -webkit-backdrop-filter:blur(12px) saturate(145%);
+  background:linear-gradient(155deg, rgba(16,26,46,0.68), rgba(9,16,30,0.56)) !important;
+  border:1px solid rgba(148,197,255,0.18) !important;
+  box-shadow:0 14px 36px rgba(2,8,20,0.42), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+  backdrop-filter:blur(14px) saturate(155%);
+  -webkit-backdrop-filter:blur(14px) saturate(155%);
 }
+header{border-left:none !important;border-right:none !important;border-top:none !important;}
+.card{border-radius:18px;transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;}
+.card:hover{border-color:rgba(148,197,255,0.3) !important;}
 .mobile-nav{
-  background:rgba(12,18,30,0.74) !important;
-  backdrop-filter:blur(12px) saturate(145%);
-  -webkit-backdrop-filter:blur(12px) saturate(145%);
+  background:rgba(10,17,32,0.82) !important;
+  border-top:1px solid rgba(148,197,255,0.2) !important;
+  backdrop-filter:blur(16px) saturate(160%);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
 }
+
+/* Crisp Inputs, Buttons & Pills over Ocean */
+input,select,textarea{
+  background:rgba(8,15,28,0.55) !important;
+  border:1px solid rgba(148,197,255,0.2) !important;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:#38bdf8 !important;
+  box-shadow:0 0 0 3px rgba(56,189,248,0.2);
+}
+.btn-primary{
+  background:linear-gradient(135deg,#0284c7,#7c3aed) !important;
+  box-shadow:0 6px 18px rgba(14,165,233,0.3), inset 0 1px 0 rgba(255,255,255,0.25);
+  transition:transform .14s ease, filter .18s ease;
+}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-ghost,.mini-btn,.chip,.icon-btn{
+  background:rgba(255,255,255,0.06) !important;
+  border:1px solid rgba(148,197,255,0.2) !important;
+  transition:background .16s ease, border-color .16s ease, transform .12s ease;
+}
+.btn-ghost:hover,.mini-btn:hover,.chip:hover,.icon-btn:hover{
+  background:rgba(56,189,248,0.14) !important;
+  border-color:rgba(56,189,248,0.42) !important;
+}
+
+/* Sidebar & Stories Polish */
+.side a,.side button.navlink{border:1px solid transparent;transition:all .16s ease;}
+.side a:hover,.side button.navlink:hover{
+  background:rgba(56,189,248,0.12) !important;
+  border-color:rgba(148,197,255,0.2);
+  transform:translateX(3px);
+}
+.side .ic{
+  background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(124,58,237,0.26)) !important;
+  border:1px solid rgba(255,255,255,0.12);
+}
+.story{transition:transform .18s ease;}
+.story:hover{transform:translateY(-3px);}
+.story .ring{box-shadow:0 6px 16px rgba(2,132,199,0.28);}
+
+/* Post Actions & Hover/Long-press Reactions */
+.post-actions{border-top:1px solid rgba(148,197,255,0.16);gap:6px;}
+.post-actions button{transition:background .16s ease, color .16s ease, transform .12s ease;}
+.post-actions button:hover{background:rgba(56,189,248,0.12);color:#e0f2fe;}
+.react-wrap:hover .react-pop{display:flex;animation:reactIn .18s ease;}
+.react-pop{
+  background:rgba(13,22,40,0.92) !important;
+  border:1px solid rgba(148,197,255,0.28) !important;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+
+/* Pro Settings Drawer & Cards */
+.drawer{border-left:1px solid rgba(148,197,255,0.22) !important;}
+.set-card{
+  background:rgba(16,27,48,0.52) !important;
+  border:1px solid rgba(148,197,255,0.16) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);
+  border-radius:16px;
+}
+.set-row{border-bottom:1px solid rgba(148,197,255,0.12) !important;padding:14px 0;}
+.set-left{display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1;}
+.set-ic{
+  width:34px;height:34px;border-radius:10px;flex:0 0 34px;
+  background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(168,85,247,0.24));
+  border:1px solid rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:1px;
+}
+.seg{background:rgba(8,14,28,0.6) !important;border:1px solid rgba(148,197,255,0.2) !important;}
+.seg button.active{background:linear-gradient(135deg,#0284c7,#7c3aed) !important;color:#fff !important;}
+
 @media (prefers-color-scheme: light){
   header,.card,.drawer,.modal-box,.login-card,.float-chip{
-    background:rgba(255,255,255,0.65) !important;
+    background:linear-gradient(155deg, rgba(255,255,255,0.78), rgba(240,248,255,0.68)) !important;
+    border:1px solid rgba(255,255,255,0.75) !important;
+    box-shadow:0 12px 32px rgba(15,45,80,0.14), inset 0 1px 0 rgba(255,255,255,0.9) !important;
   }
-  .mobile-nav{
-    background:rgba(255,255,255,0.78) !important;
-  }
+  .mobile-nav{background:rgba(255,255,255,0.85) !important;border-top:1px solid rgba(14,116,144,0.18) !important;}
+  input,select,textarea{background:rgba(255,255,255,0.78) !important;border:1px solid rgba(14,116,144,0.22) !important;}
+  .btn-ghost,.mini-btn,.chip,.icon-btn{background:rgba(255,255,255,0.72) !important;border:1px solid rgba(14,116,144,0.2) !important;}
+  .set-card{background:rgba(255,255,255,0.68) !important;border:1px solid rgba(14,116,144,0.16) !important;}
+  .react-pop{background:rgba(255,255,255,0.94) !important;border:1px solid rgba(14,116,144,0.2) !important;}
+  .seg{background:rgba(241,245,249,0.85) !important;}
 }
 </style>
 </head>
@@ -473,19 +559,18 @@ header,.card,.drawer,.modal-box,.login-card,.float-chip{
     <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:17px" id="drawerName"></div><div class="small muted" data-i18n="viewProfile">Tap to view your profile</div></div>
     <span style="font-size:18px;color:var(--muted)">›</span>
   </div>
-
-  <div class="set-card-title" data-i18n="secProfile">Profile &amp; Customization</div>
+<div class="set-card-title" data-i18n="secProfile">Profile &amp; Customization</div>
   <div class="set-card">
     <div class="set-row">
-      <div><div class="t" data-i18n="editProfileBtn">Edit Profile, Bio &amp; Info</div><div class="d" data-i18n="editProfileD">Update your name, bio, cover photo and custom details.</div></div>
+      <div class="set-left"><span class="set-ic">✏️</span><div><div class="t" data-i18n="editProfileBtn">Edit Profile, Bio &amp; Info</div><div class="d" data-i18n="editProfileD">Update your name, bio, cover photo and custom details.</div></div></div>
       <button class="mini-btn" data-act="openEditProfile" data-i18n="openStudio">Open</button>
     </div>
     <div class="set-row">
-      <div><div class="t" data-i18n="profilePhoto">Profile photo</div><div class="d" data-i18n="profilePhotoD">Upload a photo from your gallery. It is saved in Firebase, so it shows on every device, everywhere.</div></div>
+      <div class="set-left"><span class="set-ic">📷</span><div><div class="t" data-i18n="profilePhoto">Profile photo</div><div class="d" data-i18n="profilePhotoD">Upload a photo from your gallery. It is saved in Firebase, so it shows on every device, everywhere.</div></div></div>
       <span style="display:flex;gap:6px;flex:0 0 auto"><button class="mini-btn" data-act="pickProfilePhoto" data-i18n="uploadBtn">Upload</button><button class="mini-btn danger hidden" id="removePhotoBtn" data-act="removeProfilePhoto" data-i18n="removePhoto">Remove</button></span>
     </div>
     <div class="set-row">
-      <div><div class="t" data-i18n="avatarTitle">AI Avatar Generator</div><div class="d" data-i18n="avatarD">Generate a 2D cartoon avatar or unlock Pro 3D styles (৳150).</div></div>
+      <div class="set-left"><span class="set-ic">✨</span><div><div class="t" data-i18n="avatarTitle">AI Avatar Generator</div><div class="d" data-i18n="avatarD">Generate a 2D cartoon avatar or unlock Pro 3D styles (৳150).</div></div></div>
       <button class="mini-btn" data-act="openAvatarStudio" data-i18n="openStudio">Open</button>
     </div>
   </div>
@@ -493,19 +578,19 @@ header,.card,.drawer,.modal-box,.login-card,.float-chip{
   <div class="set-card-title" data-i18n="secPrivacy">Privacy &amp; Locks</div>
   <div class="set-card">
     <div class="set-row">
-      <div><div class="t" data-i18n="profileMode">Profile mode</div><div class="d" data-i18n="profileModeD">Private keeps posts to friends. Professional is public.</div></div>
+      <div class="set-left"><span class="set-ic">🛡️</span><div><div class="t" data-i18n="profileMode">Profile mode</div><div class="d" data-i18n="profileModeD">Private keeps posts to friends. Professional is public.</div></div></div>
       <div class="seg"><button id="modePrivate" data-act="setMode" data-a1="private" data-i18n="private">Private</button><button id="modePro" data-act="setMode" data-a1="professional" data-i18n="professional">Professional</button></div>
     </div>
     <div class="set-row">
-      <div><div class="t" data-i18n="lockFollowingT">Following list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div>
+      <div class="set-left"><span class="set-ic">🔒</span><div><div class="t" data-i18n="lockFollowingT">Following list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div></div>
       <div class="seg"><button id="lockFollowingOff" data-act="setListLock" data-a1="Following" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFollowingOn" data-act="setListLock" data-a1="Following" data-a2="true" data-i18n="locked">Locked</button></div>
     </div>
     <div class="set-row">
-      <div><div class="t" data-i18n="lockFollowersT">Followers list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div>
+      <div class="set-left"><span class="set-ic">👁️</span><div><div class="t" data-i18n="lockFollowersT">Followers list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div></div>
       <div class="seg"><button id="lockFollowersOff" data-act="setListLock" data-a1="Followers" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFollowersOn" data-act="setListLock" data-a1="Followers" data-a2="true" data-i18n="locked">Locked</button></div>
     </div>
     <div class="set-row">
-      <div><div class="t" data-i18n="lockFriendsT">Friend list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div>
+      <div class="set-left"><span class="set-ic">👥</span><div><div class="t" data-i18n="lockFriendsT">Friend list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div></div>
       <div class="seg"><button id="lockFriendsOff" data-act="setListLock" data-a1="Friends" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFriendsOn" data-act="setListLock" data-a1="Friends" data-a2="true" data-i18n="locked">Locked</button></div>
     </div>
   </div>
@@ -513,15 +598,14 @@ header,.card,.drawer,.modal-box,.login-card,.float-chip{
   <div class="set-card-title" data-i18n="secApp">Language &amp; Security</div>
   <div class="set-card">
     <div class="set-row">
-      <div><div class="t" data-i18n="language">Language</div><div class="d" data-i18n="languageD">Switch the whole app language.</div></div>
+      <div class="set-left"><span class="set-ic">🌐</span><div><div class="t" data-i18n="language">Language</div><div class="d" data-i18n="languageD">Switch the whole app language.</div></div></div>
       <div class="seg"><button id="langEn" data-act="setLang" data-a1="en">English</button><button id="langBn" data-act="setLang" data-a1="bn">বাংলা</button></div>
     </div>
     <div class="set-row">
-      <div><div class="t" data-i18n="changePass">Change password</div><div class="d" data-i18n="changePassD">Your password is bound to your email and saved as a protected hash.</div></div>
+      <div class="set-left"><span class="set-ic">🔑</span><div><div class="t" data-i18n="changePass">Change password</div><div class="d" data-i18n="changePassD">Your password is bound to your email and saved as a protected hash.</div></div></div>
       <button class="mini-btn" data-act="openChangePass" data-i18n="openStudio">Open</button>
     </div>
   </div>
-
   <div class="set-card-title" data-i18n="activityTitle">Activity Log</div>
   <div class="set-card" style="padding:10px 13px">
     <p class="small muted" style="margin:0 0 6px" data-i18n="activityD">Everything you did on Adda, with times.</p>
@@ -921,11 +1005,12 @@ var demoHashPromises = Object.keys(accounts).map(function(e){
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function initials(name){ var p=name.trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
-function avatarHTML(email, cls){
+function avatarHTML(email, cls, noProfile){
   var a = accounts[email]; if(!a) return '';
   var st = AV_STYLES[a.style] || AV_STYLES[0];
   var inner = a.photo ? '<img src="'+a.photo+'" alt="'+esc(a.name)+'">' : esc(initials(a.name));
-  return '<span class="avatar '+cls+'" style="background:'+st.g+'" data-act="openProfile" data-a1="'+email+'" title="'+esc(a.name)+'">'+inner+'</span>';
+  var actAttr = noProfile ? '' : ' data-act="openProfile" data-a1="'+email+'"';
+  return '<span class="avatar '+cls+'" style="background:'+st.g+'"'+actAttr+' title="'+esc(a.name)+'">'+inner+'</span>';
 }
 /* Downscale + compress any gallery photo before it is stored, so the
    data URL stays small enough for the Firebase Realtime Database and
@@ -1129,7 +1214,7 @@ function renderStories(){
   html += '<div class="story add" data-act="addStory"><div class="ring">＋</div><p>'+esc(t('addStory'))+'</p></div>';
   stories.forEach(function(s,i){
     var a=accounts[s.author]; if(!a) return;
-    html += '<div class="story" data-act="openStory" data-a1="'+i+'"><div class="ring">'+avatarHTML(s.author,'')+'</div><p>'+esc(a.name.split(' ')[0])+'</p></div>';
+    html += '<div class="story" data-act="openStory" data-a1="'+i+'"><div class="ring">'+avatarHTML(s.author,'',true)+'</div><p>'+esc(a.name.split(' ')[0])+'</p></div>';
   });
   row.innerHTML=html;
 }
@@ -1146,8 +1231,7 @@ function postCardHTML(p){
       + '<div class="post-actions">'
       + '<span class="react-wrap"><span class="react-pop" id="reactpop-'+p.id+'">'+REACTIONS.map(function(r){ return '<button data-act="setReaction" data-a1="'+p.id+'" data-a2="'+r.k+'" title="'+t(r.lk)+'">'+r.e+'</button>'; }).join('')+'</span>'
       + '<button class="'+(myR?'liked':'')+'" style="flex:1;width:100%" data-act="reactMain" data-a1="'+p.id+'" data-react-btn="'+p.id+'">'+(myR? reactionEmoji(myR)+' '+t(reactionLabelKey(myR)) : '👍 '+t('reactLike'))+'</button></span>'
-      + '<button data-act="toggleComments" data-a1="'+p.id+'">💬 '+t('comment')+'</button>'
-      + '<button data-act="sharePost" data-a1="'+p.id+'">↗️ '+t('share')+'</button></div>'
+      + '<button data-act="toggleComments" data-a1="'+p.id+'">💬 '+t('comment')+'</button></div>'
       + (p.audio && p.audio.data ? '<div style="display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:10px"><button class="icon-btn" style="flex:0 0 42px" data-act="togglePostAudio" data-a1="'+p.id+'" data-audio-btn="post-'+p.id+'" aria-label="Play music">▶️</button><span style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎵 '+esc(p.audio.name||'Music')+'</span></div>' : '')
       + ownPostTools(p)
       + '<div class="comments" id="comments-'+p.id+'">'+commentsHTML(p)+commentFormHTML(p)+'</div>'
@@ -1193,7 +1277,29 @@ function refreshComments(p){ var box=$('comments-'+p.id); if(box){ box.innerHTML
 function renderFeedSoft(){ /* counts refresh without losing open state */ }
 function findPost(id){ return posts.filter(function(p){return p.id===id;})[0]; }
 /* ================= Reactions (Facebook-style) ================= */
-var REACTIONS=[{k:'like',e:'👍',lk:'reactLike'},{k:'love',e:'❤️',lk:'reactLove'},{k:'haha',e:'😆',lk:'reactHaha'},{k:'wow',e:'😮',lk:'reactWow'},{k:'sad',e:'😢',lk:'reactSad'}];
+var REACTIONS=[{k:'like',e:'👍',lk:'reactLike'},{k:'love',e:'❤️',lk:'reactLove'},{k:'haha',e:'😆',lk:'reactHaha'},{k:'wow',e:'😮',lk:'reactWow'}];
+var _tongCtx = null;
+function playTongSound(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!_tongCtx) _tongCtx = new AC();
+    if(_tongCtx.state === 'suspended') _tongCtx.resume();
+    var now = _tongCtx.currentTime;
+    var osc = _tongCtx.createOscillator(), osc2 = _tongCtx.createOscillator(), gain = _tongCtx.createGain();
+    osc.type = 'sine'; osc2.type = 'triangle';
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(980, now + 0.065);
+    osc2.frequency.setValueAtTime(1240, now);
+    osc2.frequency.exponentialRampToValueAtTime(1560, now + 0.05);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.24, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
+    osc.connect(gain); osc2.connect(gain); gain.connect(_tongCtx.destination);
+    osc.start(now); osc2.start(now);
+    osc.stop(now + 0.2); osc2.stop(now + 0.2);
+  }catch(e){}
+}
 function reactionEmoji(k){ var r=REACTIONS.filter(function(x){return x.k===k;})[0]; return r?r.e:'👍'; }
 function reactionLabelKey(k){ var r=REACTIONS.filter(function(x){return x.k===k;})[0]; return r?r.lk:'reactLike'; }
 function ensureReactions(p){
@@ -1233,6 +1339,7 @@ function reactMain(id){
   if(rs[state.me]) delete rs[state.me];
   else {
     rs[state.me]='like';
+    playTongSound();
     logActivity('Reacted to a post by '+(accounts[p.author]?accounts[p.author].name:''));
     var tot=Object.keys(rs).length;
     pushNotification(p.author, {type:'like', icon:'👍', fromEmail:state.me, fromName:accounts[state.me].name, postId:p.id, count:tot, text:accounts[state.me].name+' reacted to your post (Total: '+tot+')'});
@@ -1242,6 +1349,7 @@ function reactMain(id){
 function setReaction(id, k){
   var p=findPost(id); if(!p) return;
   var rs=ensureReactions(p); rs[state.me]=k;
+  playTongSound();
   var pop=$('reactpop-'+id); if(pop) pop.classList.remove('open');
   logActivity('Reacted '+reactionEmoji(k)+' to a post');
   var tot=Object.keys(rs).length;
@@ -1423,12 +1531,7 @@ function openProfile(email){
     + (isMe ? '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini-btn" data-act="openEditProfile">✏️ '+esc(t('editBtn'))+'</button><button class="mini-btn" data-act="pickProfilePhoto">📷 '+t('changePhoto')+'</button><button class="mini-btn" data-act="openAvatarStudio">✨ AI Avatar</button></span>'
             : '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn '+(following?'btn-ghost':'btn-primary')+'" style="width:auto;padding:0 20px" data-act="toggleFollow" data-a1="'+email+'">'+(following?t('following'):t('follow'))+'</button>'+friendBtn+'</span>')
     + '</div>'+bioSection+'</div>'
-    + myPosts.map(function(p){
-        return '<article class="card"><div class="post-head">'+avatarHTML(p.author,'av-48')+'<div><div class="nm">'+esc(a.name)+'</div><div class="tm">'+timeAgo(p.time)+'</div></div><span class="tpl tpl-'+p.template+'" data-act="showTemplate" data-a1="'+p.template+'">'+p.template+'</span></div>'
-        + '<p class="caption">'+esc(p.caption)+'</p>'
-        + '<div class="post-media" style="background:'+p.media+'">'+(p.img?'<img src="'+p.img+'" alt="Post photo">':'<span>'+p.scene+'</span>')+'</div>'
-        + '<div class="counts"><span>'+reactionSummaryHTML(p)+'</span><span>'+p.comments.length+' '+t('comment')+'s</span></div>'+ownPostTools(p)+'</article>';
-      }).join('');
+    + (myPosts.length ? myPosts.map(postCardHTML).join('') : '<div class="card"><p class="muted small" style="text-align:center;margin:10px 0">'+(lang==='bn'?'এখনো কোনো পোস্ট নেই।':'No posts yet.')+'</p></div>');
   $('profileView').classList.remove('hidden');
   bindCaptionPress();
   window.scrollTo({top:0,behavior:'smooth'});
