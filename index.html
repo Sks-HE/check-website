@@ -304,26 +304,25 @@ header .logo .wordmark small{display:none;}
 .av-gen-preview{display:none;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
 .av-sec-title{font-size:13px;font-weight:800;margin:14px 0 6px;display:flex;align-items:center;gap:6px;color:var(--text);}
 .av-3d-tag{background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:800;}
-
-/* Liquid Water Wave Under Frosted Glass Background */
+/* Real-Time 3D Ocean Under Frosted Glass Background */
 #waterBgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;}
 #loginScreen,#app{position:relative;z-index:1;background:transparent !important;}
 header,.card,.drawer,.modal-box,.login-card,.float-chip{
-  background:rgba(20,20,30,0.72) !important;
-  backdrop-filter:blur(16px) saturate(145%);
-  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  background:rgba(12,18,30,0.58) !important;
+  backdrop-filter:blur(12px) saturate(145%);
+  -webkit-backdrop-filter:blur(12px) saturate(145%);
 }
 .mobile-nav{
-  background:rgba(18,18,26,0.82) !important;
-  backdrop-filter:blur(16px) saturate(145%);
-  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  background:rgba(12,18,30,0.74) !important;
+  backdrop-filter:blur(12px) saturate(145%);
+  -webkit-backdrop-filter:blur(12px) saturate(145%);
 }
 @media (prefers-color-scheme: light){
   header,.card,.drawer,.modal-box,.login-card,.float-chip{
-    background:rgba(255,255,255,0.76) !important;
+    background:rgba(255,255,255,0.65) !important;
   }
   .mobile-nav{
-    background:rgba(255,255,255,0.86) !important;
+    background:rgba(255,255,255,0.78) !important;
   }
 }
 </style>
@@ -385,8 +384,11 @@ header,.card,.drawer,.modal-box,.login-card,.float-chip{
       <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 L21 20 H16.6 L12 11.4 L7.4 20 H3 Z" fill="#fff"/><circle cx="12" cy="17.6" r="1.7" fill="#f0abfc"/></svg></div>
       <div class="wordmark">adda</div>
     </div>
-    <div class="search"><span>🔍</span><input id="searchInput" data-i18n-ph="searchPh" placeholder="Search Adda" data-act-input="onSearch"></div>
-    V
+ <div class="search"><span>🔍</span><input id="searchInput" data-i18n-ph="searchPh" placeholder="Search Adda" data-act-input="onSearch"></div>
+    <nav class="hnav">
+      <button class="active" title="Home" data-act="goHome">🏠</button>
+      <button title="Friends" data-act="openFriends">👥</button>
+    </nav>
     <div class="hactions">
       <button class="icon-btn" title="Notifications" data-act="openNotifDrawer" style="position:relative">🔔<span id="notifBadgeTop" class="notif-badge hidden">0</span></button>
       <button class="icon-btn" id="meAvatarBtn" title="Profile" data-act="openMyProfile"></button>
@@ -2546,56 +2548,303 @@ document.addEventListener('change', function(e){
 });
 function initWaterBg(){
   var cv = document.getElementById('waterBgCanvas');
-  if(!cv || !cv.getContext) return;
-  var ctx = cv.getContext('2d'), w = 0, h = 0, t = 0;
-  function resize(){
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth; h = window.innerHeight;
-    cv.width = Math.floor(w * dpr); cv.height = Math.floor(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize();
-  window.addEventListener('resize', resize);
+  if(!cv) return;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function draw(){
-    ctx.clearRect(0, 0, w, h);
-    var isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-    var layers = isLight ? [
-      {amp:18, freq:0.008, speed:0.018, y:0.32, c1:'rgba(56,189,248,0.22)', c2:'rgba(124,58,237,0.06)'},
-      {amp:24, freq:0.006, speed:-0.014, y:0.52, c1:'rgba(14,165,233,0.18)', c2:'rgba(168,85,247,0.08)'},
-      {amp:15, freq:0.011, speed:0.022, y:0.74, c1:'rgba(99,102,241,0.16)', c2:'rgba(34,211,238,0.06)'}
-    ] : [
-      {amp:20, freq:0.0075, speed:0.016, y:0.30, c1:'rgba(56,189,248,0.18)', c2:'rgba(124,58,237,0.05)'},
-      {amp:26, freq:0.0055, speed:-0.013, y:0.52, c1:'rgba(14,165,233,0.20)', c2:'rgba(168,85,247,0.08)'},
-      {amp:16, freq:0.010, speed:0.021, y:0.74, c1:'rgba(139,92,246,0.17)', c2:'rgba(6,182,212,0.06)'}
-    ];
-    for(var i=0; i<layers.length; i++){
-      var L = layers[i], baseY = h * L.y;
-      var grad = ctx.createLinearGradient(0, baseY - L.amp, 0, h);
-      grad.addColorStop(0, L.c1); grad.addColorStop(1, L.c2);
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for(var x=0; x<=w+20; x+=20){
-        var y = baseY + Math.sin(x * L.freq + t * L.speed * 60 + i) * L.amp
-                      + Math.cos(x * L.freq * 0.6 - t * L.speed * 40) * (L.amp * 0.45);
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h); ctx.closePath();
-      ctx.fillStyle = grad; ctx.fill();
-      ctx.beginPath();
-      for(var x2=0; x2<=w+20; x2+=20){
-        var y2 = baseY + Math.sin(x2 * L.freq + t * L.speed * 60 + i) * L.amp
-                       + Math.cos(x2 * L.freq * 0.6 - t * L.speed * 40) * (L.amp * 0.45);
-        if(x2===0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
-      }
-      ctx.strokeStyle = isLight ? 'rgba(255,255,255,0.5)' : 'rgba(186,230,253,0.26)';
-      ctx.lineWidth = 1.5; ctx.stroke();
-    }
-    if(!reduce){ t += 0.016; requestAnimationFrame(draw); }
-  }
-  draw();
-}
+  var gl = cv.getContext('webgl', {alpha:false, antialias:false, powerPreference:'high-performance'}) ||
+           cv.getContext('experimental-webgl', {alpha:false, antialias:false});
 
+  if(!gl){
+    var ctx = cv.getContext('2d');
+    if(!ctx) return;
+    var w = 0, h = 0, t = 0;
+    function resize2d(){
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      w = window.innerWidth; h = window.innerHeight;
+      cv.width = Math.floor(w * dpr); cv.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize2d();
+    window.addEventListener('resize', resize2d);
+    function draw2d(){
+      var sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#071426'); sky.addColorStop(0.45, '#0b2948'); sky.addColorStop(1, '#041220');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      for(var i = 0; i < 6; i++){
+        var baseY = h * (0.38 + i * 0.11);
+        ctx.beginPath(); ctx.moveTo(0, h);
+        for(var x = 0; x <= w + 16; x += 16){
+          var y = baseY + Math.sin(x * 0.008 + t * (0.9 + i * 0.15) + i) * (10 + i * 3)
+                        + Math.cos(x * 0.017 - t * 1.3 + i * 2) * 6;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h); ctx.closePath();
+        ctx.fillStyle = 'rgba(12, 74, 110, ' + (0.28 + i * 0.08) + ')';
+        ctx.fill();
+      }
+      if(!reduce){ t += 0.018; requestAnimationFrame(draw2d); }
+    }
+    draw2d();
+    return;
+  }
+
+  var vsSrc = [
+    'attribute vec2 a_pos;',
+    'void main(){',
+    '  gl_Position = vec4(a_pos, 0.0, 1.0);',
+    '}'
+  ].join('\n');
+
+  var fsSrc = [
+    'precision highp float;',
+    'uniform vec2 u_res;',
+    'uniform float u_time;',
+    'uniform float u_light;',
+    'uniform vec2 u_mouse;',
+
+    'float hash(vec2 p){',
+    '  float h = dot(p, vec2(127.1, 311.7));',
+    '  return fract(sin(h) * 43758.5453123);',
+    '}',
+
+    'float noise(vec2 p){',
+    '  vec2 i = floor(p);',
+    '  vec2 f = fract(p);',
+    '  vec2 u = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),',
+    '             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);',
+    '}',
+
+    'float seaOctave(vec2 uv, float choppy){',
+    '  uv += noise(uv);',
+    '  vec2 wv = 1.0 - abs(sin(uv));',
+    '  vec2 swv = abs(cos(uv));',
+    '  wv = mix(wv, swv, wv);',
+    '  return pow(1.0 - pow(wv.x * wv.y, 0.65), choppy);',
+    '}',
+
+    'float mapOcean(vec3 p){',
+    '  float freq = 0.16;',
+    '  float amp = 0.62;',
+    '  float choppy = 4.0;',
+    '  vec2 uv = p.xz;',
+    '  uv.x *= 0.75;',
+    '  float d = 0.0;',
+    '  float h = 0.0;',
+    '  float seaTime = 1.0 + u_time * 0.78;',
+    '  mat2 octM = mat2(1.6, 1.2, -1.2, 1.6);',
+    '  for(int i = 0; i < 5; i++){',
+    '    d = seaOctave((uv + seaTime) * freq, choppy);',
+    '    d += seaOctave((uv - seaTime) * freq, choppy);',
+    '    h += d * amp;',
+    '    uv = octM * uv;',
+    '    freq *= 1.9;',
+    '    amp *= 0.22;',
+    '    choppy = mix(choppy, 1.0, 0.2);',
+    '  }',
+    '  return p.y - h;',
+    '}',
+
+    'float mapOceanDetailed(vec3 p){',
+    '  float freq = 0.16;',
+    '  float amp = 0.62;',
+    '  float choppy = 4.0;',
+    '  vec2 uv = p.xz;',
+    '  uv.x *= 0.75;',
+    '  float d = 0.0;',
+    '  float h = 0.0;',
+    '  float seaTime = 1.0 + u_time * 0.78;',
+    '  mat2 octM = mat2(1.6, 1.2, -1.2, 1.6);',
+    '  for(int i = 0; i < 6; i++){',
+    '    d = seaOctave((uv + seaTime) * freq, choppy);',
+    '    d += seaOctave((uv - seaTime) * freq, choppy);',
+    '    h += d * amp;',
+    '    uv = octM * uv;',
+    '    freq *= 1.9;',
+    '    amp *= 0.22;',
+    '    choppy = mix(choppy, 1.0, 0.2);',
+    '  }',
+    '  return p.y - h;',
+    '}',
+
+    'vec3 getNormal(vec3 p, float eps){',
+    '  vec3 n;',
+    '  n.y = mapOceanDetailed(p);',
+    '  n.x = mapOceanDetailed(vec3(p.x + eps, p.y, p.z)) - n.y;',
+    '  n.z = mapOceanDetailed(vec3(p.x, p.y, p.z + eps)) - n.y;',
+    '  n.y = eps;',
+    '  return normalize(n);',
+    '}',
+
+    'float traceOcean(vec3 ori, vec3 dir, out vec3 p){',
+    '  float tm = 0.0;',
+    '  float tx = 650.0;',
+    '  float hx = mapOcean(ori + dir * tx);',
+    '  if(hx > 0.0){',
+    '    p = ori + dir * tx;',
+    '    return tx;',
+    '  }',
+    '  float hm = mapOcean(ori + dir * tm);',
+    '  float tmid = 0.0;',
+    '  for(int i = 0; i < 10; i++){',
+    '    tmid = mix(tm, tx, hm / (hm - hx));',
+    '    p = ori + dir * tmid;',
+    '    float hmid = mapOcean(p);',
+    '    if(hmid < 0.0){',
+    '      tx = tmid;',
+    '      hx = hmid;',
+    '    } else {',
+    '      tm = tmid;',
+    '      hm = hmid;',
+    '    }',
+    '  }',
+    '  return tmid;',
+    '}',
+
+    'vec3 getSky(vec3 e, vec3 sunDir){',
+    '  float y = max(e.y, 0.0);',
+    '  vec3 darkZenith = vec3(0.03, 0.08, 0.18);',
+    '  vec3 darkHorizon = vec3(0.14, 0.28, 0.44);',
+    '  vec3 lightZenith = vec3(0.16, 0.52, 0.88);',
+    '  vec3 lightHorizon = vec3(0.68, 0.87, 0.98);',
+    '  vec3 zenith = mix(darkZenith, lightZenith, u_light);',
+    '  vec3 horizon = mix(darkHorizon, lightHorizon, u_light);',
+    '  vec3 sky = mix(horizon, zenith, pow(y, 0.55));',
+    '  float sunAmt = max(dot(e, sunDir), 0.0);',
+    '  vec3 glowCol = mix(vec3(0.55, 0.78, 1.0), vec3(1.0, 0.88, 0.68), u_light);',
+    '  sky += glowCol * pow(sunAmt, 10.0) * 0.35;',
+    '  sky += vec3(1.0, 0.96, 0.88) * smoothstep(0.996, 0.9995, sunAmt) * 1.4;',
+    '  if(e.y > 0.01){',
+    '    vec2 cuv = e.xz / (e.y + 0.18) * 1.1 + vec2(u_time * 0.015, u_time * 0.008);',
+    '    float cl = noise(cuv) * 0.6 + noise(cuv * 2.3) * 0.4;',
+    '    float cloudMask = smoothstep(0.54, 0.86, cl) * smoothstep(0.01, 0.25, e.y);',
+    '    vec3 cloudCol = mix(vec3(0.20, 0.32, 0.48), vec3(0.96, 0.98, 1.0), u_light);',
+    '    sky = mix(sky, cloudCol, cloudMask * 0.45);',
+    '  }',
+    '  return sky;',
+    '}',
+
+    'void main(){',
+    '  vec2 uv = (gl_FragCoord.xy / u_res.xy) * 2.0 - 1.0;',
+    '  uv.x *= u_res.x / max(u_res.y, 1.0);',
+
+    '  vec3 ori = vec3(u_mouse.x * 1.8, 3.6 + u_mouse.y * 0.6, u_time * 1.35);',
+    '  vec3 dir = normalize(vec3(uv.x, uv.y - 0.14 + u_mouse.y * 0.08, -1.55));',
+    '  float roll = sin(u_time * 0.45) * 0.025;',
+    '  mat2 rot = mat2(cos(roll), -sin(roll), sin(roll), cos(roll));',
+    '  dir.xy = rot * dir.xy;',
+
+    '  vec3 sunDir = normalize(vec3(0.35, 0.24 + u_light * 0.18, -0.85));',
+    '  vec3 skyCol = getSky(dir, sunDir);',
+
+    '  vec3 col = skyCol;',
+    '  if(dir.y < 0.06){',
+    '    vec3 p;',
+    '    float dist = traceOcean(ori, dir, p);',
+    '    float eps = max(0.002, 0.00018 * dist * dist * 0.02);',
+    '    vec3 n = getNormal(p, min(eps, 0.25));',
+    '    vec3 v = normalize(p - ori);',
+
+    '    float fresnel = clamp(1.0 - dot(n, -v), 0.0, 1.0);',
+    '    fresnel = 0.04 + 0.96 * pow(fresnel, 4.2);',
+
+    '    vec3 reflDir = reflect(v, n);',
+    '    reflDir.y = abs(reflDir.y);',
+    '    vec3 reflected = getSky(reflDir, sunDir);',
+
+    '    vec3 deepCol = mix(vec3(0.01, 0.08, 0.16), vec3(0.01, 0.18, 0.34), u_light);',
+    '    vec3 shallowCol = mix(vec3(0.02, 0.32, 0.44), vec3(0.04, 0.56, 0.64), u_light);',
+    '    float waveCrest = smoothstep(0.65, 1.25, p.y);',
+    '    float sss = pow(max(dot(v, sunDir) * 0.5 + 0.5, 0.0), 3.0) * smoothstep(0.35, 1.15, p.y);',
+    '    vec3 refracted = deepCol + shallowCol * (0.28 + sss * 0.85);',
+
+    '    float specTight = pow(max(dot(reflDir, sunDir), 0.0), 110.0);',
+    '    float specBroad = pow(max(dot(reflDir, sunDir), 0.0), 18.0);',
+    '    vec3 specCol = mix(vec3(0.75, 0.90, 1.0), vec3(1.0, 0.96, 0.85), u_light);',
+    '    vec3 specular = specCol * (specTight * 2.2 + specBroad * 0.22);',
+
+    '    float slope = 1.0 - clamp(n.y, 0.0, 1.0);',
+    '    float foamTex = noise(p.xz * 2.8 + vec2(u_time * 0.5, -u_time * 0.3));',
+    '    float foam = smoothstep(0.45, 0.95, waveCrest * 0.65 + slope * 1.25) * smoothstep(0.35, 0.75, foamTex);',
+    '    foam *= exp(-dist * 0.008);',
+
+    '    vec3 seaCol = mix(refracted, reflected, fresnel) + specular;',
+    '    seaCol = mix(seaCol, mix(vec3(0.65, 0.82, 0.92), vec3(0.95, 0.98, 1.0), u_light), foam * 0.75);',
+
+    '    float fog = 1.0 - exp(-dist * 0.0045);',
+    '    col = mix(seaCol, skyCol, clamp(fog, 0.0, 1.0));',
+    '  }',
+
+    '  col = pow(max(col, vec3(0.0)), vec3(0.92));',
+    '  gl_FragColor = vec4(col, 1.0);',
+    '}'
+  ].join('\n');
+
+  function compileShader(type, src){
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+
+  var vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+  var fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+  if(!vs || !fs) return;
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  var aPos = gl.getAttribLocation(prog, 'a_pos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  var uRes = gl.getUniformLocation(prog, 'u_res');
+  var uTime = gl.getUniformLocation(prog, 'u_time');
+  var uLight = gl.getUniformLocation(prog, 'u_light');
+  var uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  var mx = 0, my = 0, tx = 0, ty = 0;
+  window.addEventListener('pointermove', function(e){
+    tx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2.0;
+    ty = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * -2.0;
+  }, {passive:true});
+
+  function resizeGL(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.floor(window.innerWidth * dpr);
+    var h = Math.floor(window.innerHeight * dpr);
+    if(cv.width !== w || cv.height !== h){
+      cv.width = w; cv.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+  }
+  resizeGL();
+  window.addEventListener('resize', resizeGL);
+
+  var start = performance.now();
+  function renderGL(now){
+    var t = (now - start) * 0.001;
+    mx += (tx - mx) * 0.04;
+    my += (ty - my) * 0.04;
+    var isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 1.0 : 0.0;
+    gl.uniform2f(uRes, cv.width, cv.height);
+    gl.uniform1f(uTime, t);
+    gl.uniform1f(uLight, isLight);
+    gl.uniform2f(uMouse, mx, my);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    if(!reduce) requestAnimationFrame(renderGL);
+  }
+  requestAnimationFrame(renderGL);
+}
 initWaterBg();
 initFirebase();
 applyLang();
