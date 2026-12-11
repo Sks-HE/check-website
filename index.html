@@ -397,7 +397,6 @@ input:focus,select:focus,textarea:focus{
 }
 .seg{background:rgba(8,14,28,0.6) !important;border:1px solid rgba(148,197,255,0.2) !important;}
 .seg button.active{background:linear-gradient(135deg,#0284c7,#7c3aed) !important;color:#fff !important;}
-
 @media (prefers-color-scheme: light){
   header,.card,.drawer,.modal-box,.login-card,.float-chip{
     background:linear-gradient(155deg, rgba(255,255,255,0.78), rgba(240,248,255,0.68)) !important;
@@ -411,6 +410,96 @@ input:focus,select:focus,textarea:focus{
   .react-pop{background:rgba(255,255,255,0.94) !important;border:1px solid rgba(14,116,144,0.2) !important;}
   .seg{background:rgba(241,245,249,0.85) !important;}
 }
+
+/* 1. Ultra-Professional Glowing Search Bar */
+.search,.msearch{
+  position:relative;
+  border-radius:999px;
+  padding:2px;
+  background:linear-gradient(120deg, rgba(56,189,248,0.65), rgba(168,85,247,0.65), rgba(34,211,238,0.65));
+  background-size:200% 200%;
+  animation:gradShift 5s ease infinite;
+  box-shadow:0 6px 22px rgba(14,165,233,0.26), inset 0 1px 0 rgba(255,255,255,0.3);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.search:focus-within,.msearch:focus-within{
+  transform:translateY(-1px) scale(1.015);
+  box-shadow:0 10px 30px rgba(56,189,248,0.42), 0 0 0 3px rgba(56,189,248,0.18);
+}
+.search input,.msearch input{
+  border:none !important;
+  border-radius:999px !important;
+  background:rgba(9,15,28,0.88) !important;
+  padding-left:42px !important;
+  padding-right:16px !important;
+  font-weight:500;
+  letter-spacing:.2px;
+  box-shadow:none !important;
+}
+.search span,.msearch span{
+  left:15px !important;
+  font-size:16px !important;
+  filter:drop-shadow(0 0 6px rgba(56,189,248,0.7));
+}
+@media (prefers-color-scheme: light){
+  .search input,.msearch input{background:rgba(255,255,255,0.92) !important;color:#0f172a !important;}
+}
+
+/* 2. Settings Drawer Overlap Fix */
+.drawer{width:min(420px,94vw) !important;}
+.set-row{flex-wrap:wrap !important;align-items:center !important;gap:10px 12px !important;}
+.set-left{flex:1 1 200px !important;min-width:0 !important;}
+.set-row .t,.set-row .d{word-break:break-word;overflow-wrap:anywhere;}
+.set-row .seg,.set-row > button,.set-row > span{flex-shrink:0;margin-left:auto;}
+.seg{flex-wrap:nowrap;max-width:100%;}
+.seg button{white-space:nowrap;padding:0 10px;font-size:12.5px;min-width:auto;}
+
+/* 3. Profile Name Water-Wave Black Border + Cover Reposition */
+.cover img{width:100%;height:100%;object-fit:cover;display:block;}
+.profile-head{margin-top:-36px !important;padding-top:6px !important;}
+.profile-name-badge{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  background:rgba(5,8,14,0.92);
+  color:#ffffff !important;
+  padding:7px 18px;
+  border-radius:20px 7px 20px 7px;
+  border:2px solid #0284c7;
+  box-shadow:0 0 0 2px #000000, 0 8px 24px rgba(14,165,233,0.45), inset 0 1px 0 rgba(125,211,252,0.45);
+  font-size:22px;font-weight:800;letter-spacing:.3px;
+  text-shadow:0 2px 6px rgba(0,0,0,0.8);
+}
+.cover-drag-bar{
+  position:absolute;left:12px;bottom:12px;z-index:4;display:flex;align-items:center;gap:8px;
+  background:rgba(5,10,20,0.82);backdrop-filter:blur(8px);padding:6px 12px;border-radius:12px;border:1px solid rgba(56,189,248,0.4);color:#fff;font-size:12px;
+}
+
+/* 4. Stickers (120+), Pro GIFs (120+), Comment Reactions & Replies */
+.stk-grid{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(62px,1fr)) !important;gap:8px !important;max-height:260px;overflow-y:auto;padding:4px;}
+.stk-grid button{width:100% !important;height:62px !important;padding:4px !important;border-radius:14px !important;background:rgba(255,255,255,0.06) !important;border:1px solid rgba(148,197,255,0.2) !important;display:flex;align-items:center;justify-content:center;}
+.stk-grid button img{width:100%;height:100%;object-fit:contain;}
+.gif-grid{display:grid !important;grid-template-columns:repeat(3,1fr) !important;gap:8px !important;max-height:260px;overflow-y:auto;padding:4px;}
+.pro-gif-card{
+  height:74px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;font-weight:900;font-size:11px;letter-spacing:1.2px;cursor:pointer;text-align:center;padding:6px;
+  box-shadow:0 6px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+  animation:gifhue 3.2s linear infinite;transition:transform .15s ease;
+}
+.pro-gif-card:hover{transform:scale(1.04);}
+.pro-gif-card span{font-size:22px;line-height:1.1;}
+.cmt-sticker-img{width:86px;height:86px;object-fit:contain;display:block;margin-top:4px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.35));}
+.cmt-react-wrap{position:relative;display:inline-flex;align-items:center;}
+.cmt-react-pop{position:absolute;bottom:26px;left:0;background:rgba(13,22,40,0.95);border:1px solid rgba(148,197,255,0.3);border-radius:999px;padding:4px 6px;display:none;gap:2px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+.cmt-react-wrap:hover .cmt-react-pop,.cmt-react-pop.open{display:flex;}
+.cmt-react-pop button{font-size:18px;width:32px;height:32px;min-width:32px;min-height:32px;border-radius:50%;}
+.cmt-reply-box{margin-left:44px;border-left:2px solid rgba(56,189,248,0.35);padding-left:10px;margin-top:6px;}
+
+/* 5. Fullscreen Media & Story Comments */
+.sv-comments-bar{
+  background:rgba(8,14,28,0.86);backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,0.16);
+  padding:10px 14px;max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;
+}
+.sv-cmt-item{font-size:13px;color:#f1f5f9;background:rgba(255,255,255,0.08);padding:6px 10px;border-radius:10px;}
+.media-full-img{width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#050811;display:block;margin:8px 0;}
 </style>
 </head>
 <body>
@@ -489,7 +578,7 @@ input:focus,select:focus,textarea:focus{
       <button class="navlink" data-act="goHome"><span class="ic">🏠</span><span data-i18n="navFeed">News Feed</span></button>
       <button class="navlink" data-act="openFriends"><span class="ic">👥</span><span data-i18n="navFriends">Friends</span></button>
       <button class="navlink" data-act="toastKey" data-a1="watchSoon"><span class="ic">🎬</span><span data-i18n="navWatch">Watch</span></button>
-      <button class="navlink" data-act="toastKey" data-a1="savedSoon"><span class="ic">🔖</span><span data-i18n="navSaved">Saved</span></button>
+<button class="navlink" data-act="openSaved"><span class="ic">🔖</span><span data-i18n="navSaved">Saved</span></button>
       <button class="navlink" data-act="openDrawer"><span class="ic">⚙️</span><span data-i18n="navSettings">Settings</span></button>
       <button class="navlink" data-act="logout"><span class="ic">🚪</span><span data-i18n="navLogout">Log out</span></button>
     </aside>
@@ -593,8 +682,15 @@ input:focus,select:focus,textarea:focus{
       <div class="set-left"><span class="set-ic">👥</span><div><div class="t" data-i18n="lockFriendsT">Friend list lock</div><div class="d" data-i18n="lockD">Locked lists are hidden from other people.</div></div></div>
       <div class="seg"><button id="lockFriendsOff" data-act="setListLock" data-a1="Friends" data-a2="false" data-i18n="unlocked">Unlocked</button><button id="lockFriendsOn" data-act="setListLock" data-a1="Friends" data-a2="true" data-i18n="locked">Locked</button></div>
     </div>
+    <div class="set-row">
+      <div class="set-left"><span class="set-ic">🪪</span><div><div class="t">Hide Profile Mode Badge</div><div class="d">Hide Private/Professional label on your profile.</div></div></div>
+      <div class="seg"><button id="hideModeOff" data-act="toggleHideModeBadge" data-a1="false">Show</button><button id="hideModeOn" data-act="toggleHideModeBadge" data-a1="true">Hide</button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-left"><span class="set-ic">🔖</span><div><div class="t">Saved Posts Visibility</div><div class="d">Let visitors view your saved posts on your profile.</div></div></div>
+      <div class="seg"><button id="savedPriv" data-act="toggleSavedPublic" data-a1="false">Private</button><button id="savedPub" data-act="toggleSavedPublic" data-a1="true">Public</button></div>
+    </div>
   </div>
-
   <div class="set-card-title" data-i18n="secApp">Language &amp; Security</div>
   <div class="set-card">
     <div class="set-row">
@@ -744,20 +840,53 @@ input:focus,select:focus,textarea:focus{
   <h3 style="margin-top:18px" data-i18n="adminChangePass">Change admin password</h3>
   <div style="display:flex;gap:8px"><input id="adminChangeInput" type="password" placeholder="New password"><button class="mini-btn" style="min-height:44px" data-act="changeAdminPass" data-i18n="saveBtn">Save</button></div>
 </div></div>
-
 <!-- Story viewer -->
 <div id="storyViewer">
   <div class="sv-progress" id="svProgress"></div>
-  <div class="sv-head"><button style="color:#fff;font-size:21px;min-width:36px" data-act="goBack" aria-label="Back">←</button><span id="svAvatar"></span><div><div id="svName" style="font-weight:700"></div><div class="small" style="color:#bbb" id="svTime"></div></div>
-    <button style="margin-left:auto;color:#fff;font-size:20px" data-act="closeStory">✕</button></div>
-  <div class="sv-body" id="svBody"><span id="svEmoji"></span><div class="music hidden" id="svMusic"></div></div>
-  <div class="sv-foot">
+  <div class="sv-head">
+    <button style="color:#fff;font-size:21px;min-width:36px" data-act="goBack" aria-label="Back">←</button>
+    <span id="svAvatar" data-act="openProfileFromStory" style="cursor:pointer"></span>
+    <div data-act="openProfileFromStory" style="cursor:pointer"><div id="svName" style="font-weight:700"></div><div class="small" style="color:#bbb" id="svTime"></div></div>
+    <div id="svOwnerBtns" style="margin-left:auto;display:flex;gap:6px;align-items:center"></div>
+    <button style="color:#fff;font-size:20px" data-act="closeStory">✕</button>
+  </div>
+  <div class="sv-body" id="svBody">
+    <div style="text-align:center;padding:16px">
+      <div id="svEmoji" style="font-size:84px"></div>
+      <div id="svCaption" style="font-size:18px;font-weight:700;color:#fff;margin-top:10px;text-shadow:0 2px 10px rgba(0,0,0,0.6)"></div>
+    </div>
+    <div class="music hidden" id="svMusic"></div>
+  </div>
+  <div class="sv-comments-bar" id="svCommentsBar"></div>
+  <div class="sv-foot" style="flex-wrap:wrap">
     <button class="like hidden" id="svAudioBtn" data-act="toggleStoryAudio">⏸️ 🎵</button>
-    <button class="like" id="svLike" data-act="likeStory">❤️ <span id="svLikeCount">0</span></button>
-    <span class="small" style="color:#bbb" id="svHint"></span>
+    <div style="display:flex;gap:4px">
+      <button class="like" style="padding:0 12px" data-act="reactStory" data-a1="like">👍</button>
+      <button class="like" style="padding:0 12px" data-act="reactStory" data-a1="love">❤️</button>
+      <button class="like" style="padding:0 12px" data-act="reactStory" data-a1="haha">😆</button>
+      <button class="like" style="padding:0 12px" data-act="reactStory" data-a1="wow">😮</button>
+    </div>
+    <span class="small" style="color:#e2e8f0;font-weight:700" id="svLikeCount"></span>
+    <div style="display:flex;gap:6px;flex:1;min-width:190px">
+      <input id="svCmtInput" type="text" placeholder="Comment on this story…" style="min-height:38px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.25)" data-act-enter="sendStoryComment">
+      <button class="like" style="padding:0 14px" data-act="sendStoryComment">➤</button>
+    </div>
   </div>
 </div>
 
+<!-- Fullscreen Media Viewer Modal (Post Photo / Pro Profile Photo / Pro Cover Photo) -->
+<div class="modal" id="mediaModal"><div class="modal-box" style="max-width:680px">
+  <button class="x" data-act="closeModal" data-a1="mediaModal">✕</button>
+  <div id="mediaHead" style="font-weight:800;font-size:16px;margin-bottom:6px"></div>
+  <p id="mediaCaption" class="small" style="margin:6px 0 8px;white-space:pre-wrap;line-height:1.5"></p>
+  <img id="mediaFullImg" class="media-full-img" alt="Fullscreen media">
+  <div id="mediaActions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;padding-top:8px;border-top:1px solid var(--line)"></div>
+  <div id="mediaCommentsList" style="max-height:220px;overflow-y:auto;margin-bottom:10px"></div>
+  <div class="cmt-form">
+    <input id="mediaCmtInput" type="text" placeholder="Write a comment…" data-act-enter="sendMediaComment">
+    <button class="icon-btn" data-act="sendMediaComment" aria-label="Send">➤</button>
+  </div>
+</div></div>
 <!-- Discreet corner access -->
 <button id="cornerBtn" data-act="toggleCornerMenu" data-ev="1" aria-label="More options" style="position:fixed;right:10px;bottom:calc(10px + var(--bottom-pad));z-index:95;width:30px;height:30px;min-width:30px;min-height:30px;border-radius:50%;background:transparent;color:var(--muted);opacity:.45;font-size:15px;line-height:1">⋯</button>
 <div id="cornerMenu" style="position:fixed;right:10px;bottom:calc(48px + var(--bottom-pad));z-index:96;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;display:none;box-shadow:0 12px 32px rgba(0,0,0,.45);min-width:210px">
@@ -928,8 +1057,35 @@ var TEMPLATES = {
  Pro:{desc:"The Pro template is the clean professional look — for work updates, business posts, portfolios and serious announcements, with a green verified-style accent.",use:"Best for: work, business and portfolio posts."}
 };
 var EMOJIS = ['😀','😂','🥰','😍','😎','🤔','😢','😡','👍','❤️','🔥','🎉','🌙','⭐','🙏','💯','🎂','⚽','🍛','☕','🌧️','🌸','🇧🇩','✨','🎶','📸','🚀','💜'];
-var STICKERS = ['🥳','🤗','👏','🙌','💪','🫶','😴','🤯','🥺','👀','🫡','🤝','😍','🤣','😎','🥰','😘','🤩','😇','🙏','👍','👌','🔥','💯','🎉','🌟','💖','💐','🍰','☕','🌙','✨','🦋','🐱','🐶','⚽','🎂','💌','🫂','😢','😡','🤔','😴','🥱','🤤','😋','🤠','👻'];
-var GIFS = [{n:'CLAP',g:'linear-gradient(135deg,#7c3aed,#db2777)'},{n:'WOW',g:'linear-gradient(135deg,#ea580c,#f59e0b)'},{n:'LOVE',g:'linear-gradient(135deg,#e11d48,#fb7185)'},{n:'LOL',g:'linear-gradient(135deg,#0891b2,#22d3ee)'},{n:'DANCE',g:'linear-gradient(135deg,#16a34a,#a3e635)'},{n:'SAD',g:'linear-gradient(135deg,#334155,#64748b)'}];
+function linkify(txt){
+  return esc(txt).replace(/(https?:\/\/[^\s<]+)/g, function(u){
+    return '<a href="'+u+'" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:underline;word-break:break-all">'+u+'</a>';
+  });
+}
+function buildStickerSVG(bg1, bg2, icon, label){
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">'
+    + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+bg1+'"/><stop offset="100%" stop-color="'+bg2+'"/></linearGradient></defs>'
+    + '<rect x="6" y="6" width="108" height="108" rx="28" fill="url(#g)" stroke="#ffffff" stroke-width="5"/>'
+    + '<text x="60" y="66" text-anchor="middle" font-size="48">'+icon+'</text>'
+    + '<rect x="18" y="84" width="84" height="22" rx="11" fill="rgba(0,0,0,0.45)"/>'
+    + '<text x="60" y="99" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="11">'+label+'</text>'
+    + '</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+var STK_PALS = [['#7c3aed','#ec4899'],['#0284c7','#22d3ee'],['#ea580c','#facc15'],['#16a34a','#4ade80'],['#e11d48','#fb7185'],['#4338ca','#818cf8'],['#0f766e','#2dd4bf'],['#b45309','#fbbf24']];
+var STK_DATA = [['🥳','PARTY'],['❤️','LOVE U'],['🔥','FIRE'],['👑','KING'],['💎','VIP'],['🎉','CONGRATS'],['😍','CRUSH'],['🤣','HAHAHA'],['👏','BRAVO'],['💯','100%'],['🚀','BOOST'],['✨','MAGIC'],['🙌','CHEERS'],['💪','STRONG'],['🫶','HUGS'],['🥺','PLEASE'],['😎','COOL'],['🤩','STAR'],['😇','ANGEL'],['🙏','THANKS'],['👍','NICE!'],['👌','PERFECT'],['🌟','SHINE'],['💖','SWEET'],['💐','FLOWERS'],['🍰','CAKE'],['☕','CHAI'],['🌙','CHAND'],['🦋','FREE'],['🐱','MEOW'],['🐶','PUPPY'],['⚽','GOAL!'],['🎂','BDAY'],['💌','NOTE'],['🫂','BRO'],['😢','MISS U'],['🤯','MIND BLOWN'],['👀','LOOK'],['🫡','SALUTE'],['🤝','DEAL'],['🇧🇩','BANGLA'],['🎶','VIBE'],['📸','SNAP'],['🏆','WINNER'],['⚡','FAST'],['🌈','PEACE'],['🍀','LUCKY'],['🦁','LION'],['🦅','EAGLE'],['🐉','DRAGON'],['🎯','TARGET'],['🔮','DREAM'],['🌊','OCEAN'],['☀️','SUNNY'],['🌧️','RAIN'],['🌸','BLOOM'],['🍕','PIZZA'],['🍔','BURGER'],['🍨','ICE'],['🥤','CHILL']];
+var STICKERS = [];
+for(var si=0; si<120; si++){
+  var sd = STK_DATA[si % STK_DATA.length];
+  var sp = STK_PALS[(si + Math.floor(si/STK_DATA.length)*3) % STK_PALS.length];
+  STICKERS.push({ id:si, icon:sd[0], label:sd[1], bg1:sp[0], bg2:sp[1], url:buildStickerSVG(sp[0], sp[1], sd[0], sd[1]) });
+}
+var GIF_WORDS = ['LOVE YOU','AWESOME','OMG WOW','SO FUNNY','DANCING','CELEBRATE','SUPERSTAR','ON FIRE','LEGEND','BIG CLAP','CHILL VIBES','GOOD NIGHT','GOOD MORNING','MISS YOU','THANK YOU','HAPPY BDAY','BESTIE','NO WAY!','YESSS!','BOOM!','ROYALTY','SHINING','PURE GOLD','OCEAN WAVE','HEARTBEAT','STAY COOL','TOP CLASS','MAGIC TIME','WINNING','BRAVO!','DREAM BIG','NICE ONE','HELLO!','BYE BYE','SORRY','FOR YOU','MY HERO','SWEET','CRAZY','EPIC'];
+var GIFS = [];
+for(var gi=0; gi<120; gi++){
+  var gp = STK_PALS[gi % STK_PALS.length], gp2 = STK_PALS[(gi + 3) % STK_PALS.length];
+  GIFS.push({ id:gi, n:GIF_WORDS[gi % GIF_WORDS.length], icon:STK_DATA[gi % STK_DATA.length][0], g:'linear-gradient(135deg,'+gp[0]+','+gp[1]+','+gp2[1]+')' });
+}
 var MUSIC = [{n:'🎵 Mon Majhi — Folk Mix',d:15},{n:'🎶 Dhaka Rain Lo-Fi',d:20},{n:'🎤 Rabindra Sangeet (Piano)',d:25},{n:'🥁 Dhol Beat — Celebration',d:12}];
 
 var accounts = {}; /* email -> account */
@@ -942,7 +1098,9 @@ var avatarPrices = {}; /* per-avatar price overrides set by admin (Firebase adda
 function avPrice(s){ var p=avatarPrices ? avatarPrices[s.id] : null; p=Number(p); return (p && p>0) ? p : (s.price || 150); }
 var state = { me:null, template:'Celebration', photoData:null, profileOf:null, following:{}, blocked:{}, fbSession:false };
 function mkAccount(email,name,styleId){
-  return { email:email, name:name, style:styleId||0, mode:'private', followersBase:0, friendsBase:0, friendsList:[], followingList:[], followersList:[], reqIn:[], reqOut:[], bio:'',
+  return { email:email, name:name, style:styleId||0, mode:'private', hideModeBadge:false, coverPos:50, savedPosts:[], savedPublic:false,
+    photoReactions:{}, photoComments:[], coverReactions:{}, coverComments:[],
+    followersBase:0, friendsBase:0, friendsList:[], followingList:[], followersList:[], reqIn:[], reqOut:[], bio:'',
     coverPhoto:null, work:'', city:'', education:'', relationship:'', website:'', customInfo:[],
     salt:Math.random().toString(36).slice(2)+Date.now().toString(36), passHash:null,
     verified:false, badge:null, banned:false, phone:'', lockFollowing:false, lockFollowers:false, lockFriends:false, photo:null, unlockedAvatars:[] };
@@ -1218,21 +1376,27 @@ function renderStories(){
   });
   row.innerHTML=html;
 }
+function isPostSaved(id){
+  var me=accounts[state.me];
+  return me && me.savedPosts && me.savedPosts.indexOf(id)>=0;
+}
 function postCardHTML(p){
     var a=accounts[p.author]; if(!a) return '';
     var myR = ensureReactions(p)[state.me] || null;
+    var saved = isPostSaved(p.id);
     return '<article class="card" data-post="'+p.id+'">'
       + '<div class="post-head">'+avatarHTML(p.author,'av-48')
       + '<div><div class="nm" data-act="openProfile" data-a1="'+p.author+'">'+esc(a.name)+badgesHTML(p.author)+'</div><div class="tm">'+timeAgo(p.time)+' · '+(a.mode==='professional'?'🌐':'🔒')+'</div></div>'
       + '<span class="tpl tpl-'+p.template+'" data-act="showTemplate" data-a1="'+p.template+'">'+p.template+'</span></div>'
-      + '<p class="caption" data-caption="'+p.id+'">'+esc(p.caption)+'</p>'
-      + '<div class="post-media" style="background:'+p.media+'">'+(p.img?'<img src="'+p.img+'" alt="Post photo by '+esc(a.name)+'">':'<span>'+p.scene+'</span><span class="scene">'+esc(a.name.split(' ')[0])+' · '+p.template+'</span>')+'</div>'
+      + (p.caption ? '<p class="caption" data-caption="'+p.id+'">'+linkify(p.caption)+'</p>' : '')
+      + (p.img ? '<div class="post-media" style="cursor:zoom-in" data-act="openMediaViewer" data-a1="post" data-a2="'+p.id+'"><img src="'+p.img+'" alt="Post photo by '+esc(a.name)+'"></div>' : '')
+      + (p.audio && p.audio.data ? '<div style="display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:10px"><button class="icon-btn" style="flex:0 0 42px" data-act="togglePostAudio" data-a1="'+p.id+'" data-audio-btn="post-'+p.id+'" aria-label="Play music">▶️</button><span style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎵 '+esc(p.audio.name||'Music')+'</span></div>' : '')
       + '<div class="counts"><span>'+reactionSummaryHTML(p)+'</span><span>'+(p.comments.length? p.comments.length+' '+t('comment')+'s':'')+'</span></div>'
       + '<div class="post-actions">'
       + '<span class="react-wrap"><span class="react-pop" id="reactpop-'+p.id+'">'+REACTIONS.map(function(r){ return '<button data-act="setReaction" data-a1="'+p.id+'" data-a2="'+r.k+'" title="'+t(r.lk)+'">'+r.e+'</button>'; }).join('')+'</span>'
       + '<button class="'+(myR?'liked':'')+'" style="flex:1;width:100%" data-act="reactMain" data-a1="'+p.id+'" data-react-btn="'+p.id+'">'+(myR? reactionEmoji(myR)+' '+t(reactionLabelKey(myR)) : '👍 '+t('reactLike'))+'</button></span>'
-      + '<button data-act="toggleComments" data-a1="'+p.id+'">💬 '+t('comment')+'</button></div>'
-      + (p.audio && p.audio.data ? '<div style="display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:10px"><button class="icon-btn" style="flex:0 0 42px" data-act="togglePostAudio" data-a1="'+p.id+'" data-audio-btn="post-'+p.id+'" aria-label="Play music">▶️</button><span style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎵 '+esc(p.audio.name||'Music')+'</span></div>' : '')
+      + '<button data-act="toggleComments" data-a1="'+p.id+'">💬 '+t('comment')+'</button>'
+      + '<button class="'+(saved?'liked':'')+'" data-act="toggleSavePost" data-a1="'+p.id+'">'+(saved?'🔖 Saved':'🔖 Save')+'</button></div>'
       + ownPostTools(p)
       + '<div class="comments" id="comments-'+p.id+'">'+commentsHTML(p)+commentFormHTML(p)+'</div>'
       + '</article>';
@@ -1243,15 +1407,44 @@ function renderFeed(){
   feed.innerHTML = html || '<div class="card"><p class="muted">'+esc(t('noResults'))+'</p></div>';
   bindCaptionPress();
 }
+function cmtReactSummary(c, pid, ci){
+  var rs = c.reactions || {}; var keys = Object.keys(rs);
+  if(!keys.length) return '';
+  var icons = {}; keys.forEach(function(e){ icons[reactionEmoji(rs[e])]=1; });
+  return '<button data-act="openCommentReactors" data-a1="'+pid+'" data-a2="'+ci+'" style="color:var(--accent2)">'+Object.keys(icons).join('')+' '+keys.length+'</button>';
+}
 function commentsHTML(p){
-  return p.comments.map(function(c){
+  return p.comments.map(function(c, ci){
     var ca=accounts[c.author]; if(!ca) return '';
-    var body = c.sticker ? '<div class="sticker">'+c.sticker+'</div>'
-      : c.gif!==undefined && c.gif!==null ? '<div class="tx">'+esc(c.text||'')+'</div><div class="gifbox" style="background:'+GIFS[c.gif].g+'">GIF · '+GIFS[c.gif].n+'</div>'
-      : '<div class="tx">'+esc(c.text)+'</div>';
+    var body = '';
+    if(c.stickerId!==undefined && STICKERS[c.stickerId]){
+      body = '<img class="cmt-sticker-img" src="'+STICKERS[c.stickerId].url+'" alt="Sticker">';
+    } else if(c.sticker){
+      body = '<div class="sticker">'+c.sticker+'</div>';
+    } else if(c.gif!==undefined && c.gif!==null && GIFS[c.gif]){
+      body = '<div class="tx">'+linkify(c.text||'')+'</div><div class="pro-gif-card" style="margin-top:6px;background:'+GIFS[c.gif].g+'"><span>'+GIFS[c.gif].icon+'</span>'+GIFS[c.gif].n+'</div>';
+    } else {
+      body = '<div class="tx">'+linkify(c.text)+'</div>';
+    }
+    var canDel = (c.author===state.me || p.author===state.me);
+    var myCR = (c.reactions && c.reactions[state.me]) || null;
+    var repliesHTML = (c.replies||[]).map(function(rp){
+      var ra=accounts[rp.author]; if(!ra) return '';
+      return '<div class="cmt" style="margin-bottom:6px">'+avatarHTML(rp.author,'av-40')
+        + '<div class="bubble" style="padding:6px 10px"><span class="nm" data-act="openProfile" data-a1="'+rp.author+'">'+esc(ra.name)+'</span>'+badgesHTML(rp.author)+'<div class="tx" style="font-size:13px">'+linkify(rp.text)+'</div></div></div>';
+    }).join('');
     return '<div class="cmt">'+avatarHTML(c.author,'av-40')
       + '<div style="flex:1;min-width:0"><div class="bubble"><span class="nm" data-act="openProfile" data-a1="'+c.author+'">'+esc(ca.name)+'</span>'+badgesHTML(c.author)+body+'</div>'
-      + '<div class="meta"><span>'+timeAgo(c.time)+'</span><button data-act="toastMsg" data-a1="❤️">'+t('like')+(c.likes?' · '+c.likes:'')+'</button></div></div></div>';
+      + '<div class="meta"><span>'+timeAgo(c.time)+'</span>'
+      + '<span class="cmt-react-wrap"><span class="cmt-react-pop">'+REACTIONS.map(function(r){ return '<button data-act="reactComment" data-a1="'+p.id+'" data-a2="'+ci+'" data-a3="'+r.k+'">'+r.e+'</button>'; }).join('')+'</span>'
+      + '<button data-act="reactComment" data-a1="'+p.id+'" data-a2="'+ci+'" data-a3="like" style="'+(myCR?'color:#e879f9':'')+'">'+(myCR?reactionEmoji(myCR)+' ':'')+t('like')+'</button></span>'
+      + cmtReactSummary(c, p.id, ci)
+      + '<button data-act="toggleReplyBox" data-a1="'+p.id+'" data-a2="'+ci+'">↩️ Reply</button>'
+      + (canDel ? '<button data-act="deleteComment" data-a1="'+p.id+'" data-a2="'+ci+'" style="color:#fca5a5">🗑️ Delete</button>' : '')
+      + '</div>'
+      + (repliesHTML ? '<div class="cmt-reply-box">'+repliesHTML+'</div>' : '')
+      + '<div class="cmt-reply-box hidden" id="replybox-'+p.id+'-'+ci+'"><div class="cmt-form"><input id="reply-inp-'+p.id+'-'+ci+'" placeholder="Write a reply…" data-act-enter="sendReply" data-a1="'+p.id+'" data-a2="'+ci+'"><button class="icon-btn" data-act="sendReply" data-a1="'+p.id+'" data-a2="'+ci+'">➤</button></div></div>'
+      + '</div></div>';
   }).join('');
 }
 function commentFormHTML(p){
@@ -1259,10 +1452,10 @@ function commentFormHTML(p){
     + '<input id="cmt-input-'+p.id+'" placeholder="'+esc(t('writeComment'))+'" data-act-enter="sendComment" data-a1="'+p.id+'">'
     + '<button class="icon-btn" data-act="togglePicker" data-a1="picker-'+p.id+'" aria-label="Stickers and GIFs">😊</button>'
     + '<button class="icon-btn" data-act="sendComment" data-a1="'+p.id+'" aria-label="Send comment">➤</button></div>'
-    + '<div class="picker" id="picker-'+p.id+'"><div class="tabs"><button class="active" data-act="pickerTab" data-self="1" data-a1="stk-'+p.id+'">'+t('stickers')+'</button><button data-act="pickerTab" data-self="1" data-a1="emo-'+p.id+'">'+t('emojis')+'</button><button data-act="pickerTab" data-self="1" data-a1="gif-'+p.id+'">'+t('gifs')+'</button></div>'
-    + '<div id="stk-'+p.id+'" class="emoji-grid stk-grid">'+STICKERS.map(function(s){return '<button data-act="sendSticker" data-a1="'+p.id+'" data-a2="'+s+'">'+s+'</button>';}).join('')+'</div>'
+    + '<div class="picker" id="picker-'+p.id+'"><div class="tabs"><button class="active" data-act="pickerTab" data-self="1" data-a1="stk-'+p.id+'">'+t('stickers')+' (120)</button><button data-act="pickerTab" data-self="1" data-a1="emo-'+p.id+'">'+t('emojis')+'</button><button data-act="pickerTab" data-self="1" data-a1="gif-'+p.id+'">'+t('gifs')+' (120)</button></div>'
+    + '<div id="stk-'+p.id+'" class="stk-grid">'+STICKERS.map(function(s){return '<button data-act="sendSticker" data-a1="'+p.id+'" data-a2="'+s.id+'" title="'+s.label+'"><img src="'+s.url+'" alt="'+s.label+'"></button>';}).join('')+'</div>'
     + '<div id="emo-'+p.id+'" class="emoji-grid hidden">'+EMOJIS.map(function(s){return '<button data-act="insertCommentEmoji" data-a1="'+p.id+'" data-a2="'+s+'">'+s+'</button>';}).join('')+'</div>'
-    + '<div id="gif-'+p.id+'" class="gif-grid hidden">'+GIFS.map(function(g,i){return '<div class="gif-cell" style="background:'+g.g+'" data-act="sendGif" data-a1="'+p.id+'" data-a2="'+i+'">GIF · '+g.n+'</div>';}).join('')+'</div></div>';
+    + '<div id="gif-'+p.id+'" class="gif-grid hidden">'+GIFS.map(function(g,i){return '<div class="pro-gif-card" style="background:'+g.g+'" data-act="sendGif" data-a1="'+p.id+'" data-a2="'+i+'"><span>'+g.icon+'</span>'+g.n+'</div>';}).join('')+'</div></div>';
 }
 function pickerTab(btn, id){
   var picker = btn.closest('.picker');
@@ -1398,10 +1591,49 @@ function insertCommentEmoji(id, e){
   var inp=$('cmt-input-'+id); if(!inp) return;
   inp.value+=e; inp.focus();
 }
-function sendSticker(id, s){
-  var p=findPost(id); p.comments.push({author:state.me,text:'',sticker:s,time:Date.now(),likes:0});
-  pushNotification(p.author, {type:'comment', icon:s, fromEmail:state.me, fromName:accounts[state.me].name, postId:p.id, text:accounts[state.me].name+' sent a sticker on your post'});
+function sendSticker(id, sid){
+  var p=findPost(id); if(!p) return;
+  p.comments.push({author:state.me,text:'',stickerId:Number(sid),time:Date.now(),reactions:{},replies:[]});
+  pushNotification(p.author, {type:'comment', icon:'✨', fromEmail:state.me, fromName:accounts[state.me].name, postId:p.id, text:accounts[state.me].name+' sent a sticker on your post'});
   logActivity('Sent a sticker'); refreshComments(p);
+}
+function deleteComment(pid, ci){
+  var p=findPost(pid); if(!p || !p.comments[ci]) return;
+  var c=p.comments[ci];
+  if(c.author!==state.me && p.author!==state.me) return;
+  p.comments.splice(ci, 1);
+  if(fbReady && fbDb){ try{ fbDb.ref('adda/posts/'+p.id+'/comments').set(p.comments); }catch(e){} }
+  refreshComments(p); toast(lang==='bn'?'কমেন্ট ডিলিট হয়েছে':'Comment deleted');
+}
+function reactComment(pid, ci, k){
+  var p=findPost(pid); if(!p || !p.comments[ci]) return;
+  var c=p.comments[ci]; c.reactions=c.reactions||{};
+  if(c.reactions[state.me]===k) delete c.reactions[state.me];
+  else { c.reactions[state.me]=k; playTongSound(); }
+  if(fbReady && fbDb){ try{ fbDb.ref('adda/posts/'+p.id+'/comments').set(p.comments); }catch(e){} }
+  refreshComments(p);
+}
+function openCommentReactors(pid, ci){
+  var p=findPost(pid); if(!p || !p.comments[ci]) return;
+  var rs=p.comments[ci].reactions||{}; var emails=Object.keys(rs);
+  $('reactorsList').innerHTML = emails.length ? emails.map(function(e){
+    var a=accounts[e]; if(!a) return '';
+    return '<div class="admin-row">'+avatarHTML(e,'av-40')+'<span style="flex:1"><b>'+esc(a.name)+'</b></span><span style="font-size:22px">'+reactionEmoji(rs[e])+'</span></div>';
+  }).join('') : '<p class="small muted">'+t('noReactions')+'</p>';
+  $('reactorsModal').classList.add('open'); $('overlay').classList.add('open');
+}
+function toggleReplyBox(pid, ci){
+  var box=$('replybox-'+pid+'-'+ci); if(!box) return;
+  box.classList.toggle('hidden');
+  var inp=$('reply-inp-'+pid+'-'+ci); if(!box.classList.contains('hidden') && inp) inp.focus();
+}
+function sendReply(pid, ci){
+  var p=findPost(pid); if(!p || !p.comments[ci]) return;
+  var inp=$('reply-inp-'+pid+'-'+ci); var txt=(inp?inp.value:'').trim(); if(!txt) return;
+  p.comments[ci].replies=p.comments[ci].replies||[];
+  p.comments[ci].replies.push({author:state.me, text:txt, time:Date.now()});
+  if(fbReady && fbDb){ try{ fbDb.ref('adda/posts/'+p.id+'/comments').set(p.comments); }catch(e){} }
+  refreshComments(p);
 }
 function sendGif(id, gi){
   var p=findPost(id); p.comments.push({author:state.me,text:'',gif:gi,time:Date.now(),likes:0});
@@ -1455,7 +1687,7 @@ function stopAudio(){ if(musicAudio) musicAudio.pause(); playingAudioKey=null; r
 function togglePostAudio(id){ var p=findPost(id); if(p && p.audio && p.audio.data) toggleAudio('post-'+id, p.audio.data); }
 function toggleStoryAudio(){ if(playingAudioKey==='story') toggleAudio('story', ensureAudio().src); }
 function publishPost(){
-  var cap=$('captionInput').value.trim(); if(!cap && !state.photoData){ toast(t('composerPh')); return; }
+  var cap=$('captionInput').value.trim(); if(!cap && !state.photoData && !state.musicData){ toast(t('composerPh')); return; }
   var mediaList=['linear-gradient(135deg,#7c3aed,#2563eb)','linear-gradient(135deg,#db2777,#f59e0b)','linear-gradient(135deg,#0f766e,#22d3ee)','linear-gradient(135deg,#4c1d95,#c026d3)'];
   var newPost={id:Date.now(), author:state.me, time:Date.now(), template:state.template, caption:cap, scene:'✨', media:mediaList[Math.floor(Math.random()*mediaList.length)], img:state.photoData, audio:state.musicData, reactions:{}, likes:[], comments:[], hidden:false};
   posts.unshift(newPost);
@@ -1502,15 +1734,18 @@ function openProfile(email){
   hideAllViews();
   var isMe = email===state.me;
   var me = accounts[state.me];
+  var isFriend = me && me.friendsList.indexOf(email)>=0;
+  var canSeePosts = isMe || a.mode==='professional' || isFriend;
+  var canFullMedia = isMe || a.mode==='professional';
   var following = me ? me.followingList.indexOf(email)>=0 : false;
   var friendBtn='';
   if(!isMe && me){
-    if(me.friendsList.indexOf(email)>=0) friendBtn='<button class="btn btn-ghost" style="width:auto;padding:0 16px" data-act="unfriend" data-a1="'+email+'">👥 '+t('friends')+' ✓</button>';
+    if(isFriend) friendBtn='<button class="btn btn-ghost" style="width:auto;padding:0 16px" data-act="unfriend" data-a1="'+email+'">👥 '+t('friends')+' ✓</button>';
     else if(me.reqOut.indexOf(email)>=0) friendBtn='<button class="btn btn-ghost" style="width:auto;padding:0 16px" data-act="cancelFriendRequest" data-a1="'+email+'">⏳ '+t('reqSentBtn')+'</button>';
     else if(me.reqIn.indexOf(email)>=0) friendBtn='<button class="btn btn-primary" style="width:auto;padding:0 16px" data-act="acceptFriendRequest" data-a1="'+email+'">✔ '+t('acceptBtn')+'</button><button class="btn btn-ghost" style="width:auto;padding:0 12px" data-act="declineFriendRequest" data-a1="'+email+'">'+t('declineBtn')+'</button>';
     else friendBtn='<button class="btn btn-ghost" style="width:auto;padding:0 16px" data-act="sendFriendRequest" data-a1="'+email+'">＋ '+t('addFriendBtn')+'</button>';
   }
-  var myPosts = posts.filter(function(p){ return p.author===email && !p.hidden; });
+  var myPosts = canSeePosts ? posts.filter(function(p){ return p.author===email && !p.hidden; }) : [];
   var infoRows = [];
   if(a.work) infoRows.push('<div class="info-item">💼 <span><b>'+esc(t('workLabel'))+':</b> '+esc(a.work)+'</span></div>');
   if(a.city) infoRows.push('<div class="info-item">📍 <span><b>'+esc(t('cityLabel'))+':</b> '+esc(a.city)+'</span></div>');
@@ -1520,22 +1755,140 @@ function openProfile(email){
   (a.customInfo||[]).forEach(function(ci){ if(ci && ci.label && ci.value) infoRows.push('<div class="info-item">✨ <span><b>'+esc(ci.label)+':</b> '+esc(ci.value)+'</span></div>'); });
   var bioSection = (a.bio || infoRows.length) ? '<div class="profile-bio-card">'+(a.bio?'<p class="profile-bio-text">'+esc(a.bio)+'</p>':'')+(infoRows.length?'<div class="info-grid">'+infoRows.join('')+'</div>':'')+'</div>' : '<div style="height:16px"></div>';
 
+  var covPos = a.coverPos!==undefined ? a.coverPos : 50;
+  var covClick = (a.coverPhoto && canFullMedia) ? ' data-act="openMediaViewer" data-a1="cover" data-a2="'+email+'" style="cursor:zoom-in"' : '';
+  var avClick = (a.photo && canFullMedia) ? ' data-act="openMediaViewer" data-a1="avatar" data-a2="'+email+'" style="cursor:zoom-in"' : '';
+  var avHTML = '<span'+avClick+'>'+avatarHTML(email,'av-88',true)+'</span>';
+  var savedBtn = (isMe || a.savedPublic) ? '<button class="mini-btn" data-act="openSaved" data-a1="'+email+'">🔖 '+(isMe?(lang==='bn'?'সেভ করা পোস্ট':'Saved Posts'):(lang==='bn'?'পাবলিক সেভ':'Saved'))+'</button>' : '';
+
   $('profileView').innerHTML =
     '<button class="mini-btn" data-act="goBack" style="margin-bottom:10px">← '+t('backBtn')+'</button>'
-    + '<div class="card" style="padding:0;overflow:hidden"><div class="cover">'+(a.coverPhoto?'<img src="'+a.coverPhoto+'" alt="Cover photo">':'')
-    + (isMe ? '<div class="cover-actions"><button class="cover-btn" data-act="pickCoverPhoto">📷 '+esc(t('coverBtn'))+'</button>'+(a.coverPhoto?'<button class="cover-btn" data-act="removeCoverPhoto">✕</button>':'')+'</div>' : '')
+    + '<div class="card" style="padding:0;overflow:hidden"><div class="cover"'+covClick+'>'+(a.coverPhoto?'<img id="profileCoverImg" src="'+a.coverPhoto+'" style="object-position:center '+covPos+'%" alt="Cover photo">':'')
+    + (isMe ? '<div class="cover-actions" onclick="event.stopPropagation()"><button class="cover-btn" data-act="pickCoverPhoto">📷 '+esc(t('coverBtn'))+'</button>'+(a.coverPhoto?'<button class="cover-btn" data-act="toggleCoverDrag">↕️ Position</button><button class="cover-btn" data-act="removeCoverPhoto">✕</button>':'')+'</div>' : '')
+    + (isMe && a.coverPhoto ? '<div class="cover-drag-bar hidden" id="coverDragBar" onclick="event.stopPropagation()"><span>Position:</span><input type="range" min="0" max="100" value="'+covPos+'" oninput="previewCoverPos(this.value)" style="width:110px;min-height:24px;padding:0"><button class="mini-btn" style="min-height:28px" data-act="saveCoverPos">✓</button></div>' : '')
     + '</div>'
-    + '<div class="profile-head">'+avatarHTML(email,'av-88')+'<div style="flex:1;min-width:180px"><div style="font-size:24px;font-weight:800">'+esc(a.name)+badgesHTML(email)+'</div>'
-    + '<div class="small muted">'+(a.mode==='professional'?'🌐 Professional profile':'🔒 Private profile')+'</div>'
+    + '<div class="profile-head">'+avHTML+'<div style="flex:1;min-width:180px"><div class="profile-name-badge">'+esc(a.name)+badgesHTML(email)+'</div>'
+    + (!a.hideModeBadge ? '<div class="small muted" style="margin-top:6px">'+(a.mode==='professional'?'🌐 Professional profile':'🔒 Private profile')+'</div>' : '')
     + '<div class="profile-stats"><div data-act="openUserList" data-a1="'+email+'" data-a2="Followers" style="cursor:pointer"><b>'+fc(a).toLocaleString()+(a.lockFollowers?' 🔒':'')+'</b><span>'+t('followers')+'</span></div><div data-act="openUserList" data-a1="'+email+'" data-a2="Friends" style="cursor:pointer"><b>'+frc(a).toLocaleString()+(a.lockFriends?' 🔒':'')+'</b><span>'+t('friends')+'</span></div><div data-act="openUserList" data-a1="'+email+'" data-a2="Following" style="cursor:pointer"><b>'+a.followingList.length+(a.lockFollowing?' 🔒':'')+'</b><span>'+t('following')+'</span></div></div></div>'
-    + (isMe ? '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini-btn" data-act="openEditProfile">✏️ '+esc(t('editBtn'))+'</button><button class="mini-btn" data-act="pickProfilePhoto">📷 '+t('changePhoto')+'</button><button class="mini-btn" data-act="openAvatarStudio">✨ AI Avatar</button></span>'
-            : '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn '+(following?'btn-ghost':'btn-primary')+'" style="width:auto;padding:0 20px" data-act="toggleFollow" data-a1="'+email+'">'+(following?t('following'):t('follow'))+'</button>'+friendBtn+'</span>')
+    + (isMe ? '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini-btn" data-act="openEditProfile">✏️ '+esc(t('editBtn'))+'</button><button class="mini-btn" data-act="pickProfilePhoto">📷 '+t('changePhoto')+'</button><button class="mini-btn" data-act="openAvatarStudio">✨ AI Avatar</button>'+savedBtn+'</span>'
+            : '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn '+(following?'btn-ghost':'btn-primary')+'" style="width:auto;padding:0 20px" data-act="toggleFollow" data-a1="'+email+'">'+(following?t('following'):t('follow'))+'</button>'+friendBtn+savedBtn+'</span>')
     + '</div>'+bioSection+'</div>'
-    + (myPosts.length ? myPosts.map(postCardHTML).join('') : '<div class="card"><p class="muted small" style="text-align:center;margin:10px 0">'+(lang==='bn'?'এখনো কোনো পোস্ট নেই।':'No posts yet.')+'</p></div>');
+    + (!canSeePosts ? '<div class="card" style="text-align:center;padding:30px 16px"><div style="font-size:36px">🔒</div><p style="font-weight:700">'+(lang==='bn'?'এই অ্যাকাউন্টটি প্রাইভেট':'This account is Private')+'</p><p class="small muted">'+(lang==='bn'?'পোস্ট দেখতে ফ্রেন্ড রিকোয়েস্ট পাঠান।':'Add friend to see their posts.')+'</p></div>'
+      : (myPosts.length ? myPosts.map(postCardHTML).join('') : '<div class="card"><p class="muted small" style="text-align:center;margin:10px 0">'+(lang==='bn'?'এখনো কোনো পোস্ট নেই।':'No posts yet.')+'</p></div>'));
   $('profileView').classList.remove('hidden');
   bindCaptionPress();
   window.scrollTo({top:0,behavior:'smooth'});
   if(!isMe) logActivity('Viewed '+a.name+'’s profile');
+}
+function toggleCoverDrag(){ var b=$('coverDragBar'); if(b) b.classList.toggle('hidden'); }
+function previewCoverPos(v){
+  var img=$('profileCoverImg'); if(img) img.style.objectPosition='center '+v+'%';
+  if(accounts[state.me]) accounts[state.me].coverPos=Number(v);
+}
+function saveCoverPos(){
+  if(!accounts[state.me]) return;
+  saveAccountField({coverPos:accounts[state.me].coverPos||50});
+  toggleCoverDrag(); toast(lang==='bn'?'কভার পজিশন সেভ হয়েছে ✓':'Cover position saved ✓');
+}
+function toggleSavePost(id){
+  var a=accounts[state.me]; if(!a) return;
+  a.savedPosts=a.savedPosts||[];
+  var idx=a.savedPosts.indexOf(id);
+  if(idx>=0){ a.savedPosts.splice(idx,1); toast(lang==='bn'?'সেভ থেকে সরানো হয়েছে':'Removed from Saved'); }
+  else { a.savedPosts.unshift(id); playTongSound(); toast(lang==='bn'?'পোস্টটি সেভ করা হয়েছে 🔖':'Post saved 🔖'); }
+  saveAccountField({savedPosts:a.savedPosts});
+  rerenderPostContext(id);
+}
+function openSaved(email){
+  var target = email || state.me;
+  var a = accounts[target]; if(!a) return;
+  var isMe = target===state.me;
+  if(!isMe && !a.savedPublic){ toast(lang==='bn'?'সেভ করা পোস্ট প্রাইভেট':'Saved posts are private'); return; }
+  trackView('saved:'+target);
+  hideAllViews();
+  var list = (a.savedPosts||[]).map(findPost).filter(function(p){ return p && !p.hidden; });
+  $('searchView').innerHTML = '<button class="mini-btn" data-act="goBack" style="margin-bottom:12px">← '+t('backBtn')+'</button>'
+    + '<h2 style="margin:0 0 14px;font-size:20px">🔖 '+(isMe?(lang==='bn'?'আপনার সেভ করা পোস্ট':'Saved Posts'):esc(a.name)+' · Saved')+'</h2>'
+    + (list.length ? list.map(postCardHTML).join('') : '<div class="card"><p class="muted" style="text-align:center;margin:18px 0">'+esc(t('savedSoon'))+'</p></div>');
+  $('searchView').classList.remove('hidden');
+  bindCaptionPress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleHideModeBadge(val){
+  var a=accounts[state.me]; if(!a) return;
+  a.hideModeBadge = !!val;
+  saveAccountField({hideModeBadge:a.hideModeBadge});
+  syncModeSeg();
+  toast(a.hideModeBadge ? (lang==='bn'?'প্রোফাইল ব্যাজ লুকানো হয়েছে':'Profile badge hidden') : (lang==='bn'?'প্রোফাইল ব্যাজ দেখানো হচ্ছে':'Profile badge visible'));
+}
+function toggleSavedPublic(val){
+  var a=accounts[state.me]; if(!a) return;
+  a.savedPublic = !!val;
+  saveAccountField({savedPublic:a.savedPublic});
+  syncModeSeg();
+  toast(a.savedPublic ? (lang==='bn'?'সেভ করা পোস্ট এখন পাবলিক':'Saved posts are now Public') : (lang==='bn'?'সেভ করা পোস্ট এখন প্রাইভেট':'Saved posts are now Private'));
+}
+var _mediaCtx = null;
+function openMediaViewer(kind, target){
+  _mediaCtx = {kind:kind, target:target};
+  renderMediaViewer();
+  $('mediaModal').classList.add('open'); $('overlay').classList.add('open');
+}
+function renderMediaViewer(){
+  if(!_mediaCtx) return;
+  var kind=_mediaCtx.kind, target=_mediaCtx.target, img='', title='', cap='', reacts={}, cmts=[];
+  if(kind==='post'){
+    var p=findPost(target); if(!p || !p.img) return;
+    var pa=accounts[p.author];
+    img=p.img; title=pa?pa.name:''; cap=p.caption||''; reacts=ensureReactions(p); cmts=p.comments||[];
+  } else {
+    var a=accounts[target]; if(!a) return;
+    img=(kind==='cover')?a.coverPhoto:a.photo; if(!img) return;
+    title=a.name+' · '+(kind==='cover'?'Cover Photo':'Profile Photo');
+    reacts=(kind==='cover'?(a.coverReactions=a.coverReactions||{}):(a.photoReactions=a.photoReactions||{}));
+    cmts=(kind==='cover'?(a.coverComments=a.coverComments||[]):(a.photoComments=a.photoComments||[]));
+  }
+  $('mediaHead').textContent=title;
+  $('mediaCaption').textContent=cap;
+  $('mediaCaption').style.display=cap?'block':'none';
+  $('mediaFullImg').src=img;
+  var rCount=Object.keys(reacts).length, myR=reacts[state.me]||null;
+  $('mediaActions').innerHTML = REACTIONS.map(function(r){
+    return '<button class="mini-btn" style="'+(myR===r.k?'border-color:#38bdf8;background:rgba(56,189,248,0.2)':'')+'" data-act="reactMediaViewer" data-a1="'+r.k+'">'+r.e+'</button>';
+  }).join('') + '<span class="small muted" style="margin-left:auto">'+(rCount?rCount+' reactions · ':'')+cmts.length+' comments</span>';
+  $('mediaCommentsList').innerHTML = cmts.length ? cmts.map(function(c){
+    var ca=accounts[c.author]; if(!ca) return '';
+    return '<div class="cmt" style="margin-bottom:8px">'+avatarHTML(c.author,'av-40')
+      + '<div class="bubble"><span class="nm" data-act="openProfile" data-a1="'+c.author+'">'+esc(ca.name)+'</span>'
+      + '<div class="tx">'+linkify(c.text||'')+'</div></div></div>';
+  }).join('') : '<p class="small muted">No comments yet.</p>';
+}
+function reactMediaViewer(k){
+  if(!_mediaCtx) return;
+  if(_mediaCtx.kind==='post'){ setReaction(_mediaCtx.target, k); renderMediaViewer(); return; }
+  var a=accounts[_mediaCtx.target]; if(!a) return;
+  var key=_mediaCtx.kind==='cover'?'coverReactions':'photoReactions';
+  a[key]=a[key]||{};
+  if(a[key][state.me]===k) delete a[key][state.me]; else { a[key][state.me]=k; playTongSound(); }
+  if(fbReady && fbDb){ try{ var patch={}; patch[key]=a[key]; fbDb.ref('adda/accounts/'+fbKey(a.email)).update(patch); }catch(e){} }
+  renderMediaViewer();
+}
+function sendMediaComment(){
+  if(!_mediaCtx) return;
+  var inp=$('mediaCmtInput'), txt=(inp?inp.value:'').trim(); if(!txt) return;
+  inp.value='';
+  if(_mediaCtx.kind==='post'){
+    var p=findPost(_mediaCtx.target); if(!p) return;
+    p.comments.push({author:state.me, text:txt, time:Date.now(), reactions:{}, replies:[]});
+    if(fbReady && fbDb){ try{ fbDb.ref('adda/posts/'+p.id+'/comments').set(p.comments); }catch(e){} }
+    renderMediaViewer(); rerenderPostContext(p.id); return;
+  }
+  var a=accounts[_mediaCtx.target]; if(!a) return;
+  var key=_mediaCtx.kind==='cover'?'coverComments':'photoComments';
+  a[key]=a[key]||[];
+  a[key].push({author:state.me, text:txt, time:Date.now()});
+  if(fbReady && fbDb){ try{ var patch={}; patch[key]=a[key]; fbDb.ref('adda/accounts/'+fbKey(a.email)).update(patch); }catch(e){} }
+  renderMediaViewer();
 }
 function toggleFollow(email){
   var me=accounts[state.me], a=accounts[email]; if(!me||!a) return;
@@ -1690,6 +2043,10 @@ function syncModeSeg(){
   var a=accounts[state.me]; if(!a) return;
   $('modePrivate').classList.toggle('active', a.mode==='private');
   $('modePro').classList.toggle('active', a.mode==='professional');
+  if($('hideModeOff')) $('hideModeOff').classList.toggle('active', !a.hideModeBadge);
+  if($('hideModeOn')) $('hideModeOn').classList.toggle('active', !!a.hideModeBadge);
+  if($('savedPriv')) $('savedPriv').classList.toggle('active', !a.savedPublic);
+  if($('savedPub')) $('savedPub').classList.toggle('active', !!a.savedPublic);
 }
 function setMode(m){ accounts[state.me].mode=m; syncModeSeg(); logActivity('Set profile mode to '+m); toast(m==='professional'?'🌐 Professional':'🔒 Private'); }
 function syncListLocks(){
@@ -1954,16 +2311,19 @@ function openStory(i){
   svIndex=i; var s=stories[i]; if(!s){ closeStory(); return; }
   var a=accounts[s.author];
   $('storyViewer').classList.add('open');
-  $('svAvatar').innerHTML=avatarHTML(s.author,'av-40');
+  $('svAvatar').innerHTML=avatarHTML(s.author,'av-40',true);
   $('svName').innerHTML=esc(a.name)+badgesHTML(s.author); $('svTime').textContent=timeAgo(s.time);
   $('svBody').style.background=s.bg; $('svEmoji').textContent=s.emoji;
+  if($('svCaption')) $('svCaption').textContent=s.caption||'';
+  if($('svOwnerBtns')){
+    $('svOwnerBtns').innerHTML = (s.author===state.me)
+      ? '<button class="mini-btn" style="color:#fff" data-act="editStory">✏️ Edit</button><button class="mini-btn danger" data-act="deleteStory">🗑️</button>' : '';
+  }
   var m=$('svMusic');
   if(s.audio){ m.textContent='🎵 '+(s.audio.name||t('yourSong')); m.classList.remove('hidden'); }
   else if(s.music){ m.textContent='🎵 '+s.music.n+' · '+s.music.d+'s'; m.classList.remove('hidden'); }
   else { m.classList.add('hidden'); }
-  $('svLikeCount').textContent=s.likes.length;
-  $('svLike').classList.toggle('liked', s.likes.indexOf(state.me)>=0);
-  $('svHint').textContent=t('storyHint');
+  renderStoryFeedback(s);
   $('svProgress').innerHTML = stories.map(function(_,j){ return '<i><b id="svbar-'+j+'"></b></i>'; }).join('');
   stories.forEach(function(_,j){ var b=$('svbar-'+j); if(b) b.style.width = j<svIndex ? '100%' : '0%'; });
   var dur = (s.audio && s.audio.d) ? Math.min(s.audio.d*1000,120000) : (s.music ? s.music.d*1000 : 10000);
@@ -1982,12 +2342,56 @@ function openStory(i){
   svTimer=setTimeout(function(){ openStory(svIndex+1); if(svIndex>=stories.length) closeStory(); }, dur);
   logActivity('Watched '+a.name+'’s story');
 }
-function likeStory(){
+function renderStoryFeedback(s){
+  s.reactions = s.reactions || {};
+  var rc = Object.keys(s.reactions).length;
+  if($('svLikeCount')) $('svLikeCount').textContent = rc ? (rc+' reacts') : '';
+  var bar=$('svCommentsBar'); if(!bar) return;
+  var cmts = s.comments || [];
+  bar.style.display = cmts.length ? 'flex' : 'none';
+  bar.innerHTML = cmts.map(function(c){
+    var ca=accounts[c.author];
+    return '<div class="sv-cmt-item"><b>'+esc(ca?ca.name:c.author)+':</b> '+linkify(c.text)+'</div>';
+  }).join('');
+}
+function reactStory(k){
   var s=stories[svIndex]; if(!s) return;
-  var i=s.likes.indexOf(state.me);
-  if(i>=0) s.likes.splice(i,1); else { s.likes.push(state.me); toast(t('likedStory')); }
-  $('svLikeCount').textContent=s.likes.length;
-  $('svLike').classList.toggle('liked', s.likes.indexOf(state.me)>=0);
+  s.reactions = s.reactions || {};
+  s.reactions[state.me] = k;
+  playTongSound();
+  if(fbReady && fbDb && s.id){ try{ fbDb.ref('adda/stories/'+s.id+'/reactions').set(s.reactions); }catch(e){} }
+  renderStoryFeedback(s); toast(reactionEmoji(k)+' Reacted!');
+}
+function likeStory(){ reactStory('love'); }
+function sendStoryComment(){
+  var s=stories[svIndex]; if(!s) return;
+  var inp=$('svCmtInput'), txt=(inp?inp.value:'').trim(); if(!txt) return;
+  inp.value=''; s.comments=s.comments||[];
+  s.comments.push({author:state.me, text:txt, time:Date.now()});
+  if(fbReady && fbDb && s.id){ try{ fbDb.ref('adda/stories/'+s.id+'/comments').set(s.comments); }catch(e){} }
+  renderStoryFeedback(s);
+}
+function editStory(){
+  var s=stories[svIndex]; if(!s || s.author!==state.me) return;
+  clearTimeout(svTimer); clearInterval(svElapsed);
+  var txt = prompt(lang==='bn'?'স্টোরির নতুন লেখা লিখুন:':'Edit story caption:', s.caption||'');
+  if(txt===null) return;
+  s.caption = txt.trim();
+  if(fbReady && fbDb && s.id){ try{ fbDb.ref('adda/stories/'+s.id).update({caption:s.caption}); }catch(e){} }
+  openStory(svIndex); toast(lang==='bn'?'স্টোরি আপডেট হয়েছে ✓':'Story updated ✓');
+}
+function deleteStory(){
+  var s=stories[svIndex]; if(!s || s.author!==state.me) return;
+  if(fbReady && fbDb && s.id){ try{ fbDb.ref('adda/stories/'+s.id).remove(); }catch(e){} }
+  stories.splice(svIndex, 1);
+  closeStory(); renderStories();
+  toast(lang==='bn'?'স্টোরি ডিলিট হয়েছে':'Story deleted');
+}
+function openProfileFromStory(){
+  var s=stories[svIndex]; if(!s) return;
+  var author = s.author;
+  closeStory();
+  openProfile(author);
 }
 function closeStory(){ $('storyViewer').classList.remove('open'); clearTimeout(svTimer); clearInterval(svElapsed); if(playingAudioKey==='story') stopAudio(); }
 
@@ -2589,7 +2993,13 @@ var ACT = {
   openNotifDrawer:openNotifDrawer, markAllNotifRead:markAllNotifRead, openNotifItem:openNotifItem,
   generatePromptAvatar:generatePromptAvatar, applyGeneratedAvatar:applyGeneratedAvatar,
   openEditProfile:openEditProfile, saveProfileDetails:saveProfileDetails, addCustomInfoRow:addCustomInfoRow,
-  pickCoverPhoto:pickCoverPhoto, onCoverPhoto:onCoverPhoto, removeCoverPhoto:removeCoverPhoto
+  pickCoverPhoto:pickCoverPhoto, onCoverPhoto:onCoverPhoto, removeCoverPhoto:removeCoverPhoto,
+  toggleSavePost:toggleSavePost, openSaved:openSaved, toggleHideModeBadge:toggleHideModeBadge, toggleSavedPublic:toggleSavedPublic,
+  toggleCoverDrag:toggleCoverDrag, saveCoverPos:saveCoverPos,
+  openMediaViewer:openMediaViewer, reactMediaViewer:reactMediaViewer, sendMediaComment:sendMediaComment,
+  deleteComment:deleteComment, reactComment:reactComment, openCommentReactors:openCommentReactors,
+  toggleReplyBox:toggleReplyBox, sendReply:sendReply,
+  reactStory:reactStory, sendStoryComment:sendStoryComment, editStory:editStory, deleteStory:deleteStory, openProfileFromStory:openProfileFromStory
 };
 function actArg(v){
   if(v==='true') return true;
