@@ -276,9 +276,6 @@ header .logo .wordmark small{display:none;}
 .stk-grid button{font-size:31px;width:54px;height:54px;background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 10px rgba(0,0,0,.18);}
 .stk-grid button:hover{transform:scale(1.1);background:var(--accent-soft);}
 @media (min-width:721px){ .mobile-nav{display:none;} }
-
-/* Cover Photo & Profile Info */
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;}
 .cover-actions{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:6px;}
 .cover-btn{background:rgba(15,15,24,.72);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:0 12px;min-height:36px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;}
 .profile-bio-card{padding:0 18px 18px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;}
@@ -307,9 +304,32 @@ header .logo .wordmark small{display:none;}
 .av-gen-preview{display:none;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
 .av-sec-title{font-size:13px;font-weight:800;margin:14px 0 6px;display:flex;align-items:center;gap:6px;color:var(--text);}
 .av-3d-tag{background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:800;}
+
+/* Liquid Water Wave Under Frosted Glass Background */
+#waterBgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;}
+#loginScreen,#app{position:relative;z-index:1;background:transparent !important;}
+header,.card,.drawer,.modal-box,.login-card,.float-chip{
+  background:rgba(20,20,30,0.72) !important;
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+}
+.mobile-nav{
+  background:rgba(18,18,26,0.82) !important;
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+}
+@media (prefers-color-scheme: light){
+  header,.card,.drawer,.modal-box,.login-card,.float-chip{
+    background:rgba(255,255,255,0.76) !important;
+  }
+  .mobile-nav{
+    background:rgba(255,255,255,0.86) !important;
+  }
+}
 </style>
 </head>
 <body>
+<canvas id="waterBgCanvas" aria-hidden="true"></canvas>
 
 <!-- ================= LOGIN ================= -->
 <div id="loginScreen">
@@ -366,12 +386,7 @@ header .logo .wordmark small{display:none;}
       <div class="wordmark">adda</div>
     </div>
     <div class="search"><span>🔍</span><input id="searchInput" data-i18n-ph="searchPh" placeholder="Search Adda" data-act-input="onSearch"></div>
-    <nav class="hnav">
-      <button class="active" title="Home" data-act="goHome">🏠</button>
-      <button title="Friends" data-act="openFriends">👥</button>
-      <button title="Watch" data-act="toastKey" data-a1="watchSoon">🎬</button>
-      <button title="Notifications" data-act="openNotifDrawer" style="position:relative">🔔<span id="notifBadge" class="notif-badge hidden">0</span></button>
-    </nav>
+    V
     <div class="hactions">
       <button class="icon-btn" title="Notifications" data-act="openNotifDrawer" style="position:relative">🔔<span id="notifBadgeTop" class="notif-badge hidden">0</span></button>
       <button class="icon-btn" id="meAvatarBtn" title="Profile" data-act="openMyProfile"></button>
@@ -1565,7 +1580,7 @@ function closeModal(id){ $(id).classList.remove('open'); if(!document.querySelec
 
 /* ================= Drawer / Settings ================= */
 function openDrawer(){ $('drawer').classList.add('open'); $('overlay').classList.add('open'); logActivity('Opened Settings'); }
-function closeAll(){ $('drawer').classList.remove('open'); $('overlay').classList.remove('open'); document.querySelectorAll('.modal.open').forEach(function(m){m.classList.remove('open');}); }
+function closeAll(){ document.querySelectorAll('.drawer.open').forEach(function(d){ d.classList.remove('open'); }); $('overlay').classList.remove('open'); document.querySelectorAll('.modal.open').forEach(function(m){m.classList.remove('open');}); }
 function syncModeSeg(){
   var a=accounts[state.me]; if(!a) return;
   $('modePrivate').classList.toggle('active', a.mode==='private');
@@ -2348,7 +2363,7 @@ function goBack(){
     if(!document.querySelector('.modal.open')) $('overlay').classList.remove('open');
     return;
   }
-  if($('drawer').classList.contains('open')){ closeAll(); return; }
+if(document.querySelector('.drawer.open')){ closeAll(); return; }
   if(viewStack.length>1){ viewStack.pop(); showView(viewStack[viewStack.length-1]); return; }
   if($('feedView').classList.contains('hidden')) goHome();
 }
@@ -2529,7 +2544,59 @@ document.addEventListener('change', function(e){
   var fn = ACT[el.getAttribute('data-act-change')];
   if(fn) fn(e);
 });
+function initWaterBg(){
+  var cv = document.getElementById('waterBgCanvas');
+  if(!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d'), w = 0, h = 0, t = 0;
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    cv.width = Math.floor(w * dpr); cv.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(){
+    ctx.clearRect(0, 0, w, h);
+    var isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    var layers = isLight ? [
+      {amp:18, freq:0.008, speed:0.018, y:0.32, c1:'rgba(56,189,248,0.22)', c2:'rgba(124,58,237,0.06)'},
+      {amp:24, freq:0.006, speed:-0.014, y:0.52, c1:'rgba(14,165,233,0.18)', c2:'rgba(168,85,247,0.08)'},
+      {amp:15, freq:0.011, speed:0.022, y:0.74, c1:'rgba(99,102,241,0.16)', c2:'rgba(34,211,238,0.06)'}
+    ] : [
+      {amp:20, freq:0.0075, speed:0.016, y:0.30, c1:'rgba(56,189,248,0.18)', c2:'rgba(124,58,237,0.05)'},
+      {amp:26, freq:0.0055, speed:-0.013, y:0.52, c1:'rgba(14,165,233,0.20)', c2:'rgba(168,85,247,0.08)'},
+      {amp:16, freq:0.010, speed:0.021, y:0.74, c1:'rgba(139,92,246,0.17)', c2:'rgba(6,182,212,0.06)'}
+    ];
+    for(var i=0; i<layers.length; i++){
+      var L = layers[i], baseY = h * L.y;
+      var grad = ctx.createLinearGradient(0, baseY - L.amp, 0, h);
+      grad.addColorStop(0, L.c1); grad.addColorStop(1, L.c2);
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for(var x=0; x<=w+20; x+=20){
+        var y = baseY + Math.sin(x * L.freq + t * L.speed * 60 + i) * L.amp
+                      + Math.cos(x * L.freq * 0.6 - t * L.speed * 40) * (L.amp * 0.45);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h); ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.beginPath();
+      for(var x2=0; x2<=w+20; x2+=20){
+        var y2 = baseY + Math.sin(x2 * L.freq + t * L.speed * 60 + i) * L.amp
+                       + Math.cos(x2 * L.freq * 0.6 - t * L.speed * 40) * (L.amp * 0.45);
+        if(x2===0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+      }
+      ctx.strokeStyle = isLight ? 'rgba(255,255,255,0.5)' : 'rgba(186,230,253,0.26)';
+      ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    if(!reduce){ t += 0.016; requestAnimationFrame(draw); }
+  }
+  draw();
+}
 
+initWaterBg();
 initFirebase();
 applyLang();
 </script>
