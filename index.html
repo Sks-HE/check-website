@@ -936,6 +936,61 @@ header,.mobile-nav{backdrop-filter:blur(8px) saturate(1.2)!important;-webkit-bac
 </style>
 </head>
 <body>
+<div id="v17Shell" style="position:fixed;inset:0;z-index:9999;background:#0b1020;color:#f2f2f7;font-family:system-ui,sans-serif;overflow:auto;padding:18px">
+<div style="max-width:640px;margin:0 auto">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+<div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#c026d3);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#fff">A</div>
+<div style="font-size:28px;font-weight:900;background:linear-gradient(90deg,#a855f7,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent">Adda</div>
+</div>
+<div id="v17ShellBody"></div>
+</div></div>
+<script>
+(function(){
+  try{
+    var esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+    var cache=null, sess=null;
+    try{ cache=JSON.parse(localStorage.getItem('adda_cache_v6')||'null'); }catch(e){}
+    try{ sess=JSON.parse(localStorage.getItem('adda_session_v16')||'null'); }catch(e){}
+    var me=(cache&&cache.me)||(sess&&sess.me);
+    var acc=(cache&&cache.accounts)||{};
+    var meA=(me&&acc[me])||sess||null;
+    var html='';
+    if(meA){
+      html+='<div style="display:flex;align-items:center;gap:12px;background:#151b31;border:1px solid #26304f;border-radius:18px;padding:14px;margin-bottom:14px">'
+        +(meA.photo?'<img src="'+meA.photo+'" style="width:52px;height:52px;border-radius:50%;object-fit:cover">'
+                  :'<div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#2563eb);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px">'+esc((meA.name||'A').charAt(0))+'</div>')
+        +'<div><div style="font-size:19px;font-weight:800">'+esc(meA.name||'')+'</div>'
+        +'<div style="color:#9aa7c7;font-size:13px">'+esc(me||'')+'</div></div></div>';
+    }
+    var posts=(cache&&cache.posts)||[];
+    posts.slice(0,12).forEach(function(post){
+      var a=acc[post.author]||{};
+      html+='<div style="background:#151b31;border:1px solid #26304f;border-radius:18px;padding:14px;margin-bottom:12px">'
+        +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'
+        +(a.photo?'<img src="'+a.photo+'" style="width:40px;height:40px;border-radius:50%;object-fit:cover">'
+                 :'<div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#2563eb);display:flex;align-items:center;justify-content:center;font-weight:900">'+esc((a.name||'A').charAt(0))+'</div>')
+        +'<b>'+esc(a.name||post.author||'')+'</b></div>'
+        +(post.caption?'<div style="color:#dbe4ff;line-height:1.5">'+esc(String(post.caption).slice(0,240))+'</div>':'')
+        +(post.img?'<img src="'+post.img+'" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-top:10px">':'')
+        +'</div>';
+    });
+    if(!html) html='<div style="color:#9aa7c7">Adda</div>';
+    document.getElementById('v17ShellBody').innerHTML=html;
+    window.__v17ShellAt=Date.now();
+    var kill=setInterval(function(){
+      var app=document.getElementById('app');
+      var login=document.getElementById('loginScreen');
+      var appOn=app&&app.style.display&&app.style.display!=='none';
+      var loginOn=login&&login.style.display&&login.style.display!=='none'&&!me;
+      if(appOn||loginOn){
+        clearInterval(kill);
+        var sh=document.getElementById('v17Shell'); if(sh) sh.remove();
+      }
+    },80);
+    setTimeout(function(){ clearInterval(kill); var sh=document.getElementById('v17Shell'); if(sh) sh.remove(); },25000);
+  }catch(e){}
+})();
+</script>
 <canvas id="waterBgCanvas" aria-hidden="true"></canvas>
 
 <!-- ================= LOGIN ================= -->
@@ -4462,7 +4517,9 @@ function initFirebase(){
     if(state.me && accounts[state.me] && !next[state.me]){ next[state.me]=accounts[state.me]; keptNew=true; }
     if(Object.keys(next).length){ accounts=next; applyRemoteRender(); if(keptNew) scheduleSync(); }
   }, function(){ fbFirstSnap=true; fbMaybeLoaded(); });
-  root.child('posts').on('value', function(snap){
+  var _postsRef=root.child('posts');
+  try{ _postsRef=_postsRef.orderByChild('time').limitToLast(200); }catch(e){}
+  _postsRef.on('value', function(snap){
     var val=snap.val(); v2NoteRemote('posts', val); if(!val){ posts=[]; applyRemoteRender(); return; }
     var arr=Object.keys(val).map(function(k){ return normPost(val[k]); }).filter(Boolean);
     arr.sort(function(a,b){ return b.time-a.time; });
@@ -4556,11 +4613,9 @@ root.child('reports').on('value', function(snap){
     if(state.me && bannedEmails[fbKey(state.me)]){ toast(t('errBanned')); logout(); }
     if(document.querySelector('#adminModal.open')) renderAdmin();
   }, function(){});
-  root.once('value').then(function(snap){
-    fbOnceDone=true;
-    fbNeedsSeed = false; /* v2: never seed fake data into an empty database */
-    fbMaybeLoaded();
-  }).catch(function(){ fbOnceDone=true; fbMaybeLoaded(); });
+  /* v17: never download the whole adda/ tree (root.once) — that alone
+     could take ~30s with data-URL media. Seed is disabled anyway. */
+  fbOnceDone=true; fbNeedsSeed=false; fbMaybeLoaded();
   fbAuth.onAuthStateChanged(function(user){
     fbUser=user || null;
     if(user && user.email){
@@ -4843,7 +4898,7 @@ function videoHTML(p){
 function playVideoEmbed(pid){
   var p=findPost(pid); if(!p) return;
   var url=p.videoUrl || firstUrl(p.caption); var vi=videoInfo(url); if(!vi) return;
-  document.querySelectorAll('[data-post="'+pid+'"] .video-facade').forEach(function(el){
+  document.querySelectorAll('[data-post="'+pid+'"] .video-facade, [data-post="'+pid+'"] .video-embed').forEach(function(el){
     var box=document.createElement('div'); box.className='video-embed';
     box.innerHTML = vi.kind==='file'
       ? '<video controls autoplay playsinline src="'+esc(vi.url)+'"></video>'
@@ -9212,7 +9267,7 @@ function playVideoEmbed(pid){
   var url=p.videoUrl || firstUrl(p.caption); var vi=videoInfo(url); if(!vi) return;
   if(!vi.embed){ openExternal(vi.url); return; }
   pauseAllMedia(null); /* one sound at a time */
-  document.querySelectorAll('[data-post="'+pid+'"] .video-facade').forEach(function(el){
+  document.querySelectorAll('[data-post="'+pid+'"] .video-facade, [data-post="'+pid+'"] .video-embed').forEach(function(el){
     var box=document.createElement('div');
     box.className='video-embed'+(vi.portrait?' portrait':'');
     box.setAttribute('data-embed-post', pid);
@@ -9999,7 +10054,7 @@ playVideoEmbed=function(pid){
   if(!vi.embed){ openExternal(vi.url); return; }
   pauseAllMedia(null);
   _playingEmbeds[pid]=true;
-  document.querySelectorAll('[data-post="'+pid+'"] .video-facade').forEach(function(el){
+  document.querySelectorAll('[data-post="'+pid+'"] .video-facade, [data-post="'+pid+'"] .video-embed').forEach(function(el){
     var box=document.createElement('div');
     box.className='video-embed'+(vi.portrait?' portrait':'');
     box.setAttribute('data-embed-post',pid);
@@ -10719,7 +10774,7 @@ function watchAutoplay(){
       entries.forEach(function(en){
         var m=en.target;
         if(document.body.classList.contains('reels-mode')) return;
-        if(en.intersectionRatio>=0.55){
+        if(en.intersectionRatio>=0.3){
           if(!autoplayOn()) return;
           if(m.tagName==='VIDEO'){
             if(_popupState && _popupState.el===m) return;
@@ -10735,7 +10790,7 @@ function watchAutoplay(){
           try{m.pause();}catch(e){}
         }
       });
-    },{threshold:[0,0.55]});
+    },{threshold:[0,0.3,0.55]});
   }
   document.querySelectorAll('#feed video, .card video, #feed .video-facade').forEach(function(m){
     if(m.closest('#reelsView')) return;
@@ -16008,6 +16063,349 @@ firstUrl=function(txt){
   return cleaned.length?v16NormUrl(cleaned[0]):_v16FirstUrl(txt);
 };
 if(typeof ACT!=='undefined'){ ACT.videoInfo=videoInfo; ACT.firstUrl=firstUrl; }
+</script>
+
+
+<script>
+/* ================= Adda v17 =================
+   ROOT CAUSES fixed (user's device is ground truth):
+   1) FB share/r showed tap-original card: embed was tap-only facade and
+      older render paths treated share links as plain links. Now every
+      FB/IG/TikTok/YT link renders an in-place player, AUTOPLAYS when in
+      view (muted where the platform requires), one sound at a time,
+      popup continues from the same timestamp (file video element moves;
+      YT/Vimeo/Dailymotion seek via start param from tracked elapsed;
+      FB/IG/TikTok have no seek param, player restarts in popup).
+   2) ~30s refresh: (a) root.once('value') downloaded the WHOLE adda/
+      tree again; (b) syncAll() re-wrote ENTIRE accounts+posts+stories
+      after EVERY action, triggering full value snapshots + re-renders
+      on every device; (c) posts listener loaded every post ever,
+      including data-URL media; (d) cache shell only ran ~80% into the
+      file. Fixes: no root.once, no whole-node syncAll, posts limited
+      to latest 200, instant cache shell painted right after <body>,
+      remote renders coalesced.
+   3) View count wrong: counted at render (even off-screen), set()
+      raced other viewers, and syncAll rewrote posts WITHOUT views
+      (serializeOnePost deletes views) wiping counts. Now: unique
+      viewers, counted only when the card is actually >=50% visible,
+      atomic transaction on posts/<id>/viewData, display synced. */
+
+/* ---- 2b. kill whole-node syncAll (specific writes already exist) ---- */
+syncAll=function(){
+  if(!fbReady||!fbLoaded||!fbDb) return;
+  try{ if(adminPassHash) fbDb.ref('adda/admin').set({passHash:adminPassHash,salt:adminSalt}); }catch(e){}
+};
+scheduleSync=function(){
+  if(!fbReady||!fbLoaded) return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){ syncAll(); if(typeof v16CacheSaveSoon==='function') v16CacheSaveSoon(); },600);
+};
+/* coalesce remote-render storms (accounts+posts+stories fire together) */
+var _v17ApplyRemote=applyRemoteRender,_v17RenderTimer=null;
+applyRemoteRender=function(){
+  if(_v17RenderTimer) return;
+  _v17RenderTimer=setTimeout(function(){ _v17RenderTimer=null; _v17ApplyRemote(); },200);
+};
+
+/* ---- 1. Embeds: autoplay in view, popup same timestamp ---- */
+var _v17Playing={}, _v17StartedAt={};
+function v17EmbedSrc(vi,startSec){
+  var src=vi.embed||'';
+  var st=Math.max(0,Math.floor(startSec||0));
+  if(vi.kind==='youtube'){
+    src=src.replace(/([?&])autoplay=1/,'$1autoplay=1&mute=1');
+    if(st>2) src+='&start='+st;
+  }else if(vi.kind==='vimeo'){
+    src+='&muted=1'; if(st>2) src+='#t='+st+'s';
+  }else if(vi.kind==='dailymotion'){
+    src+='&mute=1'; if(st>2) src+='&start='+st;
+  }else if(vi.kind==='facebook'){
+    if(src.indexOf('mute=')<0) src+='&mute=true';
+  }
+  return src;
+}
+function v17PostVideo(p){
+  var url=p.videoUrl||firstUrl(p.caption);
+  var vi=videoInfo(url);
+  if(!vi&&url) vi={kind:'link',label:'Video',url:url,embed:null};
+  return vi;
+}
+var _v17VideoHTMLBase=videoHTML;
+videoHTML=function(p){
+  var vi=v17PostVideo(p);
+  if(vi&&vi.embed){
+    if(_v17Playing[p.id]){
+      return '<div class="video-embed'+(vi.portrait?' portrait':'')+'" data-embed-post="'+p.id+'">'
+        +(vi.kind==='file'
+          ? '<video controls autoplay muted playsinline src="'+esc(vi.url)+'"></video>'
+          : '<iframe src="'+esc(v17EmbedSrc(vi,0))+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="'+esc(vi.label)+' video"></iframe>')
+        +'</div>';
+    }
+    var grad={youtube:'linear-gradient(135deg,#450a0a,#dc2626)',tiktok:'linear-gradient(135deg,#111827,#0f766e 55%,#be123c)',
+      instagram:'linear-gradient(135deg,#7c2d12,#db2777 55%,#7c3aed)',facebook:'linear-gradient(135deg,#172554,#2563eb)',
+      vimeo:'linear-gradient(135deg,#082f49,#0284c7)',dailymotion:'linear-gradient(135deg,#111827,#4f46e5)'}[vi.kind]
+      ||'linear-gradient(135deg,#1e1b4b,#7c3aed)';
+    return '<div class="video-facade'+(vi.portrait?' portrait':'')+'" data-act="playVideoEmbed" data-a1="'+p.id+'" data-v17-embed="'+p.id+'">'
+      +(vi.thumb?'<img loading="lazy" decoding="async" src="'+vi.thumb+'" alt="Video">'
+                :'<div style="position:absolute;inset:0;background:'+grad+'"></div>')
+      +'<div class="play"><span class="pbtn">▶</span><span>'+esc(vi.label)+'</span></div></div>';
+  }
+  /* TikTok short links: resolve via oEmbed, then embed in place */
+  if(vi&&vi.kind==='tiktok'&&!vi.embed){
+    return '<div class="video-facade portrait" data-act="playVideoEmbed" data-a1="'+p.id+'" data-v17-embed="'+p.id+'" data-v17-resolve="tiktok">'
+      +'<div style="position:absolute;inset:0;background:linear-gradient(135deg,#111827,#0f766e 55%,#be123c)"></div>'
+      +'<div class="play"><span class="pbtn">▶</span><span>TikTok</span></div></div>';
+  }
+  return _v17VideoHTMLBase(p);
+};
+function v17StartEmbed(pid,startSec){
+  var p=findPost(pid)||findPost(Number(pid)); if(!p) return;
+  pid=p.id; /* data-post gives a string; post ids are numeric */
+  var vi=v17PostVideo(p); if(!vi) return;
+  if(!vi.embed&&vi.kind==='tiktok'){
+    /* resolve vm/vt short link through TikTok oEmbed (CORS-enabled) */
+    fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(vi.url))
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var m=String(j&&j.html||'').match(/data-video-id="(\d+)"/)||String(j&&j.author_url||'').match(/video\/(\d+)/);
+        if(m){ p.videoUrl='https://www.tiktok.com/@_/video/'+m[1]; v17StartEmbed(pid,0); }
+      }).catch(function(){});
+    return;
+  }
+  if(!vi.embed) return;
+  /* one sound at a time: revert other playing embeds */
+  Object.keys(_v17Playing).forEach(function(id){
+    if(String(id)!==String(pid)&&!(_popupState&&String(_popupState.postId)===String(id))){
+      delete _v17Playing[id];
+      document.querySelectorAll('[data-embed-post="'+id+'"]').forEach(function(box){
+        var op=findPost(id); if(!op) return;
+        var tmp=document.createElement('div'); tmp.innerHTML=videoHTML(op);
+        if(tmp.firstChild) box.replaceWith(tmp.firstChild);
+      });
+    }
+  });
+  pauseAllMedia(null);
+  _v17Playing[pid]=true;
+  _v17StartedAt[pid]=Date.now()-(startSec||0)*1000;
+  document.querySelectorAll('[data-post="'+pid+'"] .video-facade, [data-post="'+pid+'"] .video-embed').forEach(function(el){
+    var box=document.createElement('div');
+    box.className='video-embed'+(vi.portrait?' portrait':'');
+    box.setAttribute('data-embed-post',pid);
+    box.innerHTML=vi.kind==='file'
+      ? '<video controls autoplay muted playsinline src="'+esc(vi.url)+'"></video>'
+      : '<iframe src="'+esc(v17EmbedSrc(vi,startSec||0))+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="'+esc(vi.label)+' video"></iframe>';
+    el.replaceWith(box);
+    var v=box.querySelector('video');
+    if(v&&(startSec||0)>2){ v.addEventListener('loadedmetadata',function(){ try{v.currentTime=startSec;}catch(e){} }); }
+  });
+}
+playVideoEmbed=function(pid){ v17StartEmbed(pid,0); };
+if(typeof ACT!=='undefined') ACT.playVideoEmbed=playVideoEmbed;
+/* autoplay when the facade is actually in view; stop when fully out */
+var _v17EmbedIO=null;
+setInterval(function(){
+  if(!('IntersectionObserver' in window)) return;
+  if(!_v17EmbedIO){
+    _v17EmbedIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var el=en.target;
+        var pid=el.getAttribute('data-v17-embed')||el.getAttribute('data-embed-post');
+        if(!pid) return;
+        if(en.intersectionRatio>=0.3){
+          if(el.classList.contains('video-facade')&&(typeof autoplayOn!=='function'||autoplayOn()))
+            v17StartEmbed(pid,0);
+        }else if(en.intersectionRatio===0&&el.classList.contains('video-embed')){
+          if(_popupState&&el.closest&&el.closest('#videoPopup')) return;
+          delete _v17Playing[pid];
+          var p=findPost(pid);
+          if(p&&el.parentNode){ var tmp=document.createElement('div'); tmp.innerHTML=videoHTML(p);
+            if(tmp.firstChild) el.replaceWith(tmp.firstChild); }
+        }
+      });
+    },{threshold:[0,0.3,0.55]});
+  }
+  document.querySelectorAll('.video-facade[data-v17-embed],.video-embed[data-embed-post]').forEach(function(el){
+    if(!el._v17Watched){ el._v17Watched=true; _v17EmbedIO.observe(el); }
+  });
+},700);
+/* popup: continue from same timestamp, and back again on close */
+var _v17OpenPopup=openVideoPopup;
+openVideoPopup=function(postId){
+  var p=findPost(postId)||findPost(Number(postId));
+  if(p) postId=p.id;
+  var vi=p?v17PostVideo(p):null;
+  var card=document.querySelector('[data-post="'+postId+'"]');
+  var existing=card?card.querySelector('.video-embed iframe, .video-embed video'):null;
+  if(vi&&vi.embed&&vi.kind!=='file'&&existing){
+    var elapsed=_v17StartedAt[postId]?(Date.now()-_v17StartedAt[postId])/1000:0;
+    closeAllMenus(); closeVideoPopup(true);
+    var holder=document.createElement('div'); holder.id='videoPopup';
+    holder.innerHTML='<div class="vp-head"><span>🎬 '+esc(t('popupPlayer'))+'</span>'
+      +'<span style="display:flex;gap:4px"><button data-act="closeVideoPopup" aria-label="Close">✕</button></span></div>';
+    var frame=document.createElement('iframe');
+    frame.src=v17EmbedSrc(vi,elapsed);
+    frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+    frame.setAttribute('allowfullscreen','');
+    frame.title=vi.label+' video';
+    frame.style.cssText='width:100%;height:calc(100% - 44px);border:0;display:block;background:#000';
+    holder.appendChild(frame);
+    var grip=document.createElement('div'); grip.className='vp-resize'; holder.appendChild(grip);
+    document.body.appendChild(holder);
+    _popupState={el:frame,placeholder:null,postId:postId,v17Embed:true,v17ElapsedAtOpen:elapsed,v17OpenedAt:Date.now()};
+    delete _v17Playing[postId];
+    if(existing.closest('.video-embed')){
+      var tmp=document.createElement('div'); tmp.innerHTML=videoHTML(p);
+      if(tmp.firstChild) existing.closest('.video-embed').replaceWith(tmp.firstChild);
+    }
+    /* drag + resize (same behaviour as file popup) */
+    var head=holder.querySelector('.vp-head'),drag=null;
+    head.addEventListener('pointerdown',function(e){
+      if(e.target.tagName==='BUTTON') return;
+      var r=holder.getBoundingClientRect();
+      drag={x:e.clientX,y:e.clientY,l:r.left,t:r.top};
+      holder.style.left=r.left+'px'; holder.style.top=r.top+'px';
+      holder.style.right='auto'; holder.style.bottom='auto'; holder.style.width=r.width+'px';
+      head.setPointerCapture(e.pointerId);
+    });
+    head.addEventListener('pointermove',function(e){
+      if(!drag) return;
+      holder.style.left=Math.min(Math.max(0,drag.l+e.clientX-drag.x),Math.max(0,window.innerWidth-holder.offsetWidth))+'px';
+      holder.style.top=Math.min(Math.max(0,drag.t+e.clientY-drag.y),Math.max(0,window.innerHeight-holder.offsetHeight))+'px';
+    });
+    head.addEventListener('pointerup',function(){ drag=null; });
+    var rz=null;
+    grip.addEventListener('pointerdown',function(e){
+      e.preventDefault(); e.stopPropagation();
+      var r=holder.getBoundingClientRect();
+      rz={x:e.clientX,y:e.clientY,w:r.width,h:r.height,l:r.left,t:r.top};
+      holder.style.left=r.left+'px'; holder.style.top=r.top+'px';
+      holder.style.right='auto'; holder.style.bottom='auto';
+      grip.setPointerCapture(e.pointerId);
+    });
+    grip.addEventListener('pointermove',function(e){
+      if(!rz) return;
+      holder.style.width=Math.min(Math.max(180,rz.w+e.clientX-rz.x),window.innerWidth-rz.l-4)+'px';
+      holder.style.height=Math.min(Math.max(140,rz.h+e.clientY-rz.y),window.innerHeight-rz.t-4)+'px';
+    });
+    grip.addEventListener('pointerup',function(){ rz=null; });
+    return;
+  }
+  _v17OpenPopup(postId);
+};
+if(typeof ACT!=='undefined') ACT.openVideoPopup=openVideoPopup;
+var _v17ClosePopup=closeVideoPopup;
+closeVideoPopup=function(silent){
+  if(_popupState&&_popupState.v17Embed){
+    var pid=_popupState.postId;
+    var elapsed=(_popupState.v17ElapsedAtOpen||0)+(Date.now()-_popupState.v17OpenedAt)/1000;
+    var holder=document.getElementById('videoPopup');
+    _popupState=null;
+    if(holder) holder.remove();
+    /* resume in the feed from where the popup left off */
+    v17StartEmbed(pid,elapsed);
+    if(!silent) toast(lang==='bn'?'পপআপ বন্ধ হয়েছে':'Popup closed');
+    return;
+  }
+  _v17ClosePopup(silent);
+};
+if(typeof ACT!=='undefined') ACT.closeVideoPopup=closeVideoPopup;
+
+/* pauseAllMedia must never blank the currently playing v17 embed
+   (the old chain set iframe.src='about:blank' and, with string ids,
+   failed to restore the facade — a dead black box) */
+var _v17PauseAll=pauseAllMedia;
+pauseAllMedia=function(except){
+  var keep=[];
+  document.querySelectorAll('.video-embed iframe').forEach(function(f){
+    var box=f.closest('.video-embed');
+    var pid=box?box.getAttribute('data-embed-post'):null;
+    if(pid&&_v17Playing[pid]&&f.src&&f.src!=='about:blank')
+      keep.push([f,f.src]);
+  });
+  _v17PauseAll(except);
+  keep.forEach(function(pair){
+    if(pair[0].isConnected&&(!pair[0].src||pair[0].src==='about:blank'))
+      pair[0].src=pair[1];
+  });
+};
+
+/* ---- 3. Accurate unique view counting ---- */
+var _v17Viewed={};
+try{ _v17Viewed=JSON.parse(localStorage.getItem('adda_viewed_v17')||'{}'); }catch(e){}
+function v17SaveViewed(){ try{ localStorage.setItem('adda_viewed_v17',JSON.stringify(_v17Viewed)); }catch(e){} }
+var _v17NormPost=normPost;
+normPost=function(raw){
+  var p=_v17NormPost(raw);
+  if(p&&raw&&raw.viewData&&typeof raw.viewData==='object'){
+    var viewers=raw.viewData.viewers||{};
+    var unique=Object.keys(viewers).length;
+    p.viewData={count:Number(raw.viewData.count)||unique,viewers:viewers};
+    p.views=Math.max(Number(p.views)||0,p.viewData.count,unique);
+  }
+  return p;
+};
+trackPostView=function(pid){
+  /* neutralised: rendering a card is NOT a view. Real views are
+     counted by the visibility observer below. */
+};
+function v17CountView(pid){
+  if(!state.me) return;
+  var p=findPost(pid)||findPost(Number(pid));
+  if(!p||p.author===state.me) return;
+  pid=p.id;
+  var key=state.me+'|'+pid;
+  if(_v17Viewed[key]) return;
+  _v17Viewed[key]=1; v17SaveViewed();
+  p.viewData=p.viewData||{count:Number(p.views)||0,viewers:{}};
+  var myKey=(typeof fbKey==='function'?fbKey(state.me):state.me);
+  if(p.viewData.viewers[myKey]) return;
+  p.viewData.viewers[myKey]=1;
+  p.viewData.count=(Number(p.viewData.count)||0)+1;
+  p.views=Math.max(Number(p.views)||0,p.viewData.count);
+  if(fbReady&&fbDb){
+    var ref=fbDb.ref('adda/posts/'+pid+'/viewData');
+    if(ref.transaction){
+      ref.transaction(function(cur){
+        cur=cur||{count:0,viewers:{}};
+        cur.viewers=cur.viewers||{};
+        if(cur.viewers[myKey]) return cur;
+        cur.viewers[myKey]=1;
+        cur.count=(Number(cur.count)||0)+1;
+        return cur;
+      }).catch(function(){});
+    }else{
+      try{ ref.set(p.viewData); }catch(e){}
+    }
+    try{ fbDb.ref('adda/posts/'+pid+'/views').set(p.views); }catch(e){}
+  }
+  /* update the count in place, no feed re-render */
+  document.querySelectorAll('[data-post="'+pid+'"] .counts').forEach(function(c){
+    if(c.innerHTML.indexOf('👁')>=0)
+      c.innerHTML=c.innerHTML.replace(/👁️?\s*\d+/,'👁️ '+p.views);
+  });
+}
+var _v17ViewIO=null,_v17ViewTimers={};
+setInterval(function(){
+  if(!('IntersectionObserver' in window)||!state.me) return;
+  if(!_v17ViewIO){
+    _v17ViewIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var pid=en.target.getAttribute('data-post');
+        if(!pid) return;
+        if(en.intersectionRatio>=0.5){
+          if(!_v17ViewTimers[pid])
+            _v17ViewTimers[pid]=setTimeout(function(){ delete _v17ViewTimers[pid]; v17CountView(pid); },800);
+        }else if(_v17ViewTimers[pid]){
+          clearTimeout(_v17ViewTimers[pid]); delete _v17ViewTimers[pid];
+        }
+      });
+    },{threshold:[0,0.5]});
+  }
+  document.querySelectorAll('[data-post]').forEach(function(el){
+    if(!el._v17ViewWatched){ el._v17ViewWatched=true; _v17ViewIO.observe(el); }
+  });
+},900);
+if(typeof ACT!=='undefined'){ ACT.trackPostView=trackPostView; ACT.v17CountView=v17CountView; }
 </script>
 
 </body>
