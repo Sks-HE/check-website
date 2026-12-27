@@ -14432,5 +14432,475 @@ if(typeof ACT!=='undefined'){
 }
 </script>
 
+
+<style>
+/* ===== Adda v13: admin profile is simply "Adda" ===== */
+.adda-name{font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,#a855f7,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.adda-name .vseal{width:20px;height:20px;flex:0 0 20px}
+.admin-head .adda-name{font-size:24px}
+.admin-profile-body .admin-av-wrap{display:block;margin:0 auto}
+.admin-profile-body .adda-name{font-size:34px;cursor:default;display:flex;justify-content:center;width:100%;margin-top:8px}
+.admin-profile-body .adda-name .vseal{width:26px;height:26px;flex-basis:26px}
+.admin-search-card .adda-name{font-size:24px}
+.adda-logo-av svg{width:58%;height:58%}
+#adminCustomizeBox .v13-prev-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#adminCustomizeBox .v13-prev-pic{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid rgba(236,72,153,.6);background:linear-gradient(135deg,#7c3aed,#db2777)}
+#adminCustomizeBox .v13-prev-cover{width:128px;height:64px;border-radius:12px;object-fit:cover;border:2px solid rgba(124,58,237,.6);background:linear-gradient(120deg,#3b0764,#7c3aed,#db2777)}
+</style>
+<script>
+/* ================= Adda v13 (2026-12-27 22:51 +06) =================
+   - Admin profile picture was not saving: in v12 the customize
+     fields were saved on the logged-in account, while the admin
+     profile header read them from the author of the latest admin
+     post — a different account whenever the post and the customize
+     happened from different logins, so the picture "did not save".
+     The save also fired without waiting for the photo to finish
+     shrinking, and Firebase errors were swallowed silently.
+     v13 keeps ONE dedicated admin profile (Firebase
+     adda/adminProfile + localStorage backup), waits for the photo,
+     previews it before saving, and reports save errors honestly.
+   - The admin profile name is simply "Adda", in the normal site
+     wordmark style. No "Admin" name, nothing extra colourful.
+   - No pinned/24h chip on the post: that is system-internal.
+   - Admin powers exist only inside the admin panel (password).
+     Outside it everyone, including the person who posted, is a
+     normal user for admin posts: view / like / comment / share,
+     no edit, no delete, no pin controls.
+   - Who did an admin update is written to that account's activity
+     log, visible only inside the admin panel. Normal users see
+     only that the Adda profile exists. */
+Object.assign(I18N.en,{v13AddaPosts:"Every post from Adda.",v13AddaNone:"No posts from Adda yet.",
+  v13ViewAdda:"View Adda profile",v13OnlyPanel:"Admin posts can only be changed from inside the admin panel.",
+  v13PicReady:"🖼️ Picture ready — press Save",v13CoverReady:"🖼️ Cover ready — press Save",
+  v13Saving:"Saving…",v13Saved:"✔ Adda profile saved",v13SaveFail:"⚠️ Saved on this device, but Firebase did not accept it — check connection and save again",
+  v13NameFixed:"Profile name: Adda (fixed)"});
+Object.assign(I18N.bn,{v13AddaPosts:"Adda-র সব পোস্ট।",v13AddaNone:"এখনো Adda-র কোনো পোস্ট নেই।",
+  v13ViewAdda:"Adda প্রোফাইল দেখুন",v13OnlyPanel:"অ্যাডমিন পোস্ট শুধু অ্যাডমিন প্যানেলের ভিতর থেকে বদলানো যাবে।",
+  v13PicReady:"🖼️ ছবি তৈরি — সেভ চাপুন",v13CoverReady:"🖼️ কভার তৈরি — সেভ চাপুন",
+  v13Saving:"সেভ হচ্ছে…",v13Saved:"✔ Adda প্রোফাইল সেভ হয়েছে",v13SaveFail:"⚠️ এই ডিভাইসে সেভ হয়েছে, কিন্তু Firebase নেয়নি — কানেকশন দেখে আবার সেভ করুন",
+  v13NameFixed:"প্রোফাইলের নাম: Adda (ঠিক করা)"});
+
+var _v13AdminProfile=null, _v13FbAttached=false, _v13Grant=false;
+var _v13PendingPic=null, _v13PendingCover=null;
+function v13PanelOpen(){ return !!document.querySelector('#adminModal.open'); }
+function v13LegacyProfile(){
+  var best=null;
+  Object.keys(accounts).forEach(function(e){
+    var a=accounts[e];
+    if(a&&(a.adminPhoto||a.adminCover||a.adminBio||a.adminVerified||a.adminTemplate)){
+      var cand={photo:a.adminPhoto||null,cover:a.adminCover||null,bio:a.adminBio||'',
+        verified:!!a.adminVerified,template:a.adminTemplate||'royal',updatedAt:0};
+      if(!best||(cand.photo&&!best.photo)) best=cand;
+    }
+  });
+  return best;
+}
+function v13Profile(){
+  if(_v13AdminProfile) return _v13AdminProfile;
+  try{
+    var raw=localStorage.getItem('adda_admin_profile_v13');
+    if(raw){ var p=JSON.parse(raw); if(p&&typeof p==='object'){ _v13AdminProfile=p; return p; } }
+  }catch(e){}
+  var legacy=v13LegacyProfile();
+  if(legacy){ _v13AdminProfile=legacy; return legacy; }
+  return {photo:null,cover:null,bio:'',verified:false,template:'royal',updatedAt:0};
+}
+function v13StoreLocal(p){
+  _v13AdminProfile=p;
+  try{ localStorage.setItem('adda_admin_profile_v13',JSON.stringify(p)); }catch(e){}
+}
+function v13AttachFb(){
+  if(_v13FbAttached) return;
+  if(!(typeof fbReady!=='undefined'&&fbReady&&typeof fbDb!=='undefined'&&fbDb)) return;
+  _v13FbAttached=true;
+  try{
+    fbDb.ref('adda/adminProfile').on('value',function(snap){
+      var v=snap&&snap.val?snap.val():null;
+      if(!v||typeof v!=='object') return;
+      var cur=v13Profile();
+      if((v.updatedAt||0)>=(cur.updatedAt||0)){
+        var changed=JSON.stringify(v)!==JSON.stringify(cur);
+        v13StoreLocal(v);
+        if(changed){
+          if(state.me&&!$('feedView').classList.contains('hidden')) renderFeed();
+          if(state.me&&!$('profileView').classList.contains('hidden')&&document.querySelector('.admin-profile')) openAdminPosts();
+        }
+      }
+    });
+  }catch(e){ _v13FbAttached=false; }
+}
+var _v13AttachTimer=setInterval(function(){ v13AttachFb(); if(_v13FbAttached) clearInterval(_v13AttachTimer); },1000);
+v13AttachFb();
+
+/* Admin IS Adda: legacy admin posts (authored by whichever profile
+   entered the panel) are re-attributed to the Adda profile itself,
+   so no personal name can appear under Adda anywhere public —
+   feed, profile, search, shared cards, trending, alt text. */
+function v13NormalizeAdminPosts(){
+  if(!accounts['admin@adda.app']){
+    accounts['admin@adda.app']=mkAccount('admin@adda.app','Adda',0);
+    accounts['admin@adda.app'].mode='professional';
+  }
+  var aa=accounts['admin@adda.app'];
+  aa.name='Adda';
+  var prof=v13Profile();
+  if(prof.photo) aa.photo=prof.photo;
+  if(typeof posts!=='undefined'&&Array.isArray(posts)){
+    posts.forEach(function(p){ if(p&&p.adminPost) p.author='admin@adda.app'; });
+  }
+}
+var _v13RenderFeed=renderFeed;
+renderFeed=function(){ v13NormalizeAdminPosts(); _v13RenderFeed(); };
+function v13LogoInner(){
+  return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 L21 20 H16.6 L12 11.4 L7.4 20 H3 Z" fill="#fff"/><circle cx="12" cy="17" r="2.2" fill="#a855f7"/></svg>';
+}
+function v13AvatarHTML(extraCls){
+  var p=v13Profile();
+  var inner=p.photo?'<img src="'+p.photo+'" alt="Adda">':v13LogoInner();
+  return '<span class="admin-av-wrap" data-act="openAdminPosts" title="Adda">'
+    +'<span class="admin-av-ring"></span>'
+    +'<span class="avatar admin-av adda-logo-av" style="background:linear-gradient(135deg,#7c3aed,#c026d3)">'+inner+'</span></span>';
+}
+function v13Seal(){
+  var p=v13Profile();
+  return (p.verified&&typeof verifySealHTML==='function')?verifySealHTML('#f59e0b'):'';
+}
+/* post head: Adda wordmark name, no Admin word, no pinned chip, no author name */
+v12AdminHeadHTML=function(p,a,saved){
+  return '<div class="post-head admin-head">'
+    +v13AvatarHTML()
+    +'<div style="flex:1;min-width:0">'
+    +'<div class="adda-name" data-act="openAdminPosts">Adda'+v13Seal()+'</div>'
+    +'<div class="tm">'+timeAgo(p.time)+' · 🌐</div>'
+    +'</div>'+postMenuHTML(p,saved)+'</div>';
+};
+/* Adda profile page: cover + pic (never openable), Adda name, all posts */
+openAdminPosts=function(){
+  v13NormalizeAdminPosts();
+  v12EnsureAuthors();
+  trackView('adminPosts');
+  hideAllViews(); closeAll();
+  var list=posts.filter(function(p){return p.adminPost&&canViewPost(p);})
+                .sort(function(x,y){return y.time-x.time;});
+  var prof=v13Profile();
+  var tpl=V12_TEMPLATES.indexOf(prof.template)>=0?prof.template:'royal';
+  var coverStyle=prof.cover?' style="background-image:url(\''+prof.cover+'\')"':'';
+  var inner=prof.photo?'<img src="'+prof.photo+'" alt="Adda">':v13LogoInner();
+  $('profileView').innerHTML=
+      '<button class="mini-btn" data-act="goBack" style="margin-bottom:10px">← '+t('backBtn')+'</button>'
+    +'<div class="card admin-post-card admin-profile">'
+    +'<div class="admin-cover admin-tpl-'+tpl+'"'+coverStyle+'></div>'
+    +'<div class="admin-profile-body">'
+    +'<span class="admin-av-wrap"><span class="admin-av-ring"></span>'
+    +'<span class="avatar admin-av adda-logo-av" style="background:linear-gradient(135deg,#7c3aed,#c026d3)">'+inner+'</span></span>'
+    +'<div class="adda-name">Adda'+v13Seal()+'</div>'
+    +(prof.bio?'<p class="small" style="margin:6px auto 0;max-width:520px;line-height:1.6">'+linkify(prof.bio)+'</p>':'')
+    +'<p class="small muted" style="margin:8px 0 0">'+esc(t('v13AddaPosts'))+' ('+list.length+')</p>'
+    +'</div></div>'
+    +(list.length?list.map(postCardHTML).join('')
+                 :'<div class="card empty-state"><div class="big">✨</div><p>'+t('v13AddaNone')+'</p></div>');
+  $('profileView').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  bindCaptionPress();
+};
+/* search card: Adda profile, no author info */
+v12AdminSearchCard=function(){
+  return '<div class="card admin-post-card admin-search-card" data-act="openAdminPosts">'
+    +'<div class="post-head admin-head">'+v13AvatarHTML()
+    +'<div style="flex:1;min-width:0"><div class="adda-name">Adda'+v13Seal()+'</div>'
+    +'<div class="tm">'+esc(t('v13AddaPosts'))+'</div></div>'
+    +'<span style="font-size:22px">›</span></div></div>';
+};
+var _v13OnSearch=onSearch;
+onSearch=function(q){
+  v13NormalizeAdminPosts();
+  _v13OnSearch(q);
+  var ql=(q||'').trim().toLowerCase().replace(/^#/,'');
+  if(!ql) return;
+  var isAddaQuery=ql==='adda'||ql.indexOf('adda')===0||'adda'.indexOf(ql)===0
+    ||ql==='আড্ডা'||ql.indexOf('আড্ডা')===0||'আড্ডা'.indexOf(ql)===0;
+  if(!isAddaQuery) return;
+  var sv=$('searchView'); if(!sv||sv.classList.contains('hidden')) return;
+  if(sv.querySelector('.admin-search-card')) return;
+  var h2=sv.querySelector('h2');
+  var wrap=document.createElement('div'); wrap.innerHTML=v12AdminSearchCard();
+  if(h2&&h2.nextSibling) sv.insertBefore(wrap.firstChild,h2.nextSibling);
+  else sv.insertBefore(wrap.firstChild,sv.firstChild);
+};
+
+/* ---- customize: wait for the photo, preview it, save to ONE place ---- */
+function v13Shrink(file,maxW,maxLen){
+  return new Promise(function(resolve){
+    var r=new FileReader();
+    r.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var scale=Math.min(1,maxW/img.width);
+        var c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.width*scale));
+        c.height=Math.max(1,Math.round(img.height*scale));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        var q=0.85,out=c.toDataURL('image/jpeg',q);
+        while(out.length>maxLen&&q>0.4){ q-=0.12; out=c.toDataURL('image/jpeg',q); }
+        resolve(out);
+      };
+      img.onerror=function(){ resolve(r.result); };
+      img.src=r.result;
+    };
+    r.onerror=function(){ resolve(null); };
+    r.readAsDataURL(file);
+  });
+}
+function v13ShowPreviews(){
+  var prof=v13Profile();
+  var pic=_v12Pic||prof.photo, cover=_v12Cover||prof.cover;
+  var pi=$('v13PicPreview'), ci=$('v13CoverPreview');
+  if(pi){ if(pic){ pi.src=pic; pi.style.display=''; } else pi.style.display='none'; }
+  if(ci){ if(cover){ ci.src=cover; ci.style.display=''; } else ci.style.display='none'; }
+}
+v12OnAdminPic=function(e){
+  var f=e&&e.target&&e.target.files&&e.target.files[0]; if(!f) return;
+  toast(t('v13Saving'));
+  _v13PendingPic=v13Shrink(f,512,170000).then(function(d){
+    _v12Pic=d; v13ShowPreviews(); toast(t('v13PicReady')); return d;
+  });
+};
+v12OnAdminCover=function(e){
+  var f=e&&e.target&&e.target.files&&e.target.files[0]; if(!f) return;
+  toast(t('v13Saving'));
+  _v13PendingCover=v13Shrink(f,1200,340000).then(function(d){
+    _v12Cover=d; v13ShowPreviews(); toast(t('v13CoverReady')); return d;
+  });
+};
+v12SaveAdminProfile=function(){
+  if(!v13PanelOpen()){ toast(t('v13OnlyPanel')); return; }
+  var waits=[];
+  if(_v13PendingPic) waits.push(_v13PendingPic);
+  if(_v13PendingCover) waits.push(_v13PendingCover);
+  toast(t('v13Saving'));
+  Promise.all(waits).then(function(){
+    var cur=v13Profile();
+    var hadPic=!!_v12Pic, hadCover=!!_v12Cover;
+    var prof={
+      name:'Adda',
+      bio:$('adminBioInput')?$('adminBioInput').value.trim():(cur.bio||''),
+      photo:_v12Pic||cur.photo||null,
+      cover:_v12Cover||cur.cover||null,
+      verified:!!($('adminVerifyInput')&&$('adminVerifyInput').checked),
+      template:_v12Tpl||cur.template||'royal',
+      updatedAt:Date.now()
+    };
+    v13StoreLocal(prof);
+    _v12Pic=null; _v12Cover=null; _v13PendingPic=null; _v13PendingCover=null;
+    /* legacy fields too, so older copies still show it */
+    if(state.me&&accounts[state.me]){
+      Object.assign(accounts[state.me],{adminPhoto:prof.photo,adminCover:prof.cover,
+        adminBio:prof.bio,adminVerified:prof.verified,adminTemplate:prof.template});
+      writeAccount(state.me,{adminPhoto:prof.photo,adminCover:prof.cover,adminBio:prof.bio,
+        adminVerified:prof.verified,adminTemplate:prof.template});
+    }
+    logActivity('Updated the Adda admin profile'+(hadPic?' picture':'')+(hadCover?' cover':''));
+    renderFeed(); v13ShowPreviews();
+    if(typeof fbReady!=='undefined'&&fbReady&&typeof fbDb!=='undefined'&&fbDb){
+      fbDb.ref('adda/adminProfile').set(prof).then(function(){
+        toast(t('v13Saved'));
+      }).catch(function(){ toast(t('v13SaveFail')); });
+    }else{
+      toast(t('v13Saved'));
+    }
+  });
+};
+/* customize box: name is fixed "Adda", show current pic/cover previews */
+var _v13RenderAdmin=renderAdmin;
+renderAdmin=function(){
+  _v13RenderAdmin();
+  v13AttachFb();
+  var nameInput=$('adminNameInput');
+  if(nameInput){
+    nameInput.value='Adda';
+    var field=nameInput.closest?nameInput.closest('.field'):nameInput.parentNode;
+    if(field&&!field.querySelector('.v13-name-fixed')){
+      var note=document.createElement('p');
+      note.className='small muted v13-name-fixed';
+      note.style.margin='4px 0 0';
+      note.textContent=t('v13NameFixed');
+      field.appendChild(note);
+      nameInput.style.display='none';
+      var lbl=field.querySelector('label'); if(lbl) lbl.style.display='none';
+    }
+  }
+  var box=$('adminCustomizeBox');
+  if(box&&!$('v13PicPreview')){
+    var row=document.createElement('div');
+    row.className='v13-prev-row';
+    row.innerHTML='<img id="v13PicPreview" class="v13-prev-pic" alt="Adda">'
+      +'<img id="v13CoverPreview" class="v13-prev-cover" alt="Adda cover">';
+    var firstField=box.querySelector('.field');
+    if(firstField) box.insertBefore(row,firstField.nextSibling);
+    else box.appendChild(row);
+  }
+  var prof=v13Profile();
+  var bio=$('adminBioInput');
+  if(bio&&document.activeElement!==bio&&prof.bio&&!bio.value) bio.value=prof.bio;
+  var ver=$('adminVerifyInput');
+  if(ver&&prof.verified) ver.checked=true;
+  if(prof.template&&typeof v12SetTemplate==='function') v12SetTemplate(prof.template);
+  v13ShowPreviews();
+};
+
+/* ---- admin powers only inside the panel ---- */
+var _v13PostMenuHTML=postMenuHTML;
+postMenuHTML=function(p,saved){
+  if(p&&p.adminPost&&!v13PanelOpen()&&!_v13Grant){
+    var items='<button data-act="openAdminPosts">✨ '+esc(t('v13ViewAdda'))+'</button>'
+      +'<button data-act="toggleSavePost" data-a1="'+p.id+'">'+(saved?(lang==='bn'?'🔖 সেভ করা':'🔖 Saved'):(lang==='bn'?'🔖 সেভ':'🔖 Save'))+'</button>'
+      +'<button data-act="sharePost" data-a1="'+p.id+'">↗️ '+t('share')+'</button>'
+      +'<button class="danger" data-act="reportPost" data-a1="'+p.id+'">🚩 '+(lang==='bn'?'রিপোর্ট করুন':'Report Post')+'</button>';
+    return '<div class="post-menu-wrap">'
+      +'<button class="dot-btn" data-act="togglePostMenu" data-self="1" data-a1="'+p.id+'" aria-label="Post options">⋯</button>'
+      +'<div class="ctx-menu" id="postmenu-'+p.id+'">'+items+'</div></div>';
+  }
+  return _v13PostMenuHTML(p,saved);
+};
+function v13AdminBlocked(p){
+  if(p&&p.adminPost&&!v13PanelOpen()&&!_v13Grant){ toast(t('v13OnlyPanel')); return true; }
+  return false;
+}
+var _v13EditPost=editPost;
+editPost=function(id){
+  var p=findPost(id);
+  if(p&&p.adminPost){
+    if(v13AdminBlocked(p)) return;
+    /* from the panel: edit even though the author is the Adda profile */
+    closeAllMenus();
+    editPostId=id; $('editPostText').value=p.caption||'';
+    if(typeof v6FillEditFields==='function') v6FillEditFields(p);
+    $('editPostModal').classList.add('open'); $('overlay').classList.add('open');
+    setTimeout(function(){ $('editPostText').focus(); },60);
+    return;
+  }
+  _v13EditPost(id);
+};
+var _v13SaveEditPost=saveEditPost;
+saveEditPost=function(){
+  var p=findPost(editPostId);
+  if(p&&p.adminPost){
+    if(v13AdminBlocked(p)) return;
+    p.caption=$('editPostText').value.trim();
+    if(typeof v6EnsureEditFields==='function'){
+      v6EnsureEditFields();
+      var tplName=$('v6EditTemplate')?$('v6EditTemplate').value:'';
+      if(tplName){ p.template=tplName; var m=TPL_META[tplName]; if(m){ p.tplIcon=m.icon; p.tplColor=m.color; } }
+      var feeling=$('v6EditFeeling')?$('v6EditFeeling').value:'';
+      if(feeling) p.feeling=feeling; else delete p.feeling;
+      if($('v6EditAudience')) p.audience=$('v6EditAudience').value||p.audience||'public';
+      var loc=$('v6EditLocation')?$('v6EditLocation').value.trim():'';
+      if(loc) p.location=loc; else delete p.location;
+    }
+    p.audience='public';
+    p.edited=true; p.editTime=Date.now();
+    writePost(p); scheduleSync(); closeModal('editPostModal');
+    _v13Grant=false;
+    logActivity('Edited an admin post from the admin panel');
+    toast(t('postUpdated'));
+    renderFeed();
+    if(!$('profileView').classList.contains('hidden')&&document.querySelector('.admin-profile')) openAdminPosts();
+    return;
+  }
+  _v13SaveEditPost();
+};
+var _v13DeletePost=deletePost;
+deletePost=function(id){
+  var p=findPost(id);
+  if(p&&p.adminPost){
+    if(v13AdminBlocked(p)) return;
+    if(typeof moveToTrash==='function')
+      moveToTrash('post',p.author,(p.caption||'')+(p.img?' [photo]':''),serializeOnePost(p));
+    posts=posts.filter(function(x){return String(x.id)!==String(id);});
+    if(typeof fbReady!=='undefined'&&fbReady&&typeof fbDb!=='undefined'&&fbDb){
+      try{ fbDb.ref('adda/posts/'+id).remove(); }catch(e){}
+    }
+    scheduleSync(); _v13Grant=false;
+    logActivity('Deleted an admin post from the admin panel');
+    toast(t('postDeleted'));
+    renderFeed(); if(typeof v12RenderManage==='function') v12RenderManage();
+    if(!$('profileView').classList.contains('hidden')&&document.querySelector('.admin-profile')) openAdminPosts();
+    return;
+  }
+  _v13DeletePost(id);
+};
+['v12ToggleCommentsOff','v12ToggleHideLikes','v12UnpinAdminPost','v12PinAdminPost'].forEach(function(name){
+  var orig=window[name];
+  if(typeof orig!=='function') return;
+  window[name]=function(id){
+    var p=findPost(id);
+    if(p&&p.adminPost&&v13AdminBlocked(p)) return;
+    if(p&&p.adminPost&&(name==='v12ToggleCommentsOff'||name==='v12ToggleHideLikes')){
+      /* author is the Adda profile, so the own-post check would no-op */
+      var patch={};
+      if(name==='v12ToggleCommentsOff') patch.commentsOff=!p.commentsOff;
+      else patch.hideLikes=!p.hideLikes;
+      v12SavePostFields(p,patch);
+      closeAllMenus(); renderFeed();
+      if(!$('profileView').classList.contains('hidden')&&document.querySelector('.admin-profile')) openAdminPosts();
+      toast((name==='v12ToggleCommentsOff'
+        ?(p.commentsOff?t('v12CommentsOffNote'):t('v12CommentsOn'))
+        :(p.hideLikes?t('v12HideLikes'):t('v12ShowLikes')))+' ✓');
+    }else orig(id);
+    if(p&&p.adminPost) logActivity('Changed an admin post from the admin panel ('+name.replace('v12','')+')');
+  };
+  if(typeof ACT!=='undefined') ACT[name]=window[name];
+});
+v12AdminEditPost=function(id){
+  _v13Grant=true;
+  closeModal('adminModal'); window._addaAdminOpen=false;
+  editPost(id);
+};
+v12AdminDeletePost=function(id){
+  _v13Grant=true;
+  deletePost(id);
+  setTimeout(function(){ renderFeed(); v12RenderManage(); },60);
+};
+/* new admin posts belong to the Adda profile, not a personal account */
+var _v13PublishAdminPost=publishAdminPost;
+publishAdminPost=function(){
+  if(!v13PanelOpen()){ toast(t('v13OnlyPanel')); return; }
+  if(!accounts['admin@adda.app']){
+    accounts['admin@adda.app']=mkAccount('admin@adda.app','Adda',0);
+    accounts['admin@adda.app'].mode='professional';
+  }
+  var cap=($('adminPostInput')?$('adminPostInput').value:'').trim();
+  if(!cap&&!_v12AdminPhoto){ toast(t('v12AdminEmpty')); return; }
+  var now=Date.now();
+  var p={id:now,author:'admin@adda.app',time:now,template:'Celebration',tplIcon:'✨',
+    tplColor:'#a855f7',audience:'public',caption:cap,scene:'✨',
+    media:'linear-gradient(135deg,#7c3aed,#c026d3)',img:_v12AdminPhoto,audio:null,
+    reactions:{},likes:[],comments:[],hidden:false,
+    adminPost:true,pinnedUntil:now+V12_PIN_MS};
+  var capUrl=(typeof firstUrl==='function')?firstUrl(cap):null;
+  if(capUrl&&typeof videoInfo==='function'&&videoInfo(capUrl)) p.videoUrl=capUrl;
+  posts.unshift(p);
+  writePost(p);
+  if($('adminPostInput')) $('adminPostInput').value='';
+  v12ClearAdminPhoto();
+  logActivity('Published an admin post from the admin panel');
+  toast(lang==='bn'?'✨ Adda পোস্ট লাইভ হয়েছে':'✨ Adda post is live');
+  renderFeed(); if(typeof v12RenderManage==='function') v12RenderManage();
+};
+if(typeof ACT!=='undefined'){
+  ACT.openAdminPosts=openAdminPosts;
+  ACT.editPost=editPost;
+  ACT.saveEditPost=saveEditPost;
+  ACT.deletePost=deletePost;
+  ACT.publishAdminPost=publishAdminPost;
+  ACT.v12AdminEditPost=v12AdminEditPost;
+  ACT.v12AdminDeletePost=v12AdminDeletePost;
+  ACT.v12SaveAdminProfile=v12SaveAdminProfile;
+  ACT.v12OnAdminPic=v12OnAdminPic;
+  ACT.v12OnAdminCover=v12OnAdminCover;
+  ACT.onSearch=onSearch;
+}
+</script>
+
 </body>
 </html>
