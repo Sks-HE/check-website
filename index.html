@@ -867,6 +867,70 @@ header .search{background:rgba(124,58,237,.08)!important;border-color:rgba(168,8
 .video-facade.portrait,.video-embed.portrait{aspect-ratio:9/14;max-height:560px;margin-left:auto;margin-right:auto;width:min(100%,380px)}
 .embed-fallback{cursor:pointer}
 
+
+/* ================= Adda v3 ================= */
+/* lag + black-blink fix: no animated WebGL canvas, static wallpaper,
+   lighter blur/shadows, off-screen cards skipped by the compositor */
+#waterBgCanvas{display:none!important}
+html{background:#0b1026}
+body{background:linear-gradient(160deg,#141033 0%,#0b2948 46%,#1b0f38 100%) fixed,#0b1026}
+header,.mobile-nav{backdrop-filter:blur(8px) saturate(1.2)!important;-webkit-backdrop-filter:blur(8px) saturate(1.2)!important}
+.card{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.ctx-menu{position:fixed!important;z-index:9999!important;max-width:min(280px,calc(100vw - 16px));overflow-y:auto;overscroll-behavior:contain;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(13,20,38,.98)}
+/* profile icon on the RIGHT */
+.profile-head2{flex-direction:row-reverse}
+.profile-head2 .av-main{margin-left:auto}
+/* story row: small square boxes, no presence dot */
+.stories{gap:9px;padding:16px 2px 8px}
+.story{flex:0 0 58px;padding-top:0}
+.story .ring{width:54px;height:54px;border-radius:15px;padding:2.5px;overflow:hidden;position:relative}
+.story .ring .avatar{width:100%;height:100%;border-radius:12px}
+.story .ring .avatar img{border-radius:12px}
+.story .presence-dot{display:none!important}
+.story p{font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story.add .ring{background:linear-gradient(150deg,rgba(124,58,237,.35),rgba(14,165,233,.25))!important;border:1.5px solid rgba(168,85,247,.55)!important;display:flex;align-items:center;justify-content:center}
+.story .add-logo{width:26px;height:26px;display:block}
+.story.add .ring .add-plus{right:2px;bottom:2px;width:18px;height:18px;font-size:13px;border-width:1.5px}
+.note-bubble{top:-13px;max-width:74px;font-size:10px;padding:3px 7px}
+/* media at uploaded aspect, never stretched/cropped bigger */
+.post-media{height:auto!important;max-height:none;background:#000}
+.post-media img{position:static!important;width:100%;height:auto;max-height:78vh;object-fit:contain}
+.card video{width:100%;height:auto;max-height:78vh;object-fit:contain;background:#000;display:block}
+.video-embed iframe{width:100%;height:100%;border:0;display:block}
+/* group picture: square box, not round */
+.group-cover-pic{border-radius:14px}
+.group-pic{border-radius:10px}
+.member-count-btn{cursor:pointer;font-weight:700;color:var(--text);background:none;border:0;padding:2px 0;min-height:28px}
+.member-count-btn:hover{text-decoration:underline}
+/* popup mini-player: resizable + movable */
+#videoPopup{resize:none;min-width:180px;min-height:130px;max-width:96vw;max-height:86vh;backdrop-filter:none;-webkit-backdrop-filter:none}
+#videoPopup video,#videoPopup iframe{width:100%;height:calc(100% - 74px);min-height:90px;border:0;display:block;background:#000;object-fit:contain}
+.vp-resize{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;z-index:6;touch-action:none;background:linear-gradient(135deg,transparent 52%,rgba(168,85,247,.85) 53%,rgba(168,85,247,.85) 62%,transparent 63%,transparent 72%,rgba(168,85,247,.85) 73%)}
+.vp-head{cursor:move;touch-action:none;user-select:none}
+/* reels section: Facebook-style one-after-another, snap scroll */
+#reelsView{position:relative}
+.reels-scroll{height:calc(100dvh - 150px);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;border-radius:18px;overscroll-behavior:contain}
+.reels-scroll::-webkit-scrollbar{display:none}
+.reel-item{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;border-radius:18px;overflow:hidden;margin-bottom:10px;content-visibility:auto}
+.reel-item video,.reel-item iframe{width:100%;height:100%;border:0;display:block;object-fit:contain;background:#000}
+.reel-meta{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 14px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));color:#fff;pointer-events:none}
+.reel-meta .rn{font-weight:900;font-size:15px}
+.reel-meta .rc{font-size:13.5px;margin-top:3px;max-height:44px;overflow:hidden}
+.reel-play-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:54px;text-shadow:0 4px 24px rgba(0,0,0,.7);pointer-events:none}
+@media (max-width:760px){.reels-scroll{height:calc(100dvh - 132px)}}
+/* v3 cover: never covered, soft rounded wrapped edges */
+.profile-card .cover,.cover{border-radius:22px!important;margin:10px 10px 0;overflow:hidden}
+.cover::after{display:none!important}
+.profile-head2{margin-top:14px!important}
+.cover-actions{top:8px;right:8px;opacity:.92}
+.cover-banner{border-radius:22px!important;margin:10px 10px 0}
+.card:has(.ctx-menu.open){content-visibility:visible}
+.profile-head2{flex-wrap:nowrap!important;align-items:center!important}
+.profile-head2>*:nth-child(2){flex:1 1 auto;min-width:0}
+.ctx-menu button{color:#f1f5ff!important}
+.ctx-menu button.danger{color:#fca5a5!important}
+.entity-body>div:first-child{margin-top:12px!important;align-items:center!important}
+
 </style>
 </head>
 <body>
@@ -1563,6 +1627,7 @@ header .search{background:rgba(124,58,237,.08)!important;border-color:rgba(168,8
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
 <script>
 /* ================= i18n ================= */
 var I18N = {
@@ -6508,7 +6573,7 @@ function publishPost(){
   var mediaList=['linear-gradient(135deg,#7c3aed,#2563eb)','linear-gradient(135deg,#db2777,#f59e0b)','linear-gradient(135deg,#0f766e,#22d3ee)','linear-gradient(135deg,#4c1d95,#c026d3)'];
   var capUrl=firstUrl(cap);
   var newPost={id:Date.now(), author:state.me, time:Date.now(), template:state.template, tplIcon:m.icon, tplColor:m.color, audience:aud, caption:cap, scene:'✨', media:mediaList[Math.floor(Math.random()*mediaList.length)], img:state.photoData, audio:state.musicData, reactions:{}, likes:[], comments:[], hidden:false};
-  if(state.videoData){ newPost.videoData=state.videoData; newPost.isReel=true; }
+  if(state.videoData){ newPost.videoData=state.videoData; newPost.isReel=true; if(window._lastVideoMeta){ newPost.videoW=window._lastVideoMeta.w; newPost.videoH=window._lastVideoMeta.h; } }
   if(_pollDraft) newPost.poll=_pollDraft;
   if(_videoDraft) newPost.videoUrl=_videoDraft;
   else if(capUrl && videoInfo(capUrl)) newPost.videoUrl=capUrl;
@@ -7971,7 +8036,7 @@ function openGroup(id){
     +'</div></div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">'
     +'<span class="priv-tag'+(g.privacy==='private'?' private':'')+'">'+(g.privacy==='private'?'🔒 '+t('privateGroup').split(' —')[0]:'🌐 '+t('publicGroup').split(' —')[0])+'</span>'
-    +'<span class="small muted">👥 '+(g.members||[]).length+' '+t('membersCount')+' · 👁️ '+(g.followers||[]).length+' '+t('followersCount')+' · 📝 '+gPosts.length+' '+t('tabPosts')+'</span>'
+    +'<span class="small muted"><button class="member-count-btn" data-act="openGroupMembers" data-a1="'+g.id+'">👥 '+(g.members||[]).length+' '+t('membersCount')+'</button> · 👁️ '+(g.followers||[]).length+' '+t('followersCount')+' · 📝 '+gPosts.length+' '+t('tabPosts')+'</span>'
     +'<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
     +(banned?'<span class="small" style="color:var(--red);font-weight:800">🚫 '+t('youAreBannedGroup')+'</span>'
       : member
@@ -9322,6 +9387,7 @@ document.addEventListener('click', function(e){
   });
 });
 function initWaterBg(){
+  return; /* v3: static wallpaper — animated canvas caused lag + black blink */
   var cv = document.getElementById('waterBgCanvas');
   if(!cv) return;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9653,6 +9719,851 @@ initWaterBg();
 startLiveClock();
 initFirebase();
 applyLang();
+
+/* ================= Adda v3 =================
+   Menus never off-screen · online-visibility setting · no black blink /
+   lag fix · profile icon right · song stops on navigation/off-screen ·
+   uploaded aspect · small square stories · reels section · notification
+   opens post · group members · resizable popup · link embeds play +
+   popup · Firebase Storage video upload with graceful fallback. */
+Object.assign(I18N.en,{presencePrivacy:"Who can see my online status",presencePrivacyD:"Choose who sees that you are online and when you were last active.",presenceCustom:"Only these people",presenceExcept:"Everyone except…",reelsTitle:"Reels",reelsEmpty:"No reels yet. Upload a reel or video and it will appear here.",membersList:"Members",uploadingVideo:"Uploading video… {x}%",videoSavedStorage:"Video saved to Firebase Storage ✓",storageFallback:"Storage is not enabled yet, so the video was saved the old way. Enable Firebase Storage in the Firebase console for big 100 MB reels.",popupPlayer:"Popup player",tapToPlay:"Tap to play"});
+Object.assign(I18N.bn,{presencePrivacy:"কে আমার অনলাইন অবস্থা দেখতে পারবে",presencePrivacyD:"আপনি অনলাইন আছেন ও শেষ কখন সক্রিয় ছিলেন, তা কে দেখতে পারবে বেছে নিন।",presenceCustom:"শুধু এই মানুষগুলো",presenceExcept:"এদের বাদে সবাই",reelsTitle:"রিলস",reelsEmpty:"এখনো কোনো রিলস নেই। রিল বা ভিডিও আপলোড করলে এখানে দেখা যাবে।",membersList:"মেম্বারগণ",uploadingVideo:"ভিডিও আপলোড হচ্ছে… {x}%",videoSavedStorage:"ভিডিও Firebase Storage-এ সেভ হয়েছে ✓",storageFallback:"Storage এখনো চালু হয়নি, তাই ভিডিও আগের নিয়মে সেভ হয়েছে। বড় 100 MB রিলের জন্য Firebase কনসোলে Storage চালু করুন।",popupPlayer:"পপআপ প্লেয়ার",tapToPlay:"চালাতে ট্যাপ করুন"});
+
+/* ---------- 1. Menus: fixed, always inside the screen, always on top ---------- */
+function positionCtxMenu(menu, anchor){
+  if(!menu) return;
+  var vw=window.innerWidth, vh=window.innerHeight, pad=8;
+  menu.style.visibility='hidden'; menu.style.left='0px'; menu.style.top='0px';
+  menu.style.maxHeight=(vh-pad*2)+'px';
+  var mw=Math.max(menu.offsetWidth,menu.scrollWidth), mh=Math.max(menu.offsetHeight,menu.scrollHeight); mh=Math.min(mh,vh-pad*2); mw=Math.min(mw,vw-pad*2);
+  var r=anchor ? anchor.getBoundingClientRect() : {left:vw/2, right:vw/2, top:vh/2, bottom:vh/2};
+  var left=r.right-mw;                       /* prefer opening leftwards from ⋯ */
+  if(left<pad) left=r.left;                  /* no room left: open rightwards */
+  left=Math.min(Math.max(pad,left), Math.max(pad, vw-mw-pad));
+  var top=r.bottom+6;                        /* prefer below */
+  if(top+mh>vh-pad) top=r.top-mh-6;          /* no room below: open upward */
+  top=Math.min(Math.max(pad,top), Math.max(pad, vh-mh-pad));
+  menu.style.left=left+'px'; menu.style.top=top+'px';
+  menu.style.visibility='';
+}
+function toggleCtxMenuV3(menu, anchor){
+  if(!menu) return;
+  var was=menu.classList.contains('open');
+  closeAllMenus();
+  if(was) return;
+  menu.classList.add('open'); liftMenu(menu);
+  positionCtxMenu(menu, anchor || menu.parentNode);
+  requestAnimationFrame(function(){ if(menu.classList.contains('open')) positionCtxMenu(menu, anchor || menu.parentNode); });
+  setTimeout(function(){ if(menu.classList.contains('open')) positionCtxMenu(menu, anchor || menu.parentNode); },80);
+}
+togglePostMenu=function(btn,id){ toggleCtxMenuV3((btn&&btn.parentNode)?btn.parentNode.querySelector('.ctx-menu'):$('postmenu-'+id), btn); };
+toggleCmtMenu=function(btn,pid,ci){ toggleCtxMenuV3((btn&&btn.parentNode)?btn.parentNode.querySelector('.ctx-menu'):null, btn); };
+toggleNotifMenu=function(id){ var m=$('notifmenu-'+id); toggleCtxMenuV3(m, m?m.parentNode:null); };
+toggleV2Menu=function(btn){ toggleCtxMenuV3(btn&&btn.parentNode?btn.parentNode.querySelector('.ctx-menu'):null, btn); };
+ACT.togglePostMenu=togglePostMenu; ACT.toggleCmtMenu=toggleCmtMenu;
+ACT.toggleNotifMenu=toggleNotifMenu; ACT.toggleV2Menu=toggleV2Menu;
+/* tap anywhere else closes immediately (pointerdown, before click) */
+document.addEventListener('pointerdown', function(e){
+  if(!document.querySelector('.ctx-menu.open')) return;
+  if(e.target.closest && e.target.closest('.ctx-menu,.post-menu-wrap,.cmt-menu-wrap,.notif-menu-wrap,.v2-menu-wrap,.sv-menu-wrap,#svOwnerBtns')) return;
+  closeAllMenus();
+}, true);
+window.addEventListener('resize', function(){ closeAllMenus(); });
+document.addEventListener('scroll', function(e){
+  var open=document.querySelector('.ctx-menu.open');
+  if(open && e.target!==open && !(open.contains && open.contains(e.target))) closeAllMenus();
+}, true);
+
+/* ---------- 2. Online status: correct + who-can-see setting ---------- */
+isOnline=function(a){ return !!(a && a.online && a.lastSeen && (Date.now()-a.lastSeen)<60000); };
+/* Accurate last-seen: server timestamp on every presence write, so a
+   wrong device clock/timezone can never fake "13m ago". onDisconnect
+   uses ServerValue.TIMESTAMP (evaluated by Firebase when the socket
+   actually drops) — v2 baked Date.now() in at registration time, which
+   is exactly why offline time looked fake. */
+function serverTs(){
+  return (window.firebase&&firebase.database&&firebase.database.ServerValue)
+    ? firebase.database.ServerValue.TIMESTAMP : Date.now();
+}
+setPresence=function(online){
+  var me=accounts[state.me]; if(!me) return;
+  me.online=!!online; me.lastSeen=Date.now();
+  writeAccount(state.me,{online:!!online,lastSeen:serverTs()});
+};
+presenceHTML=function(email){
+  if(!presenceVisible(email)) return '';
+  var a=accounts[email];
+  if(isOnline(a)) return '<span class="presence-txt" data-presence="'+esc(email)+'">'+esc(t('onlineNow'))+'</span>';
+  if(a.lastSeen) return '<span class="presence-txt off" data-presence="'+esc(email)+'">'+esc(t('activeAgo').replace('{x}',timeAgo(a.lastSeen)))+'</span>';
+  return '';
+};
+var _timeAgoV3=timeAgo;
+timeAgo=function(ts){
+  var s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return t('justNow');            /* future/clock-skew clamps, never fake */
+  return _timeAgoV3(ts);
+};
+/* keep "x ago" ticking in real time without rerendering the page */
+setInterval(function(){
+  document.querySelectorAll('[data-presence]').forEach(function(el){
+    var email=el.getAttribute('data-presence'), a=accounts[email];
+    if(!a||!presenceVisible(email)){ el.textContent=''; return; }
+    el.textContent=isOnline(a)?t('onlineNow')
+      :(a.lastSeen?t('activeAgo').replace('{x}',timeAgo(a.lastSeen)):'');
+    el.classList.toggle('off',!isOnline(a));
+  });
+},20000);
+window.addEventListener('pagehide',function(){ if(state.me) setPresence(false); });
+presenceVisible=function(email){
+  var a=accounts[email]; if(!a || isDemoEmail(email)) return false;
+  if(email===state.me) return a.mode==='professional';
+  if(a.mode!=='professional') return false;      /* private profiles: never */
+  var mode=a.presencePrivacy||'public';
+  if(mode==='public') return true;
+  var me=accounts[state.me];
+  var isFriend=!!(me && (me.friendsList||[]).indexOf(email)>=0);
+  if(mode==='friends') return isFriend;
+  if(mode==='custom') return (a.presenceAllow||[]).indexOf(state.me)>=0;
+  if(mode==='except') return (a.presenceExcept||[]).indexOf(state.me)<0;
+  return true;
+};
+startPresence=function(){
+  setPresence(true);
+  clearInterval(_presenceTimer);
+  _presenceTimer=setInterval(function(){ if(state.me) setPresence(true); }, 25000);
+  if(fbReady && fbDb && state.me){
+    try{
+      var ref=fbDb.ref('adda/accounts/'+fbKey(state.me));
+      var ts=(window.firebase&&firebase.database&&firebase.database.ServerValue)?firebase.database.ServerValue.TIMESTAMP:Date.now();
+      if(ref.onDisconnect) ref.onDisconnect().update({online:false,lastSeen:ts});
+    }catch(e){}
+  }
+};
+function setPresencePrivacy(v){
+  var me=accounts[state.me]; if(!me) return;
+  me.presencePrivacy=v; writeAccount(state.me,{presencePrivacy:v}); renderV2Settings();
+}
+function openPresencePeople(kind){
+  var me=accounts[state.me]; if(!me) return;
+  var list=kind==='except'?(me.presenceExcept||[]):(me.presenceAllow||[]);
+  var people=Object.keys(accounts).filter(function(e){ return e!==state.me && !isDemoEmail(e) && !accounts[e].banned; });
+  openV2Modal('👥 '+t('choosePeople'),
+    people.length?people.map(function(e){
+      var on=list.indexOf(e)>=0;
+      return '<div class="admin-row">'+avatarHTML(e,'av-40')+'<span style="flex:1"><b>'+esc(accounts[e].name)+'</b>'+badgesHTML(e)+'</span>'
+        +'<button class="switch'+(on?' on':'')+'" data-act="togglePresencePerson" data-a1="'+kind+'" data-a2="'+e+'" aria-label="'+esc(accounts[e].name)+'"></button></div>';
+    }).join(''):'<div class="people-empty">'+esc(t('peopleEmpty'))+'</div>');
+}
+function togglePresencePerson(kind,email){
+  var me=accounts[state.me]; if(!me) return;
+  var key=kind==='except'?'presenceExcept':'presenceAllow';
+  me[key]=uniqList(me[key]);
+  var i=me[key].indexOf(email);
+  if(i>=0) me[key].splice(i,1); else me[key].push(email);
+  var patch={}; patch[key]=me[key]; writeAccount(state.me,patch);
+  openPresencePeople(kind); renderV2Settings();
+}
+ACT.setPresencePrivacy=setPresencePrivacy; ACT.openPresencePeople=openPresencePeople;
+ACT.togglePresencePerson=togglePresencePerson;
+var _renderV2SettingsV3=renderV2Settings;
+renderV2Settings=function(){
+  _renderV2SettingsV3();
+  var box=$('v2Settings'), me=accounts[state.me];
+  if(!box||!me) return;
+  var card=box.querySelector('.set-card'); if(!card) return;
+  var mode=me.presencePrivacy||'public';
+  var row=document.createElement('div'); row.className='set-row'; row.id='presencePrivacyRow';
+  row.innerHTML='<div class="set-left"><span class="set-ic">🟣</span><div><div class="t">'+esc(t('presencePrivacy'))+'</div>'
+    +'<div class="d">'+esc(t('presencePrivacyD'))+'</div>'
+    +segChips(mode,[['public',t('mentionPublic')],['friends',t('mentionFriends')],['custom',t('presenceCustom')],['except',t('presenceExcept')]],'setPresencePrivacy')
+    +(mode==='custom'?'<button class="mini-btn" style="margin-top:8px" data-act="openPresencePeople" data-a1="custom">👥 '+esc(t('choosePeople'))+' ('+(me.presenceAllow||[]).length+')</button>':'')
+    +(mode==='except'?'<button class="mini-btn" style="margin-top:8px" data-act="openPresencePeople" data-a1="except">👥 '+esc(t('choosePeople'))+' ('+(me.presenceExcept||[]).length+')</button>':'')
+    +'</div></div>';
+  card.insertBefore(row, card.firstChild);
+};
+
+/* ---------- 3. Song/video stops: navigation + off-screen + one sound ---------- */
+var _pauseAllMediaV3=pauseAllMedia;
+pauseAllMedia=function(except){
+  _pauseAllMediaV3(except);
+  if(typeof musicAudio!=='undefined' && musicAudio && musicAudio!==except && !musicAudio.paused){
+    try{ musicAudio.pause(); }catch(e){}
+    if(typeof playingAudioKey!=='undefined') playingAudioKey=null;
+    if(typeof refreshAudioButtons==='function') refreshAudioButtons();
+  }
+  if(typeof stopPresetMusic==='function' && except!==window._addaAudioEl){
+    try{ stopPresetMusic(); }catch(e){}
+  }
+};
+/* any navigation tap stops media (popup keeps floating by design) */
+document.addEventListener('click', function(e){
+  var el=e.target.closest?e.target.closest('[data-act]'):null;
+  if(!el) return;
+  var nav=['goHome','openFriends','openExplore','openGroups','openGroup','openEvents','openProfile','openMyProfile','openSaved','openHashtag','openReels','goBack','openPostView','openNotifItem'];
+  if(nav.indexOf(el.getAttribute('data-act'))>=0) pauseAllMedia(null);
+}, true);
+/* post song scrolled off screen pauses there */
+setInterval(function(){
+  if(typeof musicAudio==='undefined' || !musicAudio || musicAudio.paused) return;
+  if(typeof playingAudioKey==='undefined' || !playingAudioKey) return;
+  var btn=document.querySelector('[data-audio-btn="'+playingAudioKey+'"]');
+  if(!btn){ pauseAllMedia(null); return; }
+  var r=btn.getBoundingClientRect();
+  if(r.bottom<0 || r.top>window.innerHeight) pauseAllMedia(null);
+}, 600);
+
+/* ---------- 4. Stories: small square boxes, logo + plus, no online dot ---------- */
+function storyAvatarHTML(email){
+  var a=accounts[email]; if(!a) return '';
+  var st=AV_STYLES[a.style]||AV_STYLES[0];
+  var inner=a.photo?'<img src="'+a.photo+'" alt="'+esc(a.name)+'">':esc(initials(a.name));
+  return '<span class="avatar" style="background:'+st.g+'" title="'+esc(a.name)+'">'+inner+'</span>';
+}
+renderStories=function(){
+  var row=$('storiesRow'); if(!row||!state.me) return;
+  var me=accounts[state.me]; if(!me){ row.innerHTML=''; return; }
+  var html='';
+  var myNote=activeNote(me);
+  html+='<div class="story" data-act="'+(myNote?'openNoteView':'openNoteComposer')+'" data-a1="'+state.me+'">'
+    +(myNote?'<span class="note-bubble">'+esc(myNote.text||'🎵 '+(myNote.songName||t('notesTitle')))+'</span>':'')
+    +'<div class="ring">'+storyAvatarHTML(state.me)+'</div><p>'+esc(t('noteYours'))+'</p></div>';
+  html+='<div class="story add" data-act="addStory"><div class="ring">'
+    +'<svg class="add-logo" viewBox="0 0 24 24" fill="none"><path d="M12 3 L21 20 H16.6 L12 11.4 L7.4 20 H3 Z" fill="#fff"/><circle cx="12" cy="17.6" r="1.7" fill="#f0abfc"/></svg>'
+    +'<span class="add-plus">＋</span></div><p>'+esc(t('addStory'))+'</p></div>';
+  Object.keys(accounts).forEach(function(e){
+    if(e===state.me||isDemoEmail(e)||accounts[e].banned||isBlockedPair(e)) return;
+    var n=activeNote(accounts[e]); if(!n) return;
+    html+='<div class="story" data-act="openNoteView" data-a1="'+e+'"><span class="note-bubble">'+esc(n.text||'🎵 '+(n.songName||t('notesTitle')))+'</span>'
+      +'<div class="ring">'+storyAvatarHTML(e)+'</div><p>'+esc(accounts[e].name.split(' ')[0])+'</p></div>';
+  });
+  activeStories().filter(function(s){ return !isBlockedPair(s.author)&&!isDemoEmail(s.author)&&accounts[s.author]; })
+    .forEach(function(s){
+      var idx=stories.indexOf(s), a=accounts[s.author]; if(!a) return;
+      html+='<div class="story" data-act="openStory" data-a1="'+idx+'"><div class="ring">'+storyAvatarHTML(s.author)+'</div><p>'+esc(a.name.split(' ')[0])+'</p></div>';
+    });
+  row.innerHTML=html;
+};
+
+/* ---------- 5. Link embeds: play reliably + popup for every platform ---------- */
+var _playingEmbeds={};
+var _videoHTMLV3=videoHTML;
+videoHTML=function(p){
+  var url=p.videoUrl||firstUrl(p.caption);
+  var vi=videoInfo(url);
+  if(vi && vi.embed && _playingEmbeds[p.id]){
+    return '<div class="video-embed'+(vi.portrait?' portrait':'')+'" data-embed-post="'+p.id+'">'
+      +(vi.kind==='file'
+        ? '<video controls autoplay playsinline src="'+esc(vi.url)+'"></video>'
+        : '<iframe src="'+esc(vi.embed)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="'+esc(vi.label)+' video"></iframe>')
+      +'</div>';
+  }
+  return _videoHTMLV3(p);
+};
+playVideoEmbed=function(pid){
+  var p=findPost(pid); if(!p) return;
+  var url=p.videoUrl||firstUrl(p.caption); var vi=videoInfo(url); if(!vi) return;
+  if(!vi.embed){ openExternal(vi.url); return; }
+  pauseAllMedia(null);
+  _playingEmbeds[pid]=true;
+  document.querySelectorAll('[data-post="'+pid+'"] .video-facade').forEach(function(el){
+    var box=document.createElement('div');
+    box.className='video-embed'+(vi.portrait?' portrait':'');
+    box.setAttribute('data-embed-post',pid);
+    box.innerHTML=vi.kind==='file'
+      ? '<video controls autoplay playsinline src="'+esc(vi.url)+'"></video>'
+      : '<iframe src="'+esc(vi.embed)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="'+esc(vi.label)+' video"></iframe>';
+    el.replaceWith(box);
+  });
+  logActivity('Played a '+vi.label+' video post');
+};
+ACT.playVideoEmbed=playVideoEmbed;
+/* embeds only unload when FULLY off screen (v2 unloaded at <25% visible,
+   which killed playback the moment it started near a screen edge) */
+var _embedIO=null;
+setInterval(function(){
+  if(!('IntersectionObserver' in window)) return;
+  if(!_embedIO){
+    _embedIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.intersectionRatio===0){
+          var box=en.target, pid=box.getAttribute('data-embed-post');
+          if(_popupState && box.closest && box.closest('#videoPopup')) return;
+          if(pid) delete _playingEmbeds[pid];
+          var p=pid?findPost(pid):null;
+          if(p && box.parentNode){ var tmp=document.createElement('div'); tmp.innerHTML=videoHTML(p);
+            if(tmp.firstChild) box.replaceWith(tmp.firstChild); }
+        }
+      });
+    },{threshold:0});
+  }
+  document.querySelectorAll('.video-embed').forEach(function(b){
+    if(!b._addaEmbedWatched){ b._addaEmbedWatched=true; _embedIO.observe(b); }
+  });
+},900);
+
+/* ---------- 6. Popup: uploaded video AND link embeds, resize + move ---------- */
+openVideoPopup=function(postId){
+  closeAllMenus();
+  var p=findPost(postId);
+  var card=document.querySelector('[data-post="'+postId+'"]');
+  var media=card?card.querySelector('video'):null;
+  var vi=p?videoInfo(p.videoUrl||firstUrl(p.caption)):null;
+  if(!media && p && p.videoData){
+    media=document.createElement('video');
+    media.src=p.videoData; media.controls=true; media.playsInline=true;
+  }
+  if(!media && vi && vi.embed){
+    if(vi.kind==='file'){
+      media=document.createElement('video');
+      media.src=vi.url; media.controls=true; media.playsInline=true; media.autoplay=true;
+    } else {
+      media=document.createElement('iframe');
+      media.src=vi.embed;
+      media.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+      media.setAttribute('allowfullscreen','');
+      media.title=vi.label+' video';
+    }
+    delete _playingEmbeds[postId];
+  }
+  if(!media){ toast(lang==='bn'?'ভিডিও পাওয়া যায়নি':'Video not found'); return; }
+  closeVideoPopup(true);
+  var holder=document.createElement('div'); holder.id='videoPopup';
+  holder.innerHTML='<div class="vp-head"><span>🎬 '+esc(t('popupPlayer'))+'</span>'
+    +'<span style="display:flex;gap:4px"><button data-act="popupTogglePlay" aria-label="Play/Pause">⏯️</button>'
+    +'<button data-act="closeVideoPopup" aria-label="Close">✕</button></span></div>';
+  var placeholder=null;
+  if(media.parentNode){
+    placeholder=document.createElement('div');
+    placeholder.className='vp-placeholder';
+    placeholder.textContent='🎬 '+(lang==='bn'?'ভিডিও পপআপে চলছে':'Playing in popup');
+    media.parentNode.insertBefore(placeholder,media);
+  }
+  _popupState={el:media,placeholder:placeholder,postId:postId};
+  holder.appendChild(media);
+  if(media.tagName==='VIDEO'){
+    var seek=document.createElement('input'); seek.type='range'; seek.min=0; seek.max=1000; seek.value=0;
+    seek.className='seek-bar vp-seek'; seek.setAttribute('data-seek-bar','popup'); holder.appendChild(seek);
+  }
+  var grip=document.createElement('div'); grip.className='vp-resize'; grip.title='Resize'; holder.appendChild(grip);
+  document.body.appendChild(holder);
+  if(media.tagName==='VIDEO'){ media.controls=true; pauseAllMedia(media);
+    var pr=media.play(); if(pr&&pr.catch) pr.catch(function(){}); }
+  else pauseAllMedia(null);
+  /* move by header, clamped fully on screen */
+  var head=holder.querySelector('.vp-head'),drag=null;
+  head.addEventListener('pointerdown',function(e){
+    if(e.target.tagName==='BUTTON') return;
+    var r=holder.getBoundingClientRect();
+    drag={x:e.clientX,y:e.clientY,l:r.left,t:r.top};
+    holder.style.left=r.left+'px'; holder.style.top=r.top+'px';
+    holder.style.right='auto'; holder.style.bottom='auto'; holder.style.width=r.width+'px';
+    head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    var w=holder.offsetWidth,h=holder.offsetHeight;
+    holder.style.left=Math.min(Math.max(0,drag.l+e.clientX-drag.x),Math.max(0,window.innerWidth-w))+'px';
+    holder.style.top=Math.min(Math.max(0,drag.t+e.clientY-drag.y),Math.max(0,window.innerHeight-h))+'px';
+  });
+  head.addEventListener('pointerup',function(){ drag=null; });
+  /* resize by corner grip, small↔big, stays on screen */
+  var rz=null;
+  grip.addEventListener('pointerdown',function(e){
+    e.preventDefault(); e.stopPropagation();
+    var r=holder.getBoundingClientRect();
+    rz={x:e.clientX,y:e.clientY,w:r.width,h:r.height,l:r.left,t:r.top};
+    holder.style.left=r.left+'px'; holder.style.top=r.top+'px';
+    holder.style.right='auto'; holder.style.bottom='auto';
+    grip.setPointerCapture(e.pointerId);
+  });
+  grip.addEventListener('pointermove',function(e){
+    if(!rz) return;
+    var w=Math.min(Math.max(180,rz.w+e.clientX-rz.x),window.innerWidth-rz.l-4);
+    var h=Math.min(Math.max(140,rz.h+e.clientY-rz.y),window.innerHeight-rz.t-4);
+    holder.style.width=w+'px'; holder.style.height=h+'px';
+  });
+  grip.addEventListener('pointerup',function(){ rz=null; });
+};
+ACT.openVideoPopup=openVideoPopup;
+popupTogglePlay=function(){
+  if(!_popupState) return;
+  var v=_popupState.el;
+  if(v.tagName!=='VIDEO'){ toast(lang==='bn'?'প্লেয়ারের ভিতরের বাটনে চাপ দিন':'Use the player controls inside'); return; }
+  if(v.paused){ pauseAllMedia(v); var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); }
+  else v.pause();
+};
+ACT.popupTogglePlay=popupTogglePlay;
+/* popup option in post menu for link embeds too */
+var _postMenuHTMLV3=postMenuHTML;
+postMenuHTML=function(p,saved){
+  var html=_postMenuHTMLV3(p,saved);
+  var vi=videoInfo(p.videoUrl||firstUrl(p.caption));
+  if(vi && vi.embed && html.indexOf('openVideoPopup')<0){
+    html=html.replace('</div></div>',
+      '<button data-act="openVideoPopup" data-a1="'+p.id+'">🪟 '+esc(t('popupPlayer'))+'</button></div></div>');
+  }
+  return html;
+};
+
+/* ---------- 7. Notification tap opens that post correctly ---------- */
+var _openNotifItemV3=openNotifItem;
+openNotifItem=function(id){
+  var n=notifications.filter(function(x){ return x.id===id; })[0];
+  if(n && n.postId && findPost(n.postId) && n.type!=='share_req'){
+    n.read=true;
+    if(fbReady&&fbDb&&state.me){ try{ fbDb.ref('adda/notifications/'+fbKey(state.me)+'/'+id).update({read:true}); }catch(e){} }
+    updateNotifBadges(); closeAll();
+    openPostView(n.postId);
+    setTimeout(function(){
+      var el=document.querySelector('[data-post="'+n.postId+'"]');
+      if(el){ el.scrollIntoView({block:'start'}); el.style.outline='2px solid #a855f7';
+        setTimeout(function(){ el.style.outline=''; },2200); }
+    },120);
+    return;
+  }
+  _openNotifItemV3(id);
+};
+ACT.openNotifItem=openNotifItem;
+
+/* ---------- 8. Group members: count tap opens list; card shows max 3 ---------- */
+function openGroupMembers(gid){
+  var g=findGroup(gid); if(!g) return;
+  var members=(g.members||[]).filter(function(e){ return accounts[e]&&!isDemoEmail(e); });
+  openV2Modal('👥 '+esc(g.name)+' — '+esc(t('membersList'))+' ('+members.length+')',
+    members.length?members.map(function(e){
+      var role=groupRoleOf(g,e);
+      return '<div class="member-row"><span style="line-height:0">'+avatarHTML(e,'av-40')+'</span>'
+        +'<span style="flex:1;min-width:140px"><span class="mname" data-act="openProfile" data-a1="'+e+'">'+esc(accounts[e].name)+'</span>'+badgesHTML(e)
+        +groupRoleLabelHTML(g,e)
+        +'<span class="small muted">'+fc(accounts[e]).toLocaleString()+' '+t('followers')+(presenceHTML(e)?' · '+presenceHTML(e):'')+'</span></span>'
+        +socialBtns(e)+'</div>';
+    }).join(''):'<p class="small muted">'+esc(t('peopleEmpty'))+'</p>');
+}
+ACT.openGroupMembers=openGroupMembers;
+var _groupCardHTMLV3=groupCardHTML;
+groupCardHTML=function(g){
+  var html=_groupCardHTMLV3(g);
+  /* max 3 member pics beside Open group */
+  html=html.replace(/<span class="avatar-stack">([\s\S]*?)<\/span><button class="mini-btn" data-act="openGroup"/,
+    function(m,inner){
+      var parts=inner.split('<span class="av-wrap">');
+      var kept=parts.slice(0,4).join('<span class="av-wrap">');
+      return '<span class="avatar-stack">'+kept+'</span><button class="mini-btn" data-act="openGroup"';
+    });
+  /* member count tappable */
+  html=html.replace(new RegExp('(👥 '+(g.members||[]).length+' '+t('membersCount')+')'),
+    '<button class="member-count-btn" data-act="openGroupMembers" data-a1="'+g.id+'">$1</button>');
+  return html;
+};
+
+/* ---------- 9. Reels section: one after another, smooth snap scroll ---------- */
+function reelPosts(){
+  return posts.filter(function(p){
+    if(p.hidden||!canViewPost(p)) return false;
+    if(p.videoData||p.isReel) return true;
+    var vi=videoInfo(p.videoUrl||firstUrl(p.caption));
+    return !!(vi&&vi.embed);
+  }).sort(function(a,b){ return b.time-a.time; });
+}
+function openReels(){
+  trackView('reels'); hideAllViews(); closeAll();
+  var view=$('reelsView');
+  if(!view){
+    view=document.createElement('div'); view.id='reelsView'; view.className='hidden';
+    var main=$('centerCol'); if(main) main.appendChild(view);
+  }
+  var list=reelPosts();
+  view.innerHTML='<button class="mini-btn" data-act="goBack" style="margin-bottom:10px">← '+t('backBtn')+'</button>'
+    +'<h2 style="margin:4px 0 12px;font-size:20px">🎬 '+esc(t('reelsTitle'))+'</h2>'
+    +(list.length
+      ? '<div class="reels-scroll" id="reelsScroll">'+list.map(function(p){
+          var a=accounts[p.author]||{name:''};
+          var vi=videoInfo(p.videoUrl||firstUrl(p.caption));
+          var media='';
+          if(p.videoData) media='<video controls playsinline preload="metadata" loop src="'+esc(p.videoData)+'"></video>';
+          else if(vi&&vi.kind==='file') media='<video controls playsinline preload="metadata" loop src="'+esc(vi.url)+'"></video>';
+          else if(vi&&vi.embed) media='<iframe data-reel-embed="'+esc(vi.embed)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="'+esc(vi.label)+' video"></iframe>';
+          return '<div class="reel-item" data-reel-post="'+p.id+'">'+media
+            +'<div class="reel-meta"><div class="rn">'+esc(a.name)+badgesHTML(p.author)+'</div>'
+            +(p.caption?'<div class="rc">'+esc(p.caption)+'</div>':'')+'</div></div>';
+        }).join('')+'</div>'
+      : '<div class="card empty-state"><div class="big">🎬</div><p>'+esc(t('reelsEmpty'))+'</p></div>');
+  view.classList.remove('hidden');
+  window.scrollTo({top:0});
+  /* play only the reel in view; pause/load others lazily (no lag) */
+  var scroller=$('reelsScroll');
+  if(scroller && 'IntersectionObserver' in window){
+    if(window._reelsIO) window._reelsIO.disconnect();
+    window._reelsIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var item=en.target, v=item.querySelector('video'), f=item.querySelector('iframe');
+        if(en.intersectionRatio>=0.6){
+          pauseAllMedia(v||null);
+          if(v){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); }
+          if(f && !f.src) f.src=f.getAttribute('data-reel-embed');
+        } else {
+          if(v&&!v.paused) v.pause();
+          if(f&&f.src) f.removeAttribute('src');
+        }
+      });
+    },{root:scroller,threshold:[0,0.6]});
+    scroller.querySelectorAll('.reel-item').forEach(function(it){ window._reelsIO.observe(it); });
+  }
+}
+ACT.openReels=openReels;
+(function(){
+  var hnav=document.querySelector('.hnav');
+  if(hnav && !hnav.querySelector('[data-act="openReels"]')){
+    var b=document.createElement('button'); b.title='Reels'; b.textContent='🎬';
+    b.setAttribute('data-act','openReels'); hnav.appendChild(b);
+  }
+  var mnav=document.querySelector('.mobile-nav');
+  if(mnav && !mnav.querySelector('[data-act="openReels"]')){
+    var mb=document.createElement('button'); mb.textContent='🎬';
+    mb.setAttribute('aria-label','Reels'); mb.setAttribute('data-act','openReels');
+    mnav.insertBefore(mb, mnav.children[3]||null);
+  }
+  var side=document.querySelector('.side');
+  if(side && !side.querySelector('[data-act="openReels"]')){
+    var sb=document.createElement('button'); sb.className='navlink';
+    sb.setAttribute('data-act','openReels');
+    sb.innerHTML='<span class="ic">🎬</span><span>'+esc(t('reelsTitle'))+'</span>';
+    var ev=side.querySelector('[data-act="openEvents"]');
+    if(ev&&ev.parentNode) ev.parentNode.insertBefore(sb,ev.nextSibling); else side.appendChild(sb);
+  }
+})();
+/* hideAllViews must also hide reels */
+var _hideAllViewsV3=hideAllViews;
+hideAllViews=function(){ _hideAllViewsV3(); var r=$('reelsView'); if(r) r.classList.add('hidden'); };
+
+/* ---------- 10. Firebase Storage video upload (100MB truly saves) ---------- */
+var _fbStorage=null, _storageTried=false;
+function getStorage(){
+  if(_storageTried) return _fbStorage;
+  _storageTried=true;
+  try{
+    if(window.firebase && firebase.storage && fbReady) _fbStorage=firebase.storage();
+  }catch(e){ _fbStorage=null; }
+  return _fbStorage;
+}
+readVideoFile=function(f,done){
+  if(!checkVideoFile(f)) return;
+  /* capture uploaded aspect so it shows at the uploaded size */
+  try{
+    var probe=document.createElement('video'); probe.preload='metadata';
+    probe.onloadedmetadata=function(){
+      window._lastVideoMeta={w:probe.videoWidth||0,h:probe.videoHeight||0};
+      try{ URL.revokeObjectURL(probe.src); }catch(e){}
+    };
+    probe.src=URL.createObjectURL(f);
+  }catch(e){}
+  var storage=getStorage();
+  function fallback(){
+    var r=new FileReader();
+    r.onload=function(){ done(r.result); };
+    r.onerror=function(){ toast(t('videoTooBig')); };
+    r.readAsDataURL(f);
+  }
+  if(!storage || !state.me){ fallback(); return; }
+  var safeName=String(f.name||'video.mp4').replace(/[^\w.\-]+/g,'_').slice(-60);
+  var path='adda/videos/'+fbKey(state.me)+'/'+Date.now()+'-'+safeName;
+  var task;
+  try{ task=storage.ref(path).put(f,{contentType:f.type||'video/mp4'}); }
+  catch(e){ fallback(); return; }
+  var lastShown=-1, settled=false;
+  var timer=setTimeout(function(){ if(!settled){ settled=true; try{task.cancel();}catch(e){} toast('⚠️ '+t('storageFallback')); fallback(); } },180000);
+  task.on('state_changed',
+    function(snap){
+      var pct=snap.totalBytes?Math.round(snap.bytesTransferred/snap.totalBytes*100):0;
+      if(pct!==lastShown && pct%10===0){ lastShown=pct;
+        toast('🎬 '+t('uploadingVideo').replace('{x}',pct)); }
+    },
+    function(err){
+      if(settled) return; settled=true; clearTimeout(timer);
+      /* Storage not enabled / rules deny: keep old saving, tell plainly */
+      toast('⚠️ '+t('storageFallback'));
+      fallback();
+    },
+    function(){
+      if(settled) return; settled=true; clearTimeout(timer);
+      task.snapshot.ref.getDownloadURL().then(function(url){
+        toast('🎬 '+t('videoSavedStorage'));
+        done(url);
+      }).catch(function(){ toast('⚠️ '+t('storageFallback')); fallback(); });
+    });
+};
+
+/* ---- v3: ONE upload limit everywhere: 100MB, no duration limits ---- */
+Object.assign(I18N.en,{musicTooBig:"That file is too big — maximum 100 MB.",noteSongTooBig:"That song is too big — maximum 100 MB.",videoTooBig:"That video is too big — maximum 100 MB.",fileTooBig:"That file is too big — maximum 100 MB."});
+Object.assign(I18N.bn,{musicTooBig:"ফাইলটা অনেক বড় — সর্বোচ্চ 100 MB।",noteSongTooBig:"গানটা অনেক বড় — সর্বোচ্চ 100 MB।",videoTooBig:"ভিডিওটা অনেক বড় — সর্বোচ্চ 100 MB।",fileTooBig:"ফাইলটা অনেক বড় — সর্বোচ্চ 100 MB।"});
+var UPLOAD_MAX=100*1024*1024;
+function uploadAnyFile(f,folder,done){
+  if(!f) return;
+  if(f.size>UPLOAD_MAX){ toast('⚠️ '+t('fileTooBig')); return; }
+  var fallback=function(){ var r=new FileReader(); r.onload=function(){done(r.result);}; r.onerror=function(){toast(t('fileTooBig'));}; r.readAsDataURL(f); };
+  var st=getStorage();
+  if(!st||!state.me){ fallback(); return; }
+  try{
+    var safe=(f.name||'file').replace(/[^\w.\-]+/g,'_').slice(-80);
+    var path='adda/'+folder+'/'+fbKey(state.me)+'/'+Date.now()+'-'+safe;
+    var task=st.ref(path).put(f,{contentType:f.type||'application/octet-stream'});
+    var lastPct=-1, settled=false;
+    var timer=setTimeout(function(){ if(!settled){ settled=true; try{task.cancel();}catch(e){} fallback(); } },120000);
+    task.on('state_changed',function(snap){ var pct=snap.totalBytes?Math.round(snap.bytesTransferred/snap.totalBytes*100):0; if(pct>=lastPct+10){lastPct=pct; toast('⬆️ '+t('uploading')+' '+pct+'%');} },
+      function(err){ if(settled)return; settled=true; clearTimeout(timer); toast('⚠️ '+t('storageFallback')); fallback(); },
+      function(){ if(settled)return; settled=true; clearTimeout(timer); task.snapshot.ref.getDownloadURL().then(function(url){ toast('✅ '+t('storageSaved')); done(url); }).catch(function(){ fallback(); }); });
+  }catch(e){ fallback(); }
+}
+var _origCompress=compressPhotoFile;
+compressPhotoFile=function(file,maxDim,square,done){ if(file&&file.size>UPLOAD_MAX){ toast('⚠️ '+t('fileTooBig')); if(done)done(null); return; } _origCompress(file,maxDim,square,done); };
+onCommentFile=function(ev,pid){ var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f)return; var prev=$('cmt-att-prev-'+pid);
+  var show=function(kind,data){ pendingCmtAtt[pid]={kind:kind,data:data,name:f.name}; if(prev)prev.innerHTML='<div class="small" style="display:flex;align-items:center;gap:8px"><span>'+(kind==='video'?'🎥':'📎')+' '+esc(f.name)+'</span><button class="mini-btn danger" style="min-height:28px" data-act="clearCommentAtt" data-a1="'+pid+'">✕</button></div>'; };
+  if(f.type.indexOf('image/')===0){ compressPhotoFile(f,960,false,function(data){ if(!data)return; pendingCmtAtt[pid]={kind:'img',data:data,name:f.name}; if(prev)prev.innerHTML='<div class="small" style="display:flex;align-items:center;gap:8px"><img src="'+data+'" style="width:44px;height:44px;border-radius:8px;object-fit:cover"><span>'+esc(f.name)+'</span><button class="mini-btn danger" style="min-height:28px" data-act="clearCommentAtt" data-a1="'+pid+'">✕</button></div>'; }); }
+  else uploadAnyFile(f,'comments',function(data){ show(f.type.indexOf('video/')===0?'video':'file',data); });
+};
+onEditCommentFile=function(ev){ var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f)return;
+  if(f.type.indexOf('image/')===0){ compressPhotoFile(f,960,false,function(data){ if(data){editCmtDraftAtt={kind:'img',data:data,name:f.name}; renderEditCmtPrev();} }); }
+  else uploadAnyFile(f,'comments',function(data){ editCmtDraftAtt={kind:f.type.indexOf('video/')===0?'video':'file',data:data,name:f.name}; renderEditCmtPrev(); });
+};
+onMusic=function(ev){ var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f)return;
+  uploadAnyFile(f,'music',function(data){ state.musicData={name:f.name,data:data}; $('musicName').textContent='🎵 '+f.name; $('musicPreview').style.display='flex'; toast(t('musicAttached')); }); };
+onStoryMusic=function(ev){ var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f)return;
+  uploadAnyFile(f,'music',function(data){ var probe=new Audio(); probe.preload='metadata';
+    probe.onloadedmetadata=function(){ storyMusicUpload={name:f.name,data:data,d:Math.max(5,Math.round(probe.duration)||30)}; storyUseUpload=true; addStory(); };
+    probe.onerror=function(){ storyMusicUpload={name:f.name,data:data,d:30}; storyUseUpload=true; addStory(); };
+    probe.src=data; }); };
+onStoryMedia=function(ev,kind){ var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f)return;
+  if(kind==='img'){ compressPhotoFile(f,1080,false,function(data){ if(!data)return; storyMediaDraft={kind:'img',data:data}; $('storyMediaPrev').innerHTML='<img src="'+data+'" style="max-width:100%;max-height:170px;border-radius:12px">'; $('storyMediaPrev').classList.remove('hidden'); $('storyMediaClearBtn').classList.remove('hidden'); }); }
+  else { if(f.size>UPLOAD_MAX){ toast('⚠️ '+t('videoTooBig')); return; }
+    var u=URL.createObjectURL(f), v=document.createElement('video'); v.preload='metadata';
+    var go=function(dur){ uploadAnyFile(f,'stories',function(data){ storyMediaDraft={kind:'video',data:data,d:Math.ceil(dur||10)}; $('storyMediaPrev').innerHTML='<video controls playsinline src="'+data+'" style="max-width:100%;max-height:170px;border-radius:12px"></video>'; $('storyMediaPrev').classList.remove('hidden'); $('storyMediaClearBtn').classList.remove('hidden'); }); };
+    v.onloadedmetadata=function(){ var d=v.duration; URL.revokeObjectURL(u); go(d); };
+    v.onerror=function(){ URL.revokeObjectURL(u); go(10); };
+    v.src=u; }
+};
+onNoteSong=function(ev){ var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f)return;
+  uploadAnyFile(f,'notes',function(data){ _noteDraft.song=data; _noteDraft.songName=f.name.replace(/\.[^.]+$/,''); $('notePrev').innerHTML='<div class="link-card" style="cursor:default"><span class="lic">🎵</span><span style="flex:1;min-width:0"><span class="ld">'+esc(_noteDraft.songName)+'</span></span></div>'; }); };
+onGroupPostSong=function(ev){ var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f)return;
+  uploadAnyFile(f,'music',function(data){ _grpPostDraft.song=data; _grpPostDraft.songName=f.name; renderGroupPostPrev(); }); };
+if(typeof ACT!=='undefined'){ ACT.onCommentFile=onCommentFile; ACT.onEditCommentFile=onEditCommentFile; ACT.onMusic=onMusic; ACT.onStoryMusic=onStoryMusic; ACT.onStoryMedia=onStoryMedia; ACT.onNoteSong=onNoteSong; ACT.onGroupPostSong=onGroupPostSong; }
+
+/* embed must not unload while partly visible: replace 0.25 IO with fully-off-screen only */
+try{ if(window._mediaIO){} }catch(e){}
+if(typeof _mediaIO!=='undefined' && _mediaIO){ try{_mediaIO.disconnect();}catch(e){} _mediaIO=null; }
+watchMedia=function(){
+  if(!('IntersectionObserver' in window)) return;
+  if(!_mediaIO){
+    _mediaIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var m=en.target;
+        if(!en.isIntersecting){
+          if(_popupState && _popupState.el===m) return;
+          if(m.classList && m.classList.contains('video-embed')){ pauseAllMedia(null); return; }
+          if(m.pause && !m.paused){ try{m.pause();}catch(e){} }
+        }
+      });
+    },{threshold:0});
+  }
+  document.querySelectorAll('#feed video, #feed audio, .card video, .card audio, .video-embed').forEach(function(m){
+    if(!m._addaWatched3){ m._addaWatched3=true; _mediaIO.observe(m); }
+  });
+};
+
+/* ---------- v3 groups: approval, anonymous, admin edit ---------- */
+Object.assign(I18N.en,{postApproval:"Post approval",postApprovalD:"Member posts stay pending until a group admin/owner approves them.",anonymousMode:"Anonymous posting",anonymousModeD:"Members may post anonymously — only group admins see who posted.",postAnon:"Post anonymously 🎭",anonymousMember:"Anonymous member",pendingPosts:"Pending posts",pendingWait:"⏳ Waiting for admin approval",postPendingToast:"⏳ Your post is pending — it will appear after admin approval.",postApprovedToast:"✅ Post approved",approvePost:"Approve",deletePending:"Delete"});
+Object.assign(I18N.bn,{postApproval:"পোস্ট অনুমোদন",postApprovalD:"মেম্বারদের পোস্ট অ্যাডমিন/মালিক অনুমোদন না করা পর্যন্ত অপেক্ষমাণ থাকবে।",anonymousMode:"বেনামি পোস্ট",anonymousModeD:"মেম্বাররা বেনামে পোস্ট করতে পারবে — কে পোস্ট করেছে শুধু অ্যাডমিনরা দেখবে।",postAnon:"বেনামে পোস্ট করুন 🎭",anonymousMember:"বেনামি মেম্বার",pendingPosts:"অপেক্ষমাণ পোস্ট",pendingWait:"⏳ অ্যাডমিনের অনুমোদনের অপেক্ষায়",postPendingToast:"⏳ আপনার পোস্ট অপেক্ষমাণ — অনুমোদনের পর দেখা যাবে।",postApprovedToast:"✅ পোস্ট অনুমোদিত হয়েছে",approvePost:"অনুমোদন",deletePending:"ডিলিট"});
+var _canViewPostV3=canViewPost;
+canViewPost=function(p){
+  if(p&&p.pending){
+    if(p.author===state.me) return _canViewPostV3(p);
+    var g=p.groupId?findGroup(p.groupId):null;
+    if(!(g&&isGroupAdmin(g,state.me))) return false;
+  }
+  return _canViewPostV3(p);
+};
+var _grpAnon=false;
+function toggleGrpAnon(btn){ _grpAnon=!_grpAnon; if(btn){btn.classList.toggle('liked',_grpAnon); btn.setAttribute('aria-pressed',_grpAnon?'true':'false');} }
+publishGroupPost=function(gid){
+  var g=findGroup(gid); if(!g) return;
+  if(!canPostInGroup(g,state.me)){ toast('🔒 '+t('onlyAdminsPost')); return; }
+  var inp=$('groupPostInput'); var cap=(inp?inp.value:'').trim();
+  if(!cap&&!_grpPostDraft.photo&&!_grpPostDraft.video&&!_grpPostDraft.song){ toast(t('groupPostPh')); return; }
+  var me=accounts[state.me];
+  var p={id:Date.now(),author:state.me,time:Date.now(),template:state.template||'Celebration',tplIcon:'👨‍👩‍👧‍👦',audience:'public',groupId:gid,caption:cap,scene:'✨',media:'linear-gradient(135deg,#7c3aed,#2563eb)',img:_grpPostDraft.photo,audio:_grpPostDraft.song?{data:_grpPostDraft.song,name:_grpPostDraft.songName}:null,reactions:{},likes:[],comments:[],hidden:false};
+  if(_grpPostDraft.video){ p.videoData=_grpPostDraft.video; p.isReel=true; }
+  if(g.anonymousAllowed&&_grpAnon) p.anonymous=true;
+  var needsApproval=!!g.postApproval&&!isGroupAdmin(g,state.me);
+  if(needsApproval) p.pending=true;
+  posts.unshift(p); writePost(p);
+  if(needsApproval){
+    var admins=[g.creator].concat(g.admins||[]);
+    admins.forEach(function(e){ if(e&&e!==state.me) pushNotification(e,{type:'group',icon:'⏳',fromEmail:state.me,fromName:me.name,groupId:g.id,text:(lang==='bn'?'অপেক্ষমাণ পোস্ট অনুমোদন করুন':'A pending post needs approval')+' — '+g.name}); });
+    toast(t('postPendingToast'));
+  }else{
+    notifyMentions(cap,p.id);
+    notifyGroupMembers(g,p,(p.anonymous?'🎭 '+t('anonymousMember'):me.name)+' '+(lang==='bn'?'গ্রুপে পোস্ট করেছেন':'posted in')+' '+g.name+': "'+cap.slice(0,40)+'"');
+    toast(t('posted'));
+  }
+  _grpPostDraft={photo:null,video:null,song:null,songName:''}; _grpAnon=false;
+  logActivity('Posted in group '+g.name+(needsApproval?' (pending)':'')+(p.anonymous?' (anonymous)':''));
+  openGroup(gid);
+};
+function approveGroupPost(pid){
+  var p=findPost(pid); if(!p||!p.groupId) return;
+  var g=findGroup(p.groupId); if(!g||!isGroupAdmin(g,state.me)) return;
+  p.pending=false; writePost(p);
+  pushNotification(p.author,{type:'group',icon:'✅',fromEmail:state.me,fromName:accounts[state.me].name,groupId:g.id,postId:p.id,text:(lang==='bn'?'আপনার পোস্ট অনুমোদিত হয়েছে':'Your post was approved')+' — '+g.name});
+  toast(t('postApprovedToast')); openGroup(g.id);
+}
+/* anonymous identity masking + pending badge */
+var _postCardHTMLV3=postCardHTML;
+postCardHTML=function(p){
+  var g=p&&p.groupId?findGroup(p.groupId):null;
+  var adminView=!!(g&&isGroupAdmin(g,state.me));
+  var mask=!!(p&&p.anonymous&&p.author!==state.me&&!adminView);
+  var html;
+  if(mask&&accounts[p.author]){
+    var orig=accounts[p.author];
+    accounts[p.author]=Object.assign({},orig,{name:'🎭 '+t('anonymousMember'),photo:null,avatar:null,verified:false,mode:'private'});
+    try{ html=_postCardHTMLV3(p); }finally{ accounts[p.author]=orig; }
+    html=html.split('data-a1="'+p.author+'"').join('data-a1=""');
+  }else html=_postCardHTMLV3(p);
+  var badge='';
+  if(p&&p.pending) badge='<div class="small" style="background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.5);border-radius:10px;padding:7px 10px;margin-bottom:9px;font-weight:700">'+t('pendingWait')+(adminView&&accounts[p.author]?' · '+esc(accounts[p.author].name):'')+'</div>';
+  else if(p&&p.anonymous&&(adminView||p.author===state.me)) badge='<div class="small muted" style="margin-bottom:7px">🎭 '+t('anonymousMember')+(adminView&&accounts[p.author]?' · '+esc(accounts[p.author].name):'')+'</div>';
+  if(badge) html=html.replace(/^(<article[^>]*>)/,'$1'+badge);
+  return html;
+};
+/* admin/owner can edit any group post */
+function canEditPostV3(p){ if(!p)return false; if(p.author===state.me)return true; var g=p.groupId?findGroup(p.groupId):null; return !!(g&&isGroupAdmin(g,state.me)); }
+editPost=function(id){ var p=findPost(id); if(!p||!canEditPostV3(p))return; editPostId=id; $('editPostText').value=p.caption||''; $('editPostModal').classList.add('open'); $('overlay').classList.add('open'); setTimeout(function(){$('editPostText').focus();},60); };
+saveEditPost=function(){ var p=findPost(editPostId); if(!p||!canEditPostV3(p))return; p.caption=$('editPostText').value.trim(); p.edited=true;
+  if(fbReady&&fbDb){ try{ fbDb.ref('adda/posts/'+p.id).update({caption:p.caption,edited:true}); }catch(e){} }
+  scheduleSync(); closeModal('editPostModal'); logActivity('Edited a post'); toast(t('postUpdated'));
+  if(p.groupId&&!$('groupsView').classList.contains('hidden')) openGroup(p.groupId); else renderFeed();
+  if(!$('profileView').classList.contains('hidden')&&state.profileOf) openProfile(state.profileOf); };
+var _postMenuHTMLGrp=postMenuHTML;
+postMenuHTML=function(p,saved){
+  var html=_postMenuHTMLGrp(p,saved);
+  if(p&&p.author!==state.me&&canEditPostV3(p))
+    html=html.replace('<div class="ctx-menu" id="postmenu-'+p.id+'">','<div class="ctx-menu" id="postmenu-'+p.id+'"><button data-act="editPost" data-a1="'+p.id+'">✏️ '+t('editBtn')+' ('+t('groupAdmin')+')</button>');
+  if(p&&p.anonymous&&p.author!==state.me){ var g=p.groupId?findGroup(p.groupId):null; if(!(g&&isGroupAdmin(g,state.me))) html=html.split('data-a1="'+p.author+'"').join('data-a1=""'); }
+  return html;
+};
+/* settings: approval + anonymous switches (name/pic/cover already editable by admin/owner) */
+var _openGroupSettingsV3=openGroupSettings;
+openGroupSettings=function(id){
+  _openGroupSettingsV3(id);
+  var g=findGroup(id); if(!g) return;
+  _grpDraft.postApproval=!!g.postApproval; _grpDraft.anonymousAllowed=!!g.anonymousAllowed;
+  var modal=$('v2Modal'); if(!modal) return;
+  var saveBtn=modal.querySelector('[data-act="saveGroupSettings"]'); if(!saveBtn) return;
+  var row=document.createElement('div');
+  row.innerHTML='<div class="set-row" style="margin-top:10px"><div class="set-left"><div><div class="t">⏳ '+esc(t('postApproval'))+'</div><div class="d">'+esc(t('postApprovalD'))+'</div></div></div><button id="grpApprovalSw" class="switch'+(_grpDraft.postApproval?' on':'')+'" data-act="toggleGrpApproval"></button></div>'
+    +'<div class="set-row" style="margin-top:10px"><div class="set-left"><div><div class="t">🎭 '+esc(t('anonymousMode'))+'</div><div class="d">'+esc(t('anonymousModeD'))+'</div></div></div><button id="grpAnonSw" class="switch'+(_grpDraft.anonymousAllowed?' on':'')+'" data-act="toggleGrpAnonAllowed"></button></div>';
+  saveBtn.parentNode.insertBefore(row,saveBtn);
+};
+function toggleGrpApproval(){ _grpDraft.postApproval=!_grpDraft.postApproval; var b=$('grpApprovalSw'); if(b)b.classList.toggle('on',_grpDraft.postApproval); }
+function toggleGrpAnonAllowed(){ _grpDraft.anonymousAllowed=!_grpDraft.anonymousAllowed; var b=$('grpAnonSw'); if(b)b.classList.toggle('on',_grpDraft.anonymousAllowed); }
+var _saveGroupSettingsV3=saveGroupSettings;
+saveGroupSettings=function(id){
+  var pa=_grpDraft.postApproval, aa=_grpDraft.anonymousAllowed;
+  _saveGroupSettingsV3(id);
+  var g=findGroup(id); if(g){ g.postApproval=!!pa; g.anonymousAllowed=!!aa; saveGroup(g); }
+};
+/* group page: pending queue, anonymous composer toggle, quick pic/cover for admin/owner */
+var _openGroupV3=openGroup;
+openGroup=function(id){
+  _openGroupV3(id);
+  var g=findGroup(id); if(!g) return;
+  var view=$('groupsView'); if(!view) return;
+  var admin=isGroupAdmin(g,state.me);
+  var pend=posts.filter(function(p){ return String(p.groupId)===String(id)&&p.pending; });
+  if(pend.length&&(admin||pend.some(function(p){return p.author===state.me;}))){
+    var card=document.createElement('div'); card.className='card'; card.id='pendingPostsCard';
+    card.innerHTML='<h3 style="margin:0 0 9px">⏳ '+esc(t('pendingPosts'))+' ('+pend.length+')</h3>'
+      +pend.map(function(p){
+        var who=accounts[p.author]?accounts[p.author].name:p.author;
+        return '<div class="admin-row" style="align-items:flex-start"><span style="flex:1;min-width:0"><b>'+(p.anonymous?'🎭 ':'')+esc(admin||p.author===state.me?who:t('anonymousMember'))+'</b><br><span class="small">'+esc((p.caption||'').slice(0,140))+'</span></span>'
+          +(admin?'<button class="mini-btn btn-solid" data-act="approveGroupPost" data-a1="'+p.id+'">✔ '+esc(t('approvePost'))+'</button><button class="mini-btn danger" data-act="deletePost" data-a1="'+p.id+'">🗑️ '+esc(t('deletePending'))+'</button>':'<span class="small muted">'+esc(t('pendingWait'))+'</span>')
+          +'</div>';
+      }).join('');
+    view.insertBefore(card,view.children[1]||null);
+  }
+  if(g.anonymousAllowed&&canPostInGroup(g,state.me)){
+    var inp=$('groupPostInput');
+    if(inp&&!$('grpAnonBtn')){
+      var b=document.createElement('button'); b.id='grpAnonBtn'; b.className='chip'; b.type='button';
+      b.setAttribute('data-act','toggleGrpAnon'); b.setAttribute('data-self','1'); b.textContent=t('postAnon'); b.style.cssText='display:block;margin-top:8px';
+      inp.parentNode.appendChild(b);
+    }
+  }
+  if(admin&&!$('grpQuickEdit')){
+    var q=document.createElement('div'); q.id='grpQuickEdit';
+    q.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px';
+    q.innerHTML='<button class="mini-btn" data-act="openGroupSettings" data-a1="'+g.id+'">⚙️ '+esc(t('groupSettings'))+'</button>'
+      +'<label class="mini-btn" style="cursor:pointer">📷 '+esc(t('groupPic'))+'<input type="file" accept="image/*" class="hidden" data-act-change="onGrpQuickPhoto" data-a1="'+g.id+'"></label>'
+      +'<label class="mini-btn" style="cursor:pointer">🖼️ '+esc(t('groupCover'))+'<input type="file" accept="image/*" class="hidden" data-act-change="onGrpQuickCover" data-a1="'+g.id+'"></label>';
+    view.insertBefore(q,view.children[1]||null);
+  }
+};
+function onGrpQuickPhoto(ev,gid){ var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f)return; var g=findGroup(gid); if(!g||!isGroupAdmin(g,state.me))return;
+  compressPhotoFile(f,720,true,function(data){ if(!data)return; g.photo=data; saveGroup(g); toast('📷 '+t('groupPic')+' ✓'); openGroup(gid); }); }
+function onGrpQuickCover(ev,gid){ var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f)return; var g=findGroup(gid); if(!g||!isGroupAdmin(g,state.me))return;
+  compressPhotoFile(f,1280,false,function(data){ if(!data)return; g.coverPhoto=data; saveGroup(g); toast('🖼️ '+t('groupCover')+' ✓'); openGroup(gid); }); }
+if(typeof ACT!=='undefined'){ ACT.publishGroupPost=publishGroupPost; ACT.approveGroupPost=approveGroupPost; ACT.toggleGrpAnon=toggleGrpAnon; ACT.toggleGrpApproval=toggleGrpApproval; ACT.toggleGrpAnonAllowed=toggleGrpAnonAllowed; ACT.openGroupSettings=openGroupSettings; ACT.saveGroupSettings=saveGroupSettings; ACT.openGroup=openGroup; ACT.editPost=editPost; ACT.saveEditPost=saveEditPost; ACT.onGrpQuickPhoto=onGrpQuickPhoto; ACT.onGrpQuickCover=onGrpQuickCover; }
+
+/* ---------- v3: every link anywhere is clickable ---------- */
+linkify=function(txt){
+  var s=esc(txt==null?'':txt), urls=[];
+  s=s.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:\/[^\s<]*)?)/g,function(u){
+    var trail='';
+    while(/[.,!?;:'"।)\]]$/.test(u)){ trail=u.slice(-1)+trail; u=u.slice(0,-1); }
+    if(!u||u.indexOf('.')<0) return u+trail;
+    var tld=u.replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/?#]/)[0].split('.').pop();
+    if(!/^[A-Za-z]{2,}$/.test(tld)) return u+trail;
+    urls.push(u); return '\u0001'+(urls.length-1)+'\u0002'+trail;
+  });
+  if(typeof accounts!=='undefined'){
+    Object.keys(accounts).sort(function(a,b){return accounts[b].name.length-accounts[a].name.length;}).forEach(function(e){
+      var nm=esc(accounts[e].name);
+      if(!nm||s.indexOf('@'+nm)<0) return;
+      if(typeof isDemoEmail==='function'&&isDemoEmail(e)) return;
+      if(state.me&&e!==state.me&&typeof canMention==='function'&&!canMention(e,state.me)) return;
+      s=s.split('@'+nm).join('<span class="mention-link" data-act="openProfile" data-a1="'+e+'">@'+nm+'</span>');
+    });
+  }
+  s=s.replace(/(?<!&)#([\p{L}\p{N}_]+)/gu,function(m,tag){ return '<span class="hash-link" data-act="openHashtag" data-a1="'+tag+'">#'+tag+'</span>'; });
+  s=s.replace(/\u0001(\d+)\u0002/g,function(m,i){
+    var u=urls[Number(i)], href=/^https?:\/\//i.test(u)?u:'https://'+u;
+    return '<a href="'+href+'" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:underline;word-break:break-all">'+u+'</a>';
+  });
+  return s;
+};
+var _linkSweepBusy=false;
+function sweepLinks(){
+  if(_linkSweepBusy||!document.body) return; _linkSweepBusy=true;
+  try{
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      if(!n.nodeValue||n.nodeValue.indexOf('.')<0) return NodeFilter.FILTER_REJECT;
+      var p=n.parentNode; if(!p) return NodeFilter.FILTER_REJECT;
+      var tag=p.nodeName;
+      if(tag==='A'||tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='INPUT'||tag==='OPTION'||tag==='BUTTON') return NodeFilter.FILTER_REJECT;
+      if(p.closest&&p.closest('a,button,input,textarea,select,[contenteditable="true"]')) return NodeFilter.FILTER_REJECT;
+      return /(https?:\/\/|www\.)[^\s]+|[A-Za-z0-9-]+\.[A-Za-z]{2,}(\/[^\s]*)?/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+    }});
+    var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.slice(0,300).forEach(function(n){
+      var span=document.createElement('span');
+      span.innerHTML=linkify(n.nodeValue);
+      if(span.querySelector('a')) n.parentNode.replaceChild(span,n);
+    });
+  }catch(e){}
+  _linkSweepBusy=false;
+}
+setTimeout(sweepLinks,1200);
+setInterval(sweepLinks,4000);
+
 </script>
 </body>
 </html>
