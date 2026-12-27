@@ -12116,6 +12116,393 @@ if(typeof ACT!=='undefined'){
   ACT.confirmStory=confirmStory;
   ACT.openProfile=openProfile;
 }
+
+/* ================= Adda v8 (2026-12-27 22:07 +06) =================
+   1. Admin colourful badge: give AND remove, saved to Firebase.
+   2. Uploaded song pauses immediately when it goes off-screen.
+   3. One note per person only — a new note deletes the previous.
+   4. Note song stops when leaving the note.
+   5. Note song autoplays on open; everything in front autoplays by
+      default; the autoplay setting can turn it off. */
+Object.assign(I18N.en,{noteReplaced:"New note posted — your previous note was deleted ✨",noteOneOnly:"You can have only one note. Posting a new one deletes the previous.",removeBadgeBtn:"Remove badge",autoplayTitle:"Autoplay (videos, songs & notes)",autoplayD:"Everything plays automatically when it comes in front — videos, songs, and a note's song when you open it. Turn off to tap play yourself."});
+Object.assign(I18N.bn,{noteReplaced:"নতুন নোট পোস্ট হয়েছে — আগের নোটটা ডিলিট হয়ে গেছে ✨",noteOneOnly:"একজন শুধু একটাই নোট দিতে পারবেন। নতুন নোট দিলে আগেরটা ডিলিট হয়ে যাবে।",removeBadgeBtn:"ব্যাজ সরান",autoplayTitle:"অটোপ্লে (ভিডিও, গান ও নোট)",autoplayD:"সামনে এলেই সব নিজে নিজে চলবে — ভিডিও, গান, আর নোট খুললেই নোটের গান। বন্ধ করলে নিজে ট্যাপ করে চালাতে হবে।"});
+
+/* ---------- 1. Colourful badge: remove really removes (Firebase too) ----------
+   Root cause: applyBadgeSel/removeBadge only changed the local copy and
+   never wrote to Firebase, so the next sync brought the badge back.
+   Verification remove worked because it writes. Now badge does the same. */
+applyBadgeSel=function(){
+  if(!badgeTarget || !badgeSel || !accounts[badgeTarget]) return;
+  accounts[badgeTarget].badge={icon:badgeSel.icon, color:badgeSel.color};
+  writeAccount(badgeTarget,{badge:accounts[badgeTarget].badge});
+  logActivity('Gave a sign to '+accounts[badgeTarget].name);
+  toast(t('badgeApplied')); closeModal('badgeModal');
+  renderAdmin(); renderFeed(); renderPeople();
+};
+function adminRemoveBadge(email){
+  var a=accounts[email]; if(!a) return;
+  a.badge=null;
+  writeAccount(email,{badge:null});
+  if(typeof fbReady!=='undefined' && fbReady && typeof fbDb!=='undefined' && fbDb){
+    try{ fbDb.ref('adda/accounts/'+fbKey(email)+'/badge').remove(); }catch(e){}
+  }
+  logActivity('Removed the sign from '+a.name);
+  toast(t('badgeRemoved'));
+  renderAdmin(); renderFeed(); renderPeople();
+}
+removeBadge=function(){
+  if(!badgeTarget || !accounts[badgeTarget]) return;
+  var email=badgeTarget;
+  closeModal('badgeModal');
+  adminRemoveBadge(email);
+};
+/* direct Remove badge button in the admin people list, next to Badge */
+var _v8RenderAdminPeople=renderAdminPeople;
+renderAdminPeople=function(){
+  _v8RenderAdminPeople();
+  var box=$('adminPeople'); if(!box) return;
+  box.querySelectorAll('[data-act="openBadgePicker"]').forEach(function(btn){
+    var email=btn.getAttribute('data-a1');
+    if(accounts[email] && accounts[email].badge && !box.querySelector('[data-act="adminRemoveBadge"][data-a1="'+email+'"]')){
+      var rm=document.createElement('button');
+      rm.className='mini-btn danger';
+      rm.setAttribute('data-act','adminRemoveBadge');
+      rm.setAttribute('data-a1',email);
+      rm.textContent='🏅✕ '+t('removeBadgeBtn');
+      btn.parentNode.insertBefore(rm, btn.nextSibling);
+    }
+  });
+};
+if(typeof ACT!=='undefined'){ ACT.adminRemoveBadge=adminRemoveBadge; ACT.removeBadge=removeBadge; ACT.applyCustomBadge=applyCustomBadge; }
+
+/* ---------- 4+5. Note song: autoplay on open, stops on leaving ---------- */
+function stopNoteAudio(){
+  document.querySelectorAll('#v2Modal audio, #noteModal audio, audio.note-audio').forEach(function(m){
+    if(!m.paused){ try{ m.pause(); }catch(e){} }
+  });
+  if(window._noteAudio && !window._noteAudio.paused){ try{ window._noteAudio.pause(); }catch(e){} }
+}
+var _v8OpenNoteView=openNoteView;
+openNoteView=function(email){
+  stopNoteAudio();
+  _v8OpenNoteView(email);
+  var au=document.querySelector('#v2Modal audio');
+  if(au){
+    au.classList.add('note-audio');
+    window._noteAudio=au;
+    /* opening the note is the user's tap: song starts at once,
+       controls stay so they can pause and play again */
+    if(typeof autoplayOn!=='function' || autoplayOn()){
+      pauseAllMedia(au);
+      var pr=au.play(); if(pr && pr.catch) pr.catch(function(){});
+    }
+  }
+};
+/* every exit path stops the note song: X, overlay/closeAll, back, new modal */
+var _v8CloseModal=closeModal;
+closeModal=function(id){
+  var m=$(id);
+  if(m) m.querySelectorAll('audio,video').forEach(function(x){ if(!x.paused){ try{ x.pause(); }catch(e){} } });
+  if(id==='v2Modal' || id==='noteModal') stopNoteAudio();
+  _v8CloseModal(id);
+};
+var _v8CloseAll=closeAll;
+closeAll=function(){ stopNoteAudio(); _v8CloseAll(); };
+var _v8OpenV2Modal=openV2Modal;
+openV2Modal=function(title,bodyHTML){ stopNoteAudio(); _v8OpenV2Modal(title,bodyHTML); };
+if(typeof goBack==='function'){
+  var _v8GoBack=goBack;
+  goBack=function(){ stopNoteAudio(); return _v8GoBack.apply(this,arguments); };
+}
+/* bulletproof: any way a modal closes, its media pauses */
+(function(){
+  if(typeof MutationObserver==='undefined') return;
+  var mo=new MutationObserver(function(muts){
+    muts.forEach(function(mu){
+      var el=mu.target;
+      if(el.classList && el.classList.contains('modal') && !el.classList.contains('open')){
+        el.querySelectorAll('audio,video').forEach(function(x){ if(!x.paused){ try{ x.pause(); }catch(e){} } });
+      }
+    });
+  });
+  document.querySelectorAll('.modal').forEach(function(el){ mo.observe(el,{attributes:true,attributeFilter:['class']}); });
+})();
+if(typeof ACT!=='undefined'){ ACT.openNoteView=openNoteView; ACT.closeModal=closeModal; ACT.closeAll=closeAll; }
+
+/* ---------- 3. One note only: new note deletes the previous ---------- */
+function normalizeNotes(){
+  Object.keys(accounts).forEach(function(e){
+    var a=accounts[e]; if(!a) return;
+    var list=null;
+    if(Array.isArray(a.notes) && a.notes.length) list=a.notes.slice();
+    if(Array.isArray(a.note) && a.note.length) list=(list||[]).concat(a.note);
+    if(list){
+      list.sort(function(x,y){ return (y.time||0)-(x.time||0); });
+      if(!a.note || Array.isArray(a.note)) a.note=list[0];
+      delete a.notes;
+    } else if(a.notes){ delete a.notes; }
+  });
+}
+var _v8PublishNote=publishNote;
+publishNote=function(){
+  var me=accounts[state.me]; if(!me) return;
+  var hadOld=!!activeNote(me);
+  var before=me.note && me.note.time;
+  _v8PublishNote();
+  if(me.note && me.note.time!==before){
+    /* exactly one note survives; any legacy list is cleared in Firebase */
+    delete me.notes;
+    writeAccount(state.me,{note:me.note, notes:null});
+    stopNoteAudio();
+    if(hadOld) toast('✨ '+t('noteReplaced'));
+  }
+};
+var _v8DeleteNote=deleteNote;
+deleteNote=function(){
+  stopNoteAudio();
+  _v8DeleteNote();
+  var me=accounts[state.me];
+  if(me){ delete me.notes; writeAccount(state.me,{note:null, notes:null}); }
+};
+var _v8OpenNoteComposer=openNoteComposer;
+openNoteComposer=function(){
+  stopNoteAudio();
+  _v8OpenNoteComposer();
+  var err=$('noteErr');
+  if(err && activeNote(accounts[state.me])) err.textContent=t('noteOneOnly');
+};
+var _v8RenderStories=renderStories;
+renderStories=function(){ normalizeNotes(); _v8RenderStories(); };
+if(typeof ACT!=='undefined'){ ACT.publishNote=publishNote; ACT.deleteNote=deleteNote; ACT.openNoteComposer=openNoteComposer; ACT.renderStories=renderStories; }
+
+/* ---------- 2+5. Song in front autoplays; off-screen pauses at once ----------
+   Root cause: the post song plays on a shared detached Audio element, so
+   the media IntersectionObserver never saw it; and the old position check
+   looked at the FIRST matching button, which can be a hidden copy in
+   another view (rect 0,0 = "on screen" forever). Now every copy is
+   checked and the song pauses unless a visible copy is in front. */
+var _v8SongUserPaused={};
+function v8ElInFront(el){
+  if(!el) return false;
+  var r=el.getBoundingClientRect();
+  if(r.width<=0 || r.height<=0) return false;
+  if(el.checkVisibility && !el.checkVisibility()) return false;
+  return r.bottom>0 && r.top<window.innerHeight && r.right>0 && r.left<window.innerWidth;
+}
+function v8SongButtons(key){
+  return Array.prototype.slice.call(document.querySelectorAll('[data-audio-btn="'+key+'"]'));
+}
+function v8CheckSong(){
+  if(typeof musicAudio==='undefined' || !musicAudio || musicAudio.paused) return;
+  if(typeof playingAudioKey==='undefined' || !playingAudioKey) return;
+  if(playingAudioKey.indexOf('post-')!==0) return; /* story handled by viewer */
+  var btns=v8SongButtons(playingAudioKey);
+  var inFront=btns.some(v8ElInFront);
+  if(!inFront){
+    try{ musicAudio.pause(); }catch(e){}
+    if(typeof refreshAudioButtons==='function') refreshAudioButtons();
+  }
+}
+/* user pause is respected: autoplay will not restart it while it stays
+   in front; once it leaves and comes back, autoplay may start it again */
+var _v8TogglePostAudio=togglePostAudio;
+togglePostAudio=function(id){
+  var key='post-'+id;
+  var wasPlaying=(typeof playingAudioKey!=='undefined' && playingAudioKey===key &&
+                  typeof musicAudio!=='undefined' && musicAudio && !musicAudio.paused);
+  _v8TogglePostAudio(id);
+  if(wasPlaying) _v8SongUserPaused[key]=true; else delete _v8SongUserPaused[key];
+};
+function v8AutoplaySongs(){
+  if(typeof autoplayOn==='function' && !autoplayOn()) return;
+  if(document.body.classList.contains('reels-mode')) return;
+  if(document.querySelector('.modal.open')) return;
+  document.querySelectorAll('[data-audio-btn^="post-"]').forEach(function(btn){
+    var key=btn.getAttribute('data-audio-btn');
+    if(!v8ElInFront(btn)){ delete _v8SongUserPaused[key]; return; }
+    if(_v8SongUserPaused[key]) return;
+    if(typeof musicAudio!=='undefined' && musicAudio && !musicAudio.paused) return;
+    var r=btn.getBoundingClientRect();
+    var centre=r.top+r.height/2;
+    if(centre<0 || centre>window.innerHeight) return;
+    var id=key.slice(5);
+    var p=null; if(typeof findPost==='function'){ p=findPost(id)||findPost(Number(id)); }
+    if(p && p.audio && p.audio.data && typeof toggleAudio==='function'){
+      toggleAudio(key,p.audio.data);
+    }
+  });
+}
+/* native audio/video elements: fully off-screen or hidden view = pause */
+function v8CheckNativeMedia(){
+  document.querySelectorAll('audio,video').forEach(function(m){
+    if(m.paused) return;
+    if(typeof _popupState!=='undefined' && _popupState && _popupState.el===m) return;
+    if(m.closest && (m.closest('#videoPopup') || m.closest('#storyViewer') || m.closest('#reelsView'))) return;
+    if(m.closest && m.closest('.modal.open')) return;
+    if(!v8ElInFront(m)){ try{ m.pause(); }catch(e){} }
+  });
+}
+var _v8Ticking=false;
+function v8OnScroll(){
+  if(_v8Ticking) return; _v8Ticking=true;
+  requestAnimationFrame(function(){ _v8Ticking=false; v8CheckSong(); v8CheckNativeMedia(); v8AutoplaySongs(); });
+}
+window.addEventListener('scroll',v8OnScroll,{passive:true,capture:true});
+document.addEventListener('scroll',v8OnScroll,{passive:true,capture:true});
+setInterval(function(){ v8CheckSong(); v8CheckNativeMedia(); },300);
+setInterval(v8AutoplaySongs,700);
+if(typeof ACT!=='undefined'){ ACT.togglePostAudio=togglePostAudio; }
+/* a finished song must not loop-restart by autoplay while it stays in front */
+setInterval(function(){
+  if(typeof musicAudio!=='undefined' && musicAudio && !musicAudio._v8EndedWatched){
+    musicAudio._v8EndedWatched=true;
+    musicAudio.addEventListener('ended',function(){
+      document.querySelectorAll('[data-audio-btn^="post-"]').forEach(function(b){
+        if(v8ElInFront(b)) _v8SongUserPaused[b.getAttribute('data-audio-btn')]=true;
+      });
+    });
+  }
+},500);
+
+/* ---------- 6. Story ring tap (Facebook system) ----------
+   Outside the profile page (feed/post/comments/lists) tapping a ringed
+   profile pic goes DIRECTLY to the story, no question. Only inside the
+   profile page, tapping that profile's pic asks: fullscreen profile
+   picture or story? Private pic still opens the story directly. */
+var _v8RingTapInfo=null;
+document.addEventListener('click',function(e){
+  var el=e.target.closest?e.target.closest('[data-act="storyRingTap"]'):null;
+  if(el) _v8RingTapInfo={email:el.getAttribute('data-a1'),inProfile:!!(el.closest&&el.closest('#profileView')),time:Date.now()};
+},true);
+var _v8StoryRingTap=storyRingTap;
+storyRingTap=function(email){
+  var info=_v8RingTapInfo; _v8RingTapInfo=null;
+  var insideProfile=!!(info && info.email===email && info.inProfile &&
+    Date.now()-info.time<3000 && state.profileOf===email &&
+    $('profileView') && !$('profileView').classList.contains('hidden'));
+  if(!insideProfile){
+    if(typeof visibleStoriesOf==='function' && visibleStoriesOf(email).length){
+      openFirstStoryOf(email); return;
+    }
+    openProfile(email); return;
+  }
+  _v8StoryRingTap(email);
+};
+if(typeof ACT!=='undefined'){ ACT.storyRingTap=storyRingTap; }
+
+/* ---------- 7. Note ring: same rule as story ----------
+   A note also puts the colourful spinning ring on the profile pic.
+   Once the viewer has seen the note (or story), ring stays but is no
+   longer colourful. No story and no note = no ring at all. */
+function canSeeNoteOf(email){
+  var a=accounts[email]; if(!a || !activeNote(a)) return false;
+  if(email===state.me) return true;
+  if(typeof isDemoEmail==='function' && isDemoEmail(email)) return false;
+  if(a.banned) return false;
+  if(typeof isBlockedPair==='function' && isBlockedPair(email)) return false;
+  return true;
+}
+function noteSeenByMe(email){
+  var a=accounts[email]; if(!a || !activeNote(a)) return false;
+  if(email===state.me) return false;
+  var n=a.note;
+  if(n.seenBy && n.seenBy[state.me]) return true;
+  try{
+    var seen=JSON.parse(localStorage.getItem('addaSeenNotes')||'{}');
+    return !!seen[email+'|'+n.time];
+  }catch(e){ return false; }
+}
+function markNoteSeen(email){
+  var a=accounts[email]; if(!a || !activeNote(a) || email===state.me) return;
+  a.note.seenBy=a.note.seenBy||{}; a.note.seenBy[state.me]=Date.now();
+  try{
+    var seen=JSON.parse(localStorage.getItem('addaSeenNotes')||'{}');
+    seen[email+'|'+a.note.time]=Date.now();
+    localStorage.setItem('addaSeenNotes',JSON.stringify(seen));
+  }catch(e){}
+  if(typeof fbReady!=='undefined' && fbReady && typeof fbDb!=='undefined' && fbDb){
+    try{ fbDb.ref('adda/accounts/'+fbKey(email)+'/note/seenBy/'+fbKey(state.me)).set(Date.now()); }catch(e){}
+  }
+  if(typeof refreshStoryRings==='function') refreshStoryRings();
+}
+storyRingState=function(email){
+  var a=accounts[email]; if(!a) return '';
+  var storiesList=(typeof visibleStoriesOf==='function')?visibleStoriesOf(email):[];
+  var hasStory=storiesList.length>0;
+  var hasNote=canSeeNoteOf(email);
+  if(!hasStory && !hasNote) return '';
+  if(email===state.me) return 'on';
+  var unseenStory=hasStory && storiesList.some(function(s){ return !storySeenByMe(s); });
+  var unseenNote=hasNote && !noteSeenByMe(email);
+  return (unseenStory || unseenNote) ? 'on' : 'seen';
+};
+/* avatarHTML must ring for note-only users too */
+var _v8AvatarHTMLBase=avatarHTML;
+avatarHTML=function(email,cls,noProfile){
+  var a=accounts[email]; if(!a) return '';
+  var st=storyRingState(email);
+  if(!st) return _v8AvatarHTMLBase(email,cls,noProfile);
+  var sty=AV_STYLES[a.style]||AV_STYLES[0];
+  var inner=a.photo?'<img src="'+a.photo+'" alt="'+esc(a.name)+'">':esc(initials(a.name));
+  var actAttr=noProfile?'':' data-act="storyRingTap" data-a1="'+email+'"';
+  var dot=(presenceVisible(email) && isOnline(a))?'<span class="presence-dot" title="'+esc(t('onlineNow'))+'"></span>':'';
+  return '<span class="av-wrap story-ring-'+st+'" data-story-email="'+email+'"><span class="avatar '+cls+'" style="background:'+sty.g+'"'+actAttr+' title="'+esc(a.name)+'">'+inner+'</span>'+dot+'</span>';
+};
+/* opening a note marks it seen -> ring turns non-colourful */
+var _v8OpenNoteView2=openNoteView;
+openNoteView=function(email){
+  _v8OpenNoteView2(email);
+  markNoteSeen(email);
+};
+/* tap: outside profile -> story, else note, directly.
+   Inside profile -> ask pic or story/note. */
+storyRingTap=function(email){
+  var info=_v8RingTapInfo; _v8RingTapInfo=null;
+  var hasStory=(typeof visibleStoriesOf==='function') && visibleStoriesOf(email).length>0;
+  var hasNote=canSeeNoteOf(email);
+  if(!hasStory && !hasNote){ openProfile(email); return; }
+  var insideProfile=!!(info && info.email===email && info.inProfile &&
+    Date.now()-info.time<3000 && state.profileOf===email &&
+    $('profileView') && !$('profileView').classList.contains('hidden'));
+  if(!insideProfile){
+    if(hasStory) openFirstStoryOf(email); else openNoteView(email);
+    return;
+  }
+  if(typeof picIsPrivate==='function' && picIsPrivate(email)){
+    if(hasStory) openFirstStoryOf(email); else openNoteView(email);
+    return;
+  }
+  _v7ChoiceEmail=email;
+  var el=ensureChoiceSheet();
+  $('storyChoiceTitle').textContent=t('storyChoiceQ');
+  $('storyChoicePicLabel').textContent=t('viewProfilePic');
+  $('storyChoiceStoryLabel').textContent=hasStory?t('viewStory'):t('notesTitle');
+  $('storyChoiceCancel').textContent=t('cancelBtn');
+  el.classList.add('open');
+};
+storyChoiceStory=function(){
+  closeStoryChoice();
+  if(!_v7ChoiceEmail) return;
+  if(typeof visibleStoriesOf==='function' && visibleStoriesOf(_v7ChoiceEmail).length) openFirstStoryOf(_v7ChoiceEmail);
+  else openNoteView(_v7ChoiceEmail);
+};
+/* profile header pic tappable for note-only profiles too */
+var _v8OpenProfile=openProfile;
+openProfile=function(email){
+  _v8OpenProfile(email);
+  var main=document.querySelector('#profileView .av-main');
+  if(main && storyRingState(email)){
+    main.setAttribute('data-act','storyRingTap');
+    main.setAttribute('data-a1',email);
+    main.style.cursor='pointer';
+  }
+  if(typeof refreshStoryRings==='function') refreshStoryRings();
+};
+if(typeof ACT!=='undefined'){
+  ACT.storyRingTap=storyRingTap; ACT.storyChoiceStory=storyChoiceStory;
+  ACT.openNoteView=openNoteView; ACT.openProfile=openProfile;
+}
+
 </script>
 
 </body>
