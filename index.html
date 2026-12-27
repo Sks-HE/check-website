@@ -12503,6 +12503,1005 @@ if(typeof ACT!=='undefined'){
   ACT.openNoteView=openNoteView; ACT.openProfile=openProfile;
 }
 
+/* ===== Adda v9: three-dot Edit/Delete beside EVERY comment ===== */
+var _v9MediaEditPath=null;
+mediaCmtNodeHTML=function(c, path, depth){
+  var ca=accounts[c.author]; if(!ca) return '';
+  c.reactions=(c.reactions && typeof c.reactions==='object')?readReactionMap(c.reactions):{};
+  c.replies=Array.isArray(c.replies)?c.replies:normList(c.replies);
+  var key=String(path).replace(/\./g,'-');
+  var ownerEmail=_mediaCtx.kind==='post'?(findPost(_mediaCtx.target)||{}).author:_mediaCtx.target;
+  var isAuthor=(c.author===state.me);
+  var canDel=(isAuthor || ownerEmail===state.me);
+  var menuItems='';
+  if(isAuthor) menuItems+='<button data-act="mediaCmtEdit" data-a1="'+path+'">✏️ '+t('editBtn')+'</button>';
+  if(!isAuthor) menuItems+='<button data-act="reportUser" data-a1="'+c.author+'">🚩 '+t('reportUser')+'</button>'
+    +'<button class="danger" data-act="blockUser" data-a1="'+c.author+'">🚫 '+t('blockUser')+'</button>';
+  if(canDel) menuItems+='<button class="danger" data-act="mediaCmtDelete" data-a1="'+path+'">🗑️ '+t('deleteBtn')+'</button>';
+  var cMenu='<div class="cmt-menu-wrap" style="margin-left:auto"><button class="dot-btn" style="width:28px;height:28px;min-width:28px;min-height:28px;font-size:15px" data-act="toggleCmtMenu" data-self="1" data-a1="media" data-a2="'+path+'" aria-label="Comment options">⋯</button><div class="ctx-menu">'+menuItems+'</div></div>';
+  var rs=c.reactions, rKeys=Object.keys(rs), myR=rs[state.me]||null;
+  var by={}; rKeys.forEach(function(e){ by[rs[e]]=(by[rs[e]]||0)+1; });
+  var top3=Object.keys(by).sort(function(x,y){ return by[y]-by[x]; }).slice(0,3);
+  var likeCount=rKeys.length?'<button class="cmt-like-count" data-act="mediaCmtReactors" data-a1="'+path+'" style="min-height:22px" title="'+esc(t('whoLiked'))+'">'
+    +top3.map(function(k){ return reactionIconHTML(k,15); }).join('')+rKeys.length+'</button>':'';
+  var kids=c.replies.map(function(r,i){ return {r:r,i:i}; })
+    .filter(function(x){ return accounts[x.r.author] && !isBlockedPair(x.r.author); });
+  var kidsHTML=kids.map(function(x){ return mediaCmtNodeHTML(x.r, path+'.'+x.i, depth+1); }).join('');
+  return '<div class="cmt" style="margin-bottom:7px">'+avatarHTML(c.author,'av-40')
+    +'<div style="flex:1;min-width:0">'
+    +'<div class="bubble"><div style="display:flex;align-items:center;gap:6px"><span class="nm" data-act="openProfile" data-a1="'+c.author+'">'+esc(ca.name)+'</span>'+badgesHTML(c.author)
+    +(c.edited?'<span class="small muted" style="font-size:11px">('+t('editedMark')+')</span>':'')+cMenu
+    +'</div>'+cmtBodyHTML(c)+'</div>'
+    +'<div class="meta"><span>'+timeAgo(c.time||Date.now())+'</span>'
+    +'<span class="cmt-react-wrap"><span class="cmt-react-pop">'+REACTIONS.map(function(r){
+        return '<button data-act="mediaCmtReact" data-a1="'+path+'" data-a2="'+r.k+'" title="'+t(r.lk)+'">'+reactionIconHTML(r.k,22)+'</button>';
+      }).join('')+'</span>'
+    +'<button data-act="mediaCmtReact" data-a1="'+path+'" data-a2="'+(myR||'like')+'" style="'+(myR?'color:#e879f9':'')+'">'
+    +(myR?reactionIconHTML(myR,15)+' '+t(reactionLabelKey(myR)):t('like'))+'</button></span>'
+    +likeCount
+    +'<button data-act="mediaCmtReplyToggle" data-a1="'+path+'">'+t('replyBtn')+(kids.length?' · '+kids.length:'')+'</button>'
+    +'</div>'
+    +(kidsHTML?'<div class="cmt-kids">'+kidsHTML+'</div>':'')
+    +'<div class="cmt-kids hidden" id="media-replybox-'+key+'"><div class="cmt-form">'+avatarHTML(state.me,'av-40')
+    +'<input id="media-reply-inp-'+key+'" placeholder="'+(lang==='bn'?'রিপ্লাই লিখুন…':'Write a reply…')+'" data-act-enter="mediaCmtSendReply" data-a1="'+path+'">'
+    +'<button class="icon-btn" data-act="mediaCmtSendReply" data-a1="'+path+'" aria-label="Send reply">➤</button></div></div>'
+    +'</div></div>';
+};
+function mediaCmtEdit(path){
+  var c=mediaCmtAt(path); if(!c || c.author!==state.me) return;
+  closeAllMenus();
+  _v9MediaEditPath=path;
+  editCmtTarget=null;
+  editCmtDraftAtt = c.img ? {kind:'img', data:c.img, name:'Photo'} : (c.video ? {kind:'video', data:c.video, name:'Video'} : (c.file ? {kind:'file', data:c.file.data, name:c.file.name} : null));
+  $('editCommentText').value = c.text || '';
+  if(typeof renderEditCmtPrev==='function') renderEditCmtPrev();
+  $('editCommentModal').classList.add('open'); $('overlay').classList.add('open');
+}
+var _v9SaveEditComment=saveEditComment;
+saveEditComment=function(){
+  if(_v9MediaEditPath==null){ _v9SaveEditComment(); return; }
+  var path=_v9MediaEditPath; _v9MediaEditPath=null;
+  var c=mediaCmtAt(path); if(!c || c.author!==state.me) return;
+  var txt=$('editCommentText').value.trim();
+  if(!txt && !editCmtDraftAtt){ toast(lang==='bn'?'মন্তব্য খালি রাখা যাবে না':'Comment cannot be empty'); return; }
+  c.text=txt; c.edited=true; c.editTime=Date.now();
+  delete c.img; delete c.video; delete c.file;
+  if(editCmtDraftAtt){
+    if(editCmtDraftAtt.kind==='img') c.img=editCmtDraftAtt.data;
+    else if(editCmtDraftAtt.kind==='video') c.video=editCmtDraftAtt.data;
+    else c.file={name:editCmtDraftAtt.name, data:editCmtDraftAtt.data};
+  }
+  mediaCmtSave();
+  logActivity('Edited a comment');
+  closeModal('editCommentModal');
+  renderMediaViewer();
+  toast(lang==='bn'?'মন্তব্য আপডেট হয়েছে ✓':'Comment updated ✓');
+};
+/* media delete: close menu + toast like post comments */
+var _v9MediaCmtDelete=mediaCmtDelete;
+mediaCmtDelete=function(path){
+  closeAllMenus();
+  _v9MediaCmtDelete(path);
+  toast(lang==='bn'?'কমেন্ট ডিলিট হয়েছে':'Comment deleted');
+};
+if(typeof ACT!=='undefined'){
+  ACT.mediaCmtEdit=mediaCmtEdit;
+  ACT.saveEditComment=saveEditComment;
+  ACT.mediaCmtDelete=mediaCmtDelete;
+  ACT.mediaCmtNodeHTML=mediaCmtNodeHTML;
+}
+
+</script>
+
+<style>
+/* ===== Adda v10: Facebook story cube swipe + notes in viewer + share to story ===== */
+#storyViewer{perspective:1400px;overflow:hidden;touch-action:pan-y}
+#svCube{position:absolute;inset:0;transform-style:preserve-3d}
+.sv-face{position:absolute;inset:0;display:flex;flex-direction:column;background:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.sv-face .sv-shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8}
+.sv-nav-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:9;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;display:none;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.25);cursor:pointer}
+.sv-nav-btn:hover{background:rgba(255,255,255,.3)}
+#svPrevBtn{left:14px}#svNextBtn{right:14px}
+@media (min-width:760px){#storyViewer.open .sv-nav-btn{display:flex}}
+.sv-note-body{font-size:16px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;overflow-y:auto;width:100%}
+.sv-note-body .note-text{font-size:clamp(20px,5.4vw,30px);font-weight:800;color:#fff;line-height:1.45;margin:16px 0 6px;text-shadow:0 2px 12px rgba(0,0,0,.55);max-width:560px;word-break:break-word}
+.sv-note-body img.note-photo{max-width:min(92%,520px);max-height:44vh;object-fit:cover;border-radius:16px;margin:14px 0;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.sv-note-song{width:min(92%,460px);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 14px;margin-top:14px;color:#fff}
+.sv-note-song audio{width:100%;margin-top:8px}
+.sv-shared-card{width:min(88vw,430px);max-height:72vh;overflow:hidden;background:#17171f;color:#f2f2f7;border-radius:18px;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.65);cursor:pointer;border:1px solid rgba(255,255,255,.18)}
+.sv-shared-head{display:flex;align-items:center;gap:9px;padding:12px 14px;font-size:14px}
+.sv-shared-head .nm{font-weight:800}
+.sv-shared-head .sub{color:#a8a8c0;font-size:12px}
+.sv-shared-media{position:relative;background:#000}
+.sv-shared-media img,.sv-shared-media video{width:100%;max-height:46vh;object-fit:cover;display:block}
+.sv-shared-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.8);pointer-events:none}
+.sv-shared-cap{padding:12px 14px;font-size:15px;line-height:1.5;word-break:break-word}
+.sv-shared-foot{padding:0 14px 13px;color:#38bdf8;font-size:13px;font-weight:800}
+.sv-shared-locked{padding:34px 20px;text-align:center;color:#cbd5e1;font-size:15px;line-height:1.6}
+
+/* group card: clean stats chips + member stack (every group card) */
+.grp-stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0 3px}
+.grp-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);line-height:1;min-height:30px;white-space:nowrap}
+.grp-chip b{color:var(--text);font-size:13px}
+button.grp-chip{cursor:pointer;font-weight:700;font-family:inherit}
+button.grp-chip:hover{border-color:var(--accent)}
+.grp-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px;align-items:center}
+.grp-stack{display:inline-flex;align-items:center;padding:2px 6px 2px 2px;margin-right:4px;cursor:pointer;background:none;border:0;font-family:inherit}
+.grp-av{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--card);margin-left:-10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;overflow:hidden;flex:0 0 auto;box-shadow:0 2px 8px rgba(0,0,0,.28);position:relative;background:var(--card2)}
+.grp-av:first-child{margin-left:0}
+.grp-av img{width:100%;height:100%;object-fit:cover;display:block}
+.grp-av.more{background:var(--accent-soft,rgba(168,85,247,.18));color:var(--text);font-size:11.5px}
+.member-count-btn{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:30px;font-size:12.5px}
+.avatar-stack{padding-right:12px}
+.avatar-stack .av-wrap{margin-right:-9px}
+
+/* group card cover pic like inside the group page, even more beautiful */
+.grp-card-cover{height:150px}
+.grp-card-head{display:flex;gap:14px;align-items:flex-end;margin-top:-43px;position:relative;z-index:3}
+.grp-card-pic{width:86px;height:86px;border-radius:24px;border:4px solid var(--card);box-shadow:0 12px 30px rgba(0,0,0,.45);background:var(--adda-grad,linear-gradient(135deg,#7c3aed,#db2777));display:inline-flex;align-items:center;justify-content:center;font-size:38px;color:#fff;overflow:hidden;flex:0 0 86px;cursor:pointer}
+.grp-card-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.grp-card-title{flex:1;min-width:150px;padding-bottom:4px}
+.grp-card-title h3{margin:0;font-size:19px;line-height:1.2}
+/* Join button: bigger, deep pulsing */
+button[data-act="joinGroup"],button[data-act="requestJoinGroup"]{
+  padding:15px 34px!important;min-height:56px!important;font-size:17.5px!important;font-weight:900!important;
+  border-radius:999px!important;color:#fff!important;border:0!important;cursor:pointer;
+  background:linear-gradient(135deg,#7c3aed,#a855f7 45%,#db2777)!important;
+  animation:grpJoinPulse 1.6s ease-in-out infinite;will-change:transform,box-shadow}
+@keyframes grpJoinPulse{
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(168,85,247,.55),0 10px 26px rgba(124,58,237,.45)}
+  50%{transform:scale(1.08);box-shadow:0 0 0 18px rgba(168,85,247,0),0 18px 42px rgba(124,58,237,.7)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(168,85,247,0),0 10px 26px rgba(124,58,237,.45)}}
+@media (prefers-reduced-motion:reduce){button[data-act="joinGroup"],button[data-act="requestJoinGroup"]{animation:none}}
+
+/* event photo + edit */
+.ev-photo-prev{width:100%;max-height:220px;object-fit:cover;border-radius:14px;display:block;margin-top:8px}
+.ev-card-cover{height:170px!important}
+</style>
+<script>
+/* ================= Adda v10 (2026-12-27 22:18 +06) =================
+   Facebook story viewer behaviour, researched:
+   - finger swipe left/right turns a 3D cube (rotateY + perspective,
+     faces darken as they turn away), following the finger 1:1;
+     release past ~18% of the width or with a flick velocity snaps to
+     the next/previous item, otherwise it springs back;
+   - laptop: right/left arrow keys (and on-screen arrows) turn the
+     same cube; tap right/left side of the story also moves;
+   - notes sit in the same sequence as the story tray: swiping to a
+     note opens it fullscreen inside this same viewer, its song
+     autoplays (pause/play with its controls), leaving stops it;
+   - seen marking (story + note), multi-like, comments, reactions
+     all preserved; a preview face never marks anything seen;
+   - any post/reel the user may view (own, others', group) can be
+     shared to their own story from the share menu; the story shows
+     the shared post/reel card and tapping it opens the original —
+     viewers without access to the original only see a locked card. */
+Object.assign(I18N.en,{shareToStory:"Share to my story",sharedToStory:"Shared to your story ⭕",shareNoAccess:"You do not have permission to view this post, so it cannot be shared.",sharedUnavailable:"This post is not available — you may not have permission to see it.",tapViewOriginal:"Tap to view the original post",prevStory:"Previous story",nextStory:"Next story",noteLabel:"Note"});
+Object.assign(I18N.bn,{shareToStory:"আমার স্টোরিতে শেয়ার করুন",sharedToStory:"আপনার স্টোরিতে শেয়ার হয়েছে ⭕",shareNoAccess:"এই পোস্ট দেখার অনুমতি আপনার নেই, তাই শেয়ার করা যাবে না।",sharedUnavailable:"এই পোস্টটি পাওয়া যাচ্ছে না — দেখার অনুমতি আপনার নাও থাকতে পারে।",tapViewOriginal:"আসল পোস্ট দেখতে ট্যাপ করুন",prevStory:"আগের স্টোরি",nextStory:"পরের স্টোরি",noteLabel:"নোট"});
+
+var _v10Seq=[], _v10Pos=-1, _v10Item=null, _v10Anim=false;
+var _v10Dur=10000, _v10Started=0, _v10Remaining=0, _v10Paused=false;
+var _v10Reduced=!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ---------- cube stage: wrap the existing viewer in one face ---------- */
+function v10Stage(){
+  var viewer=$('storyViewer'); if(!viewer) return null;
+  if($('svCube')) return viewer;
+  var cube=document.createElement('div'); cube.id='svCube';
+  var face=document.createElement('div'); face.id='svFaceCur'; face.className='sv-face';
+  while(viewer.firstChild) face.appendChild(viewer.firstChild);
+  var shade=document.createElement('div'); shade.className='sv-shade'; face.appendChild(shade);
+  cube.appendChild(face); viewer.appendChild(cube);
+  var prev=document.createElement('button'); prev.id='svPrevBtn'; prev.className='sv-nav-btn';
+  prev.setAttribute('data-act','v10Prev'); prev.setAttribute('aria-label',t('prevStory')); prev.textContent='‹';
+  var next=document.createElement('button'); next.id='svNextBtn'; next.className='sv-nav-btn';
+  next.setAttribute('data-act','v10Next'); next.setAttribute('aria-label',t('nextStory')); next.textContent='›';
+  viewer.appendChild(prev); viewer.appendChild(next);
+  return viewer;
+}
+function v10CleanupCube(){
+  var cube=$('svCube'), cur=$('svFaceCur'), pre=$('svFaceNext');
+  if(pre) pre.remove();
+  if(cube) cube.style.transform='';
+  if(cur){ cur.style.transform=''; var sh=cur.querySelector('.sv-shade'); if(sh) sh.style.opacity='0'; }
+}
+function v10SetCube(p, dir, hasNeighbour){
+  var viewer=$('storyViewer'), cube=$('svCube'), cur=$('svFaceCur'), pre=$('svFaceNext');
+  if(!viewer||!cube||!cur) return;
+  var W=viewer.clientWidth||window.innerWidth, hw=W/2;
+  cube.style.transform='translateZ('+(-hw)+'px) rotateY('+(-90*p*dir)+'deg)';
+  cur.style.transform='rotateY(0deg) translateZ('+hw+'px)';
+  var sh=cur.querySelector('.sv-shade'); if(sh) sh.style.opacity=String(0.45*p);
+  if(pre && hasNeighbour){
+    pre.style.transform='rotateY('+(90*dir)+'deg) translateZ('+hw+'px)';
+    var psh=pre.querySelector('.sv-shade'); if(psh) psh.style.opacity=String(0.45*(1-p));
+  }
+}
+
+/* ---------- sequence: same order as the story tray ---------- */
+function v10BuildSeq(){
+  var seq=[], me=accounts[state.me];
+  if(me && activeNote(me)) seq.push({kind:'note',email:state.me});
+  Object.keys(accounts).forEach(function(e){
+    if(e===state.me || isDemoEmail(e) || accounts[e].banned || isBlockedPair(e)) return;
+    if(!activeNote(accounts[e])) return;
+    if(typeof canSeeNoteOf==='function' && !canSeeNoteOf(e)) return;
+    seq.push({kind:'note',email:e});
+  });
+  activeStories().filter(function(s){
+    return !isBlockedPair(s.author) && !isDemoEmail(s.author) && accounts[s.author];
+  }).forEach(function(s){ seq.push({kind:'story',story:s}); });
+  return seq;
+}
+function v10PosOf(item){
+  for(var i=0;i<_v10Seq.length;i++){
+    var x=_v10Seq[i];
+    if(item.kind==='note' && x.kind==='note' && x.email===item.email) return i;
+    if(item.kind==='story' && x.kind==='story' && x.story===item.story) return i;
+  }
+  return -1;
+}
+function v10AuthorOf(item){ return item ? (item.kind==='note' ? item.email : item.story.author) : null; }
+
+/* ---------- shared post/reel card (share to story) ---------- */
+function v10SharedCardHTML(s, interactive){
+  var p=(typeof findPost==='function')?findPost(s.sharedPostId):null;
+  if(!p || !canViewPost(p)){
+    return '<div class="sv-shared-card" style="cursor:default"><div class="sv-shared-locked">🔒<br>'+esc(t('sharedUnavailable'))+'</div></div>';
+  }
+  var a=accounts[p.author]||{name:''};
+  var g=p.groupId && typeof findGroup==='function' ? findGroup(p.groupId) : null;
+  var media='';
+  if(p.img) media='<div class="sv-shared-media"><img src="'+p.img+'" alt=""></div>';
+  else if(p.video) media='<div class="sv-shared-media"><video muted loop playsinline preload="metadata" '+(interactive?'autoplay ':'')+'src="'+p.video+'"></video><span class="sv-shared-play">▶</span></div>';
+  else if(p.videoUrl && typeof videoInfo==='function'){
+    var vi=videoInfo(p.videoUrl);
+    if(vi && vi.thumb) media='<div class="sv-shared-media"><img src="'+esc(vi.thumb)+'" alt=""><span class="sv-shared-play">▶</span></div>';
+    else media='<div class="sv-shared-media" style="min-height:180px;background:linear-gradient(135deg,#4c1d95,#db2777)"><span class="sv-shared-play">▶</span></div>';
+  }
+  else if(p.audio) media='<div class="sv-shared-media" style="min-height:150px;background:linear-gradient(135deg,#0f766e,#2563eb)"><span class="sv-shared-play">🎵</span></div>';
+  var cap=String(p.caption||'');
+  if(cap.length>220) cap=cap.slice(0,220)+'…';
+  return '<div class="sv-shared-card" '+(interactive?'data-act="v10OpenShared" data-a1="'+p.id+'"':'')+'>'
+    +'<div class="sv-shared-head">'+avatarHTML(p.author,'av-40',true)
+    +'<div style="min-width:0"><div class="nm">'+esc(a.name)+badgesHTML(p.author)+'</div>'
+    +'<div class="sub">'+(g?esc(g.name)+' · ':'')+timeAgo(p.time)+(p.isReel?' · 🎬 '+esc(t('reel')):'')+'</div></div></div>'
+    +media
+    +(cap?'<div class="sv-shared-cap">'+esc(cap)+'</div>':'')
+    +'<div class="sv-shared-foot">↗️ '+esc(t('tapViewOriginal'))+'</div></div>';
+}
+function v10OpenShared(id){
+  var p=(typeof findPost==='function')?findPost(id):null;
+  if(!p || !canViewPost(p)){ toast('🔒 '+t('sharedUnavailable')); return; }
+  closeStory();
+  openPostView(p.id);
+}
+function shareToStory(id){
+  var p=(typeof findPost==='function')?findPost(id):null;
+  if(!p) return;
+  if(!canViewPost(p)){ toast('🔒 '+t('shareNoAccess')); return; }
+  closeAllMenus();
+  var aud=(_shareCtx && String(_shareCtx.postId)===String(id)) ? _shareCtx.audience : null;
+  var priv=aud==='private'?'onlyme':(aud==='friends'?'friends':(aud==='followers'?'followers':'public'));
+  var now=Date.now();
+  var s={id:'story-'+now+'-'+Math.floor(Math.random()*99999), author:state.me, emoji:'↗️',
+    bg:'linear-gradient(160deg,#4c1d95,#db2777 60%,#f59e0b)', img:null, video:null,
+    sharedPostId:p.id, caption:'', privacy:priv, likes:[], reactions:{}, comments:[], multiLikes:{},
+    time:now, expiresAt:now+24*3600000};
+  stories.unshift(s);
+  if(typeof fbReady!=='undefined' && fbReady && typeof fbDb!=='undefined' && fbDb){
+    try{ fbDb.ref('adda/stories/'+s.id).set(s); }catch(e){}
+  }
+  if(p.author!==state.me && typeof pushNotification==='function'){
+    var me=accounts[state.me];
+    pushNotification(p.author,{type:'share',icon:'⭕',fromEmail:state.me,fromName:me?me.name:'',postId:p.id,
+      text:(me?me.name:'')+' '+(lang==='bn'?'আপনার পোস্ট তাঁর স্টোরিতে শেয়ার করেছেন':'shared your post to their story')});
+  }
+  logActivity('Shared a post to story');
+  if($('v2Modal') && $('v2Modal').classList.contains('open')) closeModal('v2Modal');
+  _shareCtx=null;
+  renderStories();
+  if(typeof refreshStoryRings==='function') refreshStoryRings();
+  toast('⭕ '+t('sharedToStory'));
+}
+/* share-to-story row inside the share modal */
+if(typeof renderShareModal==='function'){
+  var _v10RenderShareModal=renderShareModal;
+  renderShareModal=function(){
+    _v10RenderShareModal();
+    var body=$('v2ModalBody'); if(!body || !_shareCtx) return;
+    if(body.querySelector('[data-act="shareToStory"]')) return;
+    var btn=document.createElement('button');
+    btn.className='complete-row';
+    btn.setAttribute('data-act','shareToStory');
+    btn.setAttribute('data-a1',_shareCtx.postId);
+    btn.innerHTML='⭕ '+esc(t('shareToStory'))+'<span class="go">›</span>';
+    body.insertBefore(btn, body.firstChild);
+  };
+}
+/* and directly in any post/reel three-dot menu that has Share */
+(function(){
+  if(typeof MutationObserver==='undefined') return;
+  var mo=new MutationObserver(function(muts){
+    muts.forEach(function(mu){
+      var el=mu.target;
+      if(!el.classList || !el.classList.contains('ctx-menu') || !el.classList.contains('open')) return;
+      var shareBtn=el.querySelector('[data-act="sharePost"]');
+      if(!shareBtn || el.querySelector('[data-act="shareToStory"]')) return;
+      var id=shareBtn.getAttribute('data-a1');
+      var p=(typeof findPost==='function')?findPost(id):null;
+      if(!p || !canViewPost(p)) return;
+      var btn=document.createElement('button');
+      btn.setAttribute('data-act','shareToStory');
+      btn.setAttribute('data-a1',id);
+      btn.textContent='⭕ '+t('shareToStory');
+      shareBtn.parentNode.insertBefore(btn, shareBtn.nextSibling);
+    });
+  });
+  mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+})();
+
+/* ---------- preview face (neighbour, static: never marks seen) ---------- */
+function v10FaceHTML(item, pos){
+  var email=v10AuthorOf(item), a=accounts[email]||{name:''};
+  var bars=_v10Seq.map(function(_,j){
+    return '<i><b style="width:'+(j<pos?'100%':'0%')+'"></b></i>';
+  }).join('');
+  var head='<div class="sv-head"><span>'+avatarHTML(email,'av-40',true)+'</span>'
+    +'<div><div style="font-weight:700">'+esc(a.name)+badgesHTML(email)+'</div>'
+    +'<div class="small" style="color:#bbb">'+timeAgo(item.kind==='note'?(accounts[email].note||{}).time:item.story.time)
+    +(item.kind==='note'?' · ✨ '+esc(t('noteLabel')):'')+'</div></div></div>';
+  var body='';
+  if(item.kind==='note'){
+    var n=accounts[email].note||{};
+    body='<div class="sv-body" style="background:'+v10NoteBg(email)+';margin:0 14px;border-radius:18px">'
+      +'<div class="sv-note-body">'+avatarHTML(email,'av-88',true)
+      +(n.text?'<div class="note-text">'+esc(n.text)+'</div>':'')
+      +(n.photo?'<img class="note-photo" src="'+n.photo+'" alt="">':'')
+      +(n.song?'<div class="sv-note-song">🎵 '+esc(n.songName||'Song')+'</div>':'')
+      +'</div></div>';
+  } else {
+    var s=item.story;
+    if(s.sharedPostId){
+      body='<div class="sv-body" style="background:'+(s.bg||'#000')+';margin:0 14px;border-radius:18px">'
+        +'<div style="display:flex;align-items:center;justify-content:center;width:100%;padding:16px">'
+        +v10SharedCardHTML(s,false)+'</div></div>';
+    } else if(s.video || s.img){
+      body='<div class="sv-body" style="background:#000;margin:0;border-radius:0">'
+        +(s.img?'<img src="'+s.img+'" style="width:100%;height:100%;max-height:76vh;object-fit:contain;display:block">'
+               :'<div style="font-size:84px;color:#fff">▶</div>')
+        +'</div>';
+    } else {
+      body='<div class="sv-body" style="background:'+(s.bg||'#111')+';margin:0 14px;border-radius:18px">'
+        +'<div style="text-align:center;padding:16px"><div style="font-size:84px">'+esc(s.emoji||'✨')+'</div>'
+        +(s.caption?'<div style="font-size:18px;font-weight:700;color:#fff;margin-top:10px;text-shadow:0 2px 10px rgba(0,0,0,.6)">'+esc(s.caption)+'</div>':'')
+        +'</div></div>';
+    }
+  }
+  return '<div class="sv-progress">'+bars+'</div>'+head+body
+    +'<div class="sv-foot" style="min-height:66px"></div><div class="sv-shade"></div>';
+}
+function v10EnsurePreview(item, pos){
+  var cube=$('svCube'); if(!cube) return null;
+  var pre=$('svFaceNext');
+  if(!pre){
+    pre=document.createElement('div'); pre.id='svFaceNext'; pre.className='sv-face';
+    cube.appendChild(pre);
+  }
+  pre.innerHTML=v10FaceHTML(item,pos);
+  return pre;
+}
+function v10NoteBg(email){
+  var pal=['linear-gradient(160deg,#4c1d95,#7c3aed 55%,#db2777)',
+           'linear-gradient(160deg,#0f766e,#0891b2 55%,#2563eb)',
+           'linear-gradient(160deg,#9a3412,#ea580c 55%,#f59e0b)',
+           'linear-gradient(160deg,#831843,#db2777 55%,#7c3aed)',
+           'linear-gradient(160deg,#14532d,#16a34a 55%,#0d9488)'];
+  var h=0; String(email).split('').forEach(function(c){ h=(h*31+c.charCodeAt(0))>>>0; });
+  return pal[h%pal.length];
+}
+
+/* ---------- timer / progress over the whole sequence ---------- */
+function v10RenderProgress(){
+  var box=$('svProgress'); if(!box) return;
+  box.innerHTML=_v10Seq.map(function(_,j){ return '<i><b id="svbar-'+j+'"></b></i>'; }).join('');
+  _v10Seq.forEach(function(_,j){
+    var b=$('svbar-'+j); if(b) b.style.width=j<_v10Pos?'100%':'0%';
+  });
+}
+function v10StartTimer(dur){
+  _v10Dur=dur; _v10Remaining=dur; _v10Started=Date.now(); _v10Paused=false;
+  clearTimeout(svTimer); clearInterval(svElapsed);
+  var bar=$('svbar-'+_v10Pos), start=_v10Started;
+  svElapsed=setInterval(function(){
+    if(_v10Paused) return;
+    var pct=Math.min(100,(Date.now()-start)/dur*100);
+    if(bar) bar.style.width=pct+'%';
+  },50);
+  svTimer=setTimeout(function(){ v10Go(1,true); },dur);
+}
+function v10PauseTimer(){
+  if(_v10Paused) return;
+  _v10Paused=true;
+  _v10Remaining=Math.max(600,_v10Dur-(Date.now()-_v10Started));
+  clearTimeout(svTimer); clearInterval(svElapsed);
+}
+function v10ResumeTimer(){
+  if(!_v10Paused) return;
+  var viewer=$('storyViewer');
+  if(!viewer || !viewer.classList.contains('open')){ _v10Paused=false; return; }
+  var done=_v10Dur-_v10Remaining;
+  _v10Paused=false; _v10Started=Date.now()-done;
+  clearTimeout(svTimer); clearInterval(svElapsed);
+  var bar=$('svbar-'+_v10Pos), dur=_v10Dur, start=_v10Started;
+  svElapsed=setInterval(function(){
+    var pct=Math.min(100,(Date.now()-start)/dur*100);
+    if(bar) bar.style.width=pct+'%';
+  },50);
+  svTimer=setTimeout(function(){ v10Go(1,true); },_v10Remaining);
+}
+function v10StoryDur(s){
+  return (s.audio && s.audio.d) ? Math.min(s.audio.d*1000,120000)
+       : (s.music ? s.music.d*1000 : (s.videoDur ? s.videoDur*1000 : 10000));
+}
+
+/* ---------- opening items inside the viewer ---------- */
+var _v10PrevOpenStory=openStory;
+var _v10PrevOpenNoteView=openNoteView;
+var _v10PrevCloseStory=closeStory;
+
+function v10AfterOpen(dur){
+  v10RenderProgress();
+  v10StartTimer(dur);
+  var prev=$('svPrevBtn'), next=$('svNextBtn');
+  if(prev) prev.style.opacity=_v10Pos>0?'1':'.35';
+  if(next) next.style.opacity=_v10Pos<_v10Seq.length-1?'1':'.35';
+}
+function v10OpenItem(item){
+  if(!item) return;
+  v10Stage(); v10CleanupCube();
+  _v10Seq=v10BuildSeq();
+  _v10Pos=v10PosOf(item);
+  if(_v10Pos<0){ _v10Seq=[item]; _v10Pos=0; }
+  _v10Item=_v10Seq[_v10Pos];
+  if(typeof stopNoteAudio==='function') stopNoteAudio();
+  if(_v10Item.kind==='story'){
+    var s=_v10Item.story;
+    var foot=document.querySelector('#storyViewer .sv-foot');
+    if(foot) foot.style.display='';
+    var nb=$('svNoteBody'); if(nb) nb.classList.add('hidden');
+    var wrap=$('svBody') && $('svBody').firstElementChild;
+    if(wrap) wrap.style.display='';
+    _v10PrevOpenStory(stories.indexOf(s)); /* permission + seen marking */
+    var viewer=$('storyViewer');
+    if(!viewer.classList.contains('open')){ _v10Item=null; _v10Pos=-1; return; }
+    if(s.sharedPostId){
+      var body=$('svBody');
+      body.style.background=s.bg||'linear-gradient(160deg,#4c1d95,#db2777)';
+      body.style.margin='0 14px'; body.style.borderRadius='18px';
+      if(wrap){ wrap.style.padding='16px'; wrap.style.width='100%'; wrap.style.height=''; wrap.style.position=''; wrap.style.display='flex'; wrap.style.alignItems='center'; wrap.style.justifyContent='center'; }
+      $('svEmoji').innerHTML=v10SharedCardHTML(s,true);
+      $('svEmoji').style.fontSize='16px';
+      if($('svCaption')) $('svCaption').style.display='none';
+      if($('svMusic')) $('svMusic').classList.add('hidden');
+    } else if($('svEmoji')){ $('svEmoji').style.fontSize='84px'; }
+    v10AfterOpen(v10StoryDur(s));
+  } else {
+    v10OpenNote(_v10Item.email);
+  }
+}
+function v10OpenNote(email){
+  var a=accounts[email]; if(!a) return;
+  var n=activeNote(a); if(!n) return;
+  if(typeof playingAudioKey!=='undefined' && playingAudioKey==='story' && typeof stopAudio==='function') stopAudio();
+  var viewer=$('storyViewer');
+  viewer.classList.add('open'); syncScrollLock();
+  svIndex=-1;
+  $('svAvatar').innerHTML=avatarHTML(email,'av-40',true);
+  $('svName').innerHTML=esc(a.name)+badgesHTML(email);
+  $('svTime').textContent=timeAgo(n.time)+' · ✨ '+t('noteLabel');
+  $('svOwnerBtns').innerHTML=(email===state.me)
+    ? '<button class="dot-btn" style="color:#fff" data-act="v10EditNote" aria-label="'+esc(t('editBtn'))+'">✏️</button>' : '';
+  var body=$('svBody'), wrap=body.firstElementChild;
+  if(wrap) wrap.style.display='none';
+  if($('svMusic')) $('svMusic').classList.add('hidden');
+  body.style.background=v10NoteBg(email); body.style.margin='0 14px'; body.style.borderRadius='18px';
+  var nb=$('svNoteBody');
+  if(!nb){ nb=document.createElement('div'); nb.id='svNoteBody'; body.appendChild(nb); }
+  nb.className='sv-note-body';
+  nb.innerHTML=avatarHTML(email,'av-88',true)
+    +'<div style="font-weight:900;font-size:19px;color:#fff;margin-top:10px">'+esc(a.name)+badgesHTML(email)+'</div>'
+    +(n.text?'<div class="note-text">'+linkify(n.text)+'</div>':'')
+    +(n.photo?'<img class="note-photo" src="'+n.photo+'" alt="">':'')
+    +(n.song?'<div class="sv-note-song"><div style="font-weight:700">🎵 '+esc(n.songName||'Song')+'</div>'
+      +'<audio class="note-audio" controls preload="auto" src="'+n.song+'"></audio></div>':'')
+    +(email===state.me?'<button class="btn btn-ghost" style="margin-top:18px" data-act="v10EditNote">✏️ '+esc(t('editBtn'))+'</button>':'');
+  var foot=document.querySelector('#storyViewer .sv-foot');
+  if(foot) foot.style.display='none';
+  var bar=$('svCommentsBar'); if(bar) bar.style.display='none';
+  if(typeof markNoteSeen==='function') markNoteSeen(email);
+  var au=nb.querySelector('audio.note-audio');
+  if(au){
+    window._noteAudio=au;
+    if(typeof autoplayOn!=='function' || autoplayOn()){
+      if(typeof pauseAllMedia==='function') pauseAllMedia(au);
+      var pr=au.play(); if(pr && pr.catch) pr.catch(function(){});
+    }
+    au.addEventListener('loadedmetadata',function(){
+      if(_v10Item && _v10Item.kind==='note' && _v10Item.email===email && isFinite(au.duration) && au.duration>15){
+        v10StartTimer(Math.min(au.duration*1000,120000));
+      }
+    });
+  }
+  logActivity('Viewed '+a.name+'’s note');
+  v10AfterOpen(15000);
+}
+function v10EditNote(){ closeStory(); openNoteComposer(); }
+
+/* openStory / openNoteView now open inside the swipe sequence */
+openStory=function(i){
+  var s=stories[i];
+  if(!s){ _v10PrevOpenStory(i); return; }
+  v10OpenItem({kind:'story',story:s});
+};
+openNoteView=function(email){
+  var a=accounts[email];
+  if(!a || !activeNote(a)){ _v10PrevOpenNoteView(email); return; }
+  v10OpenItem({kind:'note',email:email});
+};
+closeStory=function(){
+  v10CleanupCube();
+  if(typeof stopNoteAudio==='function') stopNoteAudio();
+  _v10Item=null; _v10Pos=-1; _v10Paused=false; _v10Anim=false;
+  _v10PrevCloseStory();
+  if(typeof syncScrollLock==='function') syncScrollLock();
+};
+if(typeof openProfileFromStory==='function'){
+  openProfileFromStory=function(){
+    var email=v10AuthorOf(_v10Item);
+    if(!email){ var s=stories[svIndex]; if(!s) return; email=s.author; }
+    closeStory(); openProfile(email);
+  };
+}
+if(typeof toggleStoryAudio==='function'){
+  var _v10ToggleStoryAudio=toggleStoryAudio;
+  toggleStoryAudio=function(){
+    if(_v10Item && _v10Item.kind==='note'){
+      var au=document.querySelector('#svNoteBody audio.note-audio');
+      if(au){ if(au.paused){ var pr=au.play(); if(pr&&pr.catch)pr.catch(function(){}); } else au.pause(); }
+      return;
+    }
+    _v10ToggleStoryAudio();
+  };
+}
+
+/* ---------- moving: cube turn to neighbour ---------- */
+function v10AnimateCube(dir, fromP, toP, hasNeighbour, done){
+  if(_v10Reduced){ done(); return; }
+  var t0=performance.now(), dur=Math.max(120,340*Math.abs(toP-fromP));
+  function frame(now){
+    var k=Math.min(1,(now-t0)/dur);
+    var e=1-Math.pow(1-k,3);
+    v10SetCube(fromP+(toP-fromP)*e, dir, hasNeighbour);
+    if(k<1) requestAnimationFrame(frame); else done();
+  }
+  requestAnimationFrame(frame);
+}
+function v10Go(dir, animate){
+  var viewer=$('storyViewer');
+  if(!viewer || !viewer.classList.contains('open') || _v10Anim) return;
+  var target=_v10Pos+dir;
+  if(target<0) return;
+  if(target>=_v10Seq.length){ closeStory(); return; }
+  var item=_v10Seq[target];
+  if(!animate || _v10Reduced){ v10OpenItem(item); return; }
+  _v10Anim=true;
+  v10PauseTimer();
+  v10Stage();
+  v10EnsurePreview(item,target);
+  v10SetCube(0,dir,true);
+  v10AnimateCube(dir,0,1,true,function(){
+    _v10Anim=false;
+    v10OpenItem(item);
+  });
+}
+function v10Prev(){ v10Go(-1,true); }
+function v10Next(){ v10Go(1,true); }
+
+/* ---------- finger swipe (1:1 cube drag) + tap sides + hold pause ---------- */
+(function(){
+  var viewer=v10Stage(); if(!viewer) return;
+  var drag=null;
+  function interactive(el){
+    return !!(el && el.closest && el.closest('input,textarea,select,button,a,video,audio,.ctx-menu,.sv-shared-card'));
+  }
+  viewer.addEventListener('pointerdown',function(e){
+    if(_v10Anim || !viewer.classList.contains('open')) return;
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    if(interactive(e.target)) return;
+    drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,t:Date.now(),
+          locked:false,dir:0,p:0,vel:0,lastX:e.clientX,lastT:Date.now(),
+          inBody:!!(e.target.closest && e.target.closest('#svBody'))};
+    v10PauseTimer();
+  });
+  viewer.addEventListener('pointermove',function(e){
+    if(!drag || e.pointerId!==drag.id) return;
+    var dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+    var now=Date.now();
+    if(now-drag.lastT>=16) drag.vel=(e.clientX-drag.lastX)/(now-drag.lastT);
+    drag.lastX=e.clientX; drag.lastT=now; drag.x=e.clientX;
+    if(!drag.locked){
+      if(Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.2) return;
+      drag.locked=true;
+      try{ viewer.setPointerCapture(e.pointerId); }catch(err){}
+    }
+    e.preventDefault();
+    var dir=dx<0?1:-1;
+    var W=viewer.clientWidth||window.innerWidth;
+    var target=_v10Pos+dir;
+    var has=target>=0 && target<_v10Seq.length;
+    if(dir!==drag.dir){
+      drag.dir=dir;
+      if(has) v10EnsurePreview(_v10Seq[target],target);
+      else { var pre=$('svFaceNext'); if(pre) pre.remove(); }
+    }
+    drag.has=has;
+    drag.p=has?Math.min(1,Math.abs(dx)/W):Math.min(0.16,Math.abs(dx)/W*0.35);
+    v10SetCube(drag.p,dir,has);
+  });
+  function endDrag(e,cancelled){
+    if(!drag || e.pointerId!==drag.id) return;
+    var d=drag; drag=null;
+    if(!d.locked){
+      /* tap: right side next, left side previous (Facebook) */
+      var dt=Date.now()-d.t;
+      if(!cancelled && d.inBody && dt<350 && Math.abs(e.clientX-d.x0)<8){
+        var W=viewer.clientWidth||window.innerWidth;
+        if(e.clientX>W*0.68){ v10Go(1,true); return; }
+        if(e.clientX<W*0.32){ v10Go(-1,true); return; }
+      }
+      v10ResumeTimer();
+      return;
+    }
+    var flick=Math.abs(d.vel)>0.45 && ((d.vel<0&&d.dir===1)||(d.vel>0&&d.dir===-1));
+    var commit=!cancelled && d.has && (d.p>0.18 || (flick && d.p>0.04));
+    _v10Anim=true;
+    v10AnimateCube(d.dir,d.p,commit?1:0,d.has,function(){
+      _v10Anim=false;
+      if(commit) v10OpenItem(_v10Seq[_v10Pos+d.dir]);
+      else { v10CleanupCube(); v10ResumeTimer(); }
+    });
+  }
+  viewer.addEventListener('pointerup',function(e){ endDrag(e,false); });
+  viewer.addEventListener('pointercancel',function(e){ endDrag(e,true); });
+})();
+
+/* ---------- laptop arrow keys ---------- */
+document.addEventListener('keydown',function(e){
+  var viewer=$('storyViewer');
+  if(!viewer || !viewer.classList.contains('open')) return;
+  var el=e.target;
+  if(el && (el.tagName==='INPUT' || el.tagName==='TEXTAREA' || el.tagName==='SELECT' || el.isContentEditable)) return;
+  if(e.key==='ArrowRight'){ e.preventDefault(); v10Go(1,true); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); v10Go(-1,true); }
+});
+
+
+/* ---------- group card redesign (every group card, everywhere) ----------
+   The two ugly spots: member pics overlapping/clipped beside the Open
+   group button (ring wrappers broke the old stack), and the cramped
+   eye/followers text line. Now: a clean member stack (max 3 + "+N",
+   proper borders/spacing, tap opens the member list) and tidy stat
+   chips for members / followers / posts. */
+function v10GrpAv(e, i){
+  var a=accounts[e]; if(!a) return '';
+  var sty=AV_STYLES[a.style]||AV_STYLES[0];
+  var inner=a.photo?'<img src="'+a.photo+'" alt="">':esc(initials(a.name));
+  return '<span class="grp-av" style="background:'+sty.g+';z-index:'+(10-i)+'" title="'+esc(a.name)+'">'+inner+'</span>';
+}
+groupCardHTML=function(g){
+  var member=isGroupMember(g), creator=accounts[g.creator];
+  var me=accounts[state.me];
+  if(me && (me.blockedGroups||[]).indexOf(String(g.id))>=0) return '';
+  var postCount=posts.filter(function(p){ return String(p.groupId)===String(g.id) && !p.hidden; }).length;
+  var following=(g.followers||[]).indexOf(state.me)>=0;
+  var members=(g.members||[]).filter(function(e){ return accounts[e]; });
+  var stack=members.length
+    ? '<button class="grp-stack" data-act="openGroupMembers" data-a1="'+g.id+'" aria-label="'+esc(t('membersCount'))+'">'
+      +members.slice(0,3).map(v10GrpAv).join('')
+      +(members.length>3?'<span class="grp-av more" style="z-index:1">+'+(members.length-3)+'</span>':'')
+      +'</button>' : '';
+  return '<div class="card entity-card"><div class="cover-banner grp-card-cover" style="background:'+esc(g.cover||COVER_GRADS[0])+'">'
+    +(g.coverPhoto?'<img loading="lazy" decoding="async" src="'+g.coverPhoto+'" alt="">':'')
+    +'</div>'
+    +'<div class="entity-body" style="padding-top:0"><div class="grp-card-head">'
+    +'<span class="grp-card-pic" data-act="openGroup" data-a1="'+g.id+'">'+(g.photo?'<img src="'+g.photo+'" alt="">':'👨‍👩‍👧‍👦')+'</span>'
+    +'<div class="grp-card-title"><h3 data-act="openGroup" data-a1="'+g.id+'" style="cursor:pointer;font-weight:900">'+esc(g.name)+'</h3>'
+    +(g.showOwnerName!==false && creator?'<div class="small muted" style="margin-top:3px">'+t('createdBy')+' <b data-act="openProfile" data-a1="'+g.creator+'" style="cursor:pointer;color:var(--text)">'+esc(creator.name)+'</b></div>':'')
+    +'</div></div>'
+    +'<div class="grp-stats">'
+    +'<span class="priv-tag'+(g.privacy==='private'?' private':'')+'" style="min-height:30px;padding:6px 12px">'+(g.privacy==='private'?'🔒 '+t('privateGroup').split(' —')[0]:'🌐 '+t('publicGroup').split(' —')[0])+'</span>'
+    +'<button class="grp-chip" data-act="openGroupMembers" data-a1="'+g.id+'">👥 <b>'+members.length+'</b> '+esc(t('membersCount'))+'</button>'
+    +'<span class="grp-chip">👁️ <b>'+(g.followers||[]).length+'</b> '+esc(t('followersCount'))+'</span>'
+    +'<span class="grp-chip">📝 <b>'+postCount+'</b> '+esc(t('tabPosts'))+'</span>'
+    +'</div>'
+    +(g.desc?'<p class="small" style="line-height:1.55;margin:8px 0 0">'+esc(g.desc)+'</p>':'')
+    +'<div class="grp-actions">'+stack
+    +'<button class="mini-btn" data-act="openGroup" data-a1="'+g.id+'">'+(lang==='bn'?'গ্রুপ খুলুন':'Open group')+'</button>'
+    +(member
+      ? '<span class="small" style="color:#4ade80;font-weight:700">'+t('joinedGroup')+'</span>'
+      : ((g.banned||[]).indexOf(state.me)>=0
+          ? '<span class="small" style="color:var(--red);font-weight:700">🚫 '+t('youAreBannedGroup')+'</span>'
+          : (g.privacy==='private'
+              ? '<button class="mini-btn btn-solid" data-act="requestJoinGroup" data-a1="'+g.id+'">'+t('requestJoin')+'</button>'
+              : '<button class="mini-btn btn-solid" data-act="joinGroup" data-a1="'+g.id+'">＋ '+t('joinGroup')+'</button>')))
+    +'<button class="mini-btn" data-act="toggleFollowGroup" data-a1="'+g.id+'">'+(following?'✔ '+t('groupFollowing'):t('groupFollow'))+'</button>'
+    +'</div></div></div>';
+};
+
+
+/* ---------- Create Event: photo too, and everything editable ---------- */
+Object.assign(I18N.en,{eventPhoto:"Event photo",addEventPhoto:"Add a photo",removePhoto:"Remove photo",editEvent:"Edit event",saveChanges:"Save changes",eventUpdated:"Event updated 📅",editStoryTitle:"Edit story"});
+Object.assign(I18N.bn,{eventPhoto:"ইভেন্টের ছবি",addEventPhoto:"ছবি যোগ করুন",removePhoto:"ছবি সরান",editEvent:"ইভেন্ট এডিট করুন",saveChanges:"পরিবর্তন সেভ করুন",eventUpdated:"ইভেন্ট আপডেট হয়েছে 📅",editStoryTitle:"স্টোরি এডিট করুন"});
+var _v10EvPhoto=null, _v10EvEditId=null;
+function v10EnsureEventPhotoField(){
+  if($('evPhotoRow')) return;
+  var modal=$('eventModal'); if(!modal) return;
+  var box=modal.querySelector('.modal-box'); if(!box) return;
+  var d=document.createElement('div'); d.className='field'; d.id='evPhotoRow';
+  d.innerHTML='<label id="evPhotoLbl"></label>'
+    +'<label class="mini-btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:7px">🖼️ <span id="evPhotoBtnLbl"></span>'
+    +'<input type="file" accept="image/*" class="hidden" data-act-change="onEventPhoto"></label>'
+    +'<button class="mini-btn danger hidden" id="evPhotoRemove" data-act="removeEventPhoto" style="margin-left:8px"></button>'
+    +'<div id="evPhotoPrev"></div>';
+  var err=$('evErr');
+  box.insertBefore(d, err||null);
+}
+function v10RenderEvPhoto(){
+  v10EnsureEventPhotoField();
+  if($('evPhotoLbl')) $('evPhotoLbl').textContent='🖼️ '+t('eventPhoto');
+  if($('evPhotoBtnLbl')) $('evPhotoBtnLbl').textContent=t('addEventPhoto');
+  var rm=$('evPhotoRemove');
+  if(rm){ rm.textContent='🗑️ '+t('removePhoto'); rm.classList.toggle('hidden',!_v10EvPhoto); }
+  if($('evPhotoPrev')) $('evPhotoPrev').innerHTML=_v10EvPhoto
+    ? '<img class="ev-photo-prev" src="'+_v10EvPhoto+'" alt="">' : '';
+}
+function onEventPhoto(ev){
+  var f=ev.target.files && ev.target.files[0]; ev.target.value=''; if(!f) return;
+  compressPhotoFile(f,1280,false,function(data){
+    if(!data) return;
+    _v10EvPhoto=data; v10RenderEvPhoto();
+  });
+}
+function removeEventPhoto(){ _v10EvPhoto=null; v10RenderEvPhoto(); }
+var _v10OpenCreateEvent=openCreateEvent;
+openCreateEvent=function(prefill){
+  _v10EvEditId=null; _v10EvPhoto=null;
+  _v10OpenCreateEvent(prefill);
+  var h=document.querySelector('#eventModal h2 span'); if(h) h.textContent=t('createEvent');
+  var btn=document.querySelector('#eventModal [data-act="createEvent"]'); if(btn) btn.textContent=t('createNow');
+  v10RenderEvPhoto();
+};
+function editEvent(id){
+  var e=findEvent(id); if(!e || e.creator!==state.me) return;
+  closeAllMenus();
+  _v10EvEditId=id; _v10EvPhoto=e.photo||null;
+  _v10OpenCreateEvent(e.title);
+  $('evTitle').value=e.title||'';
+  $('evPlace').value=e.place||''; $('evDesc').value=e.desc||'';
+  var d=new Date(e.when); d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+  $('evWhen').value=d.toISOString().slice(0,16);
+  _eventCover=e.cover||COVER_GRADS[1];
+  renderCoverSwatches('evSwatches','pickEventCover',_eventCover);
+  var h=document.querySelector('#eventModal h2 span'); if(h) h.textContent=t('editEvent');
+  var btn=document.querySelector('#eventModal [data-act="createEvent"]'); if(btn) btn.textContent=t('saveChanges');
+  v10RenderEvPhoto();
+}
+var _v10CreateEvent=createEvent;
+createEvent=function(){
+  if(_v10EvEditId==null){
+    var before=eventsList.length;
+    _v10CreateEvent();
+    var e=eventsList[0];
+    if(e && eventsList.length>before && e.creator===state.me && _v10EvPhoto){
+      e.photo=_v10EvPhoto; saveEvent(e); openEvents();
+    }
+    _v10EvPhoto=null;
+    return;
+  }
+  var ev=findEvent(_v10EvEditId);
+  if(!ev || ev.creator!==state.me){ _v10EvEditId=null; return; }
+  var title=$('evTitle').value.trim(), when=new Date($('evWhen').value).getTime();
+  if(!title || !when || isNaN(when)){ $('evErr').textContent=t('eventReq'); return; }
+  ev.title=title; ev.when=when; ev.place=$('evPlace').value.trim();
+  ev.desc=$('evDesc').value.trim(); ev.cover=_eventCover;
+  if(_v10EvPhoto) ev.photo=_v10EvPhoto; else delete ev.photo;
+  ev.edited=true; ev.editTime=Date.now();
+  saveEvent(ev);
+  _v10EvEditId=null; _v10EvPhoto=null;
+  closeModal('eventModal');
+  logActivity('Edited event '+title); toast(t('eventUpdated'));
+  openEvents();
+};
+/* event card: photo cover + Edit button for the poster */
+var _v10EventCardHTML=eventCardHTML;
+eventCardHTML=function(e){
+  var html=_v10EventCardHTML(e);
+  if(e.photo){
+    html=html.replace(/<div class="cover-banner"[^>]*><div class="cb-in">[\s\S]*?<\/div><\/div>/,
+      '<div class="cover-banner ev-card-cover" style="background:'+esc(e.cover||COVER_GRADS[1])+'">'
+      +'<img loading="lazy" decoding="async" src="'+e.photo+'" alt=""></div>');
+  }
+  if(e.creator===state.me){
+    html=html.replace('<button class="chip" style="color:#fca5a5" data-act="deleteEvent"',
+      '<button class="chip" data-act="editEvent" data-a1="'+e.id+'">✏️ '+esc(t('editBtn'))+'</button>'
+      +'<button class="chip" style="color:#fca5a5" data-act="deleteEvent"');
+  }
+  if(e.edited) html=html.replace('</h3>',' <span class="small muted" style="font-size:11px">('+esc(t('editedMark'))+')</span></h3>');
+  return html;
+};
+
+/* ---------- story edit: caption + privacy (poster edits everything) ---------- */
+function v10EnsureStoryEditModal(){
+  if($('storyEditModal')) return;
+  var m=document.createElement('div'); m.className='modal'; m.id='storyEditModal';
+  m.innerHTML='<div class="modal-box" style="max-width:440px">'
+    +'<button class="x" data-act="closeModal" data-a1="storyEditModal">✕</button>'
+    +'<h2>✏️ <span id="storyEditTitle"></span></h2>'
+    +'<div class="field"><textarea id="storyEditCaption" rows="3"></textarea></div>'
+    +'<div class="field"><label id="storyEditPrivLbl"></label>'
+    +'<select id="storyEditPrivacy" style="width:100%;padding:12px;border-radius:12px">'
+    +'<option value="public"></option><option value="friends"></option><option value="onlyme"></option></select></div>'
+    +'<button class="btn btn-primary" data-act="saveStoryEdit" id="storyEditSave"></button></div>';
+  document.body.appendChild(m);
+}
+var _v10EditStoryIdx=-1;
+editStory=function(){
+  var s=stories[svIndex]; if(!s || s.author!==state.me) return;
+  _v10EditStoryIdx=svIndex;
+  v10PauseTimer();
+  v10EnsureStoryEditModal();
+  $('storyEditTitle').textContent=t('editStoryTitle');
+  $('storyEditCaption').value=s.caption||'';
+  $('storyEditPrivLbl').textContent='🔒 '+t('storyPrivacy');
+  var sel=$('storyEditPrivacy');
+  sel.options[0].textContent=t('storyPrivPublic');
+  sel.options[1].textContent=t('storyPrivFriends');
+  sel.options[2].textContent=t('storyPrivOnlyMe');
+  sel.value=['public','friends','onlyme'].indexOf(s.privacy)>=0?s.privacy:'public';
+  $('storyEditSave').textContent=t('saveChanges');
+  closeAllMenus();
+  $('storyEditModal').classList.add('open'); $('overlay').classList.add('open'); syncScrollLock();
+};
+function saveStoryEdit(){
+  var s=stories[_v10EditStoryIdx]; if(!s || s.author!==state.me) return;
+  s.caption=$('storyEditCaption').value.trim();
+  s.privacy=$('storyEditPrivacy').value;
+  s.edited=true; s.editTime=Date.now();
+  if(typeof fbReady!=='undefined' && fbReady && typeof fbDb!=='undefined' && fbDb && s.id){
+    try{ fbDb.ref('adda/stories/'+s.id).update({caption:s.caption,privacy:s.privacy,edited:true}); }catch(e){}
+  }
+  closeModal('storyEditModal');
+  logActivity('Edited a story');
+  toast(lang==='bn'?'স্টোরি আপডেট হয়েছে ✓':'Story updated ✓');
+  openStory(_v10EditStoryIdx);
+  renderStories();
+  if(typeof refreshStoryRings==='function') refreshStoryRings();
+}
+
+/* ---------- smoothness everywhere (phone + laptop) ----------
+   Cheap guards so background checks do no work when nothing plays,
+   images decode off the main thread, and hidden-tab work stops. */
+if(typeof v8CheckNativeMedia==='function'){
+  var _v10CheckNative=v8CheckNativeMedia;
+  v8CheckNativeMedia=function(){
+    if(document.hidden) return;
+    var any=false, ms=document.querySelectorAll('audio,video');
+    for(var i=0;i<ms.length;i++){ if(!ms[i].paused){ any=true; break; } }
+    if(any) _v10CheckNative();
+  };
+}
+if(typeof v8AutoplaySongs==='function'){
+  var _v10AutoplaySongs=v8AutoplaySongs;
+  v8AutoplaySongs=function(){ if(!document.hidden) _v10AutoplaySongs(); };
+}
+(function(){
+  function tune(root){
+    (root.querySelectorAll?root.querySelectorAll('img:not([decoding])'):[]).forEach(function(img){
+      img.decoding='async';
+      if(!img.getAttribute('loading') && !img.closest('#storyViewer')) img.loading='lazy';
+    });
+  }
+  tune(document);
+  if(typeof MutationObserver==='undefined') return;
+  var pending=false;
+  var mo=new MutationObserver(function(){
+    if(pending) return; pending=true;
+    requestAnimationFrame(function(){ pending=false; tune(document); });
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+})();
+
+
+/* ---------- name sync: one name, everywhere, worldwide ----------
+   Root cause: refreshMyAvatars updated the drawer name but never the
+   sidebar name, and a name arriving from Firebase (another device,
+   admin, cache-first refresh) re-rendered the profile/feed while the
+   sidebar kept the old name (profile "Honey", sidebar "Manik Das").
+   Now any name change — own save or remote — updates sidebar, drawer,
+   header, stories, people, right rail, feed posts/comments and the
+   open profile at once. */
+var _v10NameSnapshot={};
+function v10SyncMyName(){
+  if(!state.me || !accounts[state.me]) return;
+  var name=accounts[state.me].name||'';
+  var sn=$('sideName'); if(sn && sn.textContent!==name) sn.textContent=name;
+  var dn=$('drawerName');
+  if(dn) dn.innerHTML=esc(name)+badgesHTML(state.me);
+  document.title=name?name+' · Adda':'Adda';
+}
+function v10NameChangedRerender(){
+  var ae=document.activeElement;
+  var typing=ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA');
+  var menuOpen=document.querySelector('.ctx-menu.open,.react-pop.open');
+  var modalOpen=document.querySelector('.modal.open');
+  v10SyncMyName();
+  if(typing || menuOpen || modalOpen) return;
+  if(typeof renderStories==='function') renderStories();
+  if(typeof renderPeople==='function') renderPeople();
+  if(typeof renderRightRail==='function') renderRightRail();
+  var feedView=$('feedView');
+  if(feedView && !feedView.classList.contains('hidden') &&
+     !document.querySelector('#feedView .comments.open') &&
+     typeof renderFeed==='function') renderFeed();
+  if(!$('profileView').classList.contains('hidden') && state.profileOf &&
+     typeof openProfile==='function') openProfile(state.profileOf);
+  if(!$('groupsView').classList.contains('hidden') && typeof openGroups==='function') openGroups();
+}
+function v10CheckNames(){
+  var changed=false;
+  Object.keys(accounts).forEach(function(e){
+    var n=accounts[e] && accounts[e].name;
+    if(_v10NameSnapshot[e]!==undefined && _v10NameSnapshot[e]!==n) changed=true;
+    _v10NameSnapshot[e]=n;
+  });
+  if(changed) v10NameChangedRerender();
+  else v10SyncMyName();
+}
+setInterval(v10CheckNames,1500);
+if(typeof refreshMyAvatars==='function'){
+  var _v10RefreshMyAvatars=refreshMyAvatars;
+  refreshMyAvatars=function(){ _v10RefreshMyAvatars(); v10SyncMyName(); };
+}
+if(typeof saveProfileDetails==='function'){
+  var _v10SaveProfileDetails=saveProfileDetails;
+  saveProfileDetails=function(){
+    _v10SaveProfileDetails();
+    _v10NameSnapshot[state.me]=accounts[state.me] && accounts[state.me].name;
+    v10NameChangedRerender();
+  };
+}
+
+if(typeof ACT!=='undefined'){
+  ACT.openStory=openStory;
+  ACT.openNoteView=openNoteView;
+  ACT.closeStory=closeStory;
+  ACT.openProfileFromStory=openProfileFromStory;
+  ACT.toggleStoryAudio=toggleStoryAudio;
+  ACT.shareToStory=shareToStory;
+  ACT.v10OpenShared=v10OpenShared;
+  ACT.v10Prev=v10Prev;
+  ACT.v10Next=v10Next;
+  ACT.v10EditNote=v10EditNote;
+  ACT.onEventPhoto=onEventPhoto;
+  ACT.removeEventPhoto=removeEventPhoto;
+  ACT.editEvent=editEvent;
+  ACT.createEvent=createEvent;
+  ACT.openCreateEvent=openCreateEvent;
+  ACT.editStory=editStory;
+  ACT.saveStoryEdit=saveStoryEdit;
+  if(typeof renderShareModal==='function') ACT.renderShareModal=renderShareModal;
+}
 </script>
 
 </body>
