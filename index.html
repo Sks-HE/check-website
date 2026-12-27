@@ -14902,5 +14902,175 @@ if(typeof ACT!=='undefined'){
 }
 </script>
 
+<style>
+/* ================= Adda v14: ONE professional Adda profile ================= */
+.adda-pro{overflow:hidden;padding:0;margin-bottom:14px;border-radius:22px}
+.adda-pro-cover{height:230px;position:relative;background-size:cover;background-position:center;pointer-events:none;overflow:hidden}
+.adda-pro-cover::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.35),transparent 42%),radial-gradient(circle at 85% 15%,rgba(255,255,255,.25),transparent 38%),linear-gradient(180deg,transparent 40%,rgba(0,0,0,.5))}
+.adda-pro-sheen{position:absolute;top:-40%;bottom:-40%;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);animation:addaProSheen 4.5s ease-in-out infinite;z-index:1}
+@keyframes addaProSheen{0%{left:-60%}55%{left:120%}100%{left:120%}}
+.adda-pro-spark{position:absolute;color:#fff;opacity:.85;animation:addaProSpark 2.6s ease-in-out infinite;z-index:1;text-shadow:0 0 12px rgba(255,255,255,.9)}
+@keyframes addaProSpark{0%,100%{transform:translateY(0) scale(1);opacity:.45}50%{transform:translateY(-10px) scale(1.25);opacity:1}}
+.adda-pro-body{text-align:center;padding:0 18px 22px;margin-top:-66px;position:relative;z-index:2}
+.adda-pro-body .admin-av-wrap{width:132px;height:132px;cursor:default;display:block;margin:0 auto}
+.adda-pro-body .admin-av{font-size:44px}
+.adda-pro-name{font-size:38px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(90deg,#a855f7,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.adda-pro-name .vseal{width:28px;height:28px;flex:0 0 28px}
+.adda-pro-bio{margin:8px auto 0;max-width:540px;line-height:1.65}
+.adda-pro-follow{margin-top:16px;display:flex;justify-content:center}
+.adda-pro-follow .btn{min-width:190px;min-height:50px;font-size:16px;border-radius:999px}
+.adda-pro-followers{margin-top:14px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;background:none;border:none;color:inherit;font:inherit;padding:6px 10px;border-radius:999px}
+.adda-pro-followers:hover{background:rgba(168,85,247,.12)}
+.adda-pro-stack{display:inline-flex}
+.adda-pro-stack .avatar{width:34px;height:34px;flex:0 0 34px;border:2px solid var(--card,#17122b);margin-left:-9px;font-size:13px}
+.adda-pro-stack .avatar:first-child{margin-left:0}
+.adda-pro-posts-head{display:flex;align-items:center;gap:12px;margin:20px 2px 12px}
+.adda-pro-posts-head h3{margin:0;font-size:19px}
+.adda-pro-posts-head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(168,85,247,.65),transparent)}
+@media (max-width:520px){.adda-pro-cover{height:190px}.adda-pro-name{font-size:33px}}
+@media (prefers-reduced-motion:reduce){.adda-pro-sheen,.adda-pro-spark{animation:none}}
+</style>
+<script>
+/* ================= Adda v14 (2026-12-27 23:02 +06) =================
+   Adda has ONE professional profile: animated wallpaper/cover,
+   logo in the middle, name "Adda" below it, bio, then its posts.
+   The normal-profile page (Professional profile label, Followers/
+   Friends/Following counts, Following/Add Friend/... buttons, tabs)
+   must never appear for Adda. Root cause: the Adda account
+   (admin@adda.app) could be opened through the ordinary
+   openProfile() path (People list, search result, mention, ...),
+   which renders a normal profile. Every path to Adda now opens
+   the one professional Adda profile.
+   Follow is the only social action: a Follow/Following button and
+   the followers (a few faces on top, tap to see who follows).
+   No friends, no following count, no Add Friend. */
+Object.assign(I18N.en,{v14Posts:"Posts",v14FollowersOf:"Adda · Followers",v14NoFollowers:"No followers yet — be the first to follow Adda.",v14FollowAdda:"Follow",v14FollowingAdda:"Following ✓"});
+Object.assign(I18N.bn,{v14Posts:"পোস্ট",v14FollowersOf:"Adda · ফলোয়ার",v14NoFollowers:"এখনো কোনো ফলোয়ার নেই — সবার আগে Adda-কে ফলো করুন।",v14FollowAdda:"ফলো করুন",v14FollowingAdda:"ফলো করছেন ✓"});
+
+function v14AddaFollowers(){
+  v13NormalizeAdminPosts();
+  var aa=accounts['admin@adda.app'];
+  var set={};
+  (aa.followersList||[]).forEach(function(e){ if(e&&e!=='admin@adda.app'&&accounts[e]) set[e]=1; });
+  Object.keys(accounts).forEach(function(e){
+    var a=accounts[e];
+    if(e!=='admin@adda.app'&&a&&(a.followingList||[]).indexOf('admin@adda.app')>=0) set[e]=1;
+  });
+  return Object.keys(set);
+}
+function v14ToggleFollowAdda(){
+  var me=accounts[state.me]; if(!me||state.me==='admin@adda.app') return;
+  v13NormalizeAdminPosts();
+  var aa=accounts['admin@adda.app'];
+  me.followingList=me.followingList||[]; aa.followersList=aa.followersList||[];
+  var i=me.followingList.indexOf('admin@adda.app');
+  if(i>=0){
+    me.followingList.splice(i,1);
+    var j=aa.followersList.indexOf(state.me); if(j>=0) aa.followersList.splice(j,1);
+  }else{
+    me.followingList.push('admin@adda.app');
+    if(aa.followersList.indexOf(state.me)<0) aa.followersList.push(state.me);
+    logActivity('Followed Adda');
+  }
+  state.following['admin@adda.app']=me.followingList.indexOf('admin@adda.app')>=0;
+  writeAccount(state.me,{followingList:me.followingList});
+  writeAccount('admin@adda.app',{followersList:aa.followersList});
+  var y=window.scrollY||0;
+  openAdminPosts();
+  window.scrollTo(0,y);
+}
+function v14OpenAddaFollowers(){
+  var list=v14AddaFollowers();
+  trackView('addaFollowers');
+  hideAllViews(); closeAll();
+  $('friendsView').innerHTML='<button class="mini-btn" data-act="openAdminPosts" style="margin-bottom:10px">← Adda</button>'
+    +'<h2 style="margin:4px 0 14px;font-size:20px">'+esc(t('v14FollowersOf'))+' ('+list.length+')</h2>'
+    +(list.length?'<div class="card">'+list.map(personRow).join('')+'</div>'
+                 :'<div class="card"><p class="muted">'+esc(t('v14NoFollowers'))+'</p></div>');
+  $('friendsView').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* The one professional Adda profile */
+openAdminPosts=function(){
+  v13NormalizeAdminPosts();
+  v12EnsureAuthors();
+  trackView('adminPosts');
+  state.profileOf='admin@adda.app';
+  hideAllViews(); closeAll();
+  var list=posts.filter(function(p){return p.adminPost&&canViewPost(p);})
+                .sort(function(x,y){return y.time-x.time;});
+  var prof=v13Profile();
+  var tpl=V12_TEMPLATES.indexOf(prof.template)>=0?prof.template:'royal';
+  var coverStyle=prof.cover?' style="background-image:url(\''+prof.cover+'\')"':'';
+  var inner=prof.photo?'<img src="'+prof.photo+'" alt="Adda">':v13LogoInner();
+  var followers=v14AddaFollowers();
+  var me=accounts[state.me];
+  var following=!!(me&&(me.followingList||[]).indexOf('admin@adda.app')>=0);
+  var stack=followers.slice(0,5).map(function(e){return avatarHTML(e,'av-40');}).join('');
+  $('profileView').innerHTML=
+      '<button class="mini-btn" data-act="goBack" style="margin-bottom:10px">← '+t('backBtn')+'</button>'
+    +'<div class="card admin-post-card admin-profile adda-pro">'
+    +'<div class="adda-pro-cover admin-tpl-'+tpl+'"'+coverStyle+'>'
+    +'<span class="adda-pro-sheen"></span>'
+    +'<span class="adda-pro-spark" style="left:12%;top:22%">✨</span>'
+    +'<span class="adda-pro-spark" style="left:82%;top:16%;animation-delay:.7s">⭐</span>'
+    +'<span class="adda-pro-spark" style="left:68%;top:52%;animation-delay:1.3s">✨</span>'
+    +'</div>'
+    +'<div class="adda-pro-body">'
+    +'<span class="admin-av-wrap"><span class="admin-av-ring"></span>'
+    +'<span class="avatar admin-av adda-logo-av" style="background:linear-gradient(135deg,#7c3aed,#c026d3)">'+inner+'</span></span>'
+    +'<div class="adda-pro-name">Adda'+v13Seal()+'</div>'
+    +(prof.bio?'<p class="small adda-pro-bio">'+linkify(prof.bio)+'</p>':'')
+    +(state.me&&state.me!=='admin@adda.app'
+      ?'<div class="adda-pro-follow"><button class="btn '+(following?'btn-ghost':'btn-primary')+'" data-act="v14ToggleFollowAdda">'+(following?t('v14FollowingAdda'):t('v14FollowAdda'))+'</button></div>'
+      :'')
+    +'<div><button class="adda-pro-followers" data-act="v14OpenAddaFollowers">'
+    +(stack?'<span class="adda-pro-stack">'+stack+'</span>':'')
+    +'<span><b>'+followers.length.toLocaleString()+'</b> '+esc(t('followers'))+'</span>'
+    +'<span aria-hidden="true">›</span></button></div>'
+    +'</div></div>'
+    +'<div class="adda-pro-posts-head"><h3>'+esc(t('v14Posts'))+'</h3></div>'
+    +(list.length?list.map(postCardHTML).join('')
+                 :'<div class="card empty-state"><div class="big">✨</div><p>'+t('v13AddaNone')+'</p></div>');
+  $('profileView').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  bindCaptionPress();
+};
+
+/* Every path to Adda opens the one professional profile, never the
+   normal profile page. */
+var _v14OpenProfile=openProfile;
+openProfile=function(email){
+  if(email==='admin@adda.app'){ openAdminPosts(); return; }
+  _v14OpenProfile(email);
+};
+/* Adda is not a normal person in the People list. */
+var _v14RenderPeople=renderPeople;
+renderPeople=function(){
+  _v14RenderPeople();
+  var box=$('peopleList'); if(!box) return;
+  box.querySelectorAll('[data-a1="admin@adda.app"]').forEach(function(el){ el.remove(); });
+};
+/* Search: only the Adda profile card, no normal person result for Adda. */
+var _v14OnSearch=onSearch;
+onSearch=function(q){
+  _v14OnSearch(q);
+  var sv=$('searchView'); if(!sv) return;
+  sv.querySelectorAll('[data-act="openProfile"][data-a1="admin@adda.app"]').forEach(function(el){
+    var row=el.closest?el.closest('.person,.card,button'):null;
+    (row||el).remove();
+  });
+};
+if(typeof ACT!=='undefined'){
+  ACT.openAdminPosts=openAdminPosts;
+  ACT.openProfile=openProfile;
+  ACT.renderPeople=renderPeople;
+  ACT.onSearch=onSearch;
+  ACT.v14ToggleFollowAdda=v14ToggleFollowAdda;
+  ACT.v14OpenAddaFollowers=v14OpenAddaFollowers;
+}
+</script>
+
 </body>
 </html>
