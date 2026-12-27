@@ -15072,5 +15072,241 @@ if(typeof ACT!=='undefined'){
 }
 </script>
 
+<style>
+/* ================= Adda v15: permanent Adda follow, feed/reels follow ================= */
+.v15-follow-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(168,85,247,.65);background:linear-gradient(90deg,#7c3aed,#c026d3);color:#fff;font:inherit;font-size:12.5px;font-weight:800;line-height:1;padding:7px 13px;border-radius:999px;cursor:pointer;vertical-align:middle;margin-left:8px;min-height:30px;white-space:nowrap;box-shadow:0 3px 12px rgba(168,85,247,.4);transition:transform .15s ease,background .2s ease}
+.v15-follow-btn:active{transform:scale(.94)}
+.v15-follow-btn.is-following{background:rgba(168,85,247,.14);color:var(--accent2,#c084fc);box-shadow:none}
+.v15-follow-btn.is-locked{cursor:default;opacity:.95}
+.reel-meta{bottom:78px!important;padding-bottom:6px!important;pointer-events:none}
+.reel-meta .rn{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.reel-meta .v15-follow-btn{pointer-events:auto}
+.reel-meta .rc{margin-top:6px}
+/* more animation around the Adda profile picture: orbiting sparkles + breathing glow */
+.admin-av-wrap::before{content:"✨";position:absolute;left:50%;top:50%;width:0;height:0;font-size:15px;z-index:3;pointer-events:none;animation:v15Orbit 3.4s linear infinite;margin:-8px 0 0 -8px;text-shadow:0 0 10px rgba(255,255,255,.95)}
+.admin-av-wrap::after{content:"⭐";position:absolute;left:50%;top:50%;width:0;height:0;font-size:12px;z-index:3;pointer-events:none;animation:v15OrbitRev 4.6s linear infinite;margin:-6px 0 0 -6px;text-shadow:0 0 10px rgba(245,158,11,.95)}
+@keyframes v15Orbit{from{transform:rotate(0deg) translateX(42px) rotate(0deg)}to{transform:rotate(360deg) translateX(42px) rotate(-360deg)}}
+@keyframes v15OrbitRev{from{transform:rotate(360deg) translateX(47px) rotate(-360deg)}to{transform:rotate(0deg) translateX(47px) rotate(360deg)}}
+.adda-pro-body .admin-av-wrap::before{font-size:20px;animation-name:v15OrbitBig}
+.adda-pro-body .admin-av-wrap::after{animation-name:v15OrbitRevBig}
+@keyframes v15OrbitBig{from{transform:rotate(0deg) translateX(80px) rotate(0deg)}to{transform:rotate(360deg) translateX(80px) rotate(-360deg)}}
+@keyframes v15OrbitRevBig{from{transform:rotate(360deg) translateX(88px) rotate(-360deg)}to{transform:rotate(0deg) translateX(88px) rotate(360deg)}}
+.adda-pro-body .admin-av-wrap::after{font-size:16px}
+.admin-av{animation:v15AvGlow 2.2s ease-in-out infinite}
+@keyframes v15AvGlow{0%,100%{box-shadow:0 0 0 3px rgba(168,85,247,.55),0 0 18px rgba(192,38,211,.55)}50%{box-shadow:0 0 0 5px rgba(236,72,153,.7),0 0 34px rgba(245,158,11,.75)}}
+@media (prefers-reduced-motion:reduce){.admin-av-wrap::before,.admin-av-wrap::after,.admin-av{animation:none}}
+</style>
+<script>
+/* ================= Adda v15 (2026-12-27 23:11 +06) =================
+   - Adda professional profile: once followed, NEVER unfollow,
+     anywhere (profile / news feed / reels). Just "Following ✓".
+   - An Adda post notifies every profile on the platform.
+   - More animation around the Adda profile picture.
+   - Follow saves immediately (Firebase write + cache, same tap).
+   - Refresh is very fast: cache is saved almost instantly after
+     any change, so posts/profiles are there at once on refresh.
+   - News feed: Follow/Following button beside the author's name.
+   - Reels: above the Home button, the reel author's name,
+     verification badge and a Follow/Following button.
+   Normal profiles keep the normal toggle (unfollow allowed). */
+Object.assign(I18N.en,{v15Follow:"Follow",v15Following:"Following ✓",v15AddaPermanent:"✨ You follow Adda — this one stays forever.",v15AddaPosted:"Adda posted something new"});
+Object.assign(I18N.bn,{v15Follow:"ফলো করুন",v15Following:"ফলো করছেন ✓",v15AddaPermanent:"✨ আপনি Adda-কে ফলো করছেন — এটা সবসময় থাকবে।",v15AddaPosted:"Adda নতুন কিছু পোস্ট করেছে"});
+
+function v15FindPost(id){ return posts.filter(function(p){return String(p.id)===String(id);})[0]; }
+function v15IsFollowing(email){
+  var me=accounts[state.me];
+  return !!(me&&(me.followingList||[]).indexOf(email)>=0);
+}
+function v15FollowBtnHTML(email){
+  if(!email||email===state.me) return '';
+  var f=v15IsFollowing(email);
+  var locked=(email==='admin@adda.app'&&f);
+  return '<button type="button" class="v15-follow-btn'+(f?' is-following':'')+(locked?' is-locked':'')+'"'
+    +' data-act="v15ToggleFollow" data-a1="'+esc(email)+'" data-v15-follow="'+esc(email)+'"'
+    +(locked?' aria-disabled="true" title="'+esc(t('v15AddaPermanent'))+'"':'')
+    +'>'+(f?t('v15Following'):t('v15Follow'))+'</button>';
+}
+function v15SyncFollowButtons(email){
+  var f=v15IsFollowing(email);
+  var locked=(email==='admin@adda.app'&&f);
+  document.querySelectorAll('[data-v15-follow="'+email+'"]').forEach(function(b){
+    b.textContent=f?t('v15Following'):t('v15Follow');
+    b.classList.toggle('is-following',f);
+    b.classList.toggle('is-locked',locked);
+    if(locked){ b.setAttribute('aria-disabled','true'); b.title=t('v15AddaPermanent'); }
+    else { b.removeAttribute('aria-disabled'); b.removeAttribute('title'); }
+  });
+  /* the Adda profile page button too */
+  if(email==='admin@adda.app'){
+    document.querySelectorAll('[data-act="v14ToggleFollowAdda"]').forEach(function(b){
+      b.textContent=f?t('v14FollowingAdda'):t('v14FollowAdda');
+      b.className='btn '+(f?'btn-ghost':'btn-primary');
+      if(f){ b.setAttribute('aria-disabled','true'); b.title=t('v15AddaPermanent'); }
+    });
+  }
+}
+/* Follow saves IMMEDIATELY: Firebase write for both sides + the
+   refresh cache, all in the same tap. Nothing waits. */
+function v15SaveFollowNow(email){
+  var me=accounts[state.me], a=accounts[email];
+  if(me) writeAccount(state.me,{followingList:uniqList(me.followingList||[])});
+  if(a) writeAccount(email,{followersList:uniqList(a.followersList||[])});
+  try{
+    if(state.me) localStorage.setItem('adda_following_'+state.me,
+      JSON.stringify({list:uniqList((me&&me.followingList)||[]),at:Date.now()}));
+  }catch(e){}
+  if(typeof v6CacheSave==='function') v6CacheSave();
+}
+function v15ToggleFollow(email){
+  if(!email||email===state.me) return;
+  if(email==='admin@adda.app'&&v15IsFollowing(email)){
+    toast(t('v15AddaPermanent')); v15SyncFollowButtons(email); return;
+  }
+  toggleFollow(email);
+  v15SaveFollowNow(email);
+  v15SyncFollowButtons(email);
+  if(typeof v15EnhanceFeed==='function') v15EnhanceFeed();
+  if(typeof v15EnhanceReels==='function') v15EnhanceReels();
+}
+/* No unfollow path for Adda through the ordinary toggle either
+   (profile page, people list, anywhere). */
+var _v15ToggleFollow=toggleFollow;
+toggleFollow=function(email){
+  if(email==='admin@adda.app'&&v15IsFollowing(email)){
+    toast(t('v15AddaPermanent')); return;
+  }
+  _v15ToggleFollow(email);
+  v15SaveFollowNow(email);
+  v15SyncFollowButtons(email);
+};
+/* Adda profile page: Following ✓ is final. */
+var _v15ToggleFollowAdda=v14ToggleFollowAdda;
+v14ToggleFollowAdda=function(){
+  if(v15IsFollowing('admin@adda.app')){
+    toast(t('v15AddaPermanent')); v15SyncFollowButtons('admin@adda.app'); return;
+  }
+  _v15ToggleFollowAdda();
+  v15SaveFollowNow('admin@adda.app');
+  v15SyncFollowButtons('admin@adda.app');
+};
+
+/* ---- News feed: Follow/Following beside the author's name ---- */
+function v15EnhanceFeed(){
+  var feed=$('feed'); if(!feed) return;
+  feed.querySelectorAll('.card[data-post]').forEach(function(card){
+    if(card.querySelector('.v15-follow-btn')) return;
+    var p=v15FindPost(card.getAttribute('data-post'));
+    if(!p||!p.author||p.author===state.me||p.anonymous) return;
+    var nameEl=card.querySelector('.post-head .nm, .group-feed-head .pname, .admin-head .admin-big, .post-head .admin-big, .admin-head .adda-name');
+    if(!nameEl) return;
+    nameEl.insertAdjacentHTML('beforeend', v15FollowBtnHTML(p.author));
+  });
+}
+var _v15RenderFeed=renderFeed;
+renderFeed=function(){ _v15RenderFeed(); v15EnhanceFeed(); };
+
+/* ---- Reels: author name + badge + Follow above the Home button ---- */
+function v15EnhanceReels(){
+  var view=$('reelsView'); if(!view||view.classList.contains('hidden')) return;
+  view.querySelectorAll('.reel-item').forEach(function(item){
+    var p=v15FindPost(item.getAttribute('data-reel-post'));
+    if(!p||!p.author) return;
+    var rn=item.querySelector('.reel-meta .rn'); if(!rn) return;
+    var a=accounts[p.author]||{name:''};
+    var displayName=(p.author==='admin@adda.app')?'Adda':a.name;
+    var nameSpan=rn.querySelector('[data-act="openProfile"]');
+    if(nameSpan&&nameSpan.textContent!==displayName) nameSpan.textContent=displayName;
+    if(p.author==='admin@adda.app'&&!rn.querySelector('.vseal,.vbadge,.cbadge')&&typeof v13Seal==='function'){
+      rn.insertAdjacentHTML('beforeend', v13Seal());
+    }
+    if(!rn.querySelector('.v15-follow-btn')&&p.author!==state.me){
+      rn.insertAdjacentHTML('beforeend', v15FollowBtnHTML(p.author));
+    }
+  });
+}
+var _v15OpenReels=openReels;
+openReels=function(){ _v15OpenReels(); v15EnhanceReels(); setTimeout(v15EnhanceReels,350); };
+setInterval(v15EnhanceReels,1200);
+
+/* ---- An Adda post notifies EVERY profile on the platform ---- */
+function v15NotifyAllAddaPost(p){
+  if(!p) return;
+  var text=t('v15AddaPosted')+(p.caption?': '+String(p.caption).slice(0,90):'');
+  Object.keys(accounts).forEach(function(email){
+    if(email==='admin@adda.app'||email===state.me) return;
+    var a=accounts[email];
+    if(!a||a.banned||(typeof isDemoEmail==='function'&&isDemoEmail(email))) return;
+    pushNotification(email,{type:'adda_post',icon:'✨',fromEmail:'admin@adda.app',
+      fromName:'Adda',postId:p.id,text:text});
+  });
+}
+var _v15PublishAdminPost=publishAdminPost;
+publishAdminPost=function(){
+  var before={}; posts.forEach(function(p){ before[p.id]=1; });
+  _v15PublishAdminPost();
+  var fresh=posts.filter(function(p){ return p.adminPost&&!before[p.id]; })[0];
+  if(fresh) v15NotifyAllAddaPost(fresh);
+  if(typeof v6CacheSave==='function') v6CacheSave();
+  v15EnhanceFeed();
+};
+/* tapping that notification opens the Adda post */
+var _v15OpenNotifItem=(typeof openNotifItem==='function')?openNotifItem:null;
+if(_v15OpenNotifItem){
+  openNotifItem=function(id){
+    var n=(notifications||[]).filter(function(x){return x.id===id;})[0];
+    if(n&&n.type==='adda_post'&&n.postId&&typeof openPostView==='function'){
+      n.read=true;
+      if(fbReady&&fbDb&&state.me){ try{ fbDb.ref('adda/notifications/'+fbKey(state.me)+'/'+id).update({read:true}); }catch(e){} }
+      if(typeof updateNotifBadges==='function') updateNotifBadges();
+      openPostView(n.postId); return;
+    }
+    _v15OpenNotifItem(id);
+  };
+}
+
+/* ---- Very fast refresh: cache saved almost instantly ---- */
+if(typeof v6CacheSaveSoon==='function'){
+  v6CacheSaveSoon=function(){
+    clearTimeout(_v6CacheTimer);
+    _v6CacheTimer=setTimeout(v6CacheSave,120);
+  };
+}
+window.addEventListener('pagehide',function(){ if(typeof v6CacheSave==='function') v6CacheSave(); });
+/* a follow made just before refresh is restored at once */
+var _v15EnterApp=enterApp;
+enterApp=function(email){
+  _v15EnterApp(email);
+  try{
+    var raw=localStorage.getItem('adda_following_'+email);
+    var me=accounts[email];
+    if(raw&&me){
+      var saved=JSON.parse(raw);
+      if(saved&&Array.isArray(saved.list)){
+        me.followingList=uniqList(me.followingList||[]);
+        /* Adda follow is permanent: never lose it on refresh */
+        if(saved.list.indexOf('admin@adda.app')>=0&&me.followingList.indexOf('admin@adda.app')<0){
+          me.followingList.push('admin@adda.app');
+          state.following['admin@adda.app']=true;
+        }
+      }
+    }
+  }catch(e){}
+  v15EnhanceFeed();
+};
+if(typeof ACT!=='undefined'){
+  ACT.v15ToggleFollow=v15ToggleFollow;
+  ACT.toggleFollow=toggleFollow;
+  ACT.v14ToggleFollowAdda=v14ToggleFollowAdda;
+  ACT.renderFeed=renderFeed;
+  ACT.openReels=openReels;
+  ACT.publishAdminPost=publishAdminPost;
+  if(_v15OpenNotifItem) ACT.openNotifItem=openNotifItem;
+}
+var _v15OpenAdminPosts=openAdminPosts;
+openAdminPosts=function(){ _v15OpenAdminPosts(); v15SyncFollowButtons('admin@adda.app'); };
+if(typeof ACT!=='undefined') ACT.openAdminPosts=openAdminPosts;
+v15EnhanceFeed();
+</script>
+
 </body>
 </html>
