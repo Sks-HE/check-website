@@ -2160,6 +2160,7 @@ function postMenuHTML(p, saved){
 }
 function canViewPost(p){
   if(!p || p.hidden) return false;
+  if(p.adminPost) return true;
   var a=accounts[p.author]; if(!a || a.banned) return false;
   if(p.author!==state.me && isBlockedPair(p.author)) return false;
   if(p.groupId){
@@ -6144,7 +6145,13 @@ function feedVisible(p){
 function renderFeed(){
   var feed=$('feed'); if(!feed) return;
   renderAnnouncement(); renderBirthdayBar();
-  var list=posts.filter(feedVisible);
+  if(typeof v12EnsureAuthors==='function') v12EnsureAuthors();
+  var list=posts.filter(feedVisible).sort(function(x,y){
+    var px=(x.adminPost&&x.pinnedUntil&&x.pinnedUntil>Date.now())?1:0;
+    var py=(y.adminPost&&y.pinnedUntil&&y.pinnedUntil>Date.now())?1:0;
+    if(px!==py) return py-px;
+    return y.time-x.time;
+  });
   var shown=list.slice(0, _feedShown);
   var html=shown.map(postCardHTML).join('');
   if(list.length>_feedShown)
@@ -6165,6 +6172,11 @@ function postMenuHTML(p, saved){
   if(isOwner){
     items += '<button data-act="editPost" data-a1="'+p.id+'">✏️ '+t('editBtn')+'</button>';
     items += '<button data-act="openPostAnalytics" data-a1="'+p.id+'">📊 '+(lang==='bn'?'অ্যানালিটিক্স ও নোটিফিকেশন':'Analytics & Notifications')+'</button>';
+    items += '<button data-act="v12ToggleCommentsOff" data-a1="'+p.id+'">'+(p.commentsOff?t('v12CommentsOn'):t('v12CommentsOff'))+'</button>';
+    items += '<button data-act="v12ToggleHideLikes" data-a1="'+p.id+'">'+(p.hideLikes?t('v12ShowLikes'):t('v12HideLikes'))+'</button>';
+    if(p.adminPost) items += (p.pinnedUntil&&p.pinnedUntil>Date.now())
+      ? '<button data-act="v12UnpinAdminPost" data-a1="'+p.id+'">'+t('v12Unpin')+'</button>'
+      : '<button data-act="v12PinAdminPost" data-a1="'+p.id+'">'+t('v12PinAgain')+'</button>';
   }
   items += '<button data-act="togglePostNotif" data-a1="'+p.id+'">'+(notifOn?'🔔 '+(lang==='bn'?'নোটিফিকেশন: চালু':'Notifications: On'):'🔕 '+(lang==='bn'?'নোটিফিকেশন: বন্ধ':'Notifications: Off'))+'</button>';
   if(p.videoData) items += '<button data-act="openVideoPopup" data-a1="'+p.id+'">🪟 '+(lang==='bn'?'পপআপে চালান':'Popup player')+'</button>';
@@ -6229,6 +6241,8 @@ function postCardHTML(p){
       + '</div></div>'
       + '<span class="group-pic-wrap">'+groupPicHTML(grp)+posterMini+'</span>'
       + '</div>';
+  } else if(p.adminPost && typeof v12AdminHeadHTML==='function'){
+    head = v12AdminHeadHTML(p, a, saved);
   } else {
     head = '<div class="post-head">'+avatarHTML(p.author,'av-48')
       + '<div style="flex:1;min-width:0"><div class="nm" data-act="openProfile" data-a1="'+p.author+'">'+esc(a.name)+badgesHTML(p.author)
@@ -6242,7 +6256,7 @@ function postCardHTML(p){
       + postMenuHTML(p, saved)
       + '</div>';
   }
-  return '<article class="card" data-post="'+p.id+'">' + head
+  return '<article class="card'+(p.adminPost?' admin-post-card':'')+'" data-post="'+p.id+'">' + head
     + (p.caption ? '<p class="caption" data-caption="'+p.id+'">'+linkify(p.caption)+'</p>' : '')
     + sharedHTML(p)
     + pollHTML(p)
@@ -6260,10 +6274,14 @@ function postCardHTML(p){
     + '<div class="post-actions">'
     + '<span class="react-wrap"><span class="react-pop" id="reactpop-'+p.id+'">'+REACTIONS.map(function(r){ return '<button data-act="setReaction" data-a1="'+p.id+'" data-a2="'+r.k+'" title="'+t(r.lk)+'">'+reactionIconHTML(r.k,30)+'</button>'; }).join('')+'</span>'
     + '<button class="'+(myR?'liked':'')+'" style="flex:1;width:100%" data-act="reactMain" data-a1="'+p.id+'" data-react-btn="'+p.id+'">'+(myR? reactionIconHTML(myR,20)+' '+t(reactionLabelKey(myR)) : reactionIconHTML('like',18,true)+' '+t('reactLike'))+'</button></span>'
-    + '<button data-act="toggleComments" data-a1="'+p.id+'">💬 '+t('comment')+'</button>'
+    + (p.commentsOff
+        ? '<button disabled style="opacity:.55;cursor:not-allowed">💬 '+(lang==='bn'?'কমেন্ট বন্ধ':'Comments off')+'</button>'
+        : '<button data-act="toggleComments" data-a1="'+p.id+'">💬 '+t('comment')+'</button>')
     + '<button data-act="sharePost" data-a1="'+p.id+'">↗️ '+t('share')+'</button>'
     + '<button class="'+(saved?'liked':'')+'" data-act="toggleSavePost" data-a1="'+p.id+'">'+(saved?(lang==='bn'?'🔖 সেভ করা':'🔖 Saved'):(lang==='bn'?'🔖 সেভ':'🔖 Save'))+'</button></div>'
-    + '<div class="comments" id="comments-'+p.id+'">'+commentsHTML(p)+commentFormHTML(p)+'</div>'
+    + '<div class="comments" id="comments-'+p.id+'">'+(p.commentsOff
+        ? '<div class="comments-off-note">'+t('v12CommentsOffNote')+'</div>'+commentsHTML(p)
+        : commentsHTML(p)+commentFormHTML(p))+'</div>'
     + '</article>';
 }
 /* ---- reactions: total + top 3, details tabs, privacy ---- */
@@ -6274,6 +6292,7 @@ function reactionCounts(p){
     sorted:Object.keys(by).sort(function(x,y){ return by[y]-by[x]; })};
 }
 function reactionSummaryHTML(p){
+  if(p.hideLikes && p.author!==state.me) return '';
   var rc=reactionCounts(p); if(!rc.total) return '';
   var top=rc.sorted.slice(0,3).map(function(k){ return reactionIconHTML(k,19); }).join('');
   return '<span class="react-sum" data-act="openReactors" data-a1="'+p.id+'" title="'+t('reactedBy')+'">'
@@ -13501,6 +13520,915 @@ if(typeof ACT!=='undefined'){
   ACT.editStory=editStory;
   ACT.saveStoryEdit=saveStoryEdit;
   if(typeof renderShareModal==='function') ACT.renderShareModal=renderShareModal;
+}
+</script>
+
+<style>
+/* ===== Adda v11: note/story expiry + privacy choices ===== */
+.v11-priv-people{max-height:170px;overflow-y:auto;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:12px;padding:6px;margin-top:8px}
+.v11-priv-people label{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:600}
+.v11-priv-people label:hover{background:var(--card2,rgba(255,255,255,.06))}
+.v11-priv-people input[type=checkbox]{width:18px;height:18px;flex:none}
+.v11-priv-people .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v11-priv-people .fr{font-size:11px;opacity:.65;font-weight:700}
+.v11-exp-row{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 12px}
+.v11-exp-row .mini-btn{flex:1;min-width:52px;text-align:center}
+</style>
+<script>
+/* ================= Adda v11 (2026-12-27 22:31 +06) =================
+   Only this work: note + story expiry time choice (auto-delete,
+   max 24h: 1/3/6/8/12/24h) and privacy choice (everyone / friends
+   only / only me / specific people only / friends except selected /
+   everyone except selected). Own edit/delete unchanged. */
+Object.assign(I18N.en,{v11Expiry:"⏱️ Auto-deletes after (expiry)",v11Hours:"{x}h",v11HoursMax:"24h (Max)",
+  v11NotePrivacy:"Who can see my note",v11PrivSpecific:"🎯 Specific people only",
+  v11PrivFriendsExcept:"👥🚫 Friends except…",v11PrivEveryoneExcept:"🌐🚫 Everyone except…",
+  v11PickPeople:"Select people",v11PickSpecific:"Only these people can see it",
+  v11PickExcept:"Everyone in the group above EXCEPT these people can see it",
+  v11PickOne:"Select at least one person",v11FriendTag:"Friend",v11NoPeople:"No other people yet",
+  v11ExpiredGone:"Expired — deleted automatically"});
+Object.assign(I18N.bn,{v11Expiry:"⏱️ কতক্ষণ পর নিজে নিজে ডিলিট হবে (expiry)",v11Hours:"{x} ঘণ্টা",v11HoursMax:"২৪ ঘণ্টা (সর্বোচ্চ)",
+  v11NotePrivacy:"কে আমার নোট দেখতে পারবে",v11PrivSpecific:"🎯 শুধু নির্দিষ্ট মানুষ",
+  v11PrivFriendsExcept:"👥🚫 বন্ধুরা, তবে বাদে…",v11PrivEveryoneExcept:"🌐🚫 সবাই, তবে বাদে…",
+  v11PickPeople:"মানুষ বেছে নিন",v11PickSpecific:"শুধু এই মানুষগুলোই দেখতে পারবে",
+  v11PickExcept:"উপরের দলের সবাই দেখতে পারবে, শুধু এই মানুষগুলো বাদে",
+  v11PickOne:"অন্তত একজন মানুষ বেছে নিন",v11FriendTag:"বন্ধু",v11NoPeople:"এখনো অন্য কেউ নেই",
+  v11ExpiredGone:"সময় শেষ — নিজে নিজে ডিলিট হয়ে গেছে"});
+
+var V11_HOURS=[1,3,6,8,12,24];
+var V11_MODES=['public','friends','onlyme','specific','friendsExcept','everyoneExcept'];
+function v11ClampHours(h){ h=Number(h)||24; return Math.min(24,Math.max(1,h)); }
+function v11List(x){
+  if(!x) return [];
+  if(Array.isArray(x)) return x.filter(function(v){ return v; });
+  return Object.keys(x).sort().map(function(k){ return x[k]; }).filter(function(v){ return v; });
+}
+function v11ModeLabel(m){
+  if(m==='friends') return t('storyPrivFriends');
+  if(m==='onlyme') return t('storyPrivOnlyMe');
+  if(m==='specific') return t('v11PrivSpecific');
+  if(m==='friendsExcept') return t('v11PrivFriendsExcept');
+  if(m==='everyoneExcept') return t('v11PrivEveryoneExcept');
+  return t('storyPrivPublic');
+}
+function v11NeedsPeople(m){ return m==='specific'||m==='friendsExcept'||m==='everyoneExcept'; }
+function v11IsFriendOf(authorEmail){
+  if(!state.me || !authorEmail || authorEmail===state.me) return false;
+  var me=accounts[state.me], a=accounts[authorEmail];
+  return !!((me && (me.friendsList||[]).indexOf(authorEmail)>=0) ||
+            (a && (a.friendsList||[]).indexOf(state.me)>=0));
+}
+/* privacy decision for one note/story; null mode = old item (caller default) */
+function v11PrivacyAllows(authorEmail, priv, list){
+  if(!state.me) return false;
+  if(authorEmail===state.me) return true;
+  if(typeof isBlockedPair==='function' && isBlockedPair(authorEmail)) return false;
+  var a=accounts[authorEmail]; if(!a || a.banned) return false;
+  var people=v11List(list);
+  if(priv==='onlyme' || priv==='private') return false;
+  if(priv==='friends') return v11IsFriendOf(authorEmail);
+  if(priv==='specific' || priv==='custom') return people.indexOf(state.me)>=0;
+  if(priv==='friendsExcept') return v11IsFriendOf(authorEmail) && people.indexOf(state.me)<0;
+  if(priv==='everyoneExcept') return people.indexOf(state.me)<0;
+  if(priv==='public') return true;
+  return null;
+}
+
+/* ---------- expiry: activeNote honours expiresAt / chosen hours ---------- */
+function v11NoteExpiry(n){
+  if(!n || !n.time) return 0;
+  if(n.expiresAt) return Math.min(n.expiresAt, n.time+24*3600000);
+  return n.time + v11ClampHours(n.expiryHours||24)*3600000;
+}
+var _v11ActiveNote=activeNote;
+activeNote=function(a){
+  if(!a || !a.note || !a.note.time) return null;
+  if(Date.now() >= v11NoteExpiry(a.note)) return null; /* expired: gone */
+  /* privacy: someone else's note I may not see does not exist for me
+     (tray, ring, swipe sequence and viewer all follow this) */
+  if(state.me && a.email && a.email!==state.me){
+    var allow=v11PrivacyAllows(a.email, a.note.privacy||null, a.note.privacyList||a.note.allow);
+    if(allow===false) return null;
+  }
+  return a.note;
+};
+/* story expiry already capped by expiresAt; enforce the 24h ceiling */
+function v11StoryExpiry(s){
+  if(!s) return 0;
+  var exp=s.expiresAt || ((s.time||0)+24*3600000);
+  return Math.min(exp, (s.time||0)+24*3600000);
+}
+var _v11ActiveStories=activeStories;
+activeStories=function(){
+  var now=Date.now();
+  return _v11ActiveStories().filter(function(s){ return s && now < v11StoryExpiry(s); });
+};
+
+/* ---------- auto-delete expired own note/stories (Firebase too) ---------- */
+function v11PurgeExpired(){
+  if(!state.me) return false;
+  var changed=false, now=Date.now();
+  var me=accounts[state.me];
+  if(me && me.note && me.note.time && now>=v11NoteExpiry(me.note)){
+    me.note=null; delete me.notes;
+    if(typeof writeAccount==='function') writeAccount(state.me,{note:null,notes:null});
+    changed=true;
+  }
+  for(var i=stories.length-1;i>=0;i--){
+    var s=stories[i];
+    if(s && now>=v11StoryExpiry(s)){
+      stories.splice(i,1); changed=true;
+      if(s.author===state.me && typeof fbReady!=='undefined' && fbReady &&
+         typeof fbDb!=='undefined' && fbDb && s.id){
+        try{ fbDb.ref('adda/stories/'+s.id).remove(); }catch(e){}
+      }
+    }
+  }
+  if(changed && typeof renderStories==='function') renderStories();
+  if(changed && typeof refreshStoryRings==='function') refreshStoryRings();
+  return changed;
+}
+setInterval(v11PurgeExpired,30000);
+
+/* ---------- canSeeStory / canSeeNoteOf: new modes ---------- */
+var _v11CanSeeStory=canSeeStory;
+canSeeStory=function(s){
+  if(!s || !s.author || !state.me) return false;
+  if(Date.now()>=v11StoryExpiry(s)) return false;
+  var allow=v11PrivacyAllows(s.author, s.privacy||s.audience||null,
+                             s.privacyList||s.allow);
+  if(allow!==null) return allow;
+  return _v11CanSeeStory(s); /* old story: previous default rules */
+};
+var _v11CanSeeNoteOf=canSeeNoteOf;
+canSeeNoteOf=function(email){
+  if(!_v11CanSeeNoteOf(email)) return false;
+  var a=accounts[email];
+  var allow=v11PrivacyAllows(email, a.note.privacy||null, a.note.privacyList||a.note.allow);
+  return allow!==false;
+};
+
+/* ---------- shared people picker ---------- */
+function v11PeopleHTML(prefix, selected){
+  var sel=v11List(selected);
+  var rows=Object.keys(accounts).filter(function(e){
+    return e!==state.me && accounts[e] && !accounts[e].banned &&
+      !(typeof isDemoEmail==='function' && isDemoEmail(e));
+  }).sort(function(x,y){
+    var fx=v11IsFriendOf(x)?0:1, fy=v11IsFriendOf(y)?0:1;
+    if(fx!==fy) return fx-fy;
+    return String(accounts[x].name).localeCompare(String(accounts[y].name));
+  }).map(function(e){
+    return '<label><input type="checkbox" data-v11-person="'+prefix+'" value="'+esc(e)+'"'
+      +(sel.indexOf(e)>=0?' checked':'')+'>'
+      +'<span class="who">'+esc(accounts[e].name)+'</span>'
+      +(v11IsFriendOf(e)?'<span class="fr">👥 '+esc(t('v11FriendTag'))+'</span>':'')
+      +'</label>';
+  }).join('');
+  return rows || '<p class="small muted" style="padding:8px">'+esc(t('v11NoPeople'))+'</p>';
+}
+function v11Picked(prefix){
+  var out=[];
+  document.querySelectorAll('[data-v11-person="'+prefix+'"]:checked').forEach(function(c){ out.push(c.value); });
+  return out;
+}
+function v11PrivBlockHTML(prefix, mode, selected){
+  var opts=V11_MODES.map(function(m){
+    return '<option value="'+m+'"'+(m===mode?' selected':'')+'>'+esc(v11ModeLabel(m))+'</option>';
+  }).join('');
+  return '<select id="'+prefix+'PrivacySel" data-act-change="v11PrivModeChanged" data-a1="'+prefix+'" '
+    +'style="width:100%;padding:12px;border-radius:12px">'+opts+'</select>'
+    +'<div id="'+prefix+'PeopleWrap"'+(v11NeedsPeople(mode)?'':' class="hidden"')+'>'
+    +'<p class="small muted" style="margin:10px 0 2px" id="'+prefix+'PeopleHint">'
+    +esc(mode==='specific'?t('v11PickSpecific'):t('v11PickExcept'))+'</p>'
+    +'<div class="v11-priv-people" id="'+prefix+'People">'+v11PeopleHTML(prefix,selected)+'</div></div>';
+}
+function v11PrivModeChanged(ev, prefix){
+  var sel=$(prefix+'PrivacySel')||$(prefix+'Privacy'); if(!sel) return;
+  var wrap=$(prefix+'PeopleWrap'), hint=$(prefix+'PeopleHint');
+  if(wrap) wrap.classList.toggle('hidden', !v11NeedsPeople(sel.value));
+  if(hint) hint.textContent=sel.value==='specific'?t('v11PickSpecific'):t('v11PickExcept');
+}
+function v11ExpiryRowHTML(prefix, hours, act){
+  return '<div class="v11-exp-row" id="'+prefix+'ExpRow">'
+    +V11_HOURS.map(function(h){
+      return '<button type="button" class="mini-btn'+(h===hours?' liked':'')+'" data-act="'+act+'" data-a1="'+h+'">'
+        +esc(h===24?t('v11HoursMax'):t('v11Hours').replace('{x}',h))+'</button>';
+    }).join('')+'</div>';
+}
+
+/* ---------- story composer: expiry 1/3/6/8/12/24 + full privacy ---------- */
+var _v11StoryPeople=[];
+var _v11AddStory=addStory;
+addStory=function(){
+  _v11AddStory();
+  /* expiry buttons: 1/3/6/8/12/24 (max 24h) */
+  var durRow=$('storyDurRow');
+  if(durRow){
+    durRow.className='v11-exp-row';
+    durRow.innerHTML=V11_HOURS.map(function(h){
+      return '<button type="button" class="mini-btn'+(h===(typeof storyHours!=='undefined'?storyHours:24)?' liked':'')+'" data-act="setStoryHours" data-a1="'+h+'">'
+        +esc(h===24?t('v11HoursMax'):t('v11Hours').replace('{x}',h))+'</button>';
+    }).join('');
+    var lbl=durRow.previousElementSibling;
+    if(lbl) lbl.textContent=t('v11Expiry');
+  }
+  /* privacy block replaces the old 3-option row */
+  var modal=$('storyModal'); if(!modal) return;
+  var old=$('storyPrivacyRow'); if(old) old.remove();
+  var row=document.createElement('div'); row.id='storyPrivacyRow';
+  var mode=(typeof _v7StoryPrivacy==='string' && V11_MODES.indexOf(_v7StoryPrivacy)>=0)?_v7StoryPrivacy:'public';
+  row.innerHTML='<p class="small muted" style="margin:12px 0 6px">🔒 '+esc(t('storyPrivacy'))+'</p>'
+    +v11PrivBlockHTML('story',mode,_v11StoryPeople);
+  var btn=modal.querySelector('[data-act="confirmStory"]');
+  if(btn && btn.parentNode) btn.parentNode.insertBefore(row,btn);
+};
+var _v11ConfirmStory=confirmStory;
+confirmStory=function(){
+  var sel=$('storyPrivacySel');
+  var mode=sel?sel.value:'public';
+  var people=v11NeedsPeople(mode)?v11Picked('story'):[];
+  if(mode==='specific' && !people.length){ toast('🎯 '+t('v11PickOne')); return; }
+  _v11StoryPeople=people;
+  if(typeof _v7StoryPrivacy!=='undefined') _v7StoryPrivacy=mode;
+  var before=stories.length;
+  _v11ConfirmStory();
+  var s=stories[0];
+  if(s && s.author===state.me && stories.length>before){
+    var hrs=v11ClampHours(typeof storyHours!=='undefined'?storyHours:24);
+    s.privacy=mode; s.privacyList=people;
+    s.expiryHours=hrs; s.expiresAt=s.time+hrs*3600000;
+    if(typeof fbReady!=='undefined' && fbReady && typeof fbDb!=='undefined' && fbDb && s.id){
+      try{ fbDb.ref('adda/stories/'+s.id).update({privacy:s.privacy,privacyList:people,expiryHours:hrs,expiresAt:s.expiresAt}); }catch(e){}
+    }
+    if(typeof renderStories==='function') renderStories();
+    if(typeof refreshStoryRings==='function') refreshStoryRings();
+  }
+};
+
+/* ---------- note composer: expiry + privacy, edit keeps photo/song ---------- */
+var _v11NoteHours=24, _v11NotePeople=[];
+function v11SetNoteHours(h){
+  _v11NoteHours=v11ClampHours(h);
+  document.querySelectorAll('#noteExpRow button').forEach(function(b){
+    b.classList.toggle('liked', Number(b.getAttribute('data-a1'))===_v11NoteHours);
+  });
+}
+var _v11OpenNoteComposer=openNoteComposer;
+openNoteComposer=function(){
+  _v11OpenNoteComposer();
+  var me=accounts[state.me], n=me?activeNote(me):null;
+  /* editing keeps the existing photo/song unless replaced */
+  if(n && typeof _noteDraft!=='undefined'){
+    _noteDraft={photo:n.photo||null, song:n.song||null, songName:n.songName||''};
+    var prev=$('notePrev');
+    if(prev){
+      prev.innerHTML=(n.photo?'<img class="note-photo" src="'+n.photo+'" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:13px">':'')
+        +(n.song?'<div class="link-card" style="cursor:default;margin-top:8px"><span class="lic">🎵</span><span style="flex:1;min-width:0"><span class="ld">'+esc(n.songName||'Song')+'</span></span></div>':'');
+    }
+  }
+  _v11NoteHours=n?v11ClampHours(n.expiryHours||Math.max(1,Math.round((v11NoteExpiry(n)-n.time)/3600000))):24;
+  _v11NotePeople=n?v11List(n.privacyList||n.allow):[];
+  var modal=$('noteModal'); if(!modal) return;
+  var old=$('noteV11Row'); if(old) old.remove();
+  var row=document.createElement('div'); row.id='noteV11Row';
+  var mode=(n && V11_MODES.indexOf(n.privacy)>=0)?n.privacy:'public';
+  row.innerHTML='<p class="small muted" style="margin:12px 0 2px">'+esc(t('v11Expiry'))+'</p>'
+    +v11ExpiryRowHTML('note',_v11NoteHours,'v11SetNoteHours')
+    +'<p class="small muted" style="margin:4px 0 6px">🔒 '+esc(t('v11NotePrivacy'))+'</p>'
+    +v11PrivBlockHTML('note',mode,_v11NotePeople);
+  var btn=modal.querySelector('[data-act="publishNote"]');
+  if(btn && btn.parentNode) btn.parentNode.insertBefore(row,btn);
+};
+var _v11PublishNote=publishNote;
+publishNote=function(){
+  var me=accounts[state.me]; if(!me) return;
+  var sel=$('notePrivacySel');
+  var mode=sel?sel.value:'public';
+  var people=v11NeedsPeople(mode)?v11Picked('note'):[];
+  if(mode==='specific' && !people.length){
+    var err=$('noteErr'); if(err) err.textContent='🎯 '+t('v11PickOne');
+    toast('🎯 '+t('v11PickOne')); return;
+  }
+  var before=me.note && me.note.time;
+  _v11PublishNote();
+  if(me.note && me.note.time!==before){
+    me.note.privacy=mode; me.note.privacyList=people;
+    me.note.expiryHours=_v11NoteHours;
+    me.note.expiresAt=me.note.time+_v11NoteHours*3600000;
+    _v11NotePeople=people;
+    if(typeof writeAccount==='function') writeAccount(state.me,{note:me.note,notes:null});
+    if(typeof renderStories==='function') renderStories();
+    if(typeof refreshStoryRings==='function') refreshStoryRings();
+  }
+};
+
+/* ---------- story edit: privacy modes + people + new expiry ---------- */
+var _v11EditHours=null;
+function v11SetEditHours(h){
+  _v11EditHours=v11ClampHours(h);
+  document.querySelectorAll('#storyEditExpRow button').forEach(function(b){
+    b.classList.toggle('liked', Number(b.getAttribute('data-a1'))===_v11EditHours);
+  });
+}
+var _v11EditStory=editStory;
+editStory=function(){
+  _v11EditStory();
+  var s=(typeof _v10EditStoryIdx!=='undefined')?stories[_v10EditStoryIdx]:null;
+  if(!s) return;
+  var sel=$('storyEditPrivacy');
+  if(sel){
+    var mode=V11_MODES.indexOf(s.privacy)>=0?s.privacy:'public';
+    sel.outerHTML=v11PrivBlockHTML('storyEdit',mode,v11List(s.privacyList||s.allow));
+    var ns=$('storyEditPrivacySel');
+    if(ns) ns.id='storyEditPrivacy'; /* saveStoryEdit reads this id */
+    var wrap=$('storyEditPeopleWrap');
+    if(wrap && !v11NeedsPeople(mode)) wrap.classList.add('hidden');
+  }
+  _v11EditHours=null; /* null = keep current expiry unless a button is tapped */
+  var modal=$('storyEditModal');
+  if(modal){
+    var old=$('storyEditV11Row'); if(old) old.remove();
+    var remaining=Math.max(1,Math.round((v11StoryExpiry(s)-Date.now())/3600000));
+    var row=document.createElement('div'); row.id='storyEditV11Row';
+    row.innerHTML='<p class="small muted" style="margin:12px 0 2px">'+esc(t('v11Expiry'))+'</p>'
+      +v11ExpiryRowHTML('storyEdit',0,'v11SetEditHours');
+    var btn=$('storyEditSave');
+    if(btn && btn.parentNode) btn.parentNode.insertBefore(row,btn);
+    var hint=row.querySelector('p');
+    if(hint) hint.textContent=t('v11Expiry')+' ('+(lang==='bn'?'এখন বাকি প্রায় ':'about ')+remaining+(lang==='bn'?' ঘণ্টা; বাটনে চাপ দিলে নতুন সময়':'h left; tap a button for a new time')+')';
+  }
+};
+var _v11SaveStoryEdit=saveStoryEdit;
+saveStoryEdit=function(){
+  var s=(typeof _v10EditStoryIdx!=='undefined')?stories[_v10EditStoryIdx]:null;
+  var sel=$('storyEditPrivacy');
+  var mode=sel?sel.value:'public';
+  var people=v11NeedsPeople(mode)?v11Picked('storyEdit'):[];
+  if(mode==='specific' && !people.length){ toast('🎯 '+t('v11PickOne')); return; }
+  _v11SaveStoryEdit();
+  if(s && s.author===state.me){
+    s.privacy=mode; s.privacyList=people;
+    var patch={privacy:mode,privacyList:people};
+    if(_v11EditHours){
+      s.expiryHours=_v11EditHours;
+      s.expiresAt=Date.now()+_v11EditHours*3600000;
+      patch.expiryHours=s.expiryHours; patch.expiresAt=s.expiresAt;
+    }
+    if(typeof fbReady!=='undefined' && fbReady && typeof fbDb!=='undefined' && fbDb && s.id){
+      try{ fbDb.ref('adda/stories/'+s.id).update(patch); }catch(e){}
+    }
+    if(typeof renderStories==='function') renderStories();
+    if(typeof refreshStoryRings==='function') refreshStoryRings();
+  }
+};
+
+/* purge once shortly after load, then the interval keeps it clean */
+setTimeout(v11PurgeExpired,2500);
+
+if(typeof ACT!=='undefined'){
+  ACT.addStory=addStory; ACT.confirmStory=confirmStory;
+  ACT.openNoteComposer=openNoteComposer; ACT.publishNote=publishNote;
+  ACT.editStory=editStory; ACT.saveStoryEdit=saveStoryEdit;
+  ACT.v11PrivModeChanged=v11PrivModeChanged;
+  ACT.v11SetNoteHours=v11SetNoteHours; ACT.v11SetEditHours=v11SetEditHours;
+}
+</script>
+
+<style>
+/* ===== Adda v12: admin post — animated pic, big Admin, pinned 24h ===== */
+.admin-post-card{border:2px solid transparent;background:linear-gradient(var(--card,#141b33),var(--card,#141b33)) padding-box,linear-gradient(120deg,#f59e0b,#ec4899,#7c3aed,#06b6d4,#f59e0b) border-box;background-size:auto,300% 300%;animation:v12Border 6s linear infinite;box-shadow:0 0 22px rgba(236,72,153,.28),0 0 44px rgba(124,58,237,.18)}
+@keyframes v12Border{0%{background-position:0 0,0% 50%}100%{background-position:0 0,300% 50%}}
+.admin-head{align-items:center}
+.admin-av-wrap{position:relative;flex:0 0 62px;width:62px;height:62px;cursor:pointer;display:inline-block}
+.admin-av-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#f59e0b,#ec4899,#7c3aed,#06b6d4,#22c55e,#f59e0b);animation:v12Spin 2.6s linear infinite;filter:drop-shadow(0 0 7px rgba(236,72,153,.75))}
+.admin-av-ring::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 180deg,transparent 0 40%,rgba(245,158,11,.85) 50%,transparent 60% 100%);animation:v12SpinRev 1.7s linear infinite}
+@keyframes v12Spin{to{transform:rotate(360deg)}}
+@keyframes v12SpinRev{to{transform:rotate(-360deg)}}
+.admin-av{position:absolute;inset:4px;width:auto;height:auto;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;animation:v12Pulse 1.8s ease-in-out infinite;z-index:1}
+.admin-av img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes v12Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.admin-crown{position:absolute;top:-13px;right:-7px;font-size:21px;z-index:2;animation:v12Float 1.6s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+@keyframes v12Float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-5px) rotate(8deg)}}
+.admin-spark{position:absolute;font-size:12px;z-index:2;animation:v12Spark 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes v12Spark{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+.admin-big{font-size:27px;font-weight:900;letter-spacing:1.5px;line-height:1.15;cursor:pointer;background:linear-gradient(90deg,#f59e0b,#ec4899,#7c3aed,#06b6d4,#f59e0b);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:v12Shine 3s linear infinite;text-transform:uppercase}
+@keyframes v12Shine{to{background-position:250% 0}}
+.admin-pin-chip{display:inline-block;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;font-weight:800;font-size:11px;border-radius:999px;padding:2px 9px;vertical-align:middle}
+.admin-posts-hero{text-align:center;padding:22px 14px;margin-bottom:14px}
+.admin-posts-hero .admin-av-wrap{flex-basis:92px;width:92px;height:92px}
+.admin-posts-hero .admin-av{font-size:30px}
+.admin-posts-hero .admin-crown{font-size:30px;top:-18px}
+.admin-posts-hero .admin-big{font-size:38px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.admin-av-ring,.admin-av-ring::after,.admin-av,.admin-crown,.admin-spark,.admin-big,.admin-post-card{animation:none}}
+</style>
+<script>
+/* ================= Adda v12 (2026-12-27 22:33 +06) =================
+   Admin posts from the admin panel: fully animated profile pic,
+   big "Admin" beside it; tapping it opens ALL admin posts (not a
+   profile); the post stays at the very front of everyone's feed
+   for a full 24 hours, other posts time-ordered below. */
+Object.assign(I18N.en,{v12AdminPost:"👑 Post as Admin",v12AdminPostD:"This post goes to the very front of everyone's feed for a full 24 hours, with the animated Admin picture. Below it, other posts stay in time order.",
+  v12AdminPh:"Write the admin post for everyone on Adda…",v12AdminPublish:"👑 Publish admin post",v12AdminPhoto:"Photo",
+  v12AdminPosted:"👑 Admin post is live — front of everyone's feed for 24 hours",v12AdminEmpty:"Write something, or add a photo.",
+  v12AdminPosts:"Admin posts",v12AdminPostsD:"Every post the admin has published on Adda.",v12AdminNone:"No admin posts yet.",
+  v12Pinned:"📌 Pinned · {x}h left",v12AdminWord:"Admin"});
+Object.assign(I18N.bn,{v12AdminPost:"👑 অ্যাডমিন হিসেবে পোস্ট করুন",v12AdminPostD:"এই পোস্টটা পুরো ২৪ ঘণ্টা সকলের ফিডের একদম সামনে থাকবে, অ্যানিমেটেড অ্যাডমিন ছবিসহ। তার নিচে অন্য পোস্টগুলো সময় অনুযায়ী থাকবে।",
+  v12AdminPh:"Adda-র সকলের জন্য অ্যাডমিন পোস্ট লিখুন…",v12AdminPublish:"👑 অ্যাডমিন পোস্ট প্রকাশ করুন",v12AdminPhoto:"ছবি",
+  v12AdminPosted:"👑 অ্যাডমিন পোস্ট লাইভ — ২৪ ঘণ্টা সকলের ফিডের সামনে থাকবে",v12AdminEmpty:"কিছু লিখুন, অথবা ছবি যোগ করুন।",
+  v12AdminPosts:"অ্যাডমিনের পোস্ট",v12AdminPostsD:"অ্যাডমিন Adda-তে যত পোস্ট করেছেন, সব এখানে।",v12AdminNone:"এখনো কোনো অ্যাডমিন পোস্ট নেই।",
+  v12Pinned:"📌 পিন করা · আর {x} ঘণ্টা",v12AdminWord:"অ্যাডমিন"});
+
+var V12_PIN_MS = 24*3600000;
+function v12IsPinned(p){ return !!(p && p.adminPost && p.pinnedUntil && p.pinnedUntil > Date.now()); }
+function v12AdminAuthor(){
+  if(state.me && accounts[state.me]) return state.me;
+  if(!accounts['admin@adda.app']){
+    accounts['admin@adda.app'] = mkAccount('admin@adda.app','Admin',0);
+    accounts['admin@adda.app'].mode='professional';
+    accounts['admin@adda.app'].verified=true;
+  }
+  return 'admin@adda.app';
+}
+function v12EnsureAuthors(){
+  posts.forEach(function(p){
+    if(p.adminPost && p.author && !accounts[p.author]){
+      accounts[p.author]=mkAccount(p.author,'Admin',0);
+      accounts[p.author].mode='professional'; accounts[p.author].verified=true;
+    }
+  });
+}
+function v12AdminHeadHTML(p, a, saved){
+  var inner = a.photo ? '<img src="'+a.photo+'" alt="">' : esc(initials(a.name));
+  var left = Math.max(1, Math.ceil((p.pinnedUntil-Date.now())/3600000));
+  return '<div class="post-head admin-head">'
+    + '<span class="admin-av-wrap" data-act="openAdminPosts" title="'+esc(t('v12AdminPosts'))+'">'
+    +   '<span class="admin-av-ring"></span>'
+    +   '<span class="avatar admin-av" style="background:linear-gradient(135deg,#7c3aed,#db2777)">'+inner+'</span>'
+    +   '<span class="admin-crown">👑</span>'
+    +   '<span class="admin-spark" style="left:-4px;bottom:2px">✨</span>'
+    +   '<span class="admin-spark" style="right:-3px;bottom:12px;animation-delay:.7s">⭐</span>'
+    + '</span>'
+    + '<div style="flex:1;min-width:0">'
+    +   '<div class="admin-big" data-act="openAdminPosts">👑 '+esc(t('v12AdminWord'))+'</div>'
+    +   '<div class="tm">'+esc(a.name)+' · '+timeAgo(p.time)+' · 🌐'
+    +   (v12IsPinned(p) ? ' · <span class="admin-pin-chip">'+esc(t('v12Pinned').replace('{x}',left))+'</span>' : '')
+    +   '</div>'
+    + '</div>'
+    + postMenuHTML(p, saved)
+    + '</div>';
+}
+function openAdminPosts(){
+  v12EnsureAuthors();
+  trackView('adminPosts');
+  hideAllViews(); closeAll();
+  var list = posts.filter(function(p){ return p.adminPost && canViewPost(p); })
+                  .sort(function(x,y){ return y.time-x.time; });
+  var heroAuthor = list.length ? list[0].author : v12AdminAuthor();
+  var a = accounts[heroAuthor] || {name:'Admin',photo:null};
+  var inner = a.photo ? '<img src="'+a.photo+'" alt="">' : esc(initials(a.name));
+  $('profileView').innerHTML =
+      '<button class="mini-btn" data-act="goBack" style="margin-bottom:10px">← '+t('backBtn')+'</button>'
+    + '<div class="card admin-post-card admin-posts-hero">'
+    +   '<span class="admin-av-wrap"><span class="admin-av-ring"></span>'
+    +   '<span class="avatar admin-av" style="background:linear-gradient(135deg,#7c3aed,#db2777)">'+inner+'</span>'
+    +   '<span class="admin-crown">👑</span>'
+    +   '<span class="admin-spark" style="left:-6px;bottom:4px">✨</span>'
+    +   '<span class="admin-spark" style="right:-5px;bottom:16px;animation-delay:.7s">⭐</span></span>'
+    +   '<div class="admin-big">👑 '+esc(t('v12AdminWord'))+'</div>'
+    +   '<p class="small muted" style="margin:6px 0 0">'+esc(t('v12AdminPostsD'))+' ('+list.length+')</p>'
+    + '</div>'
+    + (list.length ? list.map(postCardHTML).join('')
+                   : '<div class="card empty-state"><div class="big">👑</div><p>'+t('v12AdminNone')+'</p></div>');
+  $('profileView').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  bindCaptionPress();
+}
+/* ---- admin panel composer ---- */
+var _v12AdminPhoto = null;
+function v12InjectAdminComposer(){
+  var pane=$('adminPane-home'); if(!pane || $('adminPostBox')) return;
+  var box=document.createElement('div'); box.id='adminPostBox';
+  box.innerHTML='<h3 style="margin-top:18px">'+esc(t('v12AdminPost'))+'</h3>'
+    +'<p class="small muted" style="margin:0 0 10px">'+esc(t('v12AdminPostD'))+'</p>'
+    +'<div class="field"><textarea id="adminPostInput" rows="3" placeholder="'+esc(t('v12AdminPh'))+'"></textarea></div>'
+    +'<div id="adminPostPreview" style="display:none;margin:0 0 10px"><img id="adminPostImg" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px">'
+    +'<button class="mini-btn danger" style="margin-top:6px" data-act="v12ClearAdminPhoto">✕ '+esc(t('v12AdminPhoto'))+'</button></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +'<label class="chip" style="cursor:pointer;min-height:44px">🖼️ '+esc(t('v12AdminPhoto'))
+    +'<input type="file" id="adminPostPhotoInput" accept="image/*" class="hidden" data-act-change="v12OnAdminPhoto"></label>'
+    +'<button class="mini-btn btn-solid" style="min-height:44px" data-act="publishAdminPost">'+esc(t('v12AdminPublish'))+'</button>'
+    +'<button class="mini-btn" style="min-height:44px" data-act="openAdminPosts">👑 '+esc(t('v12AdminPosts'))+'</button>'
+    +'</div>';
+  pane.insertBefore(box,pane.firstChild);
+}
+function v12OnAdminPhoto(e){
+  var input=e && e.target; var f=input && input.files && input.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    _v12AdminPhoto=r.result;
+    var pv=$('adminPostPreview'), im=$('adminPostImg');
+    if(pv&&im){ im.src=_v12AdminPhoto; pv.style.display='block'; }
+  };
+  r.readAsDataURL(f);
+}
+function v12ClearAdminPhoto(){
+  _v12AdminPhoto=null;
+  var pv=$('adminPostPreview'); if(pv) pv.style.display='none';
+  var inp=$('adminPostPhotoInput'); if(inp) inp.value='';
+}
+function publishAdminPost(){
+  var cap=($('adminPostInput')?$('adminPostInput').value:'').trim();
+  if(!cap && !_v12AdminPhoto){ toast(t('v12AdminEmpty')); return; }
+  var now=Date.now();
+  var p={id:now, author:v12AdminAuthor(), time:now, template:'Celebration', tplIcon:'👑',
+    tplColor:'#f59e0b', audience:'public', caption:cap, scene:'👑',
+    media:'linear-gradient(135deg,#f59e0b,#db2777)', img:_v12AdminPhoto, audio:null,
+    reactions:{}, likes:[], comments:[], hidden:false,
+    adminPost:true, pinnedUntil:now+V12_PIN_MS};
+  var capUrl=(typeof firstUrl==='function')?firstUrl(cap):null;
+  if(capUrl && typeof videoInfo==='function' && videoInfo(capUrl)) p.videoUrl=capUrl;
+  posts.unshift(p);
+  writePost(p);
+  if($('adminPostInput')) $('adminPostInput').value='';
+  v12ClearAdminPhoto();
+  logActivity('Published an admin post (pinned 24h)');
+  toast(t('v12AdminPosted'));
+  renderFeed();
+}
+/* keep the composer present + labels fresh whenever the panel renders */
+var _v12RenderAdmin = renderAdmin;
+renderAdmin = function(){ _v12RenderAdmin(); v12InjectAdminComposer(); };
+/* back-navigation knows the admin posts page */
+var _v12ShowView = showView;
+showView = function(v){
+  if(v==='adminPosts'){ _navBack=true; try{ openAdminPosts(); }catch(e){ goHome(); } _navBack=false; return; }
+  _v12ShowView(v);
+};
+v12InjectAdminComposer();
+v12EnsureAuthors();
+if(typeof ACT!=='undefined'){
+  ACT.publishAdminPost=publishAdminPost;
+  ACT.openAdminPosts=openAdminPosts;
+  ACT.v12ClearAdminPhoto=v12ClearAdminPhoto;
+}
+if(typeof ACT!=='undefined'){ ACT.v12OnAdminPhoto=v12OnAdminPhoto; }
+</script>
+
+<style>
+/* ===== Adda v12b: admin profile templates, manage, comments/likes toggles ===== */
+.admin-profile{overflow:hidden;padding:0;margin-bottom:14px}
+.admin-cover{height:190px;position:relative;background-size:cover;background-position:center;pointer-events:none}
+.admin-cover::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.35),transparent 42%),radial-gradient(circle at 85% 15%,rgba(255,255,255,.25),transparent 38%),linear-gradient(180deg,transparent 45%,rgba(0,0,0,.45))}
+.admin-tpl-royal{background-image:linear-gradient(120deg,#3b0764,#7c3aed,#db2777,#f59e0b);background-size:250% 250%;animation:v12Shine 9s linear infinite}
+.admin-tpl-sunset{background-image:linear-gradient(120deg,#7f1d1d,#ea580c,#f59e0b,#ec4899);background-size:250% 250%;animation:v12Shine 9s linear infinite}
+.admin-tpl-ocean{background-image:linear-gradient(120deg,#082f49,#0369a1,#06b6d4,#22c55e);background-size:250% 250%;animation:v12Shine 9s linear infinite}
+.admin-tpl-emerald{background-image:linear-gradient(120deg,#022c22,#047857,#22c55e,#a3e635);background-size:250% 250%;animation:v12Shine 9s linear infinite}
+.admin-tpl-galaxy{background-image:radial-gradient(circle at 25% 30%,#e879f9 0 2px,transparent 3px),radial-gradient(circle at 70% 20%,#fff 0 2px,transparent 3px),radial-gradient(circle at 85% 65%,#67e8f9 0 2px,transparent 3px),linear-gradient(120deg,#020617,#312e81,#7c3aed,#db2777);background-size:180px 180px,220px 220px,200px 200px,250% 250%;animation:v12Shine 10s linear infinite}
+.admin-tpl-rose{background-image:linear-gradient(120deg,#500724,#be185d,#ec4899,#fda4af);background-size:250% 250%;animation:v12Shine 9s linear infinite}
+.admin-profile-body{text-align:center;padding:0 16px 20px;margin-top:-58px;position:relative;z-index:2}
+.admin-profile-body .admin-av-wrap{width:116px;height:116px;cursor:default}
+.admin-profile-body .admin-av{font-size:38px}
+.admin-profile-body .admin-crown{font-size:36px;top:-20px}
+.admin-profile-body .admin-big{font-size:40px;cursor:default;display:flex;align-items:center;justify-content:center;gap:8px}
+.admin-profile-body .admin-big .vseal{width:30px;height:30px;flex:0 0 30px}
+.admin-head .admin-big .vseal{width:22px;height:22px;vertical-align:-3px}
+.admin-tpl-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.admin-tpl-btn{flex:1;min-width:86px;min-height:48px;border-radius:12px;color:#fff;font-weight:800;border:3px solid transparent;cursor:pointer}
+.admin-tpl-btn.sel{border-color:#fff;box-shadow:0 0 0 2px #7c3aed,0 0 14px rgba(236,72,153,.7)}
+.admin-manage-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:12px;padding:10px;margin:8px 0}
+.admin-search-card{cursor:pointer}
+.comments-off-note{text-align:center;padding:12px;color:var(--muted,#94a3b8);font-weight:700}
+@media (prefers-reduced-motion:reduce){.admin-cover{animation:none}}
+</style>
+<script>
+/* ===== Adda v12b additions ===== */
+Object.assign(I18N.en,{v12Unpin:"📌 Unpin from front",v12PinAgain:"📌 Pin to front 24h",v12CommentsOff:"💬 Turn off comments",v12CommentsOn:"💬 Turn on comments",
+  v12CommentsOffNote:"💬 Comments are turned off for this post",v12HideLikes:"❤️ Hide like count",v12ShowLikes:"❤️ Show like count",
+  v12Customize:"🎨 Customize admin profile",v12CustomizeD:"Only from this admin panel. Nobody can open or fullscreen the admin cover or profile picture.",
+  v12AdminName:"Admin display name",v12AdminBio:"Admin bio",v12AdminCover:"Admin cover photo",v12AdminPic:"Admin profile picture",
+  v12AdminVerify:"✔ Verification mark beside Admin",v12AdminTemplate:"Admin profile template",v12SaveAdminProfile:"Save admin profile",
+  v12AdminProfileSaved:"👑 Admin profile saved",v12ManageAdmin:"👑 Manage admin posts",v12Unpinned:"📌 Unpinned — post stays, just not at the front",
+  v12PinnedAgain:"📌 Pinned to the front for 24 hours",v12TplRoyal:"👑 Royal",v12TplSunset:"🌅 Sunset",v12TplOcean:"🌊 Ocean",
+  v12TplEmerald:"💎 Emerald",v12TplGalaxy:"🌌 Galaxy",v12TplRose:"🌹 Rose"});
+Object.assign(I18N.bn,{v12Unpin:"📌 সামনে থেকে আনপিন করুন",v12PinAgain:"📌 ২৪ ঘণ্টা সামনে পিন করুন",v12CommentsOff:"💬 কমেন্ট বন্ধ করুন",v12CommentsOn:"💬 কমেন্ট চালু করুন",
+  v12CommentsOffNote:"💬 এই পোস্টে কমেন্ট বন্ধ করা আছে",v12HideLikes:"❤️ লাইকের সংখ্যা লুকান",v12ShowLikes:"❤️ লাইকের সংখ্যা দেখান",
+  v12Customize:"🎨 অ্যাডমিন প্রোফাইল সাজান",v12CustomizeD:"শুধু এই অ্যাডমিন প্যানেল থেকেই বদলানো যাবে। অ্যাডমিনের কভার বা প্রোফাইল ছবি কেউ খুলতে বা ফুলস্ক্রিন করতে পারবে না।",
+  v12AdminName:"অ্যাডমিনের দেখানো নাম",v12AdminBio:"অ্যাডমিনের বায়ো",v12AdminCover:"অ্যাডমিনের কভার ফটো",v12AdminPic:"অ্যাডমিনের প্রোফাইল ছবি",
+  v12AdminVerify:"✔ Admin-এর পাশে ভেরিফিকেশন চিহ্ন",v12AdminTemplate:"অ্যাডমিন প্রোফাইলের টেমপ্লেট",v12SaveAdminProfile:"অ্যাডমিন প্রোফাইল সেভ করুন",
+  v12AdminProfileSaved:"👑 অ্যাডমিন প্রোফাইল সেভ হয়েছে",v12ManageAdmin:"👑 অ্যাডমিন পোস্ট পরিচালনা",v12Unpinned:"📌 আনপিন হয়েছে — পোস্ট থাকবে, শুধু সামনে থাকবে না",
+  v12PinnedAgain:"📌 ২৪ ঘণ্টার জন্য সামনে পিন হয়েছে",v12TplRoyal:"👑 রয়্যাল",v12TplSunset:"🌅 সূর্যাস্ত",v12TplOcean:"🌊 সমুদ্র",
+  v12TplEmerald:"💎 পান্না",v12TplGalaxy:"🌌 গ্যালাক্সি",v12TplRose:"🌹 গোলাপ"});
+
+var V12_TEMPLATES=['royal','sunset','ocean','emerald','galaxy','rose'];
+function v12AdminAccount(){
+  var list=posts.filter(function(p){return p.adminPost;}).sort(function(x,y){return y.time-x.time;});
+  var email=list.length?list[0].author:v12AdminAuthor();
+  v12EnsureAuthors();
+  return accounts[email]||accounts[v12AdminAuthor()];
+}
+function v12AdminPic(a){ return (a&&(a.adminPhoto||a.photo))||null; }
+function v12Seal(a){ return (a&&a.adminVerified&&typeof verifySealHTML==='function')?verifySealHTML('#f59e0b'):''; }
+/* richer admin head: admin pic + verification */
+v12AdminHeadHTML=function(p,a,saved){
+  var pic=v12AdminPic(a);
+  var inner=pic?'<img src="'+pic+'" alt="">':esc(initials(a.name));
+  var left=Math.max(1,Math.ceil((p.pinnedUntil-Date.now())/3600000));
+  return '<div class="post-head admin-head">'
+    +'<span class="admin-av-wrap" data-act="openAdminPosts" title="'+esc(t('v12AdminPosts'))+'">'
+    +'<span class="admin-av-ring"></span>'
+    +'<span class="avatar admin-av" style="background:linear-gradient(135deg,#7c3aed,#db2777)">'+inner+'</span>'
+    +'<span class="admin-crown">👑</span>'
+    +'<span class="admin-spark" style="left:-4px;bottom:2px">✨</span>'
+    +'<span class="admin-spark" style="right:-3px;bottom:12px;animation-delay:.7s">⭐</span></span>'
+    +'<div style="flex:1;min-width:0">'
+    +'<div class="admin-big" data-act="openAdminPosts">👑 '+esc(t('v12AdminWord'))+v12Seal(a)+'</div>'
+    +'<div class="tm">'+esc(a.adminName||a.name)+' · '+timeAgo(p.time)+' · 🌐'
+    +(v12IsPinned(p)?' · <span class="admin-pin-chip">'+esc(t('v12Pinned').replace('{x}',left))+'</span>':'')
+    +'</div></div>'+postMenuHTML(p,saved)+'</div>';
+};
+/* admin profile page: cover + pic (never openable/fullscreen), template, all admin posts forever */
+openAdminPosts=function(){
+  v12EnsureAuthors();
+  trackView('adminPosts');
+  hideAllViews(); closeAll();
+  var list=posts.filter(function(p){return p.adminPost&&canViewPost(p);}).sort(function(x,y){return y.time-x.time;});
+  var a=v12AdminAccount()||{name:'Admin'};
+  var pic=v12AdminPic(a);
+  var inner=pic?'<img src="'+pic+'" alt="">':esc(initials(a.adminName||a.name));
+  var tpl=V12_TEMPLATES.indexOf(a.adminTemplate)>=0?a.adminTemplate:'royal';
+  var coverStyle=a.adminCover?' style="background-image:url(\''+a.adminCover+'\')"':'';
+  $('profileView').innerHTML=
+      '<button class="mini-btn" data-act="goBack" style="margin-bottom:10px">← '+t('backBtn')+'</button>'
+    +'<div class="card admin-post-card admin-profile">'
+    +'<div class="admin-cover admin-tpl-'+tpl+'"'+coverStyle+'></div>'
+    +'<div class="admin-profile-body">'
+    +'<span class="admin-av-wrap"><span class="admin-av-ring"></span>'
+    +'<span class="avatar admin-av" style="background:linear-gradient(135deg,#7c3aed,#db2777)">'+inner+'</span>'
+    +'<span class="admin-crown">👑</span>'
+    +'<span class="admin-spark" style="left:-6px;bottom:6px">✨</span>'
+    +'<span class="admin-spark" style="right:-5px;bottom:20px;animation-delay:.7s">⭐</span></span>'
+    +'<div class="admin-big">👑 '+esc(t('v12AdminWord'))+v12Seal(a)+'</div>'
+    +'<div style="font-weight:800;font-size:17px">'+esc(a.adminName||a.name)+'</div>'
+    +(a.adminBio?'<p class="small" style="margin:6px auto 0;max-width:520px;line-height:1.6">'+linkify(a.adminBio)+'</p>':'')
+    +'<p class="small muted" style="margin:8px 0 0">'+esc(t('v12AdminPostsD'))+' ('+list.length+')</p>'
+    +'</div></div>'
+    +(list.length?list.map(postCardHTML).join('')
+                 :'<div class="card empty-state"><div class="big">👑</div><p>'+t('v12AdminNone')+'</p></div>');
+  $('profileView').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  bindCaptionPress();
+};
+/* ---- own-post toggles: comments off, hide like count (admin too) ---- */
+function v12SavePostFields(p,patch){
+  Object.assign(p,patch);
+  if(fbReady&&fbDb){ try{ fbDb.ref('adda/posts/'+p.id).update(patch); }catch(e){} }
+}
+function v12ToggleCommentsOff(id){
+  var p=findPost(id); if(!p||p.author!==state.me) return;
+  v12SavePostFields(p,{commentsOff:!p.commentsOff});
+  closeAllMenus(); renderFeed();
+  if(!$('profileView').classList.contains('hidden')) openAdminPosts();
+  toast(p.commentsOff?t('v12CommentsOffNote'):t('v12CommentsOn')+' ✓');
+}
+function v12ToggleHideLikes(id){
+  var p=findPost(id); if(!p||p.author!==state.me) return;
+  v12SavePostFields(p,{hideLikes:!p.hideLikes});
+  closeAllMenus(); renderFeed();
+  if(!$('profileView').classList.contains('hidden')) openAdminPosts();
+  toast((p.hideLikes?t('v12HideLikes'):t('v12ShowLikes'))+' ✓');
+}
+function v12UnpinAdminPost(id){
+  var p=findPost(id); if(!p||!p.adminPost) return;
+  v12SavePostFields(p,{pinnedUntil:null});
+  closeAllMenus(); renderFeed(); v12RenderManage();
+  toast(t('v12Unpinned'));
+}
+function v12PinAdminPost(id){
+  var p=findPost(id); if(!p||!p.adminPost) return;
+  v12SavePostFields(p,{pinnedUntil:Date.now()+V12_PIN_MS});
+  closeAllMenus(); renderFeed(); v12RenderManage();
+  toast(t('v12PinnedAgain'));
+}
+function v12AdminEditPost(id){
+  closeModal('adminModal'); window._addaAdminOpen=false;
+  editPost(id);
+}
+function v12AdminDeletePost(id){
+  deletePost(id);
+  setTimeout(function(){ renderFeed(); v12RenderManage(); },60);
+}
+/* ---- admin profile customize (admin panel only) ---- */
+var _v12Tpl=null,_v12Cover=null,_v12Pic=null;
+function v12Shrink(file,maxW,done){
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var scale=Math.min(1,maxW/img.width);
+      var c=document.createElement('canvas');
+      c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      done(c.toDataURL('image/jpeg',0.85));
+    };
+    img.onerror=function(){ done(r.result); };
+    img.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
+function v12OnAdminCover(e){ var f=e.target.files&&e.target.files[0]; if(f) v12Shrink(f,1400,function(d){_v12Cover=d;toast('🖼️ '+t('v12AdminCover')+' ✓');}); }
+function v12OnAdminPic(e){ var f=e.target.files&&e.target.files[0]; if(f) v12Shrink(f,512,function(d){_v12Pic=d;toast('🖼️ '+t('v12AdminPic')+' ✓');}); }
+function v12SetTemplate(tpl){
+  _v12Tpl=tpl;
+  document.querySelectorAll('.admin-tpl-btn').forEach(function(b){ b.classList.toggle('sel',b.getAttribute('data-a1')===tpl); });
+}
+function v12SaveAdminProfile(){
+  var email=v12AdminAuthor(); var a=accounts[email]; if(!a) return;
+  var patch={
+    adminName:($('adminNameInput')?$('adminNameInput').value.trim():'')||a.adminName||a.name,
+    adminBio:$('adminBioInput')?$('adminBioInput').value.trim():(a.adminBio||''),
+    adminVerified:!!($('adminVerifyInput')&&$('adminVerifyInput').checked),
+    adminTemplate:_v12Tpl||a.adminTemplate||'royal'
+  };
+  if(_v12Cover) patch.adminCover=_v12Cover;
+  if(_v12Pic) patch.adminPhoto=_v12Pic;
+  Object.assign(a,patch);
+  writeAccount(email,patch);
+  _v12Cover=null; _v12Pic=null;
+  renderFeed(); toast(t('v12AdminProfileSaved'));
+}
+function v12RenderManage(){
+  var box=$('adminManageList'); if(!box) return;
+  var list=posts.filter(function(p){return p.adminPost;}).sort(function(x,y){return y.time-x.time;});
+  box.innerHTML=list.length?list.map(function(p){
+    return '<div class="admin-manage-row"><span style="flex:1;min-width:170px"><b>👑 '+esc((p.caption||'').slice(0,70)||'—')+'</b>'
+      +'<br><span class="small muted">'+timeAgo(p.time)+(v12IsPinned(p)?' · 📌':'')+'</span></span>'
+      +'<span style="display:flex;gap:6px;flex-wrap:wrap">'
+      +(v12IsPinned(p)
+        ?'<button class="mini-btn" data-act="v12UnpinAdminPost" data-a1="'+p.id+'">'+esc(t('v12Unpin'))+'</button>'
+        :'<button class="mini-btn" data-act="v12PinAdminPost" data-a1="'+p.id+'">'+esc(t('v12PinAgain'))+'</button>')
+      +'<button class="mini-btn" data-act="v12AdminEditPost" data-a1="'+p.id+'">✏️ '+t('editBtn')+'</button>'
+      +'<button class="mini-btn danger" data-act="v12AdminDeletePost" data-a1="'+p.id+'">🗑️ '+t('deleteBtn')+'</button>'
+      +'</span></div>';
+  }).join(''):'<p class="small muted">'+esc(t('v12AdminNone'))+'</p>';
+}
+function v12InjectCustomize(){
+  var pane=$('adminPane-home'); if(!pane||$('adminCustomizeBox')) return;
+  var a=v12AdminAccount()||{};
+  _v12Tpl=a.adminTemplate||'royal';
+  var box=document.createElement('div'); box.id='adminCustomizeBox';
+  box.innerHTML='<h3 style="margin-top:18px">'+esc(t('v12Customize'))+'</h3>'
+    +'<p class="small muted" style="margin:0 0 10px">'+esc(t('v12CustomizeD'))+'</p>'
+    +'<div class="field"><label>'+esc(t('v12AdminName'))+'</label><input id="adminNameInput" type="text" value="'+esc(a.adminName||a.name||'Admin')+'"></div>'
+    +'<div class="field"><label>'+esc(t('v12AdminBio'))+'</label><textarea id="adminBioInput" rows="2">'+esc(a.adminBio||'')+'</textarea></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">'
+    +'<label class="chip" style="cursor:pointer;min-height:44px">🖼️ '+esc(t('v12AdminCover'))+'<input type="file" accept="image/*" class="hidden" data-act-change="v12OnAdminCover"></label>'
+    +'<label class="chip" style="cursor:pointer;min-height:44px">👑 '+esc(t('v12AdminPic'))+'<input type="file" accept="image/*" class="hidden" data-act-change="v12OnAdminPic"></label></div>'
+    +'<label style="display:flex;gap:10px;align-items:center;font-weight:700;margin:10px 0;cursor:pointer"><input id="adminVerifyInput" type="checkbox" style="width:20px;height:20px"'+(a.adminVerified?' checked':'')+'> '+esc(t('v12AdminVerify'))+'</label>'
+    +'<p class="small muted" style="margin:10px 0 2px">'+esc(t('v12AdminTemplate'))+'</p>'
+    +'<div class="admin-tpl-row">'+V12_TEMPLATES.map(function(tpl){
+        return '<button class="admin-tpl-btn admin-tpl-'+tpl+(_v12Tpl===tpl?' sel':'')+'" data-act="v12SetTemplate" data-a1="'+tpl+'">'+esc(t('v12Tpl'+tpl.charAt(0).toUpperCase()+tpl.slice(1)))+'</button>';
+      }).join('')+'</div>'
+    +'<button class="mini-btn btn-solid" style="min-height:44px" data-act="v12SaveAdminProfile">👑 '+esc(t('v12SaveAdminProfile'))+'</button>'
+    +'<h3 style="margin-top:18px">'+esc(t('v12ManageAdmin'))+'</h3><div id="adminManageList"></div>';
+  var postBox=$('adminPostBox');
+  if(postBox&&postBox.parentNode===pane) pane.insertBefore(box,postBox.nextSibling);
+  else pane.insertBefore(box,pane.firstChild);
+  v12RenderManage();
+}
+var _v12bRenderAdmin=renderAdmin;
+renderAdmin=function(){ _v12bRenderAdmin(); v12InjectCustomize(); v12RenderManage(); };
+/* ---- search: Admin / অ্যাডমিন brings the admin profile; caption search unchanged ---- */
+function v12AdminSearchCard(){
+  var a=v12AdminAccount()||{name:'Admin'};
+  var pic=v12AdminPic(a);
+  var inner=pic?'<img src="'+pic+'" alt="">':esc(initials(a.adminName||a.name));
+  return '<div class="card admin-post-card admin-search-card" data-act="openAdminPosts">'
+    +'<div class="post-head admin-head"><span class="admin-av-wrap"><span class="admin-av-ring"></span>'
+    +'<span class="avatar admin-av" style="background:linear-gradient(135deg,#7c3aed,#db2777)">'+inner+'</span>'
+    +'<span class="admin-crown">👑</span></span>'
+    +'<div style="flex:1;min-width:0"><div class="admin-big">👑 '+esc(t('v12AdminWord'))+v12Seal(a)+'</div>'
+    +'<div class="tm">'+esc(a.adminName||a.name)+' · '+esc(t('v12AdminPosts'))+'</div></div>'
+    +'<span style="font-size:22px">›</span></div></div>';
+}
+var _v12OnSearch=onSearch;
+onSearch=function(q){
+  _v12OnSearch(q);
+  var ql=(q||'').trim().toLowerCase().replace(/^#/,'');
+  if(!ql) return;
+  var isAdminQuery = ql==='admin' || ql.indexOf('admin')===0 || 'admin'.indexOf(ql)===0
+    || ql==='অ্যাডমিন' || ql.indexOf('অ্যাডমিন')===0 || 'অ্যাডমিন'.indexOf(ql)===0;
+  if(!isAdminQuery) return;
+  var sv=$('searchView'); if(!sv||sv.classList.contains('hidden')) return;
+  if(sv.querySelector('.admin-search-card')) return;
+  var h2=sv.querySelector('h2');
+  var wrap=document.createElement('div'); wrap.innerHTML=v12AdminSearchCard();
+  if(h2&&h2.nextSibling) sv.insertBefore(wrap.firstChild,h2.nextSibling);
+  else sv.insertBefore(wrap.firstChild,sv.firstChild);
+};
+v12InjectCustomize();
+if(typeof ACT!=='undefined'){
+  ACT.openAdminPosts=openAdminPosts;
+  ACT.v12ToggleCommentsOff=v12ToggleCommentsOff;
+  ACT.v12ToggleHideLikes=v12ToggleHideLikes;
+  ACT.v12UnpinAdminPost=v12UnpinAdminPost;
+  ACT.v12PinAdminPost=v12PinAdminPost;
+  ACT.v12AdminEditPost=v12AdminEditPost;
+  ACT.v12AdminDeletePost=v12AdminDeletePost;
+  ACT.v12SetTemplate=v12SetTemplate;
+  ACT.v12SaveAdminProfile=v12SaveAdminProfile;
+  ACT.v12OnAdminCover=v12OnAdminCover;
+  ACT.v12OnAdminPic=v12OnAdminPic;
+}
+</script>
+
+<style>
+/* ===== Adda v12c: deadly beautiful, easy admin panel ===== */
+#adminModal .modal-box{border:2px solid transparent;background:linear-gradient(var(--card,#141b33),var(--card,#141b33)) padding-box,linear-gradient(120deg,#f59e0b,#ec4899,#7c3aed,#06b6d4,#f59e0b) border-box;background-size:auto,300% 300%;animation:v12Border 8s linear infinite;box-shadow:0 0 34px rgba(124,58,237,.35)}
+#adminModal h2{font-size:26px;font-weight:900;background:linear-gradient(90deg,#f59e0b,#ec4899,#7c3aed,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+#adminModal .admin-tabs{position:sticky;top:-6px;z-index:5;display:flex;gap:7px;flex-wrap:wrap;padding:10px 0;background:var(--card,#141b33)}
+#adminModal .admin-tab{min-height:46px;padding:10px 15px;border-radius:999px;font-weight:800;border:1px solid var(--line,rgba(255,255,255,.16));background:var(--card2,rgba(255,255,255,.06));color:inherit;cursor:pointer;transition:transform .15s}
+#adminModal .admin-tab:active{transform:scale(.96)}
+#adminModal .admin-tab.active{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(219,39,119,.4)}
+#adminModal .stat{border-radius:16px;padding:14px 8px;color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777);box-shadow:0 8px 20px rgba(124,58,237,.35)}
+#adminModal .stat:nth-child(2){background:linear-gradient(135deg,#0369a1,#06b6d4)}
+#adminModal .stat:nth-child(3){background:linear-gradient(135deg,#b45309,#f59e0b)}
+#adminModal .stat b{font-size:26px;display:block}
+#adminModal h3{font-size:18px;margin-top:22px}
+#adminModal .mini-btn{min-height:42px;border-radius:12px;font-weight:700}
+#adminModal input,#adminModal textarea,#adminModal select{border-radius:12px}
+#adminPostBox,#adminCustomizeBox{border:1px solid rgba(236,72,153,.45);border-radius:18px;padding:14px;margin:12px 0;background:linear-gradient(160deg,rgba(124,58,237,.14),rgba(219,39,119,.08))}
+#adminRecentActivity .log-item{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid var(--line,rgba(255,255,255,.1))}
+#adminRecentActivity .log-item .who{flex:1;min-width:0}
+.act-clear-one{min-height:34px;min-width:44px;border-radius:10px;font-weight:800}
+</style>
+<script>
+/* ===== Adda v12c: all-user activity Clear (one by one) + Clear All ===== */
+Object.assign(I18N.en,{v12ClearAll:"🗑️ Clear All",v12ClearOne:"Clear",v12ClearAllConfirm:"Clear ALL users' activity at once?",v12AllCleared:"🗑️ All activity cleared",v12OneCleared:"Activity cleared"});
+Object.assign(I18N.bn,{v12ClearAll:"🗑️ সব মুছুন (Clear All)",v12ClearOne:"মুছুন",v12ClearAllConfirm:"সকল ইউজারের সব অ্যাক্টিভিটি একবারে মুছে ফেলবেন?",v12AllCleared:"🗑️ সব অ্যাক্টিভিটি মুছে ফেলা হয়েছে",v12OneCleared:"অ্যাক্টিভিটি মুছে ফেলা হয়েছে"});
+function v12RenderAllActivity(){
+  var ra=$('adminRecentActivity'); if(!ra) return;
+  var all=[];
+  Object.keys(accounts).forEach(function(e){
+    (accounts[e].activityLog||[]).forEach(function(x){
+      all.push({who:accounts[e].name,email:e,text:x.text,time:x.time});
+    });
+  });
+  all.sort(function(a,b){return b.time-a.time;});
+  ra.innerHTML=all.length?all.slice(0,50).map(function(x){
+    return '<div class="log-item"><span class="lt">'+timeAgo(x.time)+'</span>'
+      +'<span class="who"><b>'+esc(x.who)+'</b> — '+esc(x.text)+'</span>'
+      +'<button class="mini-btn danger act-clear-one" data-act="v12ClearOneActivity" data-a1="'+esc(x.email)+'" data-a2="'+x.time+'">'+esc(t('v12ClearOne'))+'</button></div>';
+  }).join(''):'<p class="small muted">—</p>';
+  /* Clear All beside the heading */
+  var pane=$('adminPane-home');
+  if(pane && !$('adminClearAllAct')){
+    var heads=pane.querySelectorAll('h3');
+    for(var i=0;i<heads.length;i++){
+      if(/Recent activity|সাম্প্রতিক/.test(heads[i].textContent)){
+        var btn=document.createElement('button');
+        btn.id='adminClearAllAct'; btn.className='mini-btn danger';
+        btn.style.cssText='min-height:42px;margin-left:10px;vertical-align:middle';
+        btn.setAttribute('data-act','v12ClearAllActivity');
+        btn.textContent=t('v12ClearAll');
+        heads[i].appendChild(btn);
+        break;
+      }
+    }
+  } else if($('adminClearAllAct')){
+    $('adminClearAllAct').textContent=t('v12ClearAll');
+  }
+}
+function v12ClearOneActivity(email,time){
+  var a=accounts[email]; if(!a) return;
+  var tnum=Number(time), removed=false;
+  a.activityLog=(a.activityLog||[]).filter(function(x){
+    if(!removed && x.time===tnum){ removed=true; return false; }
+    return true;
+  });
+  writeAccount(email,{activityLog:a.activityLog});
+  if(email===state.me){ activity=a.activityLog.slice(); try{localStorage.setItem('adda_act_'+email,JSON.stringify(a.activityLog));}catch(e){} }
+  v12RenderAllActivity();
+  toast(t('v12OneCleared')+' ✓');
+}
+function v12ClearAllActivity(){
+  if(!confirm(t('v12ClearAllConfirm'))) return;
+  Object.keys(accounts).forEach(function(e){
+    if(accounts[e].activityLog && accounts[e].activityLog.length){
+      accounts[e].activityLog=[];
+      writeAccount(e,{activityLog:[]});
+      try{localStorage.removeItem('adda_act_'+e);}catch(err){}
+    }
+  });
+  activity=[];
+  v12RenderAllActivity();
+  toast(t('v12AllCleared'));
+}
+var _v12cRenderExtras=renderAdminExtras;
+renderAdminExtras=function(){ _v12cRenderExtras(); v12RenderAllActivity(); };
+if(typeof ACT!=='undefined'){
+  ACT.v12ClearOneActivity=v12ClearOneActivity;
+  ACT.v12ClearAllActivity=v12ClearAllActivity;
 }
 </script>
 
