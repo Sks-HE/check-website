@@ -6204,21 +6204,30 @@ function postCardHTML(p){
   var head='';
   if(grp){
     var member=isGroupMember(grp);
-    head = '<div class="group-feed-head">'+groupPicHTML(grp)
-      + '<div style="flex:1;min-width:0"><div class="gname" data-act="openGroup" data-a1="'+grp.id+'">'+esc(grp.name)+'</div>'
-      + '<div class="poster"><span data-act="openProfile" data-a1="'+p.author+'" style="cursor:pointer;font-weight:700;color:var(--text)">'+esc(a.name)+'</span>'+badgesHTML(p.author)+' · '+timeAgo(p.time)+' · '+(grp.privacy==='private'?'🔒':'🌐')+'</div></div>'
+    var posterMini = p.anonymous
+      ? '<span class="poster-mini" title="Anonymous">🎭</span>'
+      : '<span class="poster-mini" data-act="openProfile" data-a1="'+p.author+'" title="'+esc(a.name)+'">'
+        +(a.photo?'<img src="'+a.photo+'" alt="">':esc(initials(a.name)))+'</span>';
+    head = '<div class="group-feed-head">'
+      + postMenuHTML(p, saved)
       + (!member && (grp.banned||[]).indexOf(state.me)<0
           ? (grp.privacy==='private'
               ? '<button class="mini-btn btn-solid join-btn" data-act="requestJoinGroup" data-a1="'+grp.id+'">'+t('requestJoin')+'</button>'
               : '<button class="mini-btn btn-solid join-btn" data-act="joinGroup" data-a1="'+grp.id+'">＋ '+t('joinGroup')+'</button>')
           : '')
-      + postMenuHTML(p, saved) + '</div>'
-      + '<div style="display:flex;gap:9px;align-items:center;margin-bottom:2px">'+avatarHTML(p.author,'av-40')
-      + '<div style="flex:1;min-width:0"><span class="small" style="font-weight:700" data-act="openProfile" data-a1="'+p.author+'">'+esc(a.name)+'</span>'+badgesHTML(p.author)
-      + groupRoleLabelHTML(grp, p.author)
+      + '<div class="group-head-main"><div class="gname" data-act="openGroup" data-a1="'+grp.id+'">'+esc(grp.name)+'</div>'
+      + '<div class="poster">'
+      + (p.anonymous
+          ? '<span class="pname">🎭 '+(lang==='bn'?'গোপন মেম্বার':'Anonymous member')+'</span>'
+          : '<span class="pname" data-act="openProfile" data-a1="'+p.author+'">'+esc(a.name)+'</span>'+badgesHTML(p.author))
       + (p.sharedFrom?' <span class="small muted">'+t('sharedPost')+'</span>':'')
-      + feelingText(p)+'</div>'
-      + (p.videoData||p.isReel?'<span class="reel-tag">🎬 '+t('reel')+'</span>':'')
+      + feelingText(p)
+      + '</div>'
+      + groupRoleLabelHTML(grp, p.author)
+      + '<div class="poster">'+timeAgo(p.time)+' · '+(grp.privacy==='private'?'🔒':'🌐')
+      + ((p.videoData||p.isReel)?' · <span class="reel-tag">🎬 '+t('reel')+'</span>':'')
+      + '</div></div>'
+      + '<span class="group-pic-wrap">'+groupPicHTML(grp)+posterMini+'</span>'
       + '</div>';
   } else {
     head = '<div class="post-head">'+avatarHTML(p.author,'av-48')
@@ -6833,9 +6842,13 @@ function openProfile(email){
   }
   if(a.joinedAt) infoRows.push('<div class="info-item">🗓️ <span><b>'+esc(t('joinedOn'))+':</b> '+new Date(a.joinedAt).toLocaleDateString(lang==='bn'?'bn-BD':'en-GB',{day:'numeric',month:'long',year:'numeric'})+'</span></div>');
   (a.customInfo||[]).forEach(function(ci){ if(ci && ci.label && ci.value) infoRows.push('<div class="info-item">✨ <span><b>'+esc(ci.label)+':</b> '+esc(ci.value)+'</span></div>'); });
-  var bioSection = (a.bio || infoRows.length)
+  var aboutSection = (a.bio || infoRows.length)
     ? '<div class="profile-details">'+(a.bio?'<p class="profile-bio-text">'+linkify(a.bio)+'</p>':'')
       +(infoRows.length?'<div class="info-grid">'+infoRows.join('')+'</div>':'')+'</div>'
+    : '<div style="height:8px"></div>';
+  var topChips = (typeof profileTopChipsHTML==='function') ? profileTopChipsHTML(a) : '';
+  var bioSection = (a.bio || topChips)
+    ? '<div class="profile-details">'+(a.bio?'<p class="profile-bio-text">'+linkify(a.bio)+'</p>':'')+topChips+'</div>'
     : '<div style="height:8px"></div>';
   var mutual=[];
   if(!isMe && me) mutual=(me.friendsList||[]).filter(function(e){ return (a.friendsList||[]).indexOf(e)>=0 && !isDemoEmail(e); });
@@ -6893,7 +6906,7 @@ function openProfile(email){
       +'</div>';
   } else if(_profileTab==='about'){
     tabBody='<div class="card"><h3 style="margin:0 0 12px">ℹ️ '+t('tabAbout')+'</h3>'
-      +((a.bio||infoRows.length)?bioSection:'<p class="small muted" style="text-align:center;margin:16px 0">'+t('aboutEmpty')+'</p>')
+      +((a.bio||infoRows.length)?aboutSection:'<p class="small muted" style="text-align:center;margin:16px 0">'+t('aboutEmpty')+'</p>')
       +'</div>'+complete;
   } else {
     tabBody=complete+(!canSeePosts ? '<div class="card" style="text-align:center;padding:30px 16px"><div style="font-size:36px">🔒</div><p style="font-weight:700">'+(lang==='bn'?'এই অ্যাকাউন্টটি প্রাইভেট':'This account is Private')+'</p><p class="small muted">'+(lang==='bn'?'পোস্ট দেখতে ফ্রেন্ড রিকোয়েস্ট পাঠান।':'Add friend to see their posts.')+'</p></div>'
@@ -10565,5 +10578,380 @@ setTimeout(sweepLinks,1200);
 setInterval(sweepLinks,4000);
 
 </script>
+<style>
+/* ===== Adda v4 ===== */
+.card{content-visibility:visible!important;contain-intrinsic-size:none!important}
+html.is-scrolling header,html.is-scrolling .mobile-nav,html.is-scrolling .profile-details{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.is-scrolling *{animation-play-state:paused!important}
+.group-feed-head{display:flex;flex-direction:row;align-items:flex-start;gap:10px}.group-feed-head .group-head-main{order:2}.group-feed-head .group-pic-wrap{order:3}.group-feed-head .v2-menu-wrap{order:1}.group-feed-head .join-btn{order:1}
+.group-pic-wrap{position:relative;flex:0 0 auto;line-height:0}
+.group-pic-wrap .group-pic{width:52px;height:52px}
+.poster-mini{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;overflow:hidden;border:2px solid var(--card);background:var(--accent);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.poster-mini img{width:100%;height:100%;object-fit:cover}
+.poster-mini .presence-dot{display:none!important}
+.group-head-main{flex:1;min-width:0;text-align:right}
+.group-head-main .gname{font-weight:900;font-size:16px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group-head-main .poster{font-size:13px;color:var(--muted);margin-top:2px}
+.group-head-main .poster .pname{font-weight:700;color:var(--text);cursor:pointer}
+.role-label{display:inline-block;cursor:pointer}
+.vseal,.cbadge{cursor:pointer}
+.profile-top-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.profile-top-chips .chip-ic{display:inline-flex;align-items:center;gap:6px;background:rgba(124,58,237,.13);border:1px solid rgba(168,85,247,.3);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.reels-mode header,body.reels-mode .side,body.reels-mode .right-rail,body.reels-mode .mobile-nav{display:none!important}
+body.reels-mode .layout{grid-template-columns:1fr!important;padding:0!important;max-width:100%!important}
+body.reels-mode #centerCol{max-width:100%!important}
+.reels-topbar{display:flex;align-items:center;justify-content:center;position:relative;padding:10px 14px;font-weight:900;font-size:19px}.reels-topbar{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}body.reels-mode .reel-caption{padding-left:66px}
+.reels-topbar .reels-back{position:absolute;left:10px}
+@media (max-width:760px){.reels-topbar .reels-back{display:none!important}}
+.reels-home-btn{position:fixed;left:14px;bottom:calc(16px + var(--bottom-pad));z-index:120;width:52px;height:52px;border-radius:50%;background:rgba(18,18,26,.75);border:1px solid rgba(168,85,247,.5);color:#fff;font-size:23px;display:none;align-items:center;justify-content:center}
+body.reels-mode .reels-home-btn{display:flex}
+body.reels-mode .reels-scroll{height:calc(100dvh - 52px);border-radius:0}
+.reel-actions{position:absolute;right:10px;bottom:84px;display:flex;flex-direction:column;gap:14px;align-items:center;z-index:5}
+.reel-actions button{width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:23px;display:flex;align-items:center;justify-content:center}
+.reel-actions .ra-count{color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 6px #000;margin-top:-9px}
+.reel-heart-burst{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;pointer-events:none;z-index:6;animation:heartBurst .7s ease forwards;text-shadow:0 8px 40px rgba(0,0,0,.6)}
+@keyframes heartBurst{0%{transform:scale(.4);opacity:0}35%{transform:scale(1.15);opacity:1}100%{transform:scale(1.35) translateY(-24px);opacity:0}}
+.autoplay-badge{position:absolute;left:10px;top:10px;z-index:4;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;pointer-events:none}
+</style>
+<script>
+/* ================= Adda v4 ================= */
+Object.assign(I18N.en,{autoplayTitle:"Video autoplay",autoplayD:"Videos play automatically when they come in front while scrolling. Turn off to tap play yourself.",sharePicAsk:"Share this profile photo to your feed?",shareCoverAsk:"Share this cover photo to your feed?",shareYes:"Yes, share to feed",shareNo:"No, only profile",verifiedInfo:"Verified account",verifiedInfoD:"This account is verified by the Adda admin — the real person or page behind it has been confirmed. To get verified, request verification from Settings and the admin will check and approve it.",roleInfo:"Group role",roleInfoD:"This shows the member's role in the group — Owner created the group, Admin helps run it, and special categories are given by the group admin.",badgeInfo:"Profile badge",badgeInfoD:"A special sign chosen for this profile. Badges are given from the badge studio / by the admin.",profileShowTitle:"Show on my profile top",profileShowD:"Choose what shows at the top of your profile. Everything always stays in the About section.",reelsHome:"Home"});
+Object.assign(I18N.bn,{autoplayTitle:"ভিডিও অটোপ্লে",autoplayD:"স্ক্রল করার সময় ভিডিও সামনে এলেই নিজে নিজে চলবে। বন্ধ করলে নিজে ট্যাপ করে চালাতে হবে।",sharePicAsk:"এই প্রোফাইল ছবিটা কি আপনার ফিডে শেয়ার করবেন?",shareCoverAsk:"এই কভার ছবিটা কি আপনার ফিডে শেয়ার করবেন?",shareYes:"হ্যাঁ, ফিডে শেয়ার করুন",shareNo:"না, শুধু প্রোফাইলে",verifiedInfo:"ভেরিফাইড অ্যাকাউন্ট",verifiedInfoD:"অ্যাডমিন এই অ্যাকাউন্টটি ভেরিফাই করেছেন — এর পেছনের আসল মানুষ বা পেজ নিশ্চিত করা হয়েছে। ভেরিফাই পেতে সেটিংস থেকে অনুরোধ করুন, অ্যাডমিন দেখে অনুমোদন দেবেন।",roleInfo:"গ্রুপে ভূমিকা",roleInfoD:"গ্রুপে এই মেম্বারের ভূমিকা — ওনার গ্রুপটি তৈরি করেছেন, অ্যাডমিন গ্রুপ চালাতে সাহায্য করেন, আর বিশেষ ক্যাটাগরি গ্রুপ অ্যাডমিন দেন।",badgeInfo:"প্রোফাইল ব্যাজ",badgeInfoD:"এই প্রোফাইলের জন্য বেছে নেওয়া বিশেষ সাইন। ব্যাজ স্টুডিও থেকে / অ্যাডমিন দেন।",profileShowTitle:"প্রোফাইলের উপরে যা দেখাব",profileShowD:"প্রোফাইলের উপরে কী কী দেখাবে বেছে নিন। সবকিছু সবসময় About অংশে থাকবে।",reelsHome:"হোম"});
+
+/* time: 1s, 10s, 5m — never "Just Now" */
+timeAgo=function(ts){
+  var s=Math.max(0,Math.floor((Date.now()-ts)/1000));
+  if(s<60) return s+'s';
+  if(s<3600) return Math.floor(s/60)+'m';
+  if(s<86400) return Math.floor(s/3600)+'h';
+  if(s<604800) return Math.floor(s/86400)+'d';
+  return Math.floor(s/604800)+'w';
+};
+
+/* verified / badge tap -> detail */
+badgesHTML=function(email){
+  var a=accounts[email]; if(!a) return '';
+  var h='';
+  if(a.verified) h+='<span data-act="openBadgeInfo" data-a1="verified" data-a2="'+email+'" title="'+esc(t('verifiedInfo'))+'">'+verifySealHTML(a.verifyColor)+'</span>';
+  if(a.badge) h+='<span class="cbadge" data-act="openBadgeInfo" data-a1="badge" data-a2="'+email+'" style="background:'+a.badge.color+'">'+esc(a.badge.icon)+'</span>';
+  return h;
+};
+function openBadgeInfo(kind,email){
+  var a=accounts[email];
+  if(kind==='verified'){
+    openV2Modal('✔ '+t('verifiedInfo'),
+      '<div style="text-align:center;padding:8px 4px"><div style="font-size:44px">'+verifySealHTML(a?a.verifyColor:null)+'</div>'
+      +'<p style="font-weight:900;font-size:17px;margin:8px 0 4px">'+esc(a?a.name:'')+'</p>'
+      +'<p class="small muted" style="line-height:1.65">'+esc(t('verifiedInfoD'))+'</p>'
+      +(state.me && accounts[state.me] && !accounts[state.me].verified
+        ? '<button class="btn btn-primary" style="width:auto;padding:0 22px;margin-top:10px" data-act="openVerifyRequest">✔ '+esc(t('verifyReq'))+'</button>' : '')
+      +'</div>');
+  } else {
+    openV2Modal('🏅 '+t('badgeInfo'),'<p class="small muted" style="line-height:1.65">'+esc(t('badgeInfoD'))+'</p>');
+  }
+  $('v2Modal').classList.add('open'); $('overlay').classList.add('open');
+}
+groupRoleLabelHTML=function(g,email){
+  var r=groupRoleOf(g,email);
+  return r ? '<div class="role-label '+r.cls+'" data-act="openRoleInfo" data-a1="'+g.id+'" data-a2="'+email+'">'+esc(r.label)+'</div>' : '';
+};
+function openRoleInfo(gid,email){
+  var g=findGroup(gid), a=accounts[email], r=g?groupRoleOf(g,email):null;
+  openV2Modal('👨‍👩‍👧‍👦 '+t('roleInfo'),
+    '<div style="text-align:center;padding:8px 4px"><p style="font-weight:900;font-size:17px;margin:4px 0">'+esc(a?a.name:'')+'</p>'
+    +(r?'<div class="role-label '+r.cls+'" style="display:inline-block">'+esc(r.label)+'</div>':'')
+    +(g?'<p class="small" style="font-weight:700;margin:8px 0 2px" data-act="openGroup" data-a1="'+g.id+'">'+esc(g.name)+'</p>':'')
+    +'<p class="small muted" style="line-height:1.65">'+esc(t('roleInfoD'))+'</p></div>');
+  $('v2Modal').classList.add('open'); $('overlay').classList.add('open');
+}
+
+/* autoplay setting (default ON, saved to account/Firebase) */
+function autoplayOn(){ var me=accounts[state.me]; return !me || me.autoplayVideos!==false; }
+function toggleAutoplay(){
+  var me=accounts[state.me]; if(!me) return;
+  me.autoplayVideos = me.autoplayVideos===false ? true : false;
+  writeAccount(state.me,{autoplayVideos:me.autoplayVideos});
+  if(!me.autoplayVideos) pauseAllMedia(null);
+  renderV2Settings();
+}
+var _renderV2SettingsV4=renderV2Settings;
+renderV2Settings=function(){
+  _renderV2SettingsV4();
+  var box=$('v2Settings'); if(!box||!accounts[state.me]) return;
+  var card=box.querySelector('.set-card'); if(!card) return;
+  var row=document.createElement('div'); row.className='set-row';
+  row.innerHTML='<div class="set-left"><span class="set-ic">▶️</span><div><div class="t">'+esc(t('autoplayTitle'))+'</div><div class="d">'+esc(t('autoplayD'))+'</div></div></div>'
+    +'<button class="switch'+(autoplayOn()?' on':'')+'" data-act="toggleAutoplay" aria-label="'+esc(t('autoplayTitle'))+'"></button>';
+  card.insertBefore(row, card.firstChild);
+  var row2=document.createElement('div'); row2.className='set-row';
+  row2.innerHTML='<div class="set-left"><span class="set-ic">👤</span><div><div class="t">'+esc(t('profileShowTitle'))+'</div><div class="d">'+esc(t('profileShowD'))+'</div></div></div>'
+    +'<button class="mini-btn" data-act="openProfileShowSettings">'+esc(t('openStudio'))+'</button>';
+  card.appendChild(row2);
+};
+
+/* autoplay videos in front while scrolling (muted, tap unmutes) */
+var _autoIO=null;
+function watchAutoplay(){
+  if(!('IntersectionObserver' in window)) return;
+  if(!_autoIO){
+    _autoIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var m=en.target;
+        if(document.body.classList.contains('reels-mode')) return;
+        if(en.intersectionRatio>=0.55){
+          if(!autoplayOn()) return;
+          if(m.tagName==='VIDEO'){
+            if(_popupState && _popupState.el===m) return;
+            pauseAllMedia(m);
+            if(!m._addaUserUnmuted) m.muted=true;
+            var pr=m.play(); if(pr&&pr.catch) pr.catch(function(){});
+          } else if(m.classList && m.classList.contains('video-facade')){
+            var card=m.closest('[data-post]');
+            if(card && !m._addaAutoLoaded){ m._addaAutoLoaded=true; playVideoEmbed(card.getAttribute('data-post')); }
+          }
+        } else if(m.tagName==='VIDEO' && !m.paused){
+          if(_popupState && _popupState.el===m) return;
+          try{m.pause();}catch(e){}
+        }
+      });
+    },{threshold:[0,0.55]});
+  }
+  document.querySelectorAll('#feed video, .card video, #feed .video-facade').forEach(function(m){
+    if(m.closest('#reelsView')) return;
+    if(!m._addaAutoWatched){ m._addaAutoWatched=true; _autoIO.observe(m); }
+  });
+}
+setInterval(watchAutoplay,900);
+document.addEventListener('click',function(e){
+  var m=e.target;
+  if(m && m.tagName==='VIDEO' && m.muted && !m.closest('#reelsView')){
+    m.muted=false; m._addaUserUnmuted=true;
+  }
+},true);
+
+/* feed jitter: kill blur/animation while scrolling, restore after */
+(function(){
+  var timer=null, ticking=false;
+  window.addEventListener('scroll',function(){
+    if(!ticking){ ticking=true; requestAnimationFrame(function(){
+      document.documentElement.classList.add('is-scrolling'); ticking=false;
+    }); }
+    clearTimeout(timer);
+    timer=setTimeout(function(){ document.documentElement.classList.remove('is-scrolling'); },140);
+  },{passive:true});
+})();
+
+/* profile top: bio + selected icon chips only; full details in About */
+function profileShowList(a){
+  var all=['work','city','education','relationship','website','birthday'];
+  if(!a || !Array.isArray(a.profileShow)) return all;
+  return a.profileShow;
+}
+function profileTopChipsHTML(a){
+  var show=profileShowList(a), chips=[];
+  function chip(icon,val){ if(val) chips.push('<span class="chip-ic">'+icon+' '+val+'</span>'); }
+  if(show.indexOf('work')>=0) chip('💼',esc(a.work||''));
+  if(show.indexOf('city')>=0) chip('📍',esc(a.city||''));
+  if(show.indexOf('education')>=0) chip('🎓',esc(a.education||''));
+  if(show.indexOf('relationship')>=0) chip('💜',esc(a.relationship||''));
+  if(show.indexOf('website')>=0 && a.website) chips.push('<span class="chip-ic">🔗 '+linkify(a.website)+'</span>');
+  if(show.indexOf('birthday')>=0 && a.birthday){
+    var bp=String(a.birthday).split('-');
+    if(bp.length===3){ var bd=new Date(2000,Number(bp[1])-1,Number(bp[2]));
+      chip('🎂',esc(bd.toLocaleDateString(lang==='bn'?'bn-BD':'en-GB',{day:'numeric',month:'long'}))); }
+  }
+  return chips.length?'<div class="profile-top-chips">'+chips.join('')+'</div>':'';
+}
+function openProfileShowSettings(){
+  var me=accounts[state.me]; if(!me) return;
+  var show=profileShowList(me);
+  var items=[['work','💼 '+t('workLabel')],['city','📍 '+t('cityLabel')],['education','🎓 '+t('eduLabel')],
+    ['relationship','💜 '+t('relLabel')],['website','🔗 '+t('webLabel')],['birthday','🎂 '+t('birthday')]];
+  openV2Modal('👤 '+t('profileShowTitle'),
+    '<p class="small muted" style="line-height:1.6">'+esc(t('profileShowD'))+'</p>'
+    +items.map(function(it){
+      var on=show.indexOf(it[0])>=0;
+      return '<div class="admin-row"><span style="flex:1;font-weight:700">'+esc(it[1])+'</span>'
+        +'<button class="switch'+(on?' on':'')+'" data-act="toggleProfileShow" data-a1="'+it[0]+'" aria-label="'+esc(it[1])+'"></button></div>';
+    }).join(''));
+  $('v2Modal').classList.add('open'); $('overlay').classList.add('open');
+}
+function toggleProfileShow(key){
+  var me=accounts[state.me]; if(!me) return;
+  var show=profileShowList(me).slice();
+  var i=show.indexOf(key);
+  if(i>=0) show.splice(i,1); else show.push(key);
+  me.profileShow=show;
+  writeAccount(state.me,{profileShow:show});
+  openProfileShowSettings();
+  if(!$('profileView').classList.contains('hidden') && state.profileOf===state.me) openProfile(state.me);
+}
+
+/* profile/cover photo: ask share to feed immediately */
+var _pendingPhotoShare=null;
+function askSharePhoto(kind,data){
+  _pendingPhotoShare={kind:kind,data:data};
+  openV2Modal('📷 '+(kind==='cover'?t('shareCoverAsk'):t('sharePicAsk')),
+    '<div style="text-align:center"><img src="'+data+'" alt="" style="width:150px;height:150px;object-fit:cover;border-radius:'+(kind==='cover'?'16px':'50%')+';margin:6px auto 14px;display:block">'
+    +'<button class="btn btn-primary" style="width:100%;margin-bottom:9px" data-act="answerSharePhoto" data-a1="yes">'+esc(t('shareYes'))+'</button>'
+    +'<button class="btn btn-ghost" style="width:100%" data-act="answerSharePhoto" data-a1="no">'+esc(t('shareNo'))+'</button></div>');
+  $('v2Modal').classList.add('open'); $('overlay').classList.add('open');
+}
+function answerSharePhoto(ans){
+  var p=_pendingPhotoShare; _pendingPhotoShare=null;
+  closeModal('v2Modal');
+  if(!p) return;
+  var me=accounts[state.me]; if(!me) return;
+  if(p.kind==='cover'){ me.shareCoverToFeed=(ans==='yes'); writeAccount(state.me,{shareCoverToFeed:me.shareCoverToFeed}); }
+  else { me.sharePhotoToFeed=(ans==='yes'); writeAccount(state.me,{sharePhotoToFeed:me.sharePhotoToFeed}); }
+  if(ans==='yes'){
+    var aud=me.mode==='professional'?'public':'friends';
+    var post={id:Date.now()+Math.floor(Math.random()*99),author:state.me,time:Date.now(),
+      template:'Royal',tplIcon:'📷',audience:aud,
+      caption:me.name+' '+(p.kind==='cover'?t('updatedCoverPhoto'):t('updatedProfilePhoto')),
+      scene:'📷',media:'linear-gradient(135deg,#7c3aed,#c026d3)',img:p.data,audio:null,
+      reactions:{},likes:[],comments:[],hidden:false,photoUpdate:p.kind};
+    posts.unshift(post); writePost(post); renderFeed();
+    toast('📷 '+t('posted'));
+  }
+}
+onProfilePhoto=function(ev){
+  var f=ev.target.files && ev.target.files[0]; ev.target.value=''; if(!f) return;
+  if(!state.me || !accounts[state.me]) return;
+  if(f.type && f.type.indexOf('image/')!==0) return;
+  compressPhotoFile(f,512,true,function(data){
+    if(!data) return;
+    accounts[state.me].photo=data;
+    saveAccountField({photo:data});
+    refreshMyAvatars(); renderFeed(); renderPeople(); renderStories();
+    if(!$('profileView').classList.contains('hidden') && state.profileOf===state.me) openProfile(state.me);
+    logActivity('Uploaded a new profile photo from the gallery');
+    toast(t('photoUpdated'));
+    askSharePhoto('photo',data);
+  });
+};
+onCoverPhoto=function(ev){
+  var f=ev.target.files && ev.target.files[0]; ev.target.value=''; if(!f || !state.me || !accounts[state.me]) return;
+  compressPhotoFile(f,1280,false,function(data){
+    if(!data) return;
+    accounts[state.me].coverPhoto=data;
+    saveAccountField({coverPhoto:data});
+    if(!$('profileView').classList.contains('hidden') && state.profileOf===state.me) openProfile(state.me);
+    logActivity('Updated cover photo'); toast(t('coverUpdated'));
+    askSharePhoto('cover',data);
+  });
+};
+
+/* reels: Adda Reels only on top, home only at bottom, side like,
+   double-tap centre = like, sides = -5s / +5s */
+function exitReelsMode(){ document.body.classList.remove('reels-mode'); }
+var _hideAllViewsV4=hideAllViews;
+hideAllViews=function(){ exitReelsMode(); _hideAllViewsV4(); };
+openReels=function(){
+  trackView('reels'); hideAllViews(); closeAll();
+  document.body.classList.add('reels-mode');
+  var view=$('reelsView');
+  if(!view){
+    view=document.createElement('div'); view.id='reelsView'; view.className='hidden';
+    var main=$('centerCol'); if(main) main.appendChild(view);
+  }
+  var list=reelPosts();
+  view.innerHTML='<div class="reels-topbar"><button class="mini-btn reels-back" data-act="goBack">← '+t('backBtn')+'</button><span>🎬 Adda Reels</span></div>'
+    +(list.length
+      ? '<div class="reels-scroll" id="reelsScroll">'+list.map(function(p){
+          var a=accounts[p.author]||{name:''};
+          var vi=videoInfo(p.videoUrl||firstUrl(p.caption));
+          var media='';
+          if(p.videoData) media='<video playsinline preload="metadata" loop src="'+esc(p.videoData)+'"></video>';
+          else if(vi&&vi.kind==='file') media='<video playsinline preload="metadata" loop src="'+esc(vi.url)+'"></video>';
+          else if(vi&&vi.embed) media='<iframe data-reel-embed="'+esc(vi.embed)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="'+esc(vi.label)+' video"></iframe>';
+          var rc=reactionCounts(p), myR=ensureReactions(p)[state.me];
+          return '<div class="reel-item" data-reel-post="'+p.id+'">'+media
+            +'<div class="reel-actions">'
+            +'<button data-act="reelLike" data-a1="'+p.id+'" aria-label="Like" style="'+(myR?'color:#fb7185':'')+'">❤️</button><span class="ra-count" data-reel-like-count="'+p.id+'">'+rc.total+'</span>'
+            +'<button data-act="openPostView" data-a1="'+p.id+'" aria-label="Comment">💬</button><span class="ra-count">'+commentTotal(p)+'</span>'
+            +'<button data-act="sharePost" data-a1="'+p.id+'" aria-label="Share">↗️</button>'
+            +'</div>'
+            +'<div class="reel-meta"><div class="rn"><span data-act="openProfile" data-a1="'+p.author+'" style="cursor:pointer">'+esc(a.name)+'</span>'+badgesHTML(p.author)+'</div>'
+            +(p.caption?'<div class="rc">'+linkify(p.caption)+'</div>':'')+'</div></div>';
+        }).join('')+'</div>'
+      : '<div class="card empty-state"><div class="big">🎬</div><p>'+esc(t('reelsEmpty'))+'</p></div>');
+  view.classList.remove('hidden');
+  if(!document.querySelector('.reels-home-btn')){
+    var hb=document.createElement('button'); hb.className='reels-home-btn';
+    hb.setAttribute('data-act','goHome'); hb.setAttribute('aria-label',t('reelsHome'));
+    hb.textContent='🏠'; document.body.appendChild(hb);
+  }
+  window.scrollTo({top:0});
+  var scroller=$('reelsScroll');
+  if(scroller && 'IntersectionObserver' in window){
+    if(window._reelsIO) window._reelsIO.disconnect();
+    window._reelsIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var item=en.target, v=item.querySelector('video'), f=item.querySelector('iframe');
+        if(en.intersectionRatio>=0.6){
+          pauseAllMedia(v||null);
+          if(v && autoplayOn()){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); }
+          if(f && !f.src) f.src=f.getAttribute('data-reel-embed');
+        } else {
+          if(v&&!v.paused) v.pause();
+          if(f&&f.src) f.removeAttribute('src');
+        }
+      });
+    },{root:scroller,threshold:[0,0.6]});
+    scroller.querySelectorAll('.reel-item').forEach(function(it){ window._reelsIO.observe(it); });
+  }
+};
+function reelLike(id){
+  if(!isNaN(Number(id))) id=Number(id);
+  var p=findPost(id); if(!p) return;
+  var rs=ensureReactions(p);
+  if(!rs[state.me]) reactMain(id);
+  else { /* already liked: keep like, just refresh count */ }
+  var rc=reactionCounts(p);
+  document.querySelectorAll('[data-reel-like-count="'+id+'"]').forEach(function(el){ el.textContent=rc.total; });
+}
+function reelHeartBurst(item){
+  if(!item) return;
+  var h=document.createElement('div'); h.className='reel-heart-burst'; h.textContent='❤️';
+  item.appendChild(h); setTimeout(function(){ h.remove(); },720);
+}
+function reelDoubleTap(item, video, clientX){
+  var r=item.getBoundingClientRect(), x=(clientX-r.left)/r.width;
+  if(x<0.34){ if(video) seekMedia(video,-5); }
+  else if(x>0.66){ if(video) seekMedia(video,5); }
+  else { reelHeartBurst(item); reelLike(item.getAttribute('data-reel-post')); }
+}
+document.addEventListener('dblclick',function(e){
+  var item=e.target.closest?e.target.closest('.reel-item'):null;
+  if(!item) return;
+  e.preventDefault(); e.stopPropagation();
+  reelDoubleTap(item, item.querySelector('video'), e.clientX);
+},true);
+var _reelTap={t:0,el:null};
+document.addEventListener('touchend',function(e){
+  var item=e.target.closest?e.target.closest('.reel-item'):null;
+  if(!item) return;
+  if(e.target.closest('.reel-actions')) return;
+  var now=Date.now(), touch=e.changedTouches[0];
+  if(_reelTap.el===item && now-_reelTap.t<350){
+    e.preventDefault(); e.stopPropagation();
+    reelDoubleTap(item, item.querySelector('video'), touch.clientX);
+    _reelTap={t:0,el:null};
+  } else _reelTap={t:now,el:item};
+},true);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape' && document.body.classList.contains('reels-mode')) goHome();
+});
+
+if(typeof ACT!=='undefined'){
+  ACT.openBadgeInfo=openBadgeInfo; ACT.openRoleInfo=openRoleInfo;
+  ACT.toggleAutoplay=toggleAutoplay; ACT.openProfileShowSettings=openProfileShowSettings;
+  ACT.toggleProfileShow=toggleProfileShow; ACT.answerSharePhoto=answerSharePhoto;
+  ACT.openReels=openReels; ACT.reelLike=reelLike;
+  ACT.onProfilePhoto=onProfilePhoto; ACT.onCoverPhoto=onCoverPhoto;
+}
+</script>
+
 </body>
 </html>
