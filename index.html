@@ -11314,5 +11314,809 @@ if(typeof ACT!=='undefined'){
 }
 </script>
 
+<style>
+/* ===== Adda v6 ===== */
+.v6-field{margin-top:12px}
+.v6-field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+.v6-field select,.v6-field input[type=text],.v6-field input[type=tel]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:14px;box-sizing:border-box}
+.v6-check{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;padding:9px 0;cursor:pointer}
+.v6-check input{width:19px;height:19px;accent-color:var(--accent)}
+.v6-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.v6-grid2{grid-template-columns:1fr}}
+#mediaCommentsList{max-height:46dvh!important}
+.sv-multi-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.sv-multi-chip{background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800}
+.sv-like-pop{animation:svPop .28s ease}
+@keyframes svPop{0%{transform:scale(1)}45%{transform:scale(1.45)}100%{transform:scale(1)}}
+</style>
+<script>
+/* ================= Adda v6 =================
+   1. Own post edit = everything as originally posted (caption, category/
+      template, celebration/mood feeling, privacy/audience, location,
+      anonymous in group). Group edit re-enters approval when approval
+      mode is on (poster is not admin/owner).
+   2. Own profile A-Z editable in Edit Profile (info, About, phone,
+      mode, online-status privacy, list locks, saved privacy, share
+      choices) — saved to Firebase.
+   3. Story multi-like: tap again and again, counts per person shown.
+   4. Instant load: cache-first render on refresh (profile/posts/stories
+      from last session immediately, Firebase updates behind it) +
+      preconnect. "High configuration" performance.
+   5. Profile-pic / cover fullscreen comments Facebook-like: reply
+      chains, reactions on comments and replies, who-liked list — even
+      when the photo was never shared to the feed. */
+Object.assign(I18N.en,{editCategory:"Category / template",editMood:"Celebration / mood",editPrivacy:"Privacy — who can see this",editLocation:"Location",editAnon:"Post anonymously 🎭",editNone:"None",audPublic:"🌐 Public",audFriends:"👥 Friends",audFollowers:"👤 Followers",audPrivate:"🔒 Only me",editPendingAgain:"⏳ Edited — waiting for group admin approval again",phoneLabel2:"Phone number",profileMode2:"Profile privacy",presencePrivacy2:"Who can see my online status",lockFriends2:"Lock friend list",lockFollowers2:"Lock followers list",lockFollowing2:"Lock following list",savedPublic2:"Saved posts public",hideModeBadge2:"Hide Private/Professional badge",sharePhotoFeed2:"Share profile-photo updates to feed",shareCoverFeed2:"Share cover-photo updates to feed",storyLikes:"likes",storyYouLiked:"You liked ×{x}",mediaNoComments:"No comments yet — be the first to comment!",coverCommentsTitle:"Comments",whoLiked:"Who liked"});
+Object.assign(I18N.bn,{editCategory:"ক্যাটাগরি / টেমপ্লেট",editMood:"সেলিব্রেশন / মুড",editPrivacy:"প্রাইভেসি — কারা দেখতে পারবে",editLocation:"লোকেশন",editAnon:"বেনামে পোস্ট 🎭",editNone:"কিছু না",audPublic:"🌐 পাবলিক",audFriends:"👥 বন্ধুরা",audFollowers:"👤 ফলোয়াররা",audPrivate:"🔒 শুধু আমি",editPendingAgain:"⏳ এডিট হয়েছে — আবার গ্রুপ অ্যাডমিনের অনুমোদনের অপেক্ষায়",phoneLabel2:"ফোন নাম্বার",profileMode2:"প্রোফাইল প্রাইভেসি",presencePrivacy2:"কে আমার অনলাইন অবস্থা দেখতে পারবে",lockFriends2:"ফ্রেন্ড লিস্ট লক",lockFollowers2:"ফলোয়ার লিস্ট লক",lockFollowing2:"ফলোয়িং লিস্ট লক",savedPublic2:"সেভ করা পোস্ট পাবলিক",hideModeBadge2:"Private/Professional ব্যাজ লুকান",sharePhotoFeed2:"প্রোফাইল ছবির আপডেট ফিডে শেয়ার",shareCoverFeed2:"কভার ছবির আপডেট ফিডে শেয়ার",storyLikes:"লাইক",storyYouLiked:"আপনি ×{x} লাইক দিয়েছেন",mediaNoComments:"এখনো কোনো কমেন্ট নেই — প্রথম কমেন্টটি করুন!",coverCommentsTitle:"কমেন্ট",whoLiked:"কারা লাইক দিয়েছেন"});
+
+/* ---------- 1. Full post edit ---------- */
+function v6EnsureEditFields(){
+  if($('v6EditFields')) return;
+  var modal=$('editPostModal'); if(!modal) return;
+  var box=modal.querySelector('.modal-box'); if(!box) return;
+  box.style.maxWidth='480px'; box.style.maxHeight='92dvh'; box.style.overflowY='auto';
+  var d=document.createElement('div'); d.id='v6EditFields';
+  d.innerHTML=
+    '<div class="v6-field"><label id="v6LblCat"></label><select id="v6EditTemplate"></select></div>'
+    +'<div class="v6-grid2">'
+    +'<div class="v6-field"><label id="v6LblMood"></label><select id="v6EditFeeling"></select></div>'
+    +'<div class="v6-field"><label id="v6LblPriv"></label><select id="v6EditAudience">'
+    +'<option value="public"></option><option value="friends"></option><option value="followers"></option><option value="private"></option></select></div>'
+    +'</div>'
+    +'<div class="v6-field"><label id="v6LblLoc"></label><input type="text" id="v6EditLocation" placeholder="📍"></div>'
+    +'<label class="v6-check" id="v6EditAnonRow" style="display:none"><input type="checkbox" id="v6EditAnon"><span id="v6LblAnon"></span></label>';
+  var saveBtn=box.querySelector('[data-act="saveEditPost"]');
+  box.insertBefore(d, saveBtn||null);
+}
+function v6FillEditFields(p){
+  v6EnsureEditFields();
+  $('v6LblCat').textContent='🏷️ '+t('editCategory');
+  $('v6LblMood').textContent='🎉 '+t('editMood');
+  $('v6LblPriv').textContent='🔒 '+t('editPrivacy');
+  $('v6LblLoc').textContent='📍 '+t('editLocation');
+  $('v6LblAnon').textContent=t('editAnon');
+  var tpl=$('v6EditTemplate');
+  var names=tplOrder.slice();
+  if(p.template && names.indexOf(p.template)<0) names.unshift(p.template);
+  tpl.innerHTML=names.map(function(n){
+    var m=TPL_META[n]||{icon:p.tplIcon||'🎨'};
+    return '<option value="'+esc(n)+'">'+m.icon+' '+esc(n)+'</option>';
+  }).join('');
+  tpl.value=p.template||'Celebration';
+  var feel=$('v6EditFeeling');
+  feel.innerHTML='<option value="">— '+esc(t('editNone'))+' —</option>'+FEELINGS.map(function(f){
+    return '<option value="'+esc(f.en)+'">'+f.e+' '+esc(lang==='bn'?f.bn:f.en)+'</option>';
+  }).join('');
+  feel.value=p.feeling||'';
+  var aud=$('v6EditAudience');
+  aud.options[0].textContent=t('audPublic'); aud.options[1].textContent=t('audFriends');
+  aud.options[2].textContent=t('audFollowers'); aud.options[3].textContent=t('audPrivate');
+  aud.value=['public','friends','followers','private'].indexOf(p.audience)>=0?p.audience:'public';
+  $('v6EditLocation').value=p.location||'';
+  var g=p.groupId?findGroup(p.groupId):null;
+  var anonRow=$('v6EditAnonRow');
+  if(g && g.anonymousAllowed && p.author===state.me){
+    anonRow.style.display='flex'; $('v6EditAnon').checked=!!p.anonymous;
+  } else anonRow.style.display='none';
+}
+editPost=function(id){
+  var p=findPost(id); if(!p||!canEditPostV3(p)) return;
+  closeAllMenus();
+  editPostId=id; $('editPostText').value=p.caption||'';
+  v6FillEditFields(p);
+  $('editPostModal').classList.add('open'); $('overlay').classList.add('open');
+  setTimeout(function(){ $('editPostText').focus(); },60);
+};
+saveEditPost=function(){
+  var p=findPost(editPostId); if(!p||!canEditPostV3(p)) return;
+  p.caption=$('editPostText').value.trim();
+  v6EnsureEditFields();
+  var tplName=$('v6EditTemplate').value;
+  if(tplName){
+    p.template=tplName;
+    var m=TPL_META[tplName];
+    if(m){ p.tplIcon=m.icon; p.tplColor=m.color; }
+  }
+  var feeling=$('v6EditFeeling').value;
+  if(feeling) p.feeling=feeling; else delete p.feeling;
+  p.audience=$('v6EditAudience').value||p.audience||'public';
+  var loc=$('v6EditLocation').value.trim();
+  if(loc) p.location=loc; else delete p.location;
+  var g=p.groupId?findGroup(p.groupId):null;
+  if(g && g.anonymousAllowed && p.author===state.me) p.anonymous=!!$('v6EditAnon').checked;
+  p.edited=true; p.editTime=Date.now();
+  /* Group approval mode: a member's edited post needs approval again.
+     Admin/owner edits (own or others') go straight through. */
+  var reapprove=!!(g && g.postApproval && p.author===state.me && !isGroupAdmin(g,state.me));
+  if(reapprove) p.pending=true;
+  writePost(p);
+  scheduleSync(); closeModal('editPostModal');
+  logActivity('Edited a post (full)');
+  if(reapprove){
+    var me=accounts[state.me];
+    [g.creator].concat(g.admins||[]).forEach(function(e){
+      if(e && e!==state.me) pushNotification(e,{type:'group',icon:'⏳',fromEmail:state.me,fromName:me?me.name:'',groupId:g.id,postId:p.id,
+        text:(lang==='bn'?'এডিট করা পোস্ট অনুমোদন করুন':'An edited post needs approval')+' — '+g.name});
+    });
+    toast(t('editPendingAgain'));
+  } else toast(t('postUpdated'));
+  if(p.groupId && !$('groupsView').classList.contains('hidden')) openGroup(p.groupId);
+  else renderFeed();
+  if(!$('profileView').classList.contains('hidden') && state.profileOf) openProfile(state.profileOf);
+  v6CacheSaveSoon();
+};
+
+/* ---------- 2. Profile A-Z edit ---------- */
+function v6EnsureProfileFields(){
+  if($('v6ProfileFields')) return;
+  var modal=$('editProfileModal'); if(!modal) return;
+  var box=modal.querySelector('.modal-box'); if(!box) return;
+  box.style.maxHeight='92dvh'; box.style.overflowY='auto';
+  var d=document.createElement('div'); d.id='v6ProfileFields';
+  d.innerHTML=
+    '<div class="v6-field"><label id="v6LblPhone"></label><input type="tel" id="v6EpPhone" placeholder="01XXXXXXXXX"></div>'
+    +'<div class="v6-grid2">'
+    +'<div class="v6-field"><label id="v6LblMode"></label><select id="v6EpMode"><option value="private">🔒 Private</option><option value="professional">🌐 Professional</option></select></div>'
+    +'<div class="v6-field"><label id="v6LblPresence"></label><select id="v6EpPresence">'
+    +'<option value="public"></option><option value="friends"></option><option value="custom"></option><option value="except"></option></select></div>'
+    +'</div>'
+    +'<label class="v6-check"><input type="checkbox" id="v6EpLockFriends"><span id="v6LblLockFriends"></span></label>'
+    +'<label class="v6-check"><input type="checkbox" id="v6EpLockFollowers"><span id="v6LblLockFollowers"></span></label>'
+    +'<label class="v6-check"><input type="checkbox" id="v6EpLockFollowing"><span id="v6LblLockFollowing"></span></label>'
+    +'<label class="v6-check"><input type="checkbox" id="v6EpSavedPublic"><span id="v6LblSavedPublic"></span></label>'
+    +'<label class="v6-check"><input type="checkbox" id="v6EpHideBadge"><span id="v6LblHideBadge"></span></label>'
+    +'<label class="v6-check"><input type="checkbox" id="v6EpSharePhoto"><span id="v6LblSharePhoto"></span></label>'
+    +'<label class="v6-check"><input type="checkbox" id="v6EpShareCover"><span id="v6LblShareCover"></span></label>';
+  var saveBtn=box.querySelector('[data-act="saveProfileDetails"]');
+  box.insertBefore(d, saveBtn||null);
+}
+var _openEditProfileV6=openEditProfile;
+openEditProfile=function(){
+  _openEditProfileV6();
+  var a=accounts[state.me]; if(!a) return;
+  v6EnsureProfileFields();
+  $('v6LblPhone').textContent='📱 '+t('phoneLabel2');
+  $('v6LblMode').textContent='🔒 '+t('profileMode2');
+  $('v6LblPresence').textContent='🟣 '+t('presencePrivacy2');
+  $('v6LblLockFriends').textContent='👥 '+t('lockFriends2');
+  $('v6LblLockFollowers').textContent='⬅️ '+t('lockFollowers2');
+  $('v6LblLockFollowing').textContent='➡️ '+t('lockFollowing2');
+  $('v6LblSavedPublic').textContent='🔖 '+t('savedPublic2');
+  $('v6LblHideBadge').textContent='🏷️ '+t('hideModeBadge2');
+  $('v6LblSharePhoto').textContent='📷 '+t('sharePhotoFeed2');
+  $('v6LblShareCover').textContent='🖼️ '+t('shareCoverFeed2');
+  var pres=$('v6EpPresence');
+  pres.options[0].textContent=t('audPublic'); pres.options[1].textContent=t('audFriends');
+  pres.options[2].textContent=t('presenceCustom'); pres.options[3].textContent=t('presenceExcept');
+  $('v6EpPhone').value=a.phone||'';
+  $('v6EpMode').value=a.mode==='professional'?'professional':'private';
+  pres.value=a.presencePrivacy||'public';
+  $('v6EpLockFriends').checked=!!a.lockFriends;
+  $('v6EpLockFollowers').checked=!!a.lockFollowers;
+  $('v6EpLockFollowing').checked=!!a.lockFollowing;
+  $('v6EpSavedPublic').checked=!!a.savedPublic;
+  $('v6EpHideBadge').checked=!!a.hideModeBadge;
+  $('v6EpSharePhoto').checked=a.sharePhotoToFeed!==false;
+  $('v6EpShareCover').checked=a.shareCoverToFeed!==false;
+};
+var _saveProfileDetailsV6=saveProfileDetails;
+saveProfileDetails=function(){
+  var a=accounts[state.me]; if(!a) return;
+  if(!$('epName').value.trim()){ toast(t('errName')); return; }
+  v6EnsureProfileFields();
+  var extra={
+    phone:$('v6EpPhone').value.trim(),
+    mode:$('v6EpMode').value,
+    presencePrivacy:$('v6EpPresence').value,
+    lockFriends:!!$('v6EpLockFriends').checked,
+    lockFollowers:!!$('v6EpLockFollowers').checked,
+    lockFollowing:!!$('v6EpLockFollowing').checked,
+    savedPublic:!!$('v6EpSavedPublic').checked,
+    hideModeBadge:!!$('v6EpHideBadge').checked,
+    sharePhotoToFeed:!!$('v6EpSharePhoto').checked,
+    shareCoverToFeed:!!$('v6EpShareCover').checked
+  };
+  _saveProfileDetailsV6();
+  Object.assign(a, extra);
+  writeAccount(state.me, extra);
+  state.audience=(a.mode==='professional')?'public':'friends';
+  if(typeof syncComposerMeta==='function') syncComposerMeta();
+  syncModeSeg(); syncListLocks();
+  renderFeed(); renderPeople(); renderStories();
+  if(!$('profileView').classList.contains('hidden') && state.profileOf===state.me) openProfile(state.me);
+  v6CacheSaveSoon();
+};
+
+/* ---------- 3. Story multi-like ---------- */
+function storyMulti(s){
+  s.multiLikes=(s.multiLikes && typeof s.multiLikes==='object' && !Array.isArray(s.multiLikes))?s.multiLikes:{};
+  return s.multiLikes;
+}
+function storyLikeTotal(s){
+  var ml=storyMulti(s), total=0, seen={};
+  Object.keys(ml).forEach(function(k){ total+=Number(ml[k]&&ml[k].count)||0; seen[k]=1; });
+  Object.keys(s.reactions||{}).forEach(function(e){ if(!seen[fbKey(e)]) total+=1; });
+  return total;
+}
+function storyMyLikes(s){
+  var ml=storyMulti(s), mine=ml[fbKey(state.me)];
+  if(mine) return Number(mine.count)||0;
+  return (s.reactions && s.reactions[state.me])?1:0;
+}
+reactStory=function(k){
+  var s=stories[svIndex]; if(!s) return;
+  var ml=storyMulti(s), key=fbKey(state.me);
+  if(!ml[key]) ml[key]={count:0,kinds:{}};
+  ml[key].count=(Number(ml[key].count)||0)+1;
+  ml[key].kinds=ml[key].kinds||{};
+  ml[key].kinds[k]=(Number(ml[key].kinds[k])||0)+1;
+  s.reactions=s.reactions||{}; s.reactions[state.me]=k;
+  playTongSound();
+  if(fbReady && fbDb && s.id){
+    try{ fbDb.ref('adda/stories/'+s.id+'/multiLikes').set(ml); }catch(e){}
+    try{ fbDb.ref('adda/stories/'+s.id+'/reactions').set(safeReactionMap(s.reactions)); }catch(e){}
+  }
+  renderStoryFeedback(s);
+  var btn=document.querySelector('#svReactBtns [data-a1="'+k+'"]');
+  if(btn){ btn.classList.remove('sv-like-pop'); void btn.offsetWidth; btn.classList.add('sv-like-pop'); }
+  toast(reactionEmoji(k)+' ×'+ml[key].count);
+};
+likeStory=function(){ reactStory('love'); };
+renderStoryFeedback=function(s){
+  s.reactions=s.reactions||{};
+  var ml=storyMulti(s), total=storyLikeTotal(s), myCount=storyMyLikes(s);
+  if($('svReactBtns')){
+    $('svReactBtns').innerHTML=REACTIONS.map(function(r){
+      var mine=ml[fbKey(state.me)], n=mine&&mine.kinds?Number(mine.kinds[r.k])||0:0;
+      return '<button class="like" style="padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:2px;'+(n?'background:rgba(56,189,248,0.4);border:1px solid #38bdf8;color:#fff;font-weight:900':'')+'" data-act="reactStory" data-a1="'+r.k+'" title="'+t(r.lk)+'">'+reactionIconHTML(r.k,22)+(n?'<span style="font-size:12px">×'+n+'</span>':'')+'</button>';
+    }).join('');
+  }
+  if($('svLikeCount')){
+    var per=[];
+    Object.keys(ml).forEach(function(k){
+      var email=k.replace(/,/g,'.'), a=accounts[email], n=Number(ml[k]&&ml[k].count)||0;
+      if(n) per.push({name:a?a.name.split(' ')[0]:email, n:n});
+    });
+    Object.keys(s.reactions).forEach(function(e){
+      if(!ml[fbKey(e)]){ var a=accounts[e]; per.push({name:a?a.name.split(' ')[0]:e, n:1}); }
+    });
+    per.sort(function(x,y){ return y.n-x.n; });
+    $('svLikeCount').innerHTML=(total?('❤️ '+total+' '+t('storyLikes')+(myCount?' · '+t('storyYouLiked').replace('{x}',myCount):'')):'')
+      +(per.length?'<span class="sv-multi-list">'+per.slice(0,8).map(function(x){
+          return '<span class="sv-multi-chip">'+esc(x.name)+' ×'+x.n+'</span>';
+        }).join('')+'</span>':'');
+  }
+  var bar=$('svCommentsBar'); if(!bar) return;
+  var cmts=s.comments||[];
+  bar.style.display=cmts.length?'flex':'none';
+  bar.innerHTML=cmts.map(function(c){
+    var ca=accounts[c.author];
+    return '<div class="sv-cmt-item"><b>'+esc(ca?ca.name:c.author)+':</b> '+linkify(c.text)+'</div>';
+  }).join('');
+};
+
+/* ---------- 5. Cover / profile-pic fullscreen comments (Facebook-like) ---------- */
+function mediaCmtList(){
+  if(!_mediaCtx) return null;
+  if(_mediaCtx.kind==='post'){
+    var p=findPost(_mediaCtx.target); if(!p) return null;
+    p.comments=p.comments||[]; return p.comments;
+  }
+  var a=accounts[_mediaCtx.target]; if(!a) return null;
+  var key=_mediaCtx.kind==='cover'?'coverComments':'photoComments';
+  a[key]=Array.isArray(a[key])?a[key]:normList(a[key]);
+  return a[key];
+}
+function mediaCmtSave(){
+  if(!_mediaCtx) return;
+  var list=mediaCmtList(); if(!list) return;
+  if(_mediaCtx.kind==='post'){
+    var p=findPost(_mediaCtx.target);
+    if(p && fbReady && fbDb){ try{ fbDb.ref('adda/posts/'+p.id+'/comments').set(serializeComments(p.comments)); }catch(e){} }
+    if(p) updatePostInPlace(p.id);
+    return;
+  }
+  var a=accounts[_mediaCtx.target]; if(!a) return;
+  var key=_mediaCtx.kind==='cover'?'coverComments':'photoComments';
+  var patch={}; patch[key]=serializeComments(list);
+  writeAccount(_mediaCtx.target, patch);
+  v6CacheSaveSoon();
+}
+function mediaCmtAt(path){
+  var list=mediaCmtList(); if(!list) return null;
+  var parts=String(path).split('.').map(Number), node=null;
+  for(var i=0;i<parts.length;i++){ node=list[parts[i]]; if(!node) return null; list=node.replies||[]; }
+  return node;
+}
+function mediaCmtNodeHTML(c, path, depth){
+  var ca=accounts[c.author]; if(!ca) return '';
+  c.reactions=(c.reactions && typeof c.reactions==='object')?readReactionMap(c.reactions):{};
+  c.replies=Array.isArray(c.replies)?c.replies:normList(c.replies);
+  var key=String(path).replace(/\./g,'-');
+  var ownerEmail=_mediaCtx.kind==='post'?(findPost(_mediaCtx.target)||{}).author:_mediaCtx.target;
+  var canDel=(c.author===state.me || ownerEmail===state.me);
+  var rs=c.reactions, rKeys=Object.keys(rs), myR=rs[state.me]||null;
+  var by={}; rKeys.forEach(function(e){ by[rs[e]]=(by[rs[e]]||0)+1; });
+  var top3=Object.keys(by).sort(function(x,y){ return by[y]-by[x]; }).slice(0,3);
+  var likeCount=rKeys.length?'<button class="cmt-like-count" data-act="mediaCmtReactors" data-a1="'+path+'" style="min-height:22px" title="'+esc(t('whoLiked'))+'">'
+    +top3.map(function(k){ return reactionIconHTML(k,15); }).join('')+rKeys.length+'</button>':'';
+  var kids=c.replies.map(function(r,i){ return {r:r,i:i}; })
+    .filter(function(x){ return accounts[x.r.author] && !isBlockedPair(x.r.author); });
+  var kidsHTML=kids.map(function(x){ return mediaCmtNodeHTML(x.r, path+'.'+x.i, depth+1); }).join('');
+  return '<div class="cmt" style="margin-bottom:7px">'+avatarHTML(c.author,'av-40')
+    +'<div style="flex:1;min-width:0">'
+    +'<div class="bubble"><div style="display:flex;align-items:center;gap:6px"><span class="nm" data-act="openProfile" data-a1="'+c.author+'">'+esc(ca.name)+'</span>'+badgesHTML(c.author)
+    +(canDel?'<button class="dot-btn" style="margin-left:auto;width:26px;height:26px;min-width:26px;min-height:26px;font-size:13px" data-act="mediaCmtDelete" data-a1="'+path+'" title="'+esc(t('deleteBtn'))+'">🗑️</button>':'')
+    +'</div>'+cmtBodyHTML(c)+'</div>'
+    +'<div class="meta"><span>'+timeAgo(c.time||Date.now())+'</span>'
+    +'<span class="cmt-react-wrap"><span class="cmt-react-pop">'+REACTIONS.map(function(r){
+        return '<button data-act="mediaCmtReact" data-a1="'+path+'" data-a2="'+r.k+'" title="'+t(r.lk)+'">'+reactionIconHTML(r.k,22)+'</button>';
+      }).join('')+'</span>'
+    +'<button data-act="mediaCmtReact" data-a1="'+path+'" data-a2="'+(myR||'like')+'" style="'+(myR?'color:#e879f9':'')+'">'
+    +(myR?reactionIconHTML(myR,15)+' '+t(reactionLabelKey(myR)):t('like'))+'</button></span>'
+    +likeCount
+    +'<button data-act="mediaCmtReplyToggle" data-a1="'+path+'">'+t('replyBtn')+(kids.length?' · '+kids.length:'')+'</button>'
+    +'</div>'
+    +(kidsHTML?'<div class="cmt-kids">'+kidsHTML+'</div>':'')
+    +'<div class="cmt-kids hidden" id="media-replybox-'+key+'"><div class="cmt-form">'+avatarHTML(state.me,'av-40')
+    +'<input id="media-reply-inp-'+key+'" placeholder="'+(lang==='bn'?'রিপ্লাই লিখুন…':'Write a reply…')+'" data-act-enter="mediaCmtSendReply" data-a1="'+path+'">'
+    +'<button class="icon-btn" data-act="mediaCmtSendReply" data-a1="'+path+'" aria-label="Send reply">➤</button></div></div>'
+    +'</div></div>';
+}
+renderMediaViewer=function(){
+  if(!_mediaCtx) return;
+  var kind=_mediaCtx.kind, target=_mediaCtx.target, img='', title='', cap='', reacts={};
+  if(kind==='post'){
+    var p=findPost(target); if(!p || !p.img) return;
+    var pa=accounts[p.author];
+    img=p.img; title=pa?pa.name:''; cap=p.caption||''; reacts=ensureReactions(p);
+  } else {
+    var a=accounts[target]; if(!a) return;
+    img=(kind==='cover')?a.coverPhoto:a.photo; if(!img) return;
+    title=a.name+' · '+(kind==='cover'?'Cover Photo':'Profile Photo');
+    reacts=(kind==='cover'?(a.coverReactions=a.coverReactions||{}):(a.photoReactions=a.photoReactions||{}));
+    reacts=readReactionMap(reacts);
+    if(kind==='cover') a.coverReactions=reacts; else a.photoReactions=reacts;
+  }
+  var cmts=mediaCmtList()||[];
+  $('mediaHead').textContent=title;
+  $('mediaCaption').textContent=cap;
+  $('mediaCaption').style.display=cap?'block':'none';
+  $('mediaFullImg').src=img;
+  var rCount=Object.keys(reacts).length, myR=reacts[state.me]||null;
+  var total=cmts.reduce(function(n,c){ return n+1+((c.replies||[]).length); },0);
+  $('mediaActions').innerHTML=REACTIONS.map(function(r){
+    return '<button class="mini-btn" style="display:inline-flex;align-items:center;justify-content:center;'+(myR===r.k?'border-color:#38bdf8;background:rgba(56,189,248,0.2)':'')+'" data-act="reactMediaViewer" data-a1="'+r.k+'" title="'+t(r.lk)+'">'+reactionIconHTML(r.k,20)+'</button>';
+  }).join('')+'<span class="small muted" style="margin-left:auto">'+(rCount?rCount+' reactions · ':'')+'💬 '+total+' '+t('coverCommentsTitle')+'</span>';
+  var items=cmts.map(function(c,i){ return {c:c,i:i}; })
+    .filter(function(x){ return accounts[x.c.author] && !isBlockedPair(x.c.author); });
+  $('mediaCommentsList').innerHTML=items.length
+    ? items.map(function(x){ return mediaCmtNodeHTML(x.c, String(x.i), 0); }).join('')
+    : '<p class="small muted">'+esc(t('mediaNoComments'))+'</p>';
+};
+sendMediaComment=function(){
+  if(!_mediaCtx) return;
+  var inp=$('mediaCmtInput'), txt=(inp?inp.value:'').trim(); if(!txt) return;
+  inp.value='';
+  var list=mediaCmtList(); if(!list) return;
+  list.push({id:'c-'+Date.now()+'-'+Math.floor(Math.random()*9999), author:state.me, text:txt, time:Date.now(), reactions:{}, replies:[]});
+  mediaCmtSave();
+  if(_mediaCtx.kind!=='post' && _mediaCtx.target!==state.me){
+    pushNotification(_mediaCtx.target,{type:'comment',icon:'💬',fromEmail:state.me,
+      fromName:accounts[state.me]?accounts[state.me].name:'',
+      text:(accounts[state.me]?accounts[state.me].name:'')+' '+(lang==='bn'?'আপনার ছবিতে কমেন্ট করেছেন':'commented on your photo')+': "'+txt.slice(0,45)+'"'});
+  }
+  renderMediaViewer();
+  var box=$('mediaCommentsList'); if(box) box.scrollTop=box.scrollHeight;
+};
+function mediaCmtReact(path, k){
+  var c=mediaCmtAt(path); if(!c) return;
+  c.reactions=(c.reactions && typeof c.reactions==='object')?readReactionMap(c.reactions):{};
+  if(c.reactions[state.me]===k) delete c.reactions[state.me];
+  else { c.reactions[state.me]=k; playTongSound(); }
+  mediaCmtSave(); renderMediaViewer();
+}
+function mediaCmtReplyToggle(path){
+  var key=String(path).replace(/\./g,'-');
+  var box=$('media-replybox-'+key); if(!box) return;
+  box.classList.toggle('hidden');
+  var inp=$('media-reply-inp-'+key);
+  if(!box.classList.contains('hidden') && inp) inp.focus();
+}
+function mediaCmtSendReply(path){
+  var parent=mediaCmtAt(path); if(!parent) return;
+  var key=String(path).replace(/\./g,'-');
+  var inp=$('media-reply-inp-'+key), txt=(inp?inp.value:'').trim(); if(!txt) return;
+  parent.replies=Array.isArray(parent.replies)?parent.replies:normList(parent.replies);
+  parent.replies.push({id:'c-'+Date.now()+'-'+Math.floor(Math.random()*9999), author:state.me, text:txt, time:Date.now(), reactions:{}, replies:[]});
+  mediaCmtSave();
+  if(parent.author!==state.me){
+    pushNotification(parent.author,{type:'comment',icon:'↩️',fromEmail:state.me,
+      fromName:accounts[state.me]?accounts[state.me].name:'',
+      text:(accounts[state.me]?accounts[state.me].name:'')+' '+(lang==='bn'?'আপনার কমেন্টে রিপ্লাই দিয়েছেন':'replied to your comment')+': "'+txt.slice(0,45)+'"'});
+  }
+  renderMediaViewer();
+}
+function mediaCmtReactors(path){
+  var c=mediaCmtAt(path); if(!c) return;
+  var rs=(c.reactions && typeof c.reactions==='object')?readReactionMap(c.reactions):{};
+  var emails=Object.keys(rs);
+  $('reactorsList').innerHTML=emails.length?emails.map(function(e){
+    var a=accounts[e]; if(!a) return '';
+    return '<div class="admin-row">'+avatarHTML(e,'av-40')+'<span style="flex:1"><b>'+esc(a.name)+'</b>'+badgesHTML(e)+'</span><span>'+reactionIconHTML(rs[e],24)+'</span><span class="small muted">'+t(reactionLabelKey(rs[e]))+'</span></div>';
+  }).join(''):'<p class="small muted">'+t('noReactions')+'</p>';
+  $('reactorsModal').classList.add('open'); $('overlay').classList.add('open');
+}
+function mediaCmtDelete(path){
+  var list=mediaCmtList(); if(!list) return;
+  var parts=String(path).split('.').map(Number);
+  var c=mediaCmtAt(path); if(!c) return;
+  var ownerEmail=_mediaCtx.kind==='post'?(findPost(_mediaCtx.target)||{}).author:_mediaCtx.target;
+  if(c.author!==state.me && ownerEmail!==state.me) return;
+  var parentList=list;
+  if(parts.length>1){
+    var parent=mediaCmtAt(parts.slice(0,-1).join('.')); if(!parent) return;
+    parentList=parent.replies;
+  }
+  parentList.splice(parts[parts.length-1],1);
+  mediaCmtSave(); renderMediaViewer();
+}
+
+/* ---------- 4. Instant load: cache-first + high configuration ---------- */
+var V6_CACHE_KEY='adda_cache_v6', _v6CacheTimer=null, _v6FromCache=false;
+function v6StripBig(v, limit){
+  if(typeof v==='string' && v.indexOf('data:')===0 && v.length>(limit||70000)) return null;
+  return v;
+}
+function v6LightAccount(a, isMe){
+  var c=Object.assign({}, a);
+  delete c.passHash; delete c.salt; delete c.activityLog;
+  c.photo=v6StripBig(c.photo, isMe?260000:90000);
+  c.coverPhoto=v6StripBig(c.coverPhoto, isMe?420000:140000);
+  if(c.avatar && typeof c.avatar==='object') c.avatar=v6StripBig(c.avatar.data||c.avatar,90000)?c.avatar:null;
+  return c;
+}
+function v6LightPost(p){
+  var c=Object.assign({}, p);
+  c.img=v6StripBig(c.img,110000);
+  c.videoData=v6StripBig(c.videoData,0);
+  if(c.audio && typeof c.audio==='object') c.audio={name:c.audio.name||'', data:v6StripBig(c.audio.data,0)};
+  c.comments=serializeComments((c.comments||[]).slice(-30));
+  return c;
+}
+function v6CacheSave(){
+  try{
+    if(!state.me || !accounts[state.me]) return;
+    var acc={};
+    Object.keys(accounts).slice(0,300).forEach(function(e){
+      if(!isDemoEmail(e)) acc[e]=v6LightAccount(accounts[e], e===state.me);
+    });
+    var data={me:state.me, at:Date.now(), accounts:acc,
+      posts:posts.slice(0,60).map(v6LightPost),
+      stories:stories.slice(0,30).map(function(s){
+        var c=Object.assign({},s);
+        c.img=v6StripBig(c.img,110000); c.video=v6StripBig(c.video,0);
+        if(c.audio && typeof c.audio==='object') c.audio=null;
+        return c;
+      }),
+      groups:(typeof groups!=='undefined'?groups:[]).slice(0,60).map(function(g){
+        var c=Object.assign({},g);
+        c.photo=v6StripBig(c.photo,90000); c.coverPhoto=v6StripBig(c.coverPhoto,140000);
+        return c;
+      })};
+    var json=JSON.stringify(data);
+    while(json.length>3600000 && data.posts.length>8){
+      data.posts=data.posts.slice(0,Math.floor(data.posts.length/2));
+      json=JSON.stringify(data);
+    }
+    if(json.length<=4200000) localStorage.setItem(V6_CACHE_KEY, json);
+  }catch(e){}
+}
+function v6CacheSaveSoon(){
+  clearTimeout(_v6CacheTimer);
+  _v6CacheTimer=setTimeout(v6CacheSave, 700);
+}
+function v6CacheLoad(){
+  try{
+    var raw=localStorage.getItem(V6_CACHE_KEY);
+    if(!raw) return null;
+    var data=JSON.parse(raw);
+    if(!data || !data.me || !data.accounts || !data.accounts[data.me]) return null;
+    return data;
+  }catch(e){ return null; }
+}
+/* preconnect so Firebase answers faster on refresh */
+['https://honey-65aad-default-rtdb.asia-southeast1.firebasedatabase.app',
+ 'https://www.gstatic.com','https://identitytoolkit.googleapis.com'].forEach(function(u){
+  var l=document.createElement('link'); l.rel='preconnect'; l.href=u; l.crossOrigin='anonymous';
+  document.head.appendChild(l);
+});
+var _enterAppV6=enterApp;
+enterApp=function(email){
+  _enterAppV6(email);
+  v6CacheSaveSoon();
+};
+var _logoutV6=logout;
+logout=function(){
+  try{ localStorage.removeItem(V6_CACHE_KEY); }catch(e){}
+  _logoutV6();
+};
+var _applyRemoteRenderV6=applyRemoteRender;
+applyRemoteRender=function(){
+  _applyRemoteRenderV6();
+  v6CacheSaveSoon();
+};
+window.addEventListener('beforeunload', function(){ v6CacheSave(); });
+document.addEventListener('visibilitychange', function(){ if(document.hidden) v6CacheSave(); });
+/* Cache-first: profile, posts and stories appear immediately on refresh;
+   Firebase listeners then refresh everything behind the scenes. */
+(function v6InstantStart(){
+  var data=v6CacheLoad();
+  if(!data) return;
+  try{
+    Object.keys(data.accounts).forEach(function(e){
+      var a=normAccount(data.accounts[e]);
+      if(a) accounts[a.email]=a;
+    });
+    if(Array.isArray(data.posts) && data.posts.length){
+      posts=data.posts.map(normPost).filter(Boolean);
+      posts.sort(function(x,y){ return y.time-x.time; });
+    }
+    if(Array.isArray(data.stories)) stories=data.stories.filter(function(s){ return s && s.author; });
+    if(Array.isArray(data.groups) && data.groups.length && typeof normGroup==='function'){
+      groups=data.groups.map(normGroup).filter(Boolean);
+    }
+    if(accounts[data.me] && !accounts[data.me].banned && !state.me){
+      _v6FromCache=true;
+      enterApp(data.me);
+    }
+  }catch(e){}
+})();
+
+if(typeof ACT!=='undefined'){
+  ACT.editPost=editPost; ACT.saveEditPost=saveEditPost;
+  ACT.openEditProfile=openEditProfile; ACT.saveProfileDetails=saveProfileDetails;
+  ACT.reactStory=reactStory; ACT.likeStory=likeStory;
+  ACT.renderMediaViewer=renderMediaViewer; ACT.sendMediaComment=sendMediaComment;
+  ACT.mediaCmtReact=mediaCmtReact; ACT.mediaCmtReplyToggle=mediaCmtReplyToggle;
+  ACT.mediaCmtSendReply=mediaCmtSendReply; ACT.mediaCmtReactors=mediaCmtReactors;
+  ACT.mediaCmtDelete=mediaCmtDelete;
+}
+</script>
+
+
+<style>
+/* ===== Adda v7: story ring around profile pics (Facebook-like) ===== */
+@property --ringA{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes storyRingSpin{to{--ringA:360deg}}
+@keyframes storyRingHue{0%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(70deg)}100%{filter:hue-rotate(0deg)}}
+.av-wrap.story-ring-on,.av-wrap.story-ring-seen{padding:4px;margin:-4px;border-radius:50%}
+.av-wrap.story-ring-on{background:conic-gradient(from var(--ringA,0deg),#f43f5e,#f59e0b,#facc15,#22c55e,#06b6d4,#8b5cf6,#ec4899,#f43f5e);animation:storyRingSpin 4s linear infinite,storyRingHue 9s ease-in-out infinite;box-shadow:0 0 0 1.5px var(--card,#17171f),0 2px 10px rgba(236,72,153,.45)}
+.av-wrap.story-ring-seen{background:conic-gradient(from 0deg,#6b7280,#9ca3af,#6b7280);box-shadow:0 0 0 1.5px var(--card,#17171f)}
+.av-wrap.story-ring-on .avatar,.av-wrap.story-ring-seen .avatar{box-shadow:0 0 0 1.5px var(--card,#17171f)}
+.story .ring.story-ring-seen{background:#6b7280 !important;box-shadow:none}
+.story .ring.story-ring-on{background:conic-gradient(from var(--ringA,0deg),#f43f5e,#f59e0b,#22c55e,#06b6d4,#8b5cf6,#ec4899,#f43f5e) !important;animation:storyRingSpin 4s linear infinite,storyRingHue 9s ease-in-out infinite}
+#storyChoiceSheet{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#storyChoiceSheet.open{display:flex}
+#storyChoiceSheet .sheet{width:100%;max-width:480px;background:var(--card,#17171f);color:var(--text,#f2f2f7);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.5);animation:sheetUp .22s ease}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#storyChoiceSheet .sheet h3{margin:2px 4px 14px;font-size:17px}
+#storyChoiceSheet .choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card2,rgba(255,255,255,.06));color:inherit;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:16px;padding:15px 16px;margin:0 0 10px;font-size:16px;font-weight:700;cursor:pointer}
+#storyChoiceSheet .choice .ic{font-size:24px}
+#storyChoiceSheet .cancel{width:100%;background:none;border:0;color:inherit;opacity:.75;font-size:15px;font-weight:700;padding:12px;cursor:pointer}
+</style>
+<script>
+/* ================= Adda v7 =================
+   Story ring around the profile picture EVERYWHERE it appears
+   (feed, comments, lists, profile header, drawer...), Facebook-like:
+   - ring only when that user has an active story AND the viewer has
+     privacy permission to see it;
+   - colourful rotating ring (colours keep changing) while unseen;
+   - after the viewer has seen the story the ring stays, but grey;
+   - tapping the profile pic asks below: profile picture or story?
+   - if the profile pic is private (nobody may fullscreen it) the tap
+     opens the story directly, no question. */
+Object.assign(I18N.en,{viewProfilePic:"View profile picture",viewStory:"View story",storyChoiceQ:"What do you want to see?",storyPrivacy:"Who can see my story",storyPrivPublic:"🌐 Everyone",storyPrivFriends:"👥 Friends only",storyPrivOnlyMe:"🔒 Only me",cancelBtn:"Cancel"});
+Object.assign(I18N.bn,{viewProfilePic:"প্রোফাইল ছবি দেখুন",viewStory:"স্টোরি দেখুন",storyChoiceQ:"কী দেখতে চান?",storyPrivacy:"কে আমার স্টোরি দেখতে পারবে",storyPrivPublic:"🌐 সবাই",storyPrivFriends:"👥 শুধু বন্ধুরা",storyPrivOnlyMe:"🔒 শুধু আমি",cancelBtn:"বাতিল"});
+
+function v7IsFriend(email){
+  if(!state.me || !email || email===state.me) return false;
+  var me=accounts[state.me], a=accounts[email];
+  return !!((me && (me.friendsList||[]).indexOf(email)>=0) || (a && (a.friendsList||[]).indexOf(state.me)>=0));
+}
+function canSeeStory(s){
+  if(!s || !s.author || !state.me) return false;
+  if(s.author===state.me) return true;
+  if(typeof isBlockedPair==='function' && isBlockedPair(s.author)) return false;
+  var a=accounts[s.author]; if(!a || a.banned) return false;
+  var priv=s.privacy || s.audience || null;
+  if(priv==='onlyme' || priv==='private') return false;
+  if(priv==='friends') return v7IsFriend(s.author);
+  if(priv==='followers'){ var me=accounts[state.me]; return v7IsFriend(s.author) || !!(me && (me.followingList||[]).indexOf(s.author)>=0); }
+  if(priv==='custom') return Array.isArray(s.allow) && s.allow.indexOf(state.me)>=0;
+  if(priv==='public') return true;
+  /* older stories have no privacy field: a private profile's story is
+     for friends, a professional/public profile's story is for everyone */
+  return a.mode!=='private' || v7IsFriend(s.author);
+}
+function v7SeenSet(){
+  try{ return JSON.parse(localStorage.getItem('addaSeenStories')||'{}'); }catch(e){ return {}; }
+}
+function storySeenByMe(s){
+  if(!s || !state.me) return false;
+  if(s.author===state.me) return false; /* own ring stays colourful */
+  if(s.seenBy && typeof s.seenBy==='object' && !Array.isArray(s.seenBy) && s.seenBy[state.me]) return true;
+  if(Array.isArray(s.seenBy) && s.seenBy.indexOf(state.me)>=0) return true;
+  return !!v7SeenSet()[state.me+'|'+s.id];
+}
+function visibleStoriesOf(email){
+  var now=Date.now();
+  return (stories||[]).filter(function(s){
+    if(!s || s.author!==email) return false;
+    var exp=s.expiresAt || ((s.time||0)+24*3600000);
+    return now<exp && canSeeStory(s);
+  });
+}
+/* '' = no ring, 'on' = colourful (unseen), 'seen' = grey */
+function storyRingState(email){
+  if(!email || !state.me || !accounts[email]) return '';
+  var list=visibleStoriesOf(email);
+  if(!list.length) return '';
+  return list.some(function(s){ return !storySeenByMe(s); }) ? 'on' : 'seen';
+}
+function markStorySeen(s){
+  if(!s || !state.me || s.author===state.me) return;
+  if(!s.seenBy || Array.isArray(s.seenBy)){ var o={}; (s.seenBy||[]).forEach(function(e){ o[e]=1; }); s.seenBy=o; }
+  s.seenBy[state.me]=Date.now();
+  try{ var set=v7SeenSet(); set[state.me+'|'+s.id]=1; localStorage.setItem('addaSeenStories',JSON.stringify(set)); }catch(e){}
+  if(typeof fbReady!=='undefined' && fbReady && typeof fbDb!=='undefined' && fbDb && s.id){
+    try{ fbDb.ref('adda/stories/'+s.id+'/seenBy').set(s.seenBy); }catch(e){}
+  }
+  refreshStoryRings();
+}
+function refreshStoryRings(){
+  document.querySelectorAll('[data-story-email]').forEach(function(el){
+    var st=storyRingState(el.getAttribute('data-story-email'));
+    el.classList.toggle('story-ring-on', st==='on');
+    el.classList.toggle('story-ring-seen', st==='seen');
+  });
+  document.querySelectorAll('#storiesRow .story[data-act="openStory"]').forEach(function(el){
+    var s=stories[Number(el.getAttribute('data-a1'))]; if(!s) return;
+    var ring=el.querySelector('.ring'); if(!ring) return;
+    var st=storyRingState(s.author);
+    ring.classList.toggle('story-ring-on', st==='on');
+    ring.classList.toggle('story-ring-seen', st==='seen');
+  });
+}
+
+/* ---- avatarHTML: ring everywhere the profile pic appears ---- */
+var _v7AvatarHTML=avatarHTML;
+avatarHTML=function(email, cls, noProfile){
+  var a=accounts[email]; if(!a) return '';
+  var st=storyRingState(email);
+  if(!st) return _v7AvatarHTML(email, cls, noProfile);
+  var sty=AV_STYLES[a.style]||AV_STYLES[0];
+  var inner=a.photo?'<img src="'+a.photo+'" alt="'+esc(a.name)+'">':esc(initials(a.name));
+  /* with a ring, tapping the pic asks: profile picture or story?
+     (name taps still open the profile as before) */
+  var actAttr=noProfile?'':' data-act="storyRingTap" data-a1="'+email+'"';
+  var dot=(presenceVisible(email) && isOnline(a))?'<span class="presence-dot" title="'+esc(t('onlineNow'))+'"></span>':'';
+  return '<span class="av-wrap story-ring-'+st+'" data-story-email="'+email+'"><span class="avatar '+cls+'" style="background:'+sty.g+'"'+actAttr+' title="'+esc(a.name)+'">'+inner+'</span>'+dot+'</span>';
+};
+
+/* ---- story row: only stories the viewer may see; grey when seen ---- */
+var _v7ActiveStories=activeStories;
+activeStories=function(){ return _v7ActiveStories().filter(canSeeStory); };
+var _v7RenderStories=renderStories;
+renderStories=function(){ _v7RenderStories(); refreshStoryRings(); };
+
+/* ---- opening a story marks it seen -> ring turns grey ---- */
+var _v7OpenStory=openStory;
+openStory=function(i){
+  var s=stories[i];
+  if(s && !canSeeStory(s)){ toast('🔒 '+(lang==='bn'?'এই স্টোরি দেখার অনুমতি আপনার নেই':'You do not have permission to see this story')); return; }
+  _v7OpenStory(i);
+  if(s) markStorySeen(s);
+};
+
+/* ---- tap choice sheet ---- */
+var _v7ChoiceEmail=null;
+function picIsPrivate(email){
+  var a=accounts[email]; if(!a || !a.photo) return true;
+  if(email===state.me) return false;
+  return a.mode==='private' && !v7IsFriend(email);
+}
+function ensureChoiceSheet(){
+  var el=$('storyChoiceSheet');
+  if(el) return el;
+  el=document.createElement('div'); el.id='storyChoiceSheet';
+  el.innerHTML='<div class="sheet"><h3 id="storyChoiceTitle"></h3>'
+    +'<button class="choice" data-act="storyChoicePic"><span class="ic">🖼️</span><span id="storyChoicePicLabel"></span></button>'
+    +'<button class="choice" data-act="storyChoiceStory"><span class="ic">⭕</span><span id="storyChoiceStoryLabel"></span></button>'
+    +'<button class="cancel" data-act="closeStoryChoice" id="storyChoiceCancel"></button></div>';
+  el.addEventListener('click',function(e){ if(e.target===el) closeStoryChoice(); });
+  document.body.appendChild(el);
+  return el;
+}
+function closeStoryChoice(){ var el=$('storyChoiceSheet'); if(el) el.classList.remove('open'); }
+function openFirstStoryOf(email){
+  var list=visibleStoriesOf(email);
+  if(!list.length) return false;
+  var unseen=list.filter(function(s){ return !storySeenByMe(s); });
+  openStory(stories.indexOf(unseen.length?unseen[0]:list[0]));
+  return true;
+}
+function storyRingTap(email){
+  if(!visibleStoriesOf(email).length){ openProfile(email); return; }
+  /* profile pic private / no pic: story opens directly, no question */
+  if(picIsPrivate(email)){ openFirstStoryOf(email); return; }
+  _v7ChoiceEmail=email;
+  var el=ensureChoiceSheet();
+  $('storyChoiceTitle').textContent=t('storyChoiceQ');
+  $('storyChoicePicLabel').textContent=t('viewProfilePic');
+  $('storyChoiceStoryLabel').textContent=t('viewStory');
+  $('storyChoiceCancel').textContent=t('cancelBtn');
+  el.classList.add('open');
+}
+function storyChoicePic(){ closeStoryChoice(); if(_v7ChoiceEmail) openMediaViewer('avatar',_v7ChoiceEmail); }
+function storyChoiceStory(){ closeStoryChoice(); if(_v7ChoiceEmail) openFirstStoryOf(_v7ChoiceEmail); }
+
+/* ---- profile header: ring + same tap choice on the big pic ---- */
+var _v7OpenProfile=openProfile;
+openProfile=function(email){
+  _v7OpenProfile(email);
+  var main=document.querySelector('#profileView .av-main');
+  if(main && visibleStoriesOf(email).length){
+    main.setAttribute('data-act','storyRingTap');
+    main.setAttribute('data-a1',email);
+    main.style.cursor='pointer';
+  }
+  refreshStoryRings();
+};
+
+/* ---- story composer: privacy choice, saved on the story ---- */
+var _v7StoryPrivacy='public';
+function setStoryPrivacy(v){ _v7StoryPrivacy=v; }
+var _v7AddStory=addStory;
+addStory=function(){
+  _v7AddStory();
+  var modal=$('storyModal'); if(!modal || $('storyPrivacyRow')) return;
+  var row=document.createElement('div'); row.id='storyPrivacyRow';
+  row.innerHTML='<p class="small muted" style="margin:12px 0 6px">🔒 '+esc(t('storyPrivacy'))+'</p>'
+    +'<select id="storyPrivacySel" data-act-change="setStoryPrivacy" style="width:100%;padding:12px;border-radius:12px">'
+    +'<option value="public">'+esc(t('storyPrivPublic'))+'</option>'
+    +'<option value="friends">'+esc(t('storyPrivFriends'))+'</option>'
+    +'<option value="onlyme">'+esc(t('storyPrivOnlyMe'))+'</option></select>';
+  var btn=modal.querySelector('[data-act="confirmStory"]');
+  if(btn && btn.parentNode) btn.parentNode.insertBefore(row,btn);
+  var sel=$('storyPrivacySel'); if(sel) sel.value=_v7StoryPrivacy;
+};
+var _v7ConfirmStory=confirmStory;
+confirmStory=function(){
+  var before=stories.length;
+  _v7ConfirmStory();
+  var s=stories[0];
+  if(s && s.author===state.me && stories.length>=before){
+    s.privacy=_v7StoryPrivacy;
+    if(typeof fbReady!=='undefined' && fbReady && typeof fbDb!=='undefined' && fbDb && s.id){
+      try{ fbDb.ref('adda/stories/'+s.id+'/privacy').set(s.privacy); }catch(e){}
+    }
+    refreshStoryRings(); renderStories();
+  }
+};
+
+if(typeof ACT!=='undefined'){
+  ACT.storyRingTap=storyRingTap;
+  ACT.storyChoicePic=storyChoicePic;
+  ACT.storyChoiceStory=storyChoiceStory;
+  ACT.closeStoryChoice=closeStoryChoice;
+  ACT.setStoryPrivacy=setStoryPrivacy;
+  ACT.openStory=openStory;
+  ACT.renderStories=renderStories;
+  ACT.addStory=addStory;
+  ACT.confirmStory=confirmStory;
+  ACT.openProfile=openProfile;
+}
+</script>
+
 </body>
 </html>
